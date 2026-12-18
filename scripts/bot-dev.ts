@@ -12,6 +12,8 @@ async function main() {
   const bot = getBot();
 
   await bot.api.deleteWebhook();
+  const { ALLOWED_UPDATES, setupCommands } = await import("../src/server/bot/commands");
+  await setupCommands(bot.api);
   const me = await bot.api.getMe();
   console.log(`@${me.username} — long polling. Ctrl+C для остановки.`);
   console.log("Webhook снят; после проверки: npm run bot:webhook -- https://<deploy>.vercel.app");
@@ -27,7 +29,7 @@ async function main() {
   process.once("SIGTERM", stop);
 
   await bot.start({
-    allowed_updates: ["message", "callback_query", "my_chat_member"],
+    allowed_updates: [...ALLOWED_UPDATES],
     drop_pending_updates: false,
   });
 }

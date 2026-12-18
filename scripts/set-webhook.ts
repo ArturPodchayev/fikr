@@ -4,6 +4,8 @@
  * Токен и секрет берутся из .env.local.
  */
 import { config } from "dotenv";
+import { Api } from "grammy";
+import { ALLOWED_UPDATES, setupCommands } from "../src/server/bot/commands";
 
 config({ path: ".env.local" });
 
@@ -25,10 +27,12 @@ async function main() {
     body: JSON.stringify({
       url,
       secret_token: secret,
-      allowed_updates: ["message", "callback_query", "my_chat_member"],
+      allowed_updates: ALLOWED_UPDATES,
     }),
   });
   console.log(url, await res.json());
+  await setupCommands(new Api(token));
+  console.log("Команды и меню обновлены (uz по умолчанию, ru для русскоязычных клиентов)");
 }
 
 main().catch((error) => {

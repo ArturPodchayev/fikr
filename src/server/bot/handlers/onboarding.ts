@@ -1,4 +1,5 @@
 import "server-only";
+import { setChatCommands } from "../commands";
 import { Composer, InlineKeyboard } from "grammy";
 import { track } from "@/server/analytics";
 import {
@@ -73,6 +74,11 @@ export async function onLanguageChosen(ctx: BotContext, lang: BotLang): Promise<
   ctx.t = botT(lang);
   await ctx.answerCallbackQuery();
   await ctx.editMessageReplyMarkup().catch(() => undefined);
+  if (ctx.chat) {
+    void setChatCommands(ctx.api, ctx.chat.id, lang).catch((error) =>
+      console.error("[bot] setMyCommands failed", error),
+    );
+  }
 
   if (ctx.user) {
     await setUserLang(ctx.user.id, lang);
