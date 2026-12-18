@@ -10,7 +10,8 @@ import { Link } from "@/i18n/navigation";
 import { requestNow } from "@/server/public/time";
 import { getCabinetComplaint, signAttachments } from "@/server/cabinet/complaint";
 import { listTemplates } from "@/server/cabinet/settings";
-import { takeInWorkAction } from "../../actions";
+import { ReplyCheckView } from "@/components/site/reply-check";
+import { disputeLabelAction, takeInWorkAction } from "../../actions";
 import { requireMember, toLocale } from "../../guard";
 
 type Props = PageProps<"/[locale]/cabinet/c/[number]">;
@@ -38,6 +39,7 @@ async function ComplaintDetail({ params }: Props) {
   const attachments = await signAttachments(data.attachments);
 
   const t = await getTranslations("cabinet");
+  const tc = await getTranslations("cabinet.replyCheck");
   const format = await getFormatter();
   const { complaint, thread, resolution } = data;
   const now = await requestNow();
@@ -142,6 +144,22 @@ async function ComplaintDetail({ params }: Props) {
                       <span className="ml-auto">{dateTime(m.createdAt)}</span>
                     </span>
                     <p className="whitespace-pre-wrap">{m.body}</p>
+                    {m.check ? (
+                      <>
+                        <ReplyCheckView check={m.check} />
+                        {!m.check.disputedAt ? (
+                          <form action={disputeLabelAction} className="self-end">
+                            <input type="hidden" name="number" value={complaint.number} />
+                            <input type="hidden" name="messageId" value={m.id} />
+                            <button type="submit" className="text-xs text-stone-500 underline hover:text-stone-800">
+                              {tc("dispute")}
+                            </button>
+                          </form>
+                        ) : (
+                          <p className="self-end text-xs text-stone-500">{tc("disputed")}</p>
+                        )}
+                      </>
+                    ) : null}
                   </li>
                 ))}
               </ol>

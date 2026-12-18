@@ -2,7 +2,8 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { draftReplyAction, replyAction, type ReplyState } from "@/app/[locale]/cabinet/actions";
+import { checkDraftAction, draftReplyAction, replyAction, type ReplyState } from "@/app/[locale]/cabinet/actions";
+import type { DraftCheck } from "@/server/cabinet/complaint";
 
 /**
  * Ответ на жалобу: публично или в личку, с AI-черновиком и шаблонами.
@@ -23,6 +24,15 @@ export function ReplyForm({
   const [fromAiDraft, setFromAiDraft] = useState(false);
   const [draftNote, setDraftNote] = useState<"ready" | "template" | null>(null);
   const [drafting, startDrafting] = useTransition();
+  const tc = useTranslations("cabinet.replyCheck");
+  const tv = useTranslations("web.replyCheck");
+  const [checked, setChecked] = useState<{ text: string; result: DraftCheck | null } | null>(null);
+  const [checking, startChecking] = useTransition();
+  const runCheck = () =>
+    startChecking(async () => {
+      const result = await checkDraftAction(number, text);
+      setChecked({ text, result });
+    });
   const [state, action, sending] = useActionState<ReplyState, FormData>(async (prev, form) => {
     const result = await replyAction(prev, form);
     // Ответ ушёл — очищаем форму.
@@ -30,6 +40,7 @@ export function ReplyForm({
       setText("");
       setFromAiDraft(false);
       setDraftNote(null);
+      setChecked(null);
     }
     return result;
   }, {});
@@ -93,6 +104,34 @@ export function ReplyForm({
         placeholder={t("placeholder")}
         className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
       />
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={runCheck}
+          disabled={checking || sending || text.trim().length < 10}
+          className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-50 disabled:opacity-60"
+        >
+          {checking ? tc("checking") : tc("check")}
+        </button>
+        {checked && checked.text === text ? (
+          checked.result ? (
+            <span className="text-sm">
+              {checked.result.verdict === "substantive" ? "✅" : checked.result.verdict === "clarification" ? "❓" : "⚠️"}{" "}
+              <b>{tv(checked.result.verdict)}</b>
+              {checked.result.verdict === "substantive" ? ` — ${tc("ok")}` : null}
+            </span>
+          ) : (
+            <span className="text-sm text-stone-500">{tc("unavailable")}</span>
+          )
+        ) : null}
+      </div>
+      {checked && checked.text === text && checked.result?.missing.length ? (
+        <ul className="list-disc pl-5 text-sm text-amber-800">
+          {checked.result.missing.map((m) => (
+            <li key={m}>{m === "onPoint" ? tc("missingOnPoint") : tc("missingActionOrDeadline")}</li>
+          ))}
+        </ul>
+      ) : null}
       <div className="flex flex-wrap items-center gap-4">
         <label className="flex items-center gap-1.5 text-sm">
           <input type="radio" name="visibility" value="public" defaultChecked className="accent-brand" />

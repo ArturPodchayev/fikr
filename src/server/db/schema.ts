@@ -18,6 +18,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { ReplyCheck } from "@/server/ai/reply-check";
 
 const createdAt = () =>
   timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -342,6 +343,13 @@ export const messages = pgTable(
     body: text("body").notNull(),
     visibility: messageVisibility("visibility").notNull().default("public"),
     fromAiDraft: boolean("from_ai_draft").notNull().default(false),
+    /** AI-проверка публичного ответа компании (по делу / отписка); null — не проверяли. */
+    check: jsonb("check").$type<ReplyCheck>(),
+    /** Обещанный в ответе срок (из check), для таймера «обещано до …». */
+    promisedUntil: date("promised_until", { mode: "string" }),
+    /** Автор ответил «Выполнили?»: true — да, false — нет, null — не спрашивали или молчит. */
+    promiseKept: boolean("promise_kept"),
+    promiseAnsweredAt: timestamp("promise_answered_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [index("messages_complaint_idx").on(t.complaintId, t.createdAt)],

@@ -168,7 +168,9 @@
       "notResolvedAck": "Tushunarli. Shikoyat ochiq qoladi, kompaniyaga xabar beramiz.",
       "notAuthor": "Bu amalni faqat shikoyat muallifi bajara oladi.",
       "whatsWrong": "Nima noto'g'ri? Bir jumla bilan yozing, bankka yetkazaman.",
-      "clarificationSent": "{company}ga yetkazdim va shikoyat sahifasida ko'rsatdim. Shikoyat ochiq qoladi, holati: «hal qilinmadi»."
+      "clarificationSent": "{company}ga yetkazdim va shikoyat sahifasida ko'rsatdim. Shikoyat ochiq qoladi, holati: «hal qilinmadi».",
+      "meaning": "💡 Siz uchun bu nimani anglatadi: {text}",
+      "promised": "⏳ {date} gacha va'da qilingan"
     },
     "now": {
       "title": "🔥 Hozir nima buzildi (oxirgi soat):",
@@ -391,7 +393,19 @@
       "answered": "Kompaniya javob bergan",
       "resolved": "Mijoz fikricha hal qilingan"
     },
-    "footerStats": "Statistika"
+    "footerStats": "Statistika",
+    "replyCheck": {
+      "substantive": "Mazmunli javob",
+      "formal": "Rasmiyatchilikka o'xshaydi",
+      "clarification": "Kompaniya tafsilotlarni aniqlashtirmoqda",
+      "onPoint": "Aynan shu holat haqida",
+      "hasAction": "Aniq harakat aytilgan",
+      "hasDeadline": "Muddat aytilgan",
+      "hasNextStep": "Keyingi qadam aniq",
+      "meaning": "Siz uchun bu nimani anglatadi: {text}",
+      "aiNote": "AI bahosi, xato bo'lishi mumkin",
+      "disputed": "Kompaniya bu bahoga e'tiroz bildirdi"
+    }
   },
   "cabinet": {
     "title": "Kompaniya kabineti",
@@ -553,6 +567,16 @@
         "other": "Boshqa"
       },
       "noData": "Hozircha ma'lumot yetarli emas."
+    },
+    "replyCheck": {
+      "check": "Javobni tekshirish",
+      "checking": "Tekshirilmoqda…",
+      "missingOnPoint": "Aynan shu holat haqida yozing: summa, sana, aniq nima bo'lgani.",
+      "missingActionOrDeadline": "Harakatni (qaytaramiz, blokdan chiqaramiz, X bo'limga topshirdik) yoki muddatni ayting.",
+      "ok": "Mijoz «Mazmunli javob» belgisini ko'radi.",
+      "unavailable": "Tekshiruv hozir mavjud emas.",
+      "dispute": "Bahoga e'tiroz",
+      "disputed": "E'tiroz qabul qilindi, moderator ko'rib chiqadi."
     }
   }
 }

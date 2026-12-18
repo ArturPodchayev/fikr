@@ -1,8 +1,10 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { InlineKeyboard } from "grammy";
+import { checkReply, type ReplyCheck } from "@/server/ai/reply-check";
 import { track } from "@/server/analytics";
 import { encodeCallback } from "@/server/bot/callbacks";
+import { formatIncidentDate } from "@/server/bot/card";
 import { botT, isBotLang } from "@/server/bot/i18n";
 import { getDb, schema } from "@/server/db";
 import { safeSend } from "@/server/notify/telegram";
@@ -84,10 +86,60 @@ export async function postCompanyResponse(input: {
     },
   });
 
+  if (input.visibility === "public") {
+    await checkAndStoreReply(result.messageId, {
+      complaintText: result.complaint.body,
+      replyText: input.body,
+      lang: result.complaint.lang === "ru" ? "ru" : "uz",
+      complaintId: result.complaint.id,
+      companyId: result.complaint.companyId,
+      memberId: input.memberId,
+    }).catch((error) => console.error("[respond] reply check failed", error));
+  }
+
   await notifyAuthorOfResponse(result.messageId).catch((error) =>
     console.error("[respond] author notification failed", error),
   );
   return { messageId: result.messageId };
+}
+
+/**
+ * Проверка публичного ответа: по делу или отписка, обещанный срок.
+ * LLM недоступен — проверки нет, на странице ничего не показываем.
+ */
+async function checkAndStoreReply(
+  messageId: string,
+  input: {
+    complaintText: string;
+    replyText: string;
+    lang: "uz" | "ru";
+    complaintId: string;
+    companyId: string;
+    memberId: string;
+  },
+): Promise<ReplyCheck | null> {
+  const check = await checkReply(input);
+  if (!check) return null;
+  await getDb()
+    .update(schema.messages)
+    .set({ check, promisedUntil: check.promisedUntil })
+    .where(eq(schema.messages.id, messageId));
+  const props = { complaint_id: input.complaintId, company_id: input.companyId, message_id: messageId };
+  await track({
+    name: "reply_checked",
+    anonId: `member:${input.memberId}`,
+    source: "server",
+    props: { ...props, verdict: check.verdict, on_point: check.onPoint, has_action: check.hasAction, has_deadline: check.hasDeadline, has_next_step: check.hasNextStep, promised: Boolean(check.promisedUntil) },
+  });
+  if (check.promisedUntil) {
+    await track({
+      name: "promise_set",
+      anonId: `member:${input.memberId}`,
+      source: "server",
+      props: { ...props, promised_until: check.promisedUntil },
+    });
+  }
+  return check;
 }
 
 /** Уведомляет автора в Telegram: текст ответа + «Решено ✅ / Ещё нет ❌». */
@@ -110,10 +162,12 @@ export async function notifyAuthorOfResponse(messageId: string): Promise<boolean
 
   const lang = isBotLang(row.lang) ? row.lang : "uz";
   const t = botT(lang);
-  const body =
-    row.message.visibility === "private"
-      ? `${row.message.body}\n\n${t("response.privateNote")}`
-      : row.message.body;
+  const notes = [
+    row.message.visibility === "private" ? t("response.privateNote") : null,
+    row.message.check?.plainSummary ? t("response.meaning", { text: row.message.check.plainSummary }) : null,
+    row.message.promisedUntil ? t("response.promised", { date: formatIncidentDate(row.message.promisedUntil, lang) }) : null,
+  ].filter(Boolean);
+  const body = [row.message.body, ...notes].join("\n\n");
   const keyboard = new InlineKeyboard()
     .text(t("btn.resolved"), encodeCallback({ kind: "resolve", complaintId: row.complaintId, resolved: true }))
     .text(t("btn.notResolved"), encodeCallback({ kind: "resolve", complaintId: row.complaintId, resolved: false }));

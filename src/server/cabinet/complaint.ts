@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, eq, isNull } from "drizzle-orm";
+import { checkReply, missingForSubstantive, type ReplyCheck } from "@/server/ai/reply-check";
 import { generateReplyDraft } from "@/server/ai/reply-draft";
 import { track } from "@/server/analytics";
 import { postCompanyResponse } from "@/server/complaints/respond";
@@ -43,6 +44,9 @@ export async function getCabinetComplaint(member: CabinetMember, number: number)
       body: schema.messages.body,
       visibility: schema.messages.visibility,
       fromAiDraft: schema.messages.fromAiDraft,
+      check: schema.messages.check,
+      promisedUntil: schema.messages.promisedUntil,
+      promiseKept: schema.messages.promiseKept,
       createdAt: schema.messages.createdAt,
       memberEmail: schema.businessMembers.email,
     })
@@ -163,4 +167,56 @@ export async function draftReply(
     props: { complaint_id: data.complaint.id, company_id: member.companyId, draft_source: draft.source, lang },
   });
   return draft;
+}
+
+export interface DraftCheck {
+  verdict: ReplyCheck["verdict"];
+  missing: ReturnType<typeof missingForSubstantive>;
+  promisedUntil: string | null;
+}
+
+/** Проверка черновика до отправки: то же, что увидит клиент, плюс чего не хватает. */
+export async function checkDraft(member: CabinetMember, number: number, body: string): Promise<DraftCheck | null> {
+  const row = await findOwnComplaint(member, number);
+  if (!row) return null;
+  const check = await checkReply({
+    complaintText: row.complaint.body,
+    replyText: body,
+    lang: row.complaint.lang === "ru" ? "ru" : "uz",
+  });
+  if (!check) return null;
+  return { verdict: check.verdict, missing: missingForSubstantive(check), promisedUntil: check.promisedUntil };
+}
+
+/** «Оспорить метку»: запись в журнал модерации, метка остаётся до решения модератора. */
+export async function disputeReplyLabel(member: CabinetMember, number: number, messageId: string): Promise<boolean> {
+  const row = await findOwnComplaint(member, number);
+  if (!row) return false;
+  const db = getDb();
+  const m = schema.messages;
+  const [message] = await db
+    .select({ id: m.id, check: m.check })
+    .from(m)
+    .where(and(eq(m.id, messageId), eq(m.complaintId, row.complaint.id), eq(m.authorType, "company")));
+  if (!message?.check || message.check.disputedAt) return false;
+
+  await db.transaction(async (tx) => {
+    await tx
+      .update(m)
+      .set({ check: { ...message.check!, disputedAt: new Date().toISOString() } })
+      .where(eq(m.id, message.id));
+    await tx.insert(schema.moderationLog).values({
+      complaintId: row.complaint.id,
+      action: "reply_label_disputed",
+      actor: `member:${member.id}`,
+      details: { messageId: message.id, verdict: message.check!.verdict },
+    });
+  });
+  await track({
+    name: "reply_label_disputed",
+    anonId: `member:${member.id}`,
+    source: "web",
+    props: { complaint_id: row.complaint.id, company_id: member.companyId, message_id: message.id, verdict: message.check.verdict },
+  });
+  return true;
 }

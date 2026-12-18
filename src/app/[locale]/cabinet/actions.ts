@@ -3,7 +3,14 @@
 import { refresh } from "next/cache";
 import { redirect } from "@/i18n/navigation";
 import { signIn, signOut } from "@/server/cabinet/auth";
-import { draftReply, replyToComplaint, takeInWork } from "@/server/cabinet/complaint";
+import {
+  checkDraft,
+  disputeReplyLabel,
+  draftReply,
+  replyToComplaint,
+  takeInWork,
+  type DraftCheck,
+} from "@/server/cabinet/complaint";
 import { createTemplate, deleteTemplate, saveCompanySettings, updateTemplate } from "@/server/cabinet/settings";
 import { memberForAction, toLocale } from "./guard";
 
@@ -80,6 +87,21 @@ export async function draftReplyAction(
   const member = await memberForAction();
   const n = complaintNumber(number);
   return n ? draftReply(member, n, toLocale(locale)) : null;
+}
+
+export async function checkDraftAction(number: number, body: string): Promise<DraftCheck | null> {
+  const member = await memberForAction();
+  const n = complaintNumber(number);
+  const text = String(body ?? "").trim();
+  if (!n || text.length < REPLY_MIN || text.length > REPLY_MAX) return null;
+  return checkDraft(member, n, text);
+}
+
+export async function disputeLabelAction(form: FormData): Promise<void> {
+  const member = await memberForAction();
+  const n = complaintNumber(form.get("number"));
+  const messageId = String(form.get("messageId") ?? "");
+  if (n && UUID.test(messageId) && (await disputeReplyLabel(member, n, messageId))) refresh();
 }
 
 // ---------------------------------------------------------------- settings

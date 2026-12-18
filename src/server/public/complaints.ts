@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, count, desc, eq, gte, isNull, sql, type SQL } from "drizzle-orm";
+import type { ReplyCheck } from "@/server/ai/reply-check";
 import { getDb, schema } from "@/server/db";
 
 /**
@@ -71,6 +72,13 @@ export interface PublicMessage {
   createdAt: Date;
 }
 
+/** Ответ компании: с AI-проверкой и обещанным сроком. */
+export interface PublicReply extends PublicMessage {
+  check: ReplyCheck | null;
+  promisedUntil: string | null;
+  promiseKept: boolean | null;
+}
+
 export interface PublicComplaint extends PublicComplaintCard {
   companyCategoryUz: string;
   companyCategoryRu: string;
@@ -79,7 +87,7 @@ export interface PublicComplaint extends PublicComplaintCard {
   /** Насколько подтверждён автор (бейдж у жалобы), без его личных данных. */
   authorTrust: { level: "telegram" | "phone" | "myid"; demo: boolean };
   resolution: { resolved: boolean; rating: number | null; comment: string | null } | null;
-  messages: PublicMessage[];
+  messages: PublicReply[];
   /** «Не помогло»: последнее уточнение автора (с маской ПДн), только пока жалоба не решена. */
   clarification: PublicMessage | null;
 }
@@ -115,7 +123,14 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
   if (!row) return null;
 
   const messages = await db
-    .select({ id: schema.messages.id, body: schema.messages.body, createdAt: schema.messages.createdAt })
+    .select({
+      id: schema.messages.id,
+      body: schema.messages.body,
+      createdAt: schema.messages.createdAt,
+      check: schema.messages.check,
+      promisedUntil: schema.messages.promisedUntil,
+      promiseKept: schema.messages.promiseKept,
+    })
     .from(schema.messages)
     .where(
       and(

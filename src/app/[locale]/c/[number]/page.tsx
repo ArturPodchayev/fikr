@@ -6,6 +6,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { ComplaintTimer } from "@/components/site/complaint-timer";
 import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
 import { DemoBadge, StatusBadge } from "@/components/site/status-badge";
+import { ReplyCheckView } from "@/components/site/reply-check";
 import { TrustBadge } from "@/components/site/trust-badge";
 import { Link } from "@/i18n/navigation";
 import { getPublicComplaint } from "@/server/public/complaints";
@@ -116,6 +117,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                   <time dateTime={m.createdAt.toISOString()}>{dateTime(m.createdAt)}</time>
                 </div>
                 <p className="whitespace-pre-line text-stone-800">{m.body}</p>
+                {m.check ? <ReplyCheckView check={m.check} /> : null}
               </div>
             ))
           ) : (

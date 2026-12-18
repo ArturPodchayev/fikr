@@ -11,6 +11,8 @@ async function main() {
   const { getCatalog } = await import("@/server/companies/catalog");
   const { classifyComplaint } = await import("@/server/ai/classify");
   const { generateRegulatorAppeal } = await import("@/server/ai/appeal");
+  const { decideKind } = await import("@/server/ai/complaint-kind");
+  const { checkReply } = await import("@/server/ai/reply-check");
 
   const text =
     process.argv[2] ??
@@ -19,7 +21,17 @@ async function main() {
 
   let t = Date.now();
   const c = await classifyComplaint(text, await getCatalog());
-  console.log(`classify ${Date.now() - t} ms`, c);
+  console.log(`classify ${Date.now() - t} ms`, c, "kind:", decideKind(c.features));
+
+  for (const replyText of [
+    "Здравствуйте! Приносим извинения за неудобства. Ваше обращение передано в профильное подразделение.",
+    "Проверили операцию: списание 1,5 млн за подписку ошибочное. Вернём деньги на карту в течение 3 рабочих дней, подписку отключили.",
+    "Пришлите, пожалуйста, последние 4 цифры карты и дату списания — без них не найдём операцию.",
+  ]) {
+    t = Date.now();
+    const r = await checkReply({ complaintText: text, replyText, lang: "ru" });
+    console.log(`reply-check ${Date.now() - t} ms`, r?.verdict, r);
+  }
 
   t = Date.now();
   const appeal = await generateRegulatorAppeal({
