@@ -53,7 +53,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 |---|---|
 | App | Next.js (App Router) + TypeScript (strict), Tailwind, shadcn/ui |
 | БД | Supabase Postgres; Storage (голосовые); Realtime (живая лента) |
-| ORM | Drizzle + миграции в репо (`drizzle/`) |
+| ORM | Drizzle (node-postgres) + миграции в репо (`drizzle/`) |
 | Бот | grammY, webhook `POST /api/telegram` внутри Next.js |
 | Mini App | маршрут `/tma`, вход по проверенному `initData` |
 | i18n | next-intl; **uz (латиница) по умолчанию**, переключатель на ru |
@@ -98,7 +98,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 ## Грабли окружения (проверено)
 
 - **Next.js 16.5**: API отличаются от привычных — сверяться с `node_modules/next/dist/docs/`. `middleware` переименован в `src/proxy.ts`. Включён `cacheComponents`: GET route handlers пререндерятся, если не вызвать `await connection()`; `params` — Promise; для `[locale]` нужен `generateStaticParams` + `setRequestLocale`.
-- **postgres.js закреплён на v3** (Drizzle проверен на v3, v4 меняет типизацию параметров). Supabase pooler → `prepare: false`.
+- **Драйвер БД — `pg` (node-postgres), не postgres.js**: postgres.js дописывает запрос в сокет через `setImmediate`, Next 16 подменяет его во время рендера → запросы висели в `ClientRead`. Пул `max: 10`, один на процесс (globalThis); DATABASE_URL — pooler 6543, DIRECT_URL — только миграции.
 - **vitest на Windows**: запускать из пути с заглавной `C:` (`cd "C:/Projects/fekr"`). Из `c:\...` модули раннера грузятся дважды → `Cannot read properties of undefined (reading 'config')`.
 - **i18n**: next-intl, `localePrefix: "as-needed"` — uz на `/`, ru на `/ru`. Ключи типизированы по `messages/uz.json`: новый ключ добавлять в оба файла.
 

@@ -6,7 +6,6 @@ import { CompanySearchForm } from "@/components/site/company-search-form";
 import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
 import { Link } from "@/i18n/navigation";
 import { getCatalog, searchCompanies } from "@/server/companies/catalog";
-import { serial } from "@/server/public/serial";
 
 export default async function SearchPage({ params, searchParams }: PageProps<"/[locale]/search">) {
   const { locale } = await params;
@@ -28,7 +27,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/[locale]/se
   const q = (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, 100) ?? "";
   await connection();
   const t = await getTranslations("web.search");
-  const results = q.length >= 2 ? searchCompanies(q, await serial(getCatalog), 20) : [];
+  const results = q.length >= 2 ? searchCompanies(q, await getCatalog(), 20) : [];
 
   return (
     <div className="flex flex-col gap-4">

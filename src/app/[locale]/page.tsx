@@ -1,7 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
 import { requestNow } from "@/server/public/time";
-import { serial } from "@/server/public/serial";
 import type { Locale } from "next-intl";
 import { getFormatter, getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { ComplaintCard } from "@/components/site/complaint-card";
@@ -115,7 +114,7 @@ async function ResolvedToday() {
 
 async function Incidents() {
   await connection();
-  const [incidents, t] = await Promise.all([serial(() => listActiveIncidents(5)), getTranslations("web.home")]);
+  const [incidents, t] = await Promise.all([listActiveIncidents(5), getTranslations("web.home")]);
   if (!incidents.length) return <Empty>{t("incidentsEmpty")}</Empty>;
   return (
     <ul className="flex flex-col gap-2">

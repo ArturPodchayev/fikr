@@ -1,7 +1,6 @@
 import "server-only";
 import { and, asc, count, desc, eq, gte, isNull, sql, type SQL } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
-import { serial } from "./serial";
 
 /**
  * Публичное чтение жалоб для сайта. Только то, что можно показать всем:
@@ -56,11 +55,9 @@ export async function listPublicComplaints(opts: {
 }): Promise<{ items: PublicComplaintCard[]; hasNext: boolean }> {
   const perPage = opts.perPage ?? 20;
   const page = Math.max(1, opts.page ?? 1);
-  const rows = await serial(() =>
-    cardsQuery(opts.companyId ? eq(c.companyId, opts.companyId) : undefined)
-      .limit(perPage + 1)
-      .offset((page - 1) * perPage),
-  );
+  const rows = await cardsQuery(opts.companyId ? eq(c.companyId, opts.companyId) : undefined)
+    .limit(perPage + 1)
+    .offset((page - 1) * perPage);
   return { items: rows.slice(0, perPage), hasNext: rows.length > perPage };
 }
 
@@ -80,7 +77,7 @@ export interface PublicComplaint extends PublicComplaintCard {
 /** Страница жалобы /c/N. null — нет такой или скрыта модерацией. */
 export async function getPublicComplaint(number: number): Promise<PublicComplaint | null> {
   if (!Number.isSafeInteger(number) || number <= 0) return null;
-  return serial(() => loadPublicComplaint(number));
+  return loadPublicComplaint(number);
 }
 
 async function loadPublicComplaint(number: number): Promise<PublicComplaint | null> {
@@ -137,19 +134,17 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
 /** «Сегодня решено N»: жалобы, которые автор отметил решёнными с начала дня по Ташкенту. */
 export async function countResolvedToday(): Promise<number> {
   const startOfDay = sql`date_trunc('day', now() at time zone 'Asia/Tashkent') at time zone 'Asia/Tashkent'`;
-  const [row] = await serial(() =>
-    getDb()
-      .select({ n: count() })
-      .from(schema.resolutions)
-      .innerJoin(c, eq(schema.resolutions.complaintId, c.id))
-      .where(
-        and(
-          eq(schema.resolutions.resolved, true),
-          isNull(c.hiddenAt),
-          gte(schema.resolutions.updatedAt, startOfDay),
-        ),
+  const [row] = await getDb()
+    .select({ n: count() })
+    .from(schema.resolutions)
+    .innerJoin(c, eq(schema.resolutions.complaintId, c.id))
+    .where(
+      and(
+        eq(schema.resolutions.resolved, true),
+        isNull(c.hiddenAt),
+        gte(schema.resolutions.updatedAt, startOfDay),
       ),
-  );
+    );
   return row?.n ?? 0;
 }
 
@@ -163,14 +158,12 @@ export interface TopicTrend {
 export async function topicTrends(days = 7, limit = 5): Promise<TopicTrend[]> {
   const since = new Date(Date.now() - days * 24 * 60 * 60_000);
   const n = count();
-  return serial(() =>
-    getDb()
-      .select({ topicUz: schema.topics.nameUz, topicRu: schema.topics.nameRu, count: n })
-      .from(c)
-      .innerJoin(schema.topics, eq(c.topicId, schema.topics.id))
-      .where(and(isNull(c.hiddenAt), gte(c.createdAt, since)))
-      .groupBy(schema.topics.id)
-      .orderBy(desc(n))
-      .limit(limit),
-  );
+  return getDb()
+    .select({ topicUz: schema.topics.nameUz, topicRu: schema.topics.nameRu, count: n })
+    .from(c)
+    .innerJoin(schema.topics, eq(c.topicId, schema.topics.id))
+    .where(and(isNull(c.hiddenAt), gte(c.createdAt, since)))
+    .groupBy(schema.topics.id)
+    .orderBy(desc(n))
+    .limit(limit);
 }

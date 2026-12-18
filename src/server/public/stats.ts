@@ -2,7 +2,6 @@ import "server-only";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { rankCompanies } from "@/server/ratings/score";
-import { serial } from "./serial";
 
 /** Агрегаты по компаниям для рейтингов и страницы компании (только публичные жалобы). */
 
@@ -54,7 +53,7 @@ async function statsRows(slug?: string): Promise<CompanyStats[]> {
 }
 
 export async function getCompanyStats(slug: string): Promise<CompanyStats | null> {
-  const [row] = await serial(() => statsRows(slug));
+  const [row] = await statsRows(slug);
   return row ?? null;
 }
 
@@ -66,7 +65,7 @@ export interface Ratings {
 }
 
 export async function getRatings(limit = 5): Promise<Ratings> {
-  const rows = await serial(() => statsRows());
+  const rows = await statsRows();
   const ranked = rankCompanies(rows);
   const silent = rows
     .filter((s) => s.unanswered > 0)
