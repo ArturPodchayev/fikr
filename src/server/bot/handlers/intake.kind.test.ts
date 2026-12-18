@@ -21,6 +21,11 @@ vi.mock("@/server/companies/catalog", () => ({
   }),
   searchCompanies: () => [],
 }));
+const similar = vi.hoisted(() => ({ similarStats: vi.fn(async (): Promise<unknown> => null) }));
+vi.mock("@/server/complaints/similar", async () => ({
+  ...similar,
+  worthShowing: (s: { total: number } | null) => Boolean(s && s.total >= 3),
+}));
 const features = vi.hoisted(() => ({ value: null as ComplaintFeatures | null }));
 vi.mock("@/server/ai/classify", () => ({
   classifyComplaint: async () => ({
@@ -135,5 +140,32 @@ describe("complaint kind in the bot", () => {
     await onPublish(ctx as never);
     expect(create.createComplaint).toHaveBeenCalledWith(expect.objectContaining({ kind: "signal" }));
     expect(texts.at(-1)).toBe("intake.publishedSignal:4");
+  });
+
+  it("after a case: «others had the same» only with 3+ similar complaints", async () => {
+    features.value = full;
+    const session: Record<string, unknown> = { step: "awaiting_problem", langManual: true };
+    const { ctx, texts } = makeCtx(session);
+    const publish = async (total: number) => {
+      await handleText(ctx as never, "Hamkorbank 17-dekabr kartamni blokladi, ochib berishsin");
+      create.createComplaint.mockResolvedValueOnce({ id: "x", number: 8, piiMasked: false, kind: "case", incident: null });
+      similar.similarStats.mockResolvedValueOnce({
+        companyName: "Hamkorbank",
+        topicUz: "Karta bloklandi",
+        topicRu: "Блокировка карты",
+        total,
+        resolved: 4,
+        avgResolveMs: 2 * 86_400_000,
+        helped: ["Bank kartani blokdan chiqardi"],
+      });
+      await onPublish(ctx as never);
+    };
+
+    await publish(2);
+    expect(texts.at(-1)).toBe("intake.published");
+
+    await publish(5);
+    expect(texts.at(-1)).toContain("similar.title");
+    expect(texts.at(-1)).toContain("• Bank kartani blokdan chiqardi");
   });
 });

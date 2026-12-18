@@ -6,10 +6,12 @@ import { decideKind, publishDecision, type Refusal } from "@/server/ai/complaint
 import { COMPANY_CONFIDENCE_THRESHOLD } from "@/server/ai/types";
 import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/catalog";
 import { createComplaint } from "@/server/complaints/create";
+import { similarStats, worthShowing, type SimilarStats } from "@/server/complaints/similar";
 import { getSpeechToText } from "@/server/stt";
 import { maskPii } from "@/server/moderation/pii";
 import { canReadScreenshots, extractScreenshotText } from "@/server/ai/screenshot";
 import { complaintUrl } from "@/lib/urls";
+import { formatDuration } from "../i18n";
 import { escapeHtml, renderDraftCard } from "../card";
 import { DRAFT_TTL_MS, emptyDraft, type BotContext, type Draft } from "../context";
 import { runInBackground } from "../background";
@@ -558,6 +560,30 @@ export async function onPublish(ctx: BotContext): Promise<void> {
   const status = Status.fromCallback(ctx);
   if (status) await status.update(published, extra);
   else await ctx.reply(published, { ...extra, link_preview_options: { is_disabled: true } });
+
+  // «У других было так же» — только для конкретных жалоб и только если похожих ≥ 3.
+  if (created.kind === "case") {
+    const similar = await similarStats(created.id).catch((error: unknown) => {
+      console.error("[bot] similar stats failed", error);
+      return null;
+    });
+    if (similar && worthShowing(similar)) await ctx.reply(renderSimilar(ctx, similar));
+  }
+}
+
+export function renderSimilar(ctx: BotContext, s: SimilarStats): string {
+  const lines = [
+    ctx.t("similar.title"),
+    ctx.t("similar.counts", {
+      company: s.companyName,
+      topic: ctx.lang === "ru" ? s.topicRu : s.topicUz,
+      total: s.total,
+      resolved: s.resolved,
+    }),
+  ];
+  if (s.avgResolveMs !== null) lines.push(ctx.t("similar.avg", { time: formatDuration(ctx.t, s.avgResolveMs) }));
+  if (s.helped.length) lines.push("", ctx.t("similar.helped"), ...s.helped.map((h) => `• ${h}`));
+  return lines.join("\n");
 }
 
 /** «Попробовать ещё раз»: продолжаем с того места, где сломалось, по черновику в сессии. */

@@ -254,6 +254,12 @@
       "forbidden": "Faqat kompaniyaga bog'langan xodimlar javob bera oladi.",
       "tooShort": "Juda qisqa: 10 dan 4000 belgigacha.",
       "checking": "Javobni tekshiryapman…"
+    },
+    "similar": {
+      "title": "👥 Boshqalarda ham shunday bo'lgan",
+      "counts": "{company} ustidan «{topic}» mavzusida o'xshash shikoyatlar: {total}, hal qilingan: {resolved}.",
+      "avg": "O'rtacha {time} ichida hal qilingan.",
+      "helped": "Nima yordam bergan:"
     }
   },
   "web": {

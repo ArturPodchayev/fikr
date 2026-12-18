@@ -39,6 +39,8 @@ const VALUES = {
   excerpt: "...",
   date: "18.12.2026",
   regulator: "ЦБ",
+  total: 5,
+  resolved: 3,
 };
 
 describe("bot dictionaries", () => {
