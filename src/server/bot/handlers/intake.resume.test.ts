@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const files = vi.hoisted(() => ({
   downloadTelegramFile: vi.fn(async () => new Uint8Array([1, 2, 3])),
