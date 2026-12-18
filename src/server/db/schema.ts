@@ -1,13 +1,430 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   bigserial,
+  boolean,
+  date,
   index,
+  integer,
   jsonb,
+  numeric,
+  pgEnum,
   pgTable,
+  real,
+  serial,
+  smallint,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+
+const createdAt = () =>
+  timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+
+// ---------------------------------------------------------------- enums
+
+export const complaintStatus = pgEnum("complaint_status", [
+  "new", // создана, компания ещё не открывала
+  "in_progress", // компания взяла в работу
+  "answered", // компания ответила, ждём реакции автора
+  "resolved", // автор подтвердил «решено»
+  "not_resolved", // автор нажал «ещё нет»
+  "escalated", // автор отправил обращение в ЦБ
+]);
+
+export const urgency = pgEnum("urgency", ["low", "normal", "high", "critical"]);
+export const contentSource = pgEnum("content_source", ["web", "bot", "tma"]);
+export const messageAuthor = pgEnum("message_author", [
+  "user",
+  "company",
+  "system",
+]);
+export const messageVisibility = pgEnum("message_visibility", [
+  "public",
+  "private",
+]);
+export const memberRole = pgEnum("member_role", ["owner", "agent"]);
+export const reportStatus = pgEnum("report_status", [
+  "open",
+  "accepted",
+  "rejected",
+]);
+
+// ---------------------------------------------------------------- users
+
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  telegramId: bigint("telegram_id", { mode: "number" }).unique(),
+  telegramUsername: text("telegram_username"),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  phone: text("phone"),
+  lang: text("lang").notNull().default("uz"),
+  /** Момент последней успешной верификации личности (любой провайдер). */
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  isAdmin: boolean("is_admin").notNull().default(false),
+  createdAt: createdAt(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+});
+
+/** История верификаций: telegram_phone сейчас, oneid / myid позже. */
+export const identityVerifications = pgTable(
+  "identity_verifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    subject: text("subject").notNull(), // телефон / внешний id
+    payload: jsonb("payload").$type<Record<string, unknown>>(),
+    verifiedAt: timestamp("verified_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("identity_verifications_provider_subject_idx").on(
+      t.provider,
+      t.subject,
+    ),
+  ],
+);
+
+// ---------------------------------------------------------------- catalog
+
+/** Отрасли — данные, а не enum: новая отрасль добавляется вставкой строки. */
+export const categories = pgTable("categories", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  nameUz: text("name_uz").notNull(),
+  nameRu: text("name_ru").notNull(),
+  sort: integer("sort").notNull().default(100),
+});
+
+export const companies = pgTable(
+  "companies",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    categoryId: integer("category_id")
+      .notNull()
+      .references(() => categories.id),
+    logoUrl: text("logo_url"),
+    website: text("website"),
+    descriptionUz: text("description_uz"),
+    descriptionRu: text("description_ru"),
+    isPilot: boolean("is_pilot").notNull().default(false),
+    karma: integer("karma").notNull().default(0),
+    /** Когда компания подключила кабинет. */
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("companies_category_idx").on(t.categoryId)],
+);
+
+/** Варианты написания для классификации и поиска: «ТБС», «tibisi», «TBC». */
+export const companyAliases = pgTable(
+  "company_aliases",
+  {
+    id: serial("id").primaryKey(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    alias: text("alias").notNull(),
+  },
+  (t) => [
+    uniqueIndex("company_aliases_company_alias_idx").on(t.companyId, t.alias),
+    index("company_aliases_alias_idx").on(sql`lower(${t.alias})`),
+  ],
+);
+
+export const branches = pgTable(
+  "branches",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    region: text("region"),
+    city: text("city"),
+  },
+  (t) => [index("branches_company_idx").on(t.companyId)],
+);
+
+export const products = pgTable(
+  "products",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+  },
+  (t) => [index("products_company_idx").on(t.companyId)],
+);
+
+/** Темы жалоб. category_id = null — общая тема для всех отраслей. */
+export const topics = pgTable("topics", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  nameUz: text("name_uz").notNull(),
+  nameRu: text("name_ru").notNull(),
+  categoryId: integer("category_id").references(() => categories.id),
+});
+
+// ---------------------------------------------------------------- business
+
+export const businessMembers = pgTable(
+  "business_members",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    email: text("email").notNull().unique(),
+    passwordHash: text("password_hash").notNull(),
+    name: text("name"),
+    role: memberRole("role").notNull().default("agent"),
+    /** Куда слать алерты о всплесках. */
+    telegramChatId: bigint("telegram_chat_id", { mode: "number" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("business_members_company_idx").on(t.companyId)],
+);
+
+export const companySettings = pgTable("company_settings", {
+  companyId: uuid("company_id")
+    .primaryKey()
+    .references(() => companies.id, { onDelete: "cascade" }),
+  toneOfVoice: text("tone_of_voice"),
+  /** Сколько жалоб за час считается всплеском. */
+  alertThreshold: integer("alert_threshold").notNull().default(5),
+});
+
+export const responseTemplates = pgTable("response_templates", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  companyId: uuid("company_id")
+    .notNull()
+    .references(() => companies.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+  createdAt: createdAt(),
+});
+
+/** Отметки на графиках: «релиз приложения», «сбой процессинга». */
+export const companyEvents = pgTable("company_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  companyId: uuid("company_id")
+    .notNull()
+    .references(() => companies.id, { onDelete: "cascade" }),
+  date: date("date").notNull(),
+  label: text("label").notNull(),
+});
+
+// ---------------------------------------------------------------- complaints
+
+export interface RiskFlags {
+  fraud?: boolean;
+  regulator?: boolean;
+  churn?: boolean;
+  amountUzs?: number;
+}
+
+export const complaints = pgTable(
+  "complaints",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Короткий публичный номер для URL: /c/123 */
+    number: serial("number").notNull().unique(),
+    authorId: uuid("author_id")
+      .notNull()
+      .references(() => users.id),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id),
+    branchId: uuid("branch_id").references(() => branches.id),
+    productId: uuid("product_id").references(() => products.id),
+    topicId: integer("topic_id").references(() => topics.id),
+    title: text("title"),
+    /** Текст после автомаски ПДн — только он хранится и показывается. */
+    body: text("body").notNull(),
+    lang: text("lang"),
+    source: contentSource("source").notNull(),
+    voiceUrl: text("voice_url"),
+    transcript: text("transcript"),
+    urgency: urgency("urgency").notNull().default("normal"),
+    riskFlags: jsonb("risk_flags")
+      .$type<RiskFlags>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    amount: numeric("amount", { precision: 16, scale: 2 }),
+    status: complaintStatus("status").notNull().default("new"),
+    aiConfidence: real("ai_confidence"),
+    /** Скрыта модерацией. */
+    hiddenAt: timestamp("hidden_at", { withTimezone: true }),
+    firstResponseAt: timestamp("first_response_at", { withTimezone: true }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("complaints_company_created_idx").on(t.companyId, t.createdAt),
+    index("complaints_status_idx").on(t.status),
+    index("complaints_created_idx").on(t.createdAt),
+    index("complaints_author_idx").on(t.authorId),
+  ],
+);
+
+export const messages = pgTable(
+  "messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    complaintId: uuid("complaint_id")
+      .notNull()
+      .references(() => complaints.id, { onDelete: "cascade" }),
+    authorType: messageAuthor("author_type").notNull(),
+    userId: uuid("user_id").references(() => users.id),
+    memberId: uuid("member_id").references(() => businessMembers.id),
+    body: text("body").notNull(),
+    visibility: messageVisibility("visibility").notNull().default("public"),
+    fromAiDraft: boolean("from_ai_draft").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [index("messages_complaint_idx").on(t.complaintId, t.createdAt)],
+);
+
+/** Оценка автора. Писать сюда может только автор жалобы (проверка на сервере). */
+export const resolutions = pgTable("resolutions", {
+  complaintId: uuid("complaint_id")
+    .primaryKey()
+    .references(() => complaints.id, { onDelete: "cascade" }),
+  resolved: boolean("resolved").notNull(),
+  rating: smallint("rating"), // 1..5
+  comment: text("comment"),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/** «Что сломалось сейчас» — всплеск жалоб на компанию. */
+export const incidents = pgTable(
+  "incidents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    topicId: integer("topic_id").references(() => topics.id),
+    startedAt: timestamp("started_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    complaintCount: integer("complaint_count").notNull().default(0),
+    alertedAt: timestamp("alerted_at", { withTimezone: true }),
+  },
+  (t) => [index("incidents_company_started_idx").on(t.companyId, t.startedAt)],
+);
+
+/**
+ * «У меня тоже» — к инциденту или к конкретной жалобе.
+ * voter_key: `user:<uuid>` или `anon:<posthog distinct id>`.
+ */
+export const meToo = pgTable(
+  "me_too",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    incidentId: uuid("incident_id").references(() => incidents.id, {
+      onDelete: "cascade",
+    }),
+    complaintId: uuid("complaint_id").references(() => complaints.id, {
+      onDelete: "cascade",
+    }),
+    voterKey: text("voter_key").notNull(),
+    userId: uuid("user_id").references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("me_too_incident_voter_idx")
+      .on(t.incidentId, t.voterKey)
+      .where(sql`${t.incidentId} is not null`),
+    uniqueIndex("me_too_complaint_voter_idx")
+      .on(t.complaintId, t.voterKey)
+      .where(sql`${t.complaintId} is not null`),
+  ],
+);
+
+export const regulatorAppeals = pgTable("regulator_appeals", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  complaintId: uuid("complaint_id")
+    .notNull()
+    .references(() => complaints.id, { onDelete: "cascade" }),
+  text: text("text").notNull(),
+  lang: text("lang").notNull(),
+  createdAt: createdAt(),
+  /** Когда автор скопировал / отправил обращение. */
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+});
+
+export const karmaLog = pgTable(
+  "karma_log",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    delta: integer("delta").notNull(),
+    reason: text("reason").notNull(),
+    complaintId: uuid("complaint_id").references(() => complaints.id, {
+      onDelete: "set null",
+    }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("karma_log_company_idx").on(t.companyId, t.createdAt)],
+);
+
+// ---------------------------------------------------------------- moderation
+
+export const moderationReports = pgTable(
+  "moderation_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    complaintId: uuid("complaint_id")
+      .notNull()
+      .references(() => complaints.id, { onDelete: "cascade" }),
+    reporterKey: text("reporter_key").notNull(),
+    reason: text("reason").notNull(), // insult | personal_data | spam | false_info | other
+    comment: text("comment"),
+    status: reportStatus("status").notNull().default("open"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("moderation_reports_once_idx").on(t.complaintId, t.reporterKey),
+  ],
+);
+
+/** Журнал модерации: и автоматические действия (маска ПДн), и ручные. */
+export const moderationLog = pgTable(
+  "moderation_log",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    complaintId: uuid("complaint_id").references(() => complaints.id, {
+      onDelete: "set null",
+    }),
+    action: text("action").notNull(), // pii_masked | hidden | restored | report_accepted | report_rejected
+    actor: text("actor").notNull(), // system | user:<uuid>
+    details: jsonb("details").$type<Record<string, unknown>>(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("moderation_log_complaint_idx").on(t.complaintId)],
+);
+
+// ---------------------------------------------------------------- analytics
 
 /**
  * Сырые события продукта. Дублируют PostHog, чтобы цифры для жюри
@@ -25,9 +442,7 @@ export const analyticsEvents = pgTable(
       .$type<Record<string, unknown>>()
       .notNull()
       .default(sql`'{}'::jsonb`),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: createdAt(),
   },
   (t) => [
     index("analytics_events_name_created_idx").on(t.name, t.createdAt),
