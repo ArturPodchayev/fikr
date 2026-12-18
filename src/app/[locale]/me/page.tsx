@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { BlockSkeleton, botStartUrl, SiteShell } from "@/components/site/site-shell";
 import { StatusBadge } from "@/components/site/status-badge";
+import { TrustBadge } from "@/components/site/trust-badge";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/server/users/auth";
 import { listMyComplaints } from "@/server/users/me";
@@ -68,6 +69,8 @@ async function Me({ params, searchParams }: Props) {
           <h1 className="text-2xl font-bold tracking-tight">{name}</h1>
           <div className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
             {user.telegramUsername ? <span>@{user.telegramUsername}</span> : null}
+            <TrustBadge level={user.trustLevel} demo={user.trustDemo} />
+            {user.trustLevel === "telegram" ? <span>{t("trustTelegramOnly")}</span> : null}
           </div>
         </div>
         <form action="/api/auth/logout" method="post">

@@ -6,6 +6,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { ComplaintTimer } from "@/components/site/complaint-timer";
 import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
 import { DemoBadge, StatusBadge } from "@/components/site/status-badge";
+import { TrustBadge } from "@/components/site/trust-badge";
 import { Link } from "@/i18n/navigation";
 import { getPublicComplaint } from "@/server/public/complaints";
 
@@ -86,6 +87,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
           <div className="flex flex-wrap items-center gap-3">
             {complaint.isDemo ? <DemoBadge /> : null}
             <StatusBadge status={complaint.status} />
+            <TrustBadge level={complaint.authorTrust.level} demo={complaint.authorTrust.demo} />
             <ComplaintTimer
               createdAt={complaint.createdAt.toISOString()}
               firstResponseAt={complaint.firstResponseAt?.toISOString() ?? null}

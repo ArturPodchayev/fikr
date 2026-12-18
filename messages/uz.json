@@ -342,11 +342,19 @@
       "resolved": "Siz belgiladingiz: hal qilindi",
       "notResolved": "Siz belgiladingiz: yordam bermadi",
       "answerInBot": "Kompaniya javob berdi. «Yordam berdimi» ni botda belgilash mumkin.",
-      "waiting": "Kompaniya javobini kutyapmiz"
+      "waiting": "Kompaniya javobini kutyapmiz",
+      "trustTelegramOnly": "Telegram orqali kirgan, +998 raqami tasdiqlanmagan"
     },
     "tma": {
       "loading": "Telegram orqali kiryapmiz…",
       "failed": "Kirib bo'lmadi. Ilovani @fikrhaqbot botidan oching."
+    },
+    "trust": {
+      "phone": "Raqam tasdiqlangan",
+      "myid": "Shaxs tasdiqlangan (MyID)",
+      "demo": "demo",
+      "phoneHint": "Muallif +998 raqamini Telegram orqali tasdiqlagan",
+      "myidHint": "Muallif shaxsini MyID orqali tasdiqlagan"
     }
   },
   "cabinet": {

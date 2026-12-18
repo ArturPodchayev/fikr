@@ -50,6 +50,13 @@
       "when": 1797619331789,
       "tag": "0006_incident_date",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797620483217,
+      "tag": "0007_trust_level",
+      "breakpoints": true
     }
   ]
 }

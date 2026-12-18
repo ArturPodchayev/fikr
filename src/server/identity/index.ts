@@ -4,6 +4,8 @@ import { getDb, schema } from "@/server/db";
 import type { IdentityProviderId, TelegramProfile, VerifiedIdentity } from "./types";
 
 export * from "./types";
+export { trustLevelFor, type TrustLevel } from "./trust";
+import { trustLevelFor } from "./trust";
 export { oneIdProvider } from "./oneid";
 export { normalizePhone, telegramPhoneProvider } from "./telegram-phone";
 
@@ -75,6 +77,7 @@ export async function registerVerifiedTelegramUser(
         set: { userId: row.id, verifiedAt: now, payload: identity.payload },
       });
 
+    await refreshTrustLevel(tx, row.id);
     const [user] = await tx
       .select()
       .from(schema.users)
@@ -123,6 +126,22 @@ export async function upsertTelegramLogin(
     .returning({ id: schema.users.id, inserted: sql<boolean>`(xmax = 0)` });
   const [user] = await getDb().select().from(schema.users).where(eq(schema.users.id, row.id));
   return { user, isNew: row.inserted };
+}
+
+type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+/** Пересчёт уровня доверия по всем верификациям пользователя. */
+export async function refreshTrustLevel(tx: Tx, userId: string): Promise<void> {
+  const records = await tx
+    .select({
+      provider: schema.identityVerifications.provider,
+      subject: schema.identityVerifications.subject,
+      payload: schema.identityVerifications.payload,
+    })
+    .from(schema.identityVerifications)
+    .where(eq(schema.identityVerifications.userId, userId));
+  const { level, demo } = trustLevelFor(records);
+  await tx.update(schema.users).set({ trustLevel: level, trustDemo: demo }).where(eq(schema.users.id, userId));
 }
 
 export async function getUserById(id: string): Promise<User | undefined> {

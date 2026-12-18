@@ -75,6 +75,8 @@ export interface PublicComplaint extends PublicComplaintCard {
   companyCategoryRu: string;
   /** Когда случилось, YYYY-MM-DD (из карточки бота). */
   incidentDate: string | null;
+  /** Насколько подтверждён автор (бейдж у жалобы), без его личных данных. */
+  authorTrust: { level: "telegram" | "phone" | "myid"; demo: boolean };
   resolution: { resolved: boolean; rating: number | null; comment: string | null } | null;
   messages: PublicMessage[];
   /** «Не помогло»: последнее уточнение автора (с маской ПДн), только пока жалоба не решена. */
@@ -94,6 +96,8 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
       ...cardFields,
       id: c.id,
       incidentDate: c.incidentDate,
+      authorTrustLevel: schema.users.trustLevel,
+      authorTrustDemo: schema.users.trustDemo,
       companyCategoryUz: schema.categories.nameUz,
       companyCategoryRu: schema.categories.nameRu,
       resolved: schema.resolutions.resolved,
@@ -105,6 +109,7 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
     .innerJoin(schema.categories, eq(schema.companies.categoryId, schema.categories.id))
     .leftJoin(schema.topics, eq(c.topicId, schema.topics.id))
     .leftJoin(schema.resolutions, eq(schema.resolutions.complaintId, c.id))
+    .innerJoin(schema.users, eq(c.authorId, schema.users.id))
     .where(and(eq(c.number, number), isNull(c.hiddenAt)));
   if (!row) return null;
 
@@ -152,6 +157,7 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
     companyCategoryUz: row.companyCategoryUz,
     companyCategoryRu: row.companyCategoryRu,
     incidentDate: row.incidentDate,
+    authorTrust: { level: row.authorTrustLevel, demo: row.authorTrustDemo },
     resolution: resolved === null ? null : { resolved, rating, comment },
     messages,
     clarification: clarification ?? null,

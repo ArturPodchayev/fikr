@@ -34,6 +34,8 @@ export const complaintStatus = pgEnum("complaint_status", [
 ]);
 
 export const urgency = pgEnum("urgency", ["low", "normal", "high", "critical"]);
+/** Уровень доверия: только Telegram → номер +998 подтверждён → личность (MyID). */
+export const trustLevel = pgEnum("trust_level", ["telegram", "phone", "myid"]);
 export const contentSource = pgEnum("content_source", ["web", "bot", "tma"]);
 export const messageAuthor = pgEnum("message_author", [
   "user",
@@ -63,6 +65,10 @@ export const users = pgTable("users", {
   lang: text("lang").notNull().default("uz"),
   /** Момент последней успешной верификации личности (любой провайдер). */
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  /** Пересчитывается по identity_verifications при каждой верификации (refreshTrustLevel). */
+  trustLevel: trustLevel("trust_level").notNull().default("telegram"),
+  /** Уровень myid получен в демо-режиме MyID (MYID_MODE=demo) — на сайте помечается «демо». */
+  trustDemo: boolean("trust_demo").notNull().default(false),
   isAdmin: boolean("is_admin").notNull().default(false),
   /** Демо-данные (npm run demo:seed); удаляются npm run demo:clear. */
   isDemo: boolean("is_demo").notNull().default(false),
