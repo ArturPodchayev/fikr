@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideKind, draftKind, type ComplaintFeatures } from "./complaint-kind";
+import { decideKind, publishDecision, type ComplaintFeatures } from "./complaint-kind";
 
 const full: ComplaintFeatures = { hasCompany: true, hasEvent: true, hasWhen: true, hasAsk: true, personal: true };
 
@@ -29,14 +29,25 @@ describe("decideKind", () => {
   });
 });
 
-describe("draftKind", () => {
-  it("publishes a still-incomplete draft as a case after the one question", () => {
-    expect(draftKind({ ...full, hasWhen: false, hasAsk: false })).toBe("case");
-    expect(draftKind({ ...full, hasEvent: false })).toBe("case");
-    expect(draftKind(null)).toBe("case");
+describe("publishDecision", () => {
+  it("after the question, a missing when/ask still publishes as a case", () => {
+    expect(publishDecision({ ...full, hasWhen: false, hasAsk: false }, true)).toEqual({ kind: "case" });
+    expect(publishDecision(null, true)).toEqual({ kind: "case" });
   });
 
-  it("company is chosen in the bot, so a missing company does not block a signal", () => {
-    expect(draftKind({ ...full, hasCompany: false, personal: false })).toBe("signal");
+  it("never publishes without a company or an event", () => {
+    expect(publishDecision({ ...full, hasEvent: false }, true)).toEqual({ refuse: "event" });
+    expect(publishDecision({ ...full, hasCompany: false }, false)).toEqual({ refuse: "company" });
+    expect(publishDecision({ ...full, hasCompany: false }, true)).toEqual({ kind: "case" });
+  });
+
+  it("never publishes insults, private persons or ads — even a complete case", () => {
+    expect(publishDecision({ ...full, blocked: "insult" }, true)).toEqual({ refuse: "insult" });
+    expect(publishDecision({ ...full, blocked: "private_person" }, true)).toEqual({ refuse: "private_person" });
+    expect(publishDecision({ ...full, blocked: "ad" }, true)).toEqual({ refuse: "ad" });
+  });
+
+  it("an outage stays a signal", () => {
+    expect(publishDecision({ ...full, personal: false }, true)).toEqual({ kind: "signal" });
   });
 });

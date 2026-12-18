@@ -18,20 +18,33 @@ export interface ComplaintFeatures {
   hasAsk: boolean;
   /** Личный случай автора (его карта, его перевод), а не общий сбой. */
   personal: boolean;
+  /** Не публикуется никогда: оскорбления, частное лицо вместо компании, реклама. */
+  blocked?: BlockReason | null;
 }
+
+export type BlockReason = "insult" | "private_person" | "ad";
+export type Refusal = "company" | "event" | BlockReason;
+export type PublishDecision = { kind: ComplaintKind } | { refuse: Refusal };
 
 export type MissingPart = "company" | "event" | "when_or_ask";
 
 export type KindDecision = { kind: ComplaintKind } | { missing: MissingPart };
 
 /**
- * Тип для публикации, когда переспрашивать уже не будем: недостающий пункт
- * не блокирует — считаем конкретной жалобой (как при null от LLM).
- * Компанию здесь не проверяем: её выбирает пользователь в боте.
+ * Решение при публикации, когда переспрашивать уже не будем.
+ * Без компании или события, с оскорблениями, про частное лицо, реклама — не публикуем никогда.
+ * Не хватает только «когда / чего хотите» — публикуем как конкретную.
+ * companyChosen: пользователь сам выбрал компанию в боте — это тоже «есть компания».
  */
-export function draftKind(f: ComplaintFeatures | null | undefined): ComplaintKind {
-  const d = decideKind(f ? { ...f, hasCompany: true } : null);
-  return "kind" in d ? d.kind : "case";
+export function publishDecision(
+  f: ComplaintFeatures | null | undefined,
+  companyChosen: boolean,
+): PublishDecision {
+  if (f?.blocked) return { refuse: f.blocked };
+  const d = decideKind(f ? { ...f, hasCompany: f.hasCompany || companyChosen } : null);
+  if ("kind" in d) return d;
+  if (d.missing === "when_or_ask") return { kind: "case" };
+  return { refuse: d.missing };
 }
 
 export function decideKind(f: ComplaintFeatures | null | undefined): KindDecision {

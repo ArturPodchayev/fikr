@@ -70,7 +70,14 @@
         "event": "Aniq nima bo'ldi? Bir-ikki gap bilan yozing: nima qildingiz va nima noto'g'ri ketdi. Masalan: «500 000 o'tkazdim, pul yechildi, lekin yetib bormadi».",
         "when_or_ask": "Kompaniya tushunishi uchun bitta gap qo'shing: bu qachon bo'ldi va nimani xohlaysiz — pulni qaytarish, kartani ochish yoki tushuntirish?"
       },
-      "publishedSignal": "📡 {number} nosozlik signali qabul qilindi: {company}\n{url}\n\nU «Hozir nima buzildi» bo'limida. Belgilaganlar: {count}. Agar bu shaxsiy holatingiz bo'lsa (pul yechilgan, karta bloklangan) — tafsilotlar bilan alohida shikoyat yozing."
+      "publishedSignal": "📡 {number} nosozlik signali qabul qilindi: {company}\n{url}\n\nU «Hozir nima buzildi» bo'limida. Belgilaganlar: {count}. Agar bu shaxsiy holatingiz bo'lsa (pul yechilgan, karta bloklangan) — tafsilotlar bilan alohida shikoyat yozing.",
+      "refuse": {
+        "event": "Hozircha e'lon qila olmayman: aniq nima bo'lgani ko'rinmayapti. Nima qildingiz va nima noto'g'ri ketganini yozing — qoralama saqlangan.",
+        "company": "Kompaniyasiz e'lon qila olmayman. Uning nomini yozing — qoralama saqlangan.",
+        "insult": "E'lon qila olmayman: matnda haqorat bor. Xotirjam, faktlar bilan yozing — yangi matn qoralamani almashtiradi.",
+        "private_person": "fikr — kompaniyalar haqida, alohida shaxslar ustidan shikoyatlarni e'lon qilmaymiz. Agar gap kompaniya haqida bo'lsa — uning nomi bilan matn yuboring, u qoralamani almashtiradi.",
+        "ad": "Reklamaga o'xshaydi — bunday matnlarni e'lon qilmaymiz. Kompaniya ustidan shikoyatingiz bo'lsa, matnini yuboring — u qoralamani almashtiradi."
+      }
     },
     "card": {
       "companyUnknown": "Kompaniya aniqlanmadi",

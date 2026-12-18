@@ -2,7 +2,7 @@ import "server-only";
 import { botLog } from "../errors";
 import { track } from "@/server/analytics";
 import { classifyComplaint } from "@/server/ai/classify";
-import { decideKind, draftKind } from "@/server/ai/complaint-kind";
+import { decideKind, publishDecision, type Refusal } from "@/server/ai/complaint-kind";
 import { COMPANY_CONFIDENCE_THRESHOLD } from "@/server/ai/types";
 import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/catalog";
 import { createComplaint } from "@/server/complaints/create";
@@ -147,6 +147,8 @@ export async function processComplaintText(
   // Не хватает события или «когда / чего хотите» — переспрашиваем один раз про этот пункт.
   // Компанию не проверяем: её спросит выбор компании ниже.
   const features = classification.features;
+  // Оскорбления, частное лицо, реклама — не публикуем никогда; черновик остаётся у автора.
+  if (features?.blocked) return refuseDraft(ctx, features.blocked, status);
   const decision = decideKind(features ? { ...features, hasCompany: true } : null);
   if ("missing" in decision && !draft.askedMissing?.includes(decision.missing)) {
     draft.askedMissing = [...(draft.askedMissing ?? []), decision.missing];
@@ -154,12 +156,31 @@ export async function processComplaintText(
     await status.update(ctx.t(`intake.need.${decision.missing as "event" | "when_or_ask"}`));
     return;
   }
+  // Уже переспросили, а события так и нет — не публикуем, ждём дописанный текст.
+  if ("missing" in decision && decision.missing === "event") return refuseDraft(ctx, "event", status);
 
   if (!draft.companySlug) {
     await showCompanyChooser(ctx, catalog, status);
     return;
   }
   await showCard(ctx, catalog, status);
+}
+
+/**
+ * Не публикуем и объясняем почему. Черновик остаётся: после оскорблений, частного лица
+ * и рекламы новый текст заменяет старый, после «нет события» — дописывается.
+ */
+async function refuseDraft(ctx: BotContext, reason: Refusal, status?: Status | null): Promise<void> {
+  ctx.session.step = reason === "event" ? "awaiting_problem" : "edit_text";
+  await track({
+    name: "complaint_refused",
+    userId: ctx.user?.id,
+    source: "bot",
+    props: { reason },
+  });
+  const text = ctx.t(`intake.refuse.${reason}`);
+  if (status) await status.update(text);
+  else await ctx.reply(text);
 }
 
 export async function handleText(
@@ -487,6 +508,14 @@ export async function onPublish(ctx: BotContext): Promise<void> {
     return;
   }
 
+  // Последняя проверка: без события, с оскорблениями и т. п. — не публикуем.
+  const decision = publishDecision(draft.classification.features, true);
+  if ("refuse" in decision) {
+    await ctx.answerCallbackQuery();
+    await ctx.editMessageReplyMarkup().catch(() => undefined);
+    return refuseDraft(ctx, decision.refuse);
+  }
+
   // Снимаем кнопки сразу, чтобы двойное нажатие не создало две жалобы.
   ctx.session.draft = undefined;
   ctx.session.step = "idle";
@@ -506,7 +535,7 @@ export async function onPublish(ctx: BotContext): Promise<void> {
     voice: draft.voice,
     photos: draft.photos,
     classification: draft.classification,
-    kind: draftKind(draft.classification.features),
+    kind: decision.kind,
   }).catch((error: unknown) => {
     ctx.session.draft = draft;
     ctx.session.step = "confirm";

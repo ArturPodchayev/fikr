@@ -83,6 +83,32 @@ describe("complaint kind in the bot", () => {
     expect(session.step).toBe("confirm");
   });
 
+  it("no event even after the question — refused, draft kept", async () => {
+    features.value = { ...full, hasEvent: false };
+    const session: Record<string, unknown> = { step: "awaiting_problem", langManual: true };
+    const { ctx, texts } = makeCtx(session);
+    await handleText(ctx as never, "Hamkorbank juda yomon bank, hammasi yomon");
+    expect(texts.at(-1)).toBe("intake.need.event");
+    await handleText(ctx as never, "rostdan ham yomon");
+    expect(texts.at(-1)).toBe("intake.refuse.event");
+    expect(session.step).toBe("awaiting_problem");
+    expect((session.draft as { text: string }).text).toContain("yomon bank");
+  });
+
+  it("insults are refused at once; the next text replaces the draft", async () => {
+    features.value = { ...full, blocked: "insult" };
+    const session: Record<string, unknown> = { step: "awaiting_problem", langManual: true };
+    const { ctx, texts } = makeCtx(session);
+    await handleText(ctx as never, "Hamkorbank kartamni blokladi, ular ahmoqlar");
+    expect(texts.at(-1)).toBe("intake.refuse.insult");
+    expect(session.step).toBe("edit_text");
+
+    features.value = full;
+    await handleText(ctx as never, "Hamkorbank 17-dekabr kartamni blokladi, ochib berishsin");
+    expect(session.step).toBe("confirm");
+    expect((session.draft as { text: string }).text).not.toContain("ahmoq");
+  });
+
   it("a complete case goes straight to the card", async () => {
     features.value = full;
     const session: Record<string, unknown> = { step: "awaiting_problem", langManual: true };

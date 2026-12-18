@@ -45,6 +45,9 @@ const ClassificationSchema = z.object({
   has_ask: z
     .boolean()
     .describe("says what the customer wants: refund, unblock, explanation, fix"),
+  blocked: z
+    .enum(["none", "insult", "private_person", "ad"])
+    .describe("insult: mostly insults or obscenities; private_person: about a private individual, not a company; ad: advertising or spam; otherwise none"),
   personal: z
     .boolean()
     .describe("about the author's own case (their card, account, payment); false for a general outage like 'app is down for everyone'"),
@@ -130,6 +133,7 @@ export async function classifyComplaint(
         hasWhen: out.has_when || Boolean(validIncidentDate(out.incident_date)),
         hasAsk: out.has_ask,
         personal: out.personal,
+        blocked: out.blocked === "none" ? null : out.blocked,
       },
       source: "llm",
     };
