@@ -24,6 +24,8 @@ export interface NewComplaintInput {
   voice?: StoredFile | null;
   photos?: StoredFile[];
   classification: Classification;
+  /** Демо-данные: без алертов компании, детектора всплесков и аналитики. */
+  isDemo?: boolean;
 }
 
 export interface CreatedComplaint {
@@ -58,6 +60,7 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
         riskFlags: { ...c.riskFlags, amountUzs: c.amountUzs ?? undefined },
         amount: c.amountUzs !== null ? String(c.amountUzs) : null,
         aiConfidence: c.companyConfidence,
+        isDemo: input.isDemo ?? false,
       })
       .returning({ id: schema.complaints.id, number: schema.complaints.number });
 
@@ -87,6 +90,7 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
     }
     return row;
   });
+  if (input.isDemo) return { ...created, piiMasked: hasPii(masked) };
 
   await track({
     name: "complaint_created",

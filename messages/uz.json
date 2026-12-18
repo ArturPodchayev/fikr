@@ -248,6 +248,10 @@
       "verdictNotResolved": "Muallif: muammo hali hal qilinmadi",
       "verdictPending": "Muallif hali kompaniya javobini baholamadi.",
       "rating": "Javob bahosi: 5 dan {n}"
+    },
+    "demo": {
+      "badge": "Demo",
+      "note": "Namoyish uchun namuna, haqiqiy shikoyat emas."
     }
   },
   "cabinet": {

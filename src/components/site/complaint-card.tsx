@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { PublicComplaintCard } from "@/server/public/complaints";
 import { ComplaintTimer } from "./complaint-timer";
-import { StatusBadge } from "./status-badge";
+import { DemoBadge, StatusBadge } from "./status-badge";
 
 function excerpt(text: string, max = 180): string {
   const flat = text.replace(/\s+/g, " ").trim();
@@ -35,7 +35,8 @@ export function ComplaintCard({
           </Link>
         ) : null}
         {topic ? <span className="text-stone-500">{topic}</span> : null}
-        <span className="ml-auto">
+        <span className="ml-auto flex items-center gap-2">
+          {complaint.isDemo ? <DemoBadge /> : null}
           <StatusBadge status={complaint.status} />
         </span>
       </div>

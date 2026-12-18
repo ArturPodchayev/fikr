@@ -64,6 +64,8 @@ export const users = pgTable("users", {
   /** Момент последней успешной верификации личности (любой провайдер). */
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
   isAdmin: boolean("is_admin").notNull().default(false),
+  /** Демо-данные (npm run demo:seed); удаляются npm run demo:clear. */
+  isDemo: boolean("is_demo").notNull().default(false),
   createdAt: createdAt(),
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
 });
@@ -190,6 +192,7 @@ export const businessMembers = pgTable(
     role: memberRole("role").notNull().default("agent"),
     /** Куда слать алерты о всплесках. */
     telegramChatId: bigint("telegram_chat_id", { mode: "number" }),
+    isDemo: boolean("is_demo").notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [index("business_members_company_idx").on(t.companyId)],
@@ -269,6 +272,8 @@ export const complaints = pgTable(
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
     /** Когда автору предложили обращение в ЦБ (чтобы не предлагать повторно). */
     appealOfferedAt: timestamp("appeal_offered_at", { withTimezone: true }),
+    /** Демо-жалоба: на сайте помечается плашкой, удаляется npm run demo:clear. */
+    isDemo: boolean("is_demo").notNull().default(false),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()

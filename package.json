@@ -20,7 +20,9 @@
     "member:create": "tsx --conditions=react-server scripts/create-member.ts",
     "dev:respond": "tsx --conditions=react-server scripts/dev-respond.ts",
     "dev:age": "tsx --conditions=react-server scripts/dev-age.ts",
-    "llm:check": "tsx --conditions=react-server scripts/llm-check.ts"
+    "llm:check": "tsx --conditions=react-server scripts/llm-check.ts",
+    "demo:seed": "tsx --conditions=react-server scripts/demo.ts seed",
+    "demo:clear": "tsx --conditions=react-server scripts/demo.ts clear"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

@@ -22,6 +22,8 @@ export interface PublicComplaintCard {
   companySlug: string;
   topicUz: string | null;
   topicRu: string | null;
+  /** Демо-жалоба: на сайте помечается плашкой. */
+  isDemo: boolean;
 }
 
 const cardFields = {
@@ -35,6 +37,7 @@ const cardFields = {
   companySlug: schema.companies.slug,
   topicUz: schema.topics.nameUz,
   topicRu: schema.topics.nameRu,
+  isDemo: c.isDemo,
 };
 
 function cardsQuery(where: SQL | undefined) {
@@ -120,6 +123,7 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
     status: row.status,
     createdAt: row.createdAt,
     firstResponseAt: row.firstResponseAt,
+    isDemo: row.isDemo,
     companyName: row.companyName,
     companySlug: row.companySlug,
     topicUz: row.topicUz,
