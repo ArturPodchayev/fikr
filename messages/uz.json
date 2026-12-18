@@ -163,7 +163,8 @@
     "nav": {
       "feed": "Lenta",
       "search": "Kompaniyalarni qidirish",
-      "complain": "Shikoyat qilish"
+      "complain": "Shikoyat qilish",
+      "banks": "Banklar"
     },
     "footer": "fikr.uz — mustaqil shikoyatlar maydoni. Shikoyatlardagi shaxsiy ma'lumotlar avtomatik yashiriladi.",
     "loading": "Yuklanmoqda…",
@@ -261,6 +262,22 @@
     "demo": {
       "badge": "Demo",
       "note": "Namoyish uchun namuna, haqiqiy shikoyat emas."
+    },
+    "banks": {
+      "title": "Banklar reytingi",
+      "lead": "Qaysi banklar mijozlar muammosini hal qiladi, qaysilari jim turadi. Shikoyatlar sonini emas, hal qilinganlar ulushi va javob tezligini hisoblaymiz.",
+      "complain": "Bank ustidan shikoyat qilish",
+      "filterLabel": "Bank turi bo'yicha filtr",
+      "all": "Barcha banklar",
+      "bestTitle": "Kim yaxshiroq hal qiladi",
+      "bestHint": "Hal qilingan shikoyatlar ulushi va javob tezligi, shikoyatlar kam bo'lsa tuzatish bilan.",
+      "silentTitle": "Kim jim",
+      "silentHint": "Javobsiz shikoyatlar eng ko'p.",
+      "ratingEmpty": "Reyting birinchi shikoyatlardan keyin paydo bo'ladi.",
+      "silentEmpty": "Barcha banklar shikoyatlarga javob berdi.",
+      "unanswered": "{count} ta javobsiz",
+      "directory": "Barcha banklar ({count})",
+      "complaints": "{count, plural, =0 {shikoyat yo'q} other {# ta shikoyat}}"
     }
   },
   "cabinet": {

@@ -24,6 +24,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
             fikr<span className="text-brand">.uz</span>
           </Link>
           <nav className="flex items-center gap-4 text-sm font-medium text-stone-600">
+            <Link href="/banks" className="hover:text-stone-900">
+              {t("nav.banks")}
+            </Link>
             <Link href="/feed" className="hover:text-stone-900">
               {t("nav.feed")}
             </Link>

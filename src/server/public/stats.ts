@@ -19,6 +19,7 @@ export interface CompanyStats {
   descriptionUz: string | null;
   descriptionRu: string | null;
   flags: string[];
+  categorySlug: string;
   categoryUz: string;
   categoryRu: string;
   complaints: number;
@@ -34,7 +35,7 @@ export interface CompanyStats {
 const hours = (from: unknown, to: unknown) =>
   sql`extract(epoch from (${to} - ${from})) / 3600`;
 
-async function statsRows(slug?: string): Promise<CompanyStats[]> {
+async function statsRows(slug?: string, category?: string): Promise<CompanyStats[]> {
   return getDb()
     .select({
       id: schema.companies.id,
@@ -47,6 +48,7 @@ async function statsRows(slug?: string): Promise<CompanyStats[]> {
       descriptionUz: schema.companies.descriptionUz,
       descriptionRu: schema.companies.descriptionRu,
       flags: schema.companies.flags,
+      categorySlug: schema.categories.slug,
       categoryUz: schema.categories.nameUz,
       categoryRu: schema.categories.nameRu,
       complaints: sql<number>`count(${c.id})::int`,
@@ -60,7 +62,12 @@ async function statsRows(slug?: string): Promise<CompanyStats[]> {
     .innerJoin(schema.categories, eq(schema.companies.categoryId, schema.categories.id))
     .leftJoin(c, and(eq(c.companyId, schema.companies.id), isNull(c.hiddenAt)))
     .leftJoin(r, eq(r.complaintId, c.id))
-    .where(slug ? eq(schema.companies.slug, slug) : undefined)
+    .where(
+      and(
+        slug ? eq(schema.companies.slug, slug) : undefined,
+        category ? eq(schema.categories.slug, category) : undefined,
+      ),
+    )
     .groupBy(schema.companies.id, schema.categories.id);
 }
 
@@ -76,14 +83,40 @@ export interface Ratings {
   silent: CompanyStats[];
 }
 
-export async function getRatings(limit = 5): Promise<Ratings> {
-  const rows = await statsRows();
-  const ranked = rankCompanies(rows);
+export interface RatingFilter {
+  /** Только отрасль: "bank". Рынок для сглаживания — тоже по отрасли. */
+  category?: string;
+  /** Только компании с бейджем (state / digital / foreign …). */
+  flag?: string;
+}
+
+export async function getRatings(limit = 5, filter: RatingFilter = {}): Promise<Ratings> {
+  const rows = await statsRows(undefined, filter.category);
+  // Сглаживание считаем по всей отрасли, бейдж лишь сужает список.
+  const matches = (s: CompanyStats) => !filter.flag || s.flags.includes(filter.flag);
+  const ranked = rankCompanies(rows).filter(matches);
   const silent = rows
-    .filter((s) => s.unanswered > 0)
+    .filter((s) => s.unanswered > 0 && matches(s))
     .sort(
       (a, b) =>
         b.unanswered - a.unanswered || (b.medianWaitHours ?? 0) - (a.medianWaitHours ?? 0),
     );
   return { best: ranked.slice(0, limit), silent: silent.slice(0, limit) };
+}
+
+export interface DirectoryEntry {
+  slug: string;
+  name: string;
+  logoUrl: string | null;
+  flags: string[];
+  complaints: number;
+}
+
+/** Все компании отрасли (с бейджем) — каталог под рейтингами, по алфавиту. */
+export async function listCompanies(filter: RatingFilter = {}): Promise<DirectoryEntry[]> {
+  const rows = await statsRows(undefined, filter.category);
+  return rows
+    .filter((s) => !filter.flag || s.flags.includes(filter.flag))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map(({ slug, name, logoUrl, flags, complaints }) => ({ slug, name, logoUrl, flags, complaints }));
 }
