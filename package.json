@@ -16,7 +16,10 @@
     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
     "storage:setup": "tsx --conditions=react-server scripts/setup-storage.ts",
     "stt:check": "tsx --conditions=react-server scripts/stt-check.ts",
-    "bot:dev": "tsx --conditions=react-server scripts/bot-dev.ts"
+    "bot:dev": "tsx --conditions=react-server scripts/bot-dev.ts",
+    "member:create": "tsx --conditions=react-server scripts/create-member.ts",
+    "dev:respond": "tsx --conditions=react-server scripts/dev-respond.ts",
+    "dev:age": "tsx --conditions=react-server scripts/dev-age.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
