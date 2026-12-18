@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
+// Регион PostHog (EU по умолчанию). Прокси /ingest уменьшает потери событий от блокировщиков.
+const posthogHost =
+  process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://eu.i.posthog.com";
+const posthogAssetsHost = posthogHost.replace(".i.posthog.com", "-assets.i.posthog.com");
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +15,17 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // Нужно для API PostHog, у которого пути заканчиваются слэшем.
+  skipTrailingSlashRedirect: true,
+  async rewrites() {
+    return [
+      {
+        source: "/ingest/static/:path*",
+        destination: `${posthogAssetsHost}/static/:path*`,
+      },
+      { source: "/ingest/:path*", destination: `${posthogHost}/:path*` },
+    ];
   },
 };
 
