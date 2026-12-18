@@ -21,6 +21,7 @@ import {
 import { onAppeal, onAppealLater, onAppealSchedule, onAppealSent, onRate, onResolve } from "./handlers/followup";
 import { botT, guessLang, isBotLang, menuLabels } from "./i18n";
 import { PostgresSessionStorage } from "./session-storage";
+import { onInlineQuery } from "./handlers/share";
 import { showTyping } from "./status";
 import type { SessionData } from "./context";
 
@@ -40,6 +41,9 @@ function createBot(): Bot<BotContext> {
     if (ctx.message || ctx.callbackQuery) showTyping(ctx as BotContext);
     await next();
   });
+
+  // Inline-режим («Поделиться»): без сессии и БД-пользователя — только публичные данные.
+  bot.on("inline_query", (ctx) => onInlineQuery(ctx));
 
   bot.use(
     session<SessionData, BotContext>({
