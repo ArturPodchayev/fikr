@@ -76,21 +76,6 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                 <span>{topic}</span>
               </>
             ) : null}
-            {complaint.incidentDate ? (
-              <>
-                <span>·</span>
-                <time dateTime={complaint.incidentDate}>
-                  {t("incidentDate", {
-                    date: format.dateTime(new Date(`${complaint.incidentDate}T12:00:00+05:00`), {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                      timeZone: "Asia/Tashkent",
-                    }),
-                  })}
-                </time>
-              </>
-            ) : null}
           </div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             {complaint.title ?? t("heading", { number: complaint.number })}
@@ -123,6 +108,23 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
 
         <section className="rounded-2xl border border-stone-200 bg-white p-5">
           <p className="whitespace-pre-line leading-relaxed text-stone-800">{complaint.body}</p>
+          {complaint.incidentDate || complaint.ask ? (
+            <div className="mt-4 flex flex-col gap-1 border-t border-stone-100 pt-3 text-sm text-stone-700">
+              {complaint.incidentDate ? (
+                <div>
+                  {t("when", {
+                    date: format.dateTime(new Date(`${complaint.incidentDate}T12:00:00+05:00`), {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                      timeZone: "Asia/Tashkent",
+                    }),
+                  })}
+                </div>
+              ) : null}
+              {complaint.ask ? <div>{t("ask", { text: complaint.ask })}</div> : null}
+            </div>
+          ) : null}
           <p className="mt-4 text-xs text-stone-400">{t("piiNote")}</p>
         </section>
 

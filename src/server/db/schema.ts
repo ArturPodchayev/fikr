@@ -281,6 +281,8 @@ export const complaints = pgTable(
     amount: numeric("amount", { precision: 16, scale: 2 }),
     /** Когда случилось (из текста, AI/эвристика; пользователь видит в карточке до публикации). */
     incidentDate: date("incident_date", { mode: "string" }),
+    /** Чего автор хочет от компании (ответ на уточняющий вопрос бота, с маской ПДн). */
+    ask: text("ask"),
     status: complaintStatus("status").notNull().default("new"),
     kind: complaintKind("kind").notNull().default("case"),
     aiConfidence: real("ai_confidence"),

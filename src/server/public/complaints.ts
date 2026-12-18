@@ -85,6 +85,8 @@ export interface PublicComplaint extends PublicComplaintCard {
   companyCategoryRu: string;
   /** Когда случилось, YYYY-MM-DD (из карточки бота). */
   incidentDate: string | null;
+  /** Чего хочет автор (ответ на уточняющий вопрос бота). */
+  ask: string | null;
   /** Насколько подтверждён автор (бейдж у жалобы), без его личных данных. */
   authorTrust: { level: "telegram" | "phone" | "myid"; demo: boolean };
   resolution: { resolved: boolean; rating: number | null; comment: string | null } | null;
@@ -109,6 +111,7 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
       ...cardFields,
       id: c.id,
       kind: c.kind,
+      ask: c.ask,
       companyId: c.companyId,
       incidentDate: c.incidentDate,
       authorTrustLevel: schema.users.trustLevel,
@@ -183,6 +186,7 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
     resolution: resolved === null ? null : { resolved, rating, comment },
     messages,
     kind: row.kind,
+    ask: row.ask,
     signal: row.kind === "signal" ? await incidentForSignal(row.companyId, row.createdAt) : null,
     clarification: clarification ?? null,
   };

@@ -31,6 +31,11 @@ export interface Draft {
   createdAt: number;
   /** О чём уже переспросили (каждый пункт — не больше одного раза). */
   askedMissing?: MissingPart[];
+  /** Ждём ответ на «когда и чего хотите?» — он идёт в поля, не в текст. */
+  pendingQuestion?: MissingPart;
+  /** Из ответа на уточнение: дата случившегося и чего хочет автор. */
+  answeredDate?: string | null;
+  ask?: string | null;
   /** Последнее действие с черновиком — после паузы предлагаем «Продолжить / Начать заново». */
   touchedAt?: number;
 }

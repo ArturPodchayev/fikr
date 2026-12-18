@@ -2,7 +2,9 @@ import "server-only";
 import { botLog } from "../errors";
 import { track } from "@/server/analytics";
 import { classifyComplaint } from "@/server/ai/classify";
+import { extractWhenAsk } from "@/server/ai/clarify-answer";
 import { decideKind, publishDecision, type Refusal } from "@/server/ai/complaint-kind";
+import type { Classification } from "@/server/ai/types";
 import { COMPANY_CONFIDENCE_THRESHOLD } from "@/server/ai/types";
 import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/catalog";
 import { createComplaint } from "@/server/complaints/create";
@@ -109,6 +111,10 @@ export async function processComplaintText(
 ): Promise<void> {
   await adoptTextLang(ctx, text);
   const draft = currentDraft(ctx);
+  // Ответ на «когда и чего хотите?» — в поля «Когда» / «Чего хочет», текст жалобы не трогаем.
+  if (draft.pendingQuestion === "when_or_ask" && draft.classification) {
+    return applyWhenAskAnswer(ctx, draft, text, status);
+  }
   // Новая жалоба сверх лимита — не начинаем (текст сохраняем в черновике).
   const isNew = !draft.text;
   draft.touchedAt = Date.now();
@@ -132,6 +138,7 @@ export async function processComplaintText(
   });
   // Тему, выбранную пользователем вручную, тоже сохраняем.
   if (draft.topicPickedByUser && draft.classification) classification.topicSlug = draft.classification.topicSlug;
+  mergeAnswer(draft, classification);
   draft.classification = classification;
   // Компанию, выбранную пользователем вручную, классификация не перезаписывает.
   if (!draft.companyPickedByUser) {
@@ -153,6 +160,39 @@ export async function processComplaintText(
     },
   });
 
+  await afterClassification(ctx, draft, catalog, status);
+}
+
+/** Ответ на уточнение уже лежит в черновике — учитываем его при повторной классификации. */
+function mergeAnswer(draft: Draft, classification: Classification): void {
+  if (draft.answeredDate && !classification.incidentDate) classification.incidentDate = draft.answeredDate;
+  if (classification.features) {
+    classification.features.hasWhen ||= Boolean(classification.incidentDate);
+    classification.features.hasAsk ||= Boolean(draft.ask);
+  }
+}
+
+async function applyWhenAskAnswer(ctx: BotContext, draft: Draft, text: string, status?: Status): Promise<void> {
+  draft.pendingQuestion = undefined;
+  draft.touchedAt = Date.now();
+  showTyping(ctx);
+  if (status) await status.update(ctx.t("intake.analyzing"));
+  else status = await Status.start(ctx, ctx.t("intake.analyzing"));
+  const answer = await extractWhenAsk(text, { useLlm: takeLlmBudget(ctx.session, Date.now()) });
+  if (answer.incidentDate) draft.answeredDate = answer.incidentDate;
+  if (answer.ask) draft.ask = answer.ask;
+  mergeAnswer(draft, draft.classification!);
+  await track({
+    name: "complaint_clarification_answered",
+    userId: ctx.user?.id,
+    source: "bot",
+    props: { has_date: Boolean(answer.incidentDate), has_ask: Boolean(answer.ask) },
+  });
+  await afterClassification(ctx, draft, await getCatalog(), status);
+}
+
+async function afterClassification(ctx: BotContext, draft: Draft, catalog: Catalog, status: Status): Promise<void> {
+  const classification = draft.classification!;
   // Не хватает события или «когда / чего хотите» — переспрашиваем один раз про этот пункт.
   // Компанию не проверяем: её спросит выбор компании ниже.
   const features = classification.features;
@@ -161,6 +201,8 @@ export async function processComplaintText(
   const decision = decideKind(features ? { ...features, hasCompany: true } : null);
   if ("missing" in decision && !draft.askedMissing?.includes(decision.missing)) {
     draft.askedMissing = [...(draft.askedMissing ?? []), decision.missing];
+    // Ответ про событие — это и есть текст жалобы; «когда / чего хотите» — отдельные поля.
+    draft.pendingQuestion = decision.missing === "when_or_ask" ? "when_or_ask" : undefined;
     ctx.session.step = "awaiting_problem";
     await status.update(ctx.t(`intake.need.${decision.missing as "event" | "when_or_ask"}`));
     return;
@@ -563,6 +605,7 @@ export async function onPublish(ctx: BotContext): Promise<void> {
     photos: draft.photos,
     classification: draft.classification,
     kind: decision.kind,
+    ask: draft.ask ?? null,
   }).catch((error: unknown) => {
     ctx.session.draft = draft;
     ctx.session.step = "confirm";

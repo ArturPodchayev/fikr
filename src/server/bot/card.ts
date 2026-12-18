@@ -61,6 +61,7 @@ export function renderDraftCard(t: BotT, lang: BotLang, draft: Draft, catalog: C
   if (decision && "kind" in decision) lines.push(t(`card.kind.${decision.kind}`));
   if (topic) lines.push(t("card.topic", { name: escapeHtml(lang === "ru" ? topic.nameRu : topic.nameUz) }));
   if (c?.incidentDate) lines.push(t("card.date", { date: formatIncidentDate(c.incidentDate, lang) }));
+  if (draft.ask) lines.push(t("card.ask", { text: escapeHtml(maskPii(draft.ask).text) }));
   if (c?.amountUzs) lines.push(t("card.amount", { amount: `<b>${formatUzs(c.amountUzs)}</b>` }));
   if (c) lines.push(`${URGENCY_EMOJI[c.urgency]} ${t("card.urgency", { level: t(`alert.urgency.${c.urgency}`) })}`);
 

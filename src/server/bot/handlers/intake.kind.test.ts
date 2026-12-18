@@ -12,6 +12,7 @@ vi.mock("../background", () => ({
 }));
 const recent = vi.hoisted(() => ({ counts: { hour: 0, day: 0 } }));
 vi.mock("@/server/complaints/queries", () => ({ countRecentComplaints: async () => recent.counts }));
+vi.mock("@/server/llm", () => ({ getLlm: () => null }));
 vi.mock("@/server/analytics", () => ({ track: vi.fn(async () => undefined) }));
 vi.mock("@/server/stt", () => ({ getSpeechToText: () => null }));
 const create = vi.hoisted(() => ({ createComplaint: vi.fn() }));
@@ -190,5 +191,27 @@ describe("complaint kind in the bot", () => {
     expect(texts.at(-1)).toBe("limits.complaintsDay");
     expect(session.draft).toBeDefined();
     recent.counts = { hour: 0, day: 0 };
+  });
+
+  it("the answer to «when / what do you want» goes to fields, not into the text", async () => {
+    features.value = { ...full, hasWhen: false, hasAsk: false };
+    const session: Record<string, unknown> = { step: "awaiting_problem", langManual: true };
+    const { ctx, texts } = makeCtx(session);
+    const original = "Hamkorbank kartamni blokladi, nima qilishni bilmayman";
+    await handleText(ctx as never, original);
+    expect(texts.at(-1)).toBe("intake.need.when_or_ask");
+
+    await handleText(ctx as never, "вчера, хочу чтобы разблокировали карту");
+    const draft = session.draft as { text: string; ask: string; classification: { incidentDate: string } };
+    expect(draft.text).toBe(original);
+    expect(draft.ask).toContain("разблокировали карту");
+    expect(draft.classification.incidentDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(session.step).toBe("confirm");
+
+    create.createComplaint.mockResolvedValueOnce({ id: "x", number: 9, piiMasked: false, kind: "case", incident: null });
+    await onPublish(ctx as never);
+    expect(create.createComplaint).toHaveBeenCalledWith(
+      expect.objectContaining({ rawText: original, ask: expect.stringContaining("разблокировали") }),
+    );
   });
 });

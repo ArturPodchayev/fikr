@@ -36,7 +36,7 @@ describe("renderDraftCard", () => {
     expect(card).toContain("🏦 <b>TBC Bank</b>");
     expect(card).toContain("📌 Блокировка карты");
     expect(card).toContain("💰 <b>2 000 000</b> сум");
-    expect(card).toContain("📅 17 декабря");
+    expect(card).toContain("📅 Когда: 17 декабря");
     expect(card).toContain("🟠 Срочность: высокая");
     expect(card).toContain("⚠️ обращение к регулятору");
     expect(card).toContain("📎 Фото: 1");

@@ -29,6 +29,8 @@ export interface NewComplaintInput {
   classification: Classification;
   /** signal — сигнал о сбое: в инцидент и «у меня тоже», не в ленту и не в очередь. */
   kind?: ComplaintKind;
+  /** Чего хочет автор (ответ на уточнение). */
+  ask?: string | null;
   /** Демо-данные: без алертов компании, детектора всплесков и аналитики. */
   isDemo?: boolean;
 }
@@ -71,6 +73,7 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
         incidentDate: validIncidentDate(c.incidentDate),
         aiConfidence: c.companyConfidence,
         kind,
+        ask: input.ask ? maskPii(input.ask).text : null,
         isDemo: input.isDemo ?? false,
       })
       .returning({ id: schema.complaints.id, number: schema.complaints.number });

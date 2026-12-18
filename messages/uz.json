@@ -93,11 +93,12 @@
       "urgency": "Shoshilinchlik: {level}",
       "fromVoice": "🎧 ovozli xabardan",
       "confirm": "Tekshirib, e'lon qiling ⏱ Javob taymeri darhol ishga tushadi.",
-      "date": "📅 {date}",
+      "date": "📅 Qachon: {date}",
       "kind": {
         "case": "📌 Aniq shikoyat",
         "signal": "📡 Nosozlik signali: «Hozir nima buzildi» bo'limiga tushadi, boshqalar «Menda ham» bosishi mumkin"
-      }
+      },
+      "ask": "🎯 Nima istaydi: {text}"
     },
     "company": {
       "choose": "Shikoyat qaysi kompaniya ustidan?",
@@ -386,7 +387,9 @@
         "meTooButton": "Menda ham — botda belgilash",
         "nowLink": "Hozir nima buzildi →",
         "ended": "Nosozlik tugadi"
-      }
+      },
+      "when": "Qachon: {date}",
+      "ask": "Nima istaydi: {text}"
     },
     "demo": {
       "badge": "Demo",
