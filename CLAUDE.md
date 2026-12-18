@@ -109,6 +109,14 @@ fikr.uz — независимая площадка жалоб и отзывов
 - (B) `POST https://router.speko.dev/v1/stt/transcriptions/jobs` — multipart (`request` JSON, затем `audio`), OGG/Opus принимается, нужен `Idempotency-Key`, далее polling.
 - Узбекский маршрутизируется на ElevenLabs Scribe / OpenAI transcribe, замеров качества у Speko нет. Фолбэк — тот же ключ с закреплённым другим провайдером (`x-speko-constraints`), затем отдельный STT за интерфейсом `SpeechToText`.
 
+## Бот (src/server/bot)
+
+- Состояние диалога — только в Postgres (`bot_sessions`, адаптер grammY). Webhook (`/api/telegram`) и long polling (`npm run bot:dev`) — один код.
+- Бизнес-логика в сервисах (`src/server/complaints`, `incidents`, `identity`, `ai`, `stt`), бот — тонкий слой. Права «только автор» проверяются в сервисах, не в боте.
+- callback_data — только через `bot/callbacks.ts` (кодек + валидация, ≤ 64 байт).
+- Скрипты вне Next запускать с `tsx --conditions=react-server` (иначе падает `server-only`); в vitest `server-only` подменён заглушкой.
+- События аналитики: `bot_started`, `signup`, `user_reverified`, `complaint_classified`, `complaint_company_corrected`, `voice_transcribed`, `voice_transcription_failed`, `complaint_photo_attached`, `complaint_created`, `complaint_draft_cancelled`, `my_complaints_opened`, `now_opened`, `me_too_clicked`, `incident_opened`, `response_posted`, `complaint_resolved`, `complaint_not_resolved`, `complaint_rated`, `appeal_offered`, `appeal_generated`, `appeal_sent`.
+
 ## Команды
 
 ```bash
@@ -121,4 +129,10 @@ npm run db:generate  # drizzle-kit generate
 npm run db:migrate   # применить миграции (DIRECT_URL)
 npm run db:seed      # справочники и компании, идемпотентно
 npm run bot:webhook -- https://<deploy>.vercel.app
+npm run bot:dev      # бот локально (long polling, снимает webhook!)
+npm run storage:setup                     # приватный бакет Supabase
+npm run stt:check -- sample.ogg uz        # сравнить STT-провайдеров на голосовом
+npm run member:create -- <slug> <email> [chat-id]   # сотрудник компании + чат алертов
+npm run dev:respond -- <номер> "ответ" [--private]  # ответ компании (тест уведомлений)
+npm run dev:age -- <номер> 3                        # «состарить» жалобу (тест обращения в ЦБ)
 ```
