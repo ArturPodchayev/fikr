@@ -3,7 +3,7 @@ import { botLog } from "../errors";
 import { track } from "@/server/analytics";
 import { classifyComplaint } from "@/server/ai/classify";
 import { extractWhenAsk } from "@/server/ai/clarify-answer";
-import { decideKind, publishDecision, type Refusal } from "@/server/ai/complaint-kind";
+import { blockReason, decideKind, publishDecision, type Refusal } from "@/server/ai/complaint-kind";
 import type { Classification } from "@/server/ai/types";
 import { COMPANY_CONFIDENCE_THRESHOLD } from "@/server/ai/types";
 import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/catalog";
@@ -213,7 +213,10 @@ async function afterClassification(ctx: BotContext, draft: Draft, catalog: Catal
   // «Реклама» — только по тексту автора: текст со скриншота (SMS банка, акция) так не блокируем.
   if (features?.blocked === "ad" && draft.fromImage) features.blocked = null;
   // Оскорбления, частное лицо, реклама — не публикуем никогда; черновик остаётся у автора.
-  if (features?.blocked) return refuseDraft(ctx, features.blocked, status);
+  // Частное лицо без компании — отказ сразу, а не «напишите название компании».
+  const companyKnown = Boolean(draft.companySlug) || Boolean(features?.hasCompany);
+  const blocked = blockReason(features, companyKnown, draft.text);
+  if (blocked) return refuseDraft(ctx, blocked, status);
   const decision = decideKind(features ? { ...features, hasCompany: true } : null);
   if ("missing" in decision && !draft.askedMissing?.includes(decision.missing)) {
     draft.askedMissing = [...(draft.askedMissing ?? []), decision.missing];
@@ -251,7 +254,8 @@ async function refuseOverLimit(ctx: BotContext, status?: Status | null): Promise
  * и рекламы новый текст заменяет старый, после «нет события» — дописывается.
  */
 async function refuseDraft(ctx: BotContext, reason: Refusal, status?: Status | null): Promise<void> {
-  ctx.session.step = reason === "event" ? "awaiting_problem" : "edit_text";
+  // «Нет события» и «какой компании сотрудник» дописываются к черновику, остальное заменяет его.
+  ctx.session.step = reason === "event" || reason === "private_person" ? "awaiting_problem" : "edit_text";
   await track({
     name: "complaint_refused",
     userId: ctx.user?.id,

@@ -40,7 +40,8 @@ export function publishDecision(
   f: ComplaintFeatures | null | undefined,
   companyChosen: boolean,
 ): PublishDecision {
-  if (f?.blocked) return { refuse: f.blocked };
+  const blocked = blockReason(f, Boolean(f?.hasCompany) || companyChosen);
+  if (blocked) return { refuse: blocked };
   const d = decideKind(f ? { ...f, hasCompany: f.hasCompany || companyChosen } : null);
   if ("kind" in d) return d;
   if (d.missing === "when_or_ask") return { kind: "case" };
@@ -55,4 +56,30 @@ export function decideKind(f: ComplaintFeatures | null | undefined): KindDecisio
   if (!f.personal) return { kind: "signal" };
   if (f.hasWhen || f.hasAsk) return { kind: "case" };
   return { missing: "when_or_ask" };
+}
+
+/**
+ * Человек вместо компании: «Aziz aka», «qo'shnim», «сосед», «таксист Бахтиёр».
+ * Только маркеры частного лица; имя само по себе не ловим (оно бывает и у сотрудника банка).
+ */
+const PRIVATE_PERSON =
+  /(?<![\p{L}'‘’`])(aka(?:m|si|mga|mni)?|opa(?:m|si|mga|mni)?|uka(?:m|si|mga|mni)?|singlim|qo['‘’`]?shni(?:m|miz|lar|ga|mga|si)?|taksist|do['‘’`]?st(?:im|imga|imni)?|tanish(?:im|imga|imni)?|qarindosh(?:im|imga|imni)?|ака|опа|апа|ука|қўшни\p{L}*|сосед\p{L}*|таксист\p{L}*|знаком(?:ый|ая|ого|ой|ому|ым|ую)|друг(?:а|у|ом)?|подруг\p{L}*|родственни\p{L}*|арендодател\p{L}*|квартирант\p{L}*|частник\p{L}*)(?![\p{L}'‘’`])/iu;
+
+export function mentionsPrivatePerson(text: string): boolean {
+  return PRIVATE_PERSON.test(text);
+}
+
+/**
+ * Почему не публикуем никогда. «Частное лицо» — только когда компании нет:
+ * «кассир Hamkorbank Азиз» — жалоба на компанию. Без LLM-признака спасает эвристика по тексту.
+ */
+export function blockReason(
+  f: ComplaintFeatures | null | undefined,
+  companyKnown: boolean,
+  text?: string,
+): BlockReason | null {
+  if (f?.blocked === "private_person" || (!f?.blocked && text && mentionsPrivatePerson(text))) {
+    return companyKnown ? null : "private_person";
+  }
+  return f?.blocked ?? null;
 }

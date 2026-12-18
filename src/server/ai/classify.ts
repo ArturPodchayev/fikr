@@ -47,7 +47,7 @@ const ClassificationSchema = z.object({
     .describe("says what the customer wants: refund, unblock, explanation, fix"),
   blocked: z
     .enum(["none", "insult", "private_person", "ad"])
-    .describe("insult: mostly insults or obscenities; private_person: about a private individual, not a company; ad: advertising or spam; otherwise none"),
+    .describe("insult: mostly insults or obscenities; private_person: against a private individual (neighbour, friend, relative, landlord, taxi driver, 'Aziz aka') and no company is named; ad: advertising or spam; otherwise none"),
   personal: z
     .boolean()
     .describe("about the author's own case (their card, account, payment); false for a general outage like 'app is down for everyone'"),

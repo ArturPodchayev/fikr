@@ -29,12 +29,12 @@ vi.mock("@/server/complaints/similar", async () => ({
   ...similar,
   worthShowing: (s: { total: number } | null) => Boolean(s && s.total >= 3),
 }));
-const features = vi.hoisted(() => ({ value: null as ComplaintFeatures | null }));
+const features = vi.hoisted(() => ({ value: null as ComplaintFeatures | null, company: "hamkorbank" as string | null }));
 vi.mock("@/server/ai/classify", () => ({
   classifyComplaint: async () => ({
-    companySlug: "hamkorbank",
-    companyConfidence: 0.95,
-    candidateSlugs: ["hamkorbank"],
+    companySlug: features.company,
+    companyConfidence: features.company ? 0.95 : 0,
+    candidateSlugs: features.company ? [features.company] : [],
     topicSlug: "other",
     amountUzs: null,
     urgency: "normal",
@@ -76,6 +76,27 @@ function makeCtx(session: Record<string, unknown>) {
 }
 
 describe("complaint kind in the bot", () => {
+  it.each([
+    ["uz", "Aziz aka pulimni qaytarmadi, ikki oy bo'ldi"],
+    ["ru", "Таксист Бахтиёр взял с меня 50 000 вместо 20 000"],
+  ])("private person without a company (%s): refused, the company is not asked", async (_lang, text) => {
+    // Модель частное лицо не заметила — ловит эвристика.
+    features.value = { ...full, hasCompany: false, blocked: null };
+    features.company = null;
+    const session: Record<string, unknown> = { step: "awaiting_problem", langManual: true };
+    const { ctx, texts } = makeCtx(session);
+    try {
+      await handleText(ctx as never, text);
+    } finally {
+      features.company = "hamkorbank";
+    }
+    expect(texts.at(-1)).toBe("intake.refuse.private_person");
+    expect(texts).not.toContain("company.type");
+    expect(texts).not.toContain("company.choose");
+    expect(session.step).toBe("awaiting_problem");
+    expect((session.draft as { text: string }).text).toBe(text);
+  });
+
   it("asks once about the missing part, then shows the card", async () => {
     features.value = { ...full, hasWhen: false, hasAsk: false };
     const session: Record<string, unknown> = { step: "awaiting_problem", langManual: true };

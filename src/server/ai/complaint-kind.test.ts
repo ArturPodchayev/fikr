@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideKind, publishDecision, type ComplaintFeatures } from "./complaint-kind";
+import { blockReason, decideKind, mentionsPrivatePerson, publishDecision, type ComplaintFeatures } from "./complaint-kind";
 
 const full: ComplaintFeatures = { hasCompany: true, hasEvent: true, hasWhen: true, hasAsk: true, personal: true };
 
@@ -41,13 +41,44 @@ describe("publishDecision", () => {
     expect(publishDecision({ ...full, hasCompany: false }, true)).toEqual({ kind: "case" });
   });
 
-  it("never publishes insults, private persons or ads — even a complete case", () => {
+  it("never publishes insults or ads — even a complete case", () => {
     expect(publishDecision({ ...full, blocked: "insult" }, true)).toEqual({ refuse: "insult" });
-    expect(publishDecision({ ...full, blocked: "private_person" }, true)).toEqual({ refuse: "private_person" });
     expect(publishDecision({ ...full, blocked: "ad" }, true)).toEqual({ refuse: "ad" });
+  });
+
+  it("a private person is refused only while no company is known", () => {
+    const person: ComplaintFeatures = { ...full, hasCompany: false, blocked: "private_person" };
+    expect(publishDecision(person, false)).toEqual({ refuse: "private_person" });
+    // «Сотрудник Hamkorbank» — пользователь выбрал компанию: это жалоба на компанию.
+    expect(publishDecision(person, true)).toEqual({ kind: "case" });
   });
 
   it("an outage stays a signal", () => {
     expect(publishDecision({ ...full, personal: false }, true)).toEqual({ kind: "signal" });
+  });
+});
+
+describe("private person", () => {
+  it.each([
+    "Aziz aka pulimni qaytarmadi",
+    "Qo'shnim uyimni suv bosdi, to'lamayapti",
+    "Taksist Baxtiyor ortiqcha pul oldi",
+    "Таксист Бахтиёр взял лишние деньги",
+    "Сосед затопил квартиру и не платит",
+    "Знакомый занял 2 млн и не отдаёт",
+  ])("«%s» mentions a private person", (text) => {
+    expect(mentionsPrivatePerson(text)).toBe(true);
+  });
+
+  it.each(["Hamkorbank kartamni blokladi", "Uzum Bank перевод не дошёл", "Payme pulimni yechdi, qaytarmayapti"])(
+    "«%s» does not",
+    (text) => expect(mentionsPrivatePerson(text)).toBe(false),
+  );
+
+  it("the heuristic catches what the model missed, but not when a company is named", () => {
+    const missed: ComplaintFeatures = { ...full, hasCompany: false, blocked: null };
+    expect(blockReason(missed, false, "Aziz aka pulimni qaytarmadi")).toBe("private_person");
+    expect(blockReason({ ...missed, hasCompany: true }, true, "Hamkorbank kassiri Aziz aka pulni bermadi")).toBeNull();
+    expect(blockReason(null, false, "Сосед затопил квартиру")).toBe("private_person");
   });
 });
