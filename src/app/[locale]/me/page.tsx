@@ -34,14 +34,14 @@ async function Me({ params, searchParams }: Props) {
     const bot = botStartUrl();
     return (
       <SiteShell>
-        <section className="mx-auto flex w-full max-w-md flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-6 text-center">
+        <section className="mx-auto flex w-full max-w-md flex-col gap-4 rounded-2xl border border-line bg-surface p-6 text-center shadow-card">
           <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
-          <p className="text-stone-600">{t("loginLead")}</p>
+          <p className="text-pretty text-ink-soft">{t("loginLead")}</p>
           {login === "failed" ? <p className="text-sm text-rose-700">{t("loginFailed")}</p> : null}
           {canLogin ? (
             <a
               href={`/api/auth/telegram/start?locale=${locale}`}
-              className="rounded-xl bg-[#2AABEE] px-4 py-3 font-semibold text-white hover:opacity-90"
+              className="rounded-xl bg-[#2AABEE] px-4 py-3 font-semibold text-white transition-opacity hover:opacity-90"
             >
               {t("loginTelegram")}
             </a>
@@ -66,7 +66,7 @@ async function Me({ params, searchParams }: Props) {
 
   return (
     <SiteShell>
-      <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5">
+      <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
         <div className="flex flex-1 flex-col gap-1">
           <h1 className="text-2xl font-bold tracking-tight">{name}</h1>
           <div className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
@@ -78,7 +78,7 @@ async function Me({ params, searchParams }: Props) {
         {user.trustLevel !== "myid" && currentMyId().available ? (
           <Link
             href="/me/myid"
-            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90"
+            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
           >
             {t("myidButton")}
             {currentMyId().mode === "demo" ? ` · ${t("demo")}` : ""}
@@ -86,22 +86,22 @@ async function Me({ params, searchParams }: Props) {
         ) : null}
         <form action="/api/auth/logout" method="post">
           <input type="hidden" name="locale" value={locale} />
-          <button className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50">
+          <button className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-stone-700 transition-colors hover:bg-surface-soft">
             {t("logout")}
           </button>
         </form>
       </section>
 
       {myidDone ? (
-        <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{t("myidDone")}</p>
+        <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-strong">{t("myidDone")}</p>
       ) : null}
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t("complaintsTitle", { count: complaints.length })}</h2>
         {complaints.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-stone-300 p-5 text-sm text-stone-500">{t("empty")}</p>
+          <p className="rounded-2xl border border-dashed border-stone-300 p-5 text-sm text-ink-soft">{t("empty")}</p>
         ) : (
           complaints.map((c) => (
-            <article key={c.id} className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-5">
+            <article key={c.id} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
               <div className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
                 <Link href={`/c/${c.number}`} className="font-semibold text-stone-900 hover:text-brand">
                   #{c.number}
@@ -120,8 +120,8 @@ async function Me({ params, searchParams }: Props) {
                   key={m.id}
                   className={
                     m.authorType === "company"
-                      ? "rounded-xl border border-emerald-100 bg-emerald-50/60 p-3"
-                      : "rounded-xl border-l-4 border-rose-300 bg-rose-50/60 p-3"
+                      ? "rounded-xl border border-emerald-100 bg-brand-soft/60 p-3"
+                      : "rounded-xl bg-danger-soft p-3"
                   }
                 >
                   <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-stone-500">
@@ -135,7 +135,7 @@ async function Me({ params, searchParams }: Props) {
                 </div>
               ))}
               {c.resolution ? (
-                <p className={c.resolution.resolved ? "text-sm text-emerald-700" : "text-sm text-rose-700"}>
+                <p className={c.resolution.resolved ? "text-sm font-medium text-brand-strong" : "text-sm font-medium text-danger"}>
                   {c.resolution.resolved ? t("resolved") : t("notResolved")}
                   {c.resolution.rating ? ` · ${"★".repeat(c.resolution.rating)}` : ""}
                 </p>

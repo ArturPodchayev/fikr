@@ -36,11 +36,11 @@ async function Stats({ params }: Props) {
     <SiteShell>
       <section className="mx-auto flex w-full max-w-2xl flex-col gap-4">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
-        <p className="text-stone-600">{t("lead")}</p>
-        <dl className="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-white">
+        <p className="text-pretty text-ink-soft">{t("lead")}</p>
+        <dl className="divide-y divide-stone-100 rounded-2xl border border-line bg-surface shadow-card">
           {rows.map(([label, value]) => (
             <div key={label} className="flex items-baseline justify-between gap-4 px-5 py-4">
-              <dt className="text-stone-600">{label}</dt>
+              <dt className="text-ink-soft">{label}</dt>
               <dd className="text-xl font-semibold tabular-nums">{value}</dd>
             </div>
           ))}

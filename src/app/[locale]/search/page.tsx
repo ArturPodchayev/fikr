@@ -35,7 +35,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/[locale]/se
       {q.length < 2 ? (
         <p className="text-stone-500">{t("hint")}</p>
       ) : results.length ? (
-        <ul className="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-white">
+        <ul className="divide-y divide-stone-100 rounded-2xl border border-line bg-surface shadow-card">
           {results.map((c) => (
             <li key={c.id}>
               <Link
