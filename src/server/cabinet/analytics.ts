@@ -36,7 +36,7 @@ async function kpis(where: SQL): Promise<Kpis> {
     })
     .from(c)
     .innerJoin(schema.companies, eq(c.companyId, schema.companies.id))
-    .where(and(isNull(c.hiddenAt), where));
+    .where(and(isNull(c.hiddenAt), eq(c.kind, "case"), where));
   const total = row?.total ?? 0;
   return {
     total,
@@ -57,7 +57,7 @@ export async function getCabinetAnalytics(member: CabinetMember, now = new Date(
     .select({ week, topic: schema.topics.slug, n: sql<number>`count(*)::int` })
     .from(c)
     .leftJoin(schema.topics, eq(c.topicId, schema.topics.id))
-    .where(and(own, isNull(c.hiddenAt), gte(c.createdAt, since)))
+    .where(and(own, isNull(c.hiddenAt), eq(c.kind, "case"), gte(c.createdAt, since)))
     .groupBy(week, schema.topics.slug);
 
   const topicNames = await db
@@ -82,7 +82,7 @@ export async function getCabinetAnalytics(member: CabinetMember, now = new Date(
     .select({ topic: schema.topics.slug, n: sql<number>`count(*)::int` })
     .from(c)
     .leftJoin(schema.topics, eq(c.topicId, schema.topics.id))
-    .where(and(own, isNull(c.hiddenAt), gte(c.createdAt, new Date(now.getTime() - 90 * 24 * 60 * 60_000))))
+    .where(and(own, isNull(c.hiddenAt), eq(c.kind, "case"), gte(c.createdAt, new Date(now.getTime() - 90 * 24 * 60 * 60_000))))
     .groupBy(schema.topics.slug)
     .orderBy(desc(sql`count(*)`))
     .limit(8);

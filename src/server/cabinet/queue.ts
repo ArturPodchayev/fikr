@@ -73,9 +73,9 @@ function toItem({ body, ...row }: Awaited<ReturnType<typeof select>>[number]): Q
   return { ...row, excerpt: excerpt(body) };
 }
 
-/** Скрытые модерацией жалобы в очередь не попадают. */
+/** Скрытые модерацией жалобы и сигналы о сбое (они в инцидентах) в очередь не попадают. */
 function companyScope(companyId: string): SQL {
-  return and(eq(c.companyId, companyId), isNull(c.hiddenAt))!;
+  return and(eq(c.companyId, companyId), isNull(c.hiddenAt), eq(c.kind, "case"))!;
 }
 
 export async function getQueue(companyId: string, filters: QueueFilters) {

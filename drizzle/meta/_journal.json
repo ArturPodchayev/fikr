@@ -57,6 +57,13 @@
       "when": 1797620483217,
       "tag": "0007_trust_level",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797622275048,
+      "tag": "0008_complaint_kind",
+      "breakpoints": true
     }
   ]
 }

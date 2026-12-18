@@ -33,6 +33,8 @@ export const complaintStatus = pgEnum("complaint_status", [
   "escalated", // автор отправил обращение в ЦБ
 ]);
 
+/** case — конкретный личный случай; signal — сигнал о сбое (только инциденты и «у меня тоже»). */
+export const complaintKind = pgEnum("complaint_kind", ["case", "signal"]);
 export const urgency = pgEnum("urgency", ["low", "normal", "high", "critical"]);
 /** Уровень доверия: только Telegram → номер +998 подтверждён → личность (MyID). */
 export const trustLevel = pgEnum("trust_level", ["telegram", "phone", "myid"]);
@@ -279,6 +281,7 @@ export const complaints = pgTable(
     /** Когда случилось (из текста, AI/эвристика; пользователь видит в карточке до публикации). */
     incidentDate: date("incident_date", { mode: "string" }),
     status: complaintStatus("status").notNull().default("new"),
+    kind: complaintKind("kind").notNull().default("case"),
     aiConfidence: real("ai_confidence"),
     /** Скрыта модерацией. */
     hiddenAt: timestamp("hidden_at", { withTimezone: true }),

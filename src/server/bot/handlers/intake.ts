@@ -2,6 +2,7 @@ import "server-only";
 import { botLog } from "../errors";
 import { track } from "@/server/analytics";
 import { classifyComplaint } from "@/server/ai/classify";
+import { decideKind, draftKind } from "@/server/ai/complaint-kind";
 import { COMPANY_CONFIDENCE_THRESHOLD } from "@/server/ai/types";
 import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/catalog";
 import { createComplaint } from "@/server/complaints/create";
@@ -142,6 +143,17 @@ export async function processComplaintText(
       urgency: classification.urgency,
     },
   });
+
+  // Не хватает события или «когда / чего хотите» — переспрашиваем один раз про этот пункт.
+  // Компанию не проверяем: её спросит выбор компании ниже.
+  const features = classification.features;
+  const decision = decideKind(features ? { ...features, hasCompany: true } : null);
+  if ("missing" in decision && !draft.askedMissing?.includes(decision.missing)) {
+    draft.askedMissing = [...(draft.askedMissing ?? []), decision.missing];
+    ctx.session.step = "awaiting_problem";
+    await status.update(ctx.t(`intake.need.${decision.missing as "event" | "when_or_ask"}`));
+    return;
+  }
 
   if (!draft.companySlug) {
     await showCompanyChooser(ctx, catalog, status);
@@ -494,6 +506,7 @@ export async function onPublish(ctx: BotContext): Promise<void> {
     voice: draft.voice,
     photos: draft.photos,
     classification: draft.classification,
+    kind: draftKind(draft.classification.features),
   }).catch((error: unknown) => {
     ctx.session.draft = draft;
     ctx.session.step = "confirm";
@@ -503,11 +516,15 @@ export async function onPublish(ctx: BotContext): Promise<void> {
 
   // Одно сообщение на месте карточки: ссылка и два следующих шага.
   // Эскалация (ЦБ) отсюда убрана — она будет в лестнице эскалации.
-  const published = ctx.t("intake.published", {
+  const values = {
     number: `<b>#${created.number}</b>`,
     company: escapeHtml(company.name),
     url: complaintUrl(created.number, ctx.lang),
-  });
+  };
+  const published =
+    created.kind === "signal"
+      ? ctx.t("intake.publishedSignal", { ...values, count: created.incident?.meToo ?? 1 })
+      : ctx.t("intake.published", values);
   const extra = { reply_markup: publishedKeyboard(ctx.t), parse_mode: "HTML" as const };
   const status = Status.fromCallback(ctx);
   if (status) await status.update(published, extra);

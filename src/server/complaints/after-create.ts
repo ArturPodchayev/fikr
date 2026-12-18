@@ -9,8 +9,12 @@ import { complaintUrl } from "@/lib/urls";
 /** Язык алертов в чатах компаний (настройка появится в кабинете). */
 const BUSINESS_ALERT_LANG = "ru";
 
-/** Алерт о новой жалобе в Telegram-чаты компании + проверка всплеска. */
-export async function onComplaintCreated(complaintId: string): Promise<void> {
+/**
+ * Алерт о новой жалобе в Telegram-чаты компании + проверка всплеска.
+ * Сигнал о сбое алерт по одной жалобе не шлёт — только инцидент.
+ * Возвращает id инцидента, если жалоба к нему присоединена.
+ */
+export async function onComplaintCreated(complaintId: string): Promise<string | null> {
   const db = getDb();
   const [row] = await db
     .select({
@@ -21,8 +25,9 @@ export async function onComplaintCreated(complaintId: string): Promise<void> {
     .from(schema.complaints)
     .leftJoin(schema.topics, eq(schema.complaints.topicId, schema.topics.id))
     .where(eq(schema.complaints.id, complaintId));
-  if (!row) return;
+  if (!row) return null;
   const c = row.complaint;
+  const signal = c.kind === "signal";
 
   const chats = await db
     .selectDistinct({ chatId: schema.businessMembers.telegramChatId })
@@ -34,7 +39,7 @@ export async function onComplaintCreated(complaintId: string): Promise<void> {
       ),
     );
 
-  if (chats.length) {
+  if (chats.length && !signal) {
     const lang = isBotLang(BUSINESS_ALERT_LANG) ? BUSINESS_ALERT_LANG : "ru";
     const t = botT(lang);
     const excerpt = c.body.length > 400 ? `${c.body.slice(0, 400)}…` : c.body;
@@ -50,5 +55,6 @@ export async function onComplaintCreated(complaintId: string): Promise<void> {
     );
   }
 
-  await detectSpike(c.companyId);
+  const spike = await detectSpike(c.companyId, { signal });
+  return spike?.incidentId ?? null;
 }

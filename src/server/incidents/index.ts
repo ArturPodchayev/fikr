@@ -27,9 +27,14 @@ async function complaintsInLastHour(companyId: string): Promise<number> {
 
 /**
  * Вызывается после каждой новой жалобы. Если за час набралось >= порога —
- * открывает инцидент (или обновляет открытый) и при открытии шлёт алерт компании.
+ * открывает инцидент (или обновляет открытый) и шлёт алерт компании один раз.
+ * Сигнал о сбое (kind=signal) открывает инцидент сразу, без порога: ему нужен
+ * «у меня тоже», а алерт компании — всё равно только по порогу.
  */
-export async function detectSpike(companyId: string): Promise<{ incidentId: string; isNew: boolean } | null> {
+export async function detectSpike(
+  companyId: string,
+  opts: { signal?: boolean } = {},
+): Promise<{ incidentId: string; isNew: boolean } | null> {
   const db = getDb();
   const [settings] = await db
     .select({ threshold: schema.companySettings.alertThreshold })
@@ -38,35 +43,42 @@ export async function detectSpike(companyId: string): Promise<{ incidentId: stri
   const threshold = settings?.threshold ?? DEFAULT_SPIKE_THRESHOLD;
 
   const n = await complaintsInLastHour(companyId);
-  if (n < threshold) return null;
+  if (n < threshold && !opts.signal) return null;
 
   const [open] = await db
-    .select({ id: schema.incidents.id })
+    .select({ id: schema.incidents.id, alertedAt: schema.incidents.alertedAt })
     .from(schema.incidents)
     .where(and(eq(schema.incidents.companyId, companyId), isNull(schema.incidents.endedAt)))
     .orderBy(desc(schema.incidents.startedAt))
     .limit(1);
 
+  let incidentId: string;
   if (open) {
     await db
       .update(schema.incidents)
       .set({ complaintCount: sql`${schema.incidents.complaintCount} + 1` })
       .where(eq(schema.incidents.id, open.id));
-    return { incidentId: open.id, isNew: false };
+    incidentId = open.id;
+  } else {
+    const [incident] = await db
+      .insert(schema.incidents)
+      .values({ companyId, complaintCount: n })
+      .returning({ id: schema.incidents.id });
+    incidentId = incident.id;
+    await track({
+      name: "incident_opened",
+      source: "server",
+      anonId: "system",
+      props: { incident_id: incidentId, company_id: companyId, complaints_last_hour: n, by_signal: Boolean(opts.signal) },
+    });
   }
 
-  const [incident] = await db
-    .insert(schema.incidents)
-    .values({ companyId, complaintCount: n })
-    .returning({ id: schema.incidents.id });
+  if (n >= threshold && !open?.alertedAt) await alertSpike(companyId, incidentId, n);
+  return { incidentId, isNew: !open };
+}
 
-  await track({
-    name: "incident_opened",
-    source: "server",
-    anonId: "system",
-    props: { incident_id: incident.id, company_id: companyId, complaints_last_hour: n },
-  });
-
+async function alertSpike(companyId: string, incidentId: string, n: number): Promise<void> {
+  const db = getDb();
   const chats = await db
     .selectDistinct({ chatId: schema.businessMembers.telegramChatId })
     .from(schema.businessMembers)
@@ -76,15 +88,13 @@ export async function detectSpike(companyId: string): Promise<{ incidentId: stri
         isNotNull(schema.businessMembers.telegramChatId),
       ),
     );
-  if (chats.length) {
-    const text = botT("ru")("alert.spike", { count: n });
-    await Promise.all(chats.map((c) => (c.chatId ? safeSend(c.chatId, text) : false)));
-    await db
-      .update(schema.incidents)
-      .set({ alertedAt: new Date() })
-      .where(eq(schema.incidents.id, incident.id));
-  }
-  return { incidentId: incident.id, isNew: true };
+  if (!chats.length) return;
+  const text = botT("ru")("alert.spike", { count: n });
+  await Promise.all(chats.map((c) => (c.chatId ? safeSend(c.chatId, text) : false)));
+  await db
+    .update(schema.incidents)
+    .set({ alertedAt: new Date() })
+    .where(eq(schema.incidents.id, incidentId));
 }
 
 /** Закрывает инциденты, по которым давно тихо. Вызывается лениво при чтении. */

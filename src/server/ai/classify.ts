@@ -37,6 +37,17 @@ const ClassificationSchema = z.object({
   title: z
     .string()
     .describe("short neutral headline, max 80 chars, same language as the complaint"),
+  has_company: z.boolean().describe("a specific company is named or clearly implied"),
+  has_event: z
+    .boolean()
+    .describe("describes a concrete thing that happened (an event), not just an opinion or rating"),
+  has_when: z.boolean().describe("says when it happened (date, day, 'yesterday', time)"),
+  has_ask: z
+    .boolean()
+    .describe("says what the customer wants: refund, unblock, explanation, fix"),
+  personal: z
+    .boolean()
+    .describe("about the author's own case (their card, account, payment); false for a general outage like 'app is down for everyone'"),
 });
 
 const SYSTEM = `You classify customer complaints about companies in Uzbekistan for fikr.uz, a public complaint platform.
@@ -49,7 +60,9 @@ Rules:
 - amount_uzs: convert "1,5 млн", "2 mln so'm", "500 ming" to a number in UZS. Null if there is no amount. Convert USD only if explicitly in dollars (1 USD ≈ 12 800 UZS). For a double charge the amount at stake is the duplicate charge, not the total.
 - candidate_slugs: when you are not sure, list the closest companies (by name, alias or product mentioned) so the user can pick in one tap.
 - incident_date: resolve "today/yesterday/bugun/kecha/в понедельник" against the current date given in the message. Never return a future date.
-- title: neutral and factual, no personal data, no insults.`;
+- title: neutral and factual, no personal data, no insults.
+- has_event: "they are terrible" is an opinion (false); "my card was blocked" is an event (true).
+- personal: false when the text only reports a general outage ("app not working", "ATMs down") with no own transaction or account involved.`;
 
 function catalogPrompt(catalog: Catalog): string {
   const companies = catalog.companies
@@ -111,6 +124,13 @@ export async function classifyComplaint(
       },
       incidentDate: validIncidentDate(out.incident_date) ?? fallback.incidentDate ?? null,
       title: out.title.slice(0, 120) || null,
+      features: {
+        hasCompany: out.has_company || Boolean(company),
+        hasEvent: out.has_event,
+        hasWhen: out.has_when || Boolean(validIncidentDate(out.incident_date)),
+        hasAsk: out.has_ask,
+        personal: out.personal,
+      },
       source: "llm",
     };
   } catch (error) {

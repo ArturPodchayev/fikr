@@ -65,7 +65,12 @@
       "photoFailed": "📎 Rasm biriktirilmadi, lekin shikoyatni usiz ham qabul qilamiz.",
       "editText": "To'g'rilangan matnni to'liq yuboring, eskisini almashtiraman.",
       "readingScreenshot": "🔎 Skrinshotni o'qiyapman…",
-      "resumeOffer": "Sizda tugallanmagan shikoyat bor:\n«{excerpt}»\n\nDavom ettiramizmi yoki yangisini boshlaymizmi?"
+      "resumeOffer": "Sizda tugallanmagan shikoyat bor:\n«{excerpt}»\n\nDavom ettiramizmi yoki yangisini boshlaymizmi?",
+      "need": {
+        "event": "Aniq nima bo'ldi? Bir-ikki gap bilan yozing: nima qildingiz va nima noto'g'ri ketdi. Masalan: «500 000 o'tkazdim, pul yechildi, lekin yetib bormadi».",
+        "when_or_ask": "Kompaniya tushunishi uchun bitta gap qo'shing: bu qachon bo'ldi va nimani xohlaysiz — pulni qaytarish, kartani ochish yoki tushuntirish?"
+      },
+      "publishedSignal": "📡 {number} nosozlik signali qabul qilindi: {company}\n{url}\n\nU «Hozir nima buzildi» bo'limida. Belgilaganlar: {count}. Agar bu shaxsiy holatingiz bo'lsa (pul yechilgan, karta bloklangan) — tafsilotlar bilan alohida shikoyat yozing."
     },
     "card": {
       "companyUnknown": "Kompaniya aniqlanmadi",
@@ -81,7 +86,11 @@
       "urgency": "Shoshilinchlik: {level}",
       "fromVoice": "🎧 ovozli xabardan",
       "confirm": "Tekshirib, e'lon qiling ⏱ Javob taymeri darhol ishga tushadi.",
-      "date": "📅 {date}"
+      "date": "📅 {date}",
+      "kind": {
+        "case": "📌 Aniq shikoyat",
+        "signal": "📡 Nosozlik signali: «Hozir nima buzildi» bo'limiga tushadi, boshqalar «Menda ham» bosishi mumkin"
+      }
     },
     "company": {
       "choose": "Shikoyat qaysi kompaniya ustidan?",

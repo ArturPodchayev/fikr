@@ -1,4 +1,5 @@
 import type { Context, SessionFlavor } from "grammy";
+import type { MissingPart } from "@/server/ai/complaint-kind";
 import type { Classification } from "@/server/ai/types";
 import type { StoredFile } from "@/server/complaints/create";
 import type { User } from "@/server/identity";
@@ -28,6 +29,8 @@ export interface Draft {
   /** То же для темы. */
   topicPickedByUser?: boolean;
   createdAt: number;
+  /** О чём уже переспросили (каждый пункт — не больше одного раза). */
+  askedMissing?: MissingPart[];
   /** Последнее действие с черновиком — после паузы предлагаем «Продолжить / Начать заново». */
   touchedAt?: number;
 }

@@ -1,7 +1,9 @@
 import "server-only";
 import { validIncidentDate } from "@/server/ai/heuristics";
 import { eq } from "drizzle-orm";
+import type { ComplaintKind } from "@/server/ai/complaint-kind";
 import type { Classification } from "@/server/ai/types";
+import { addMeToo } from "@/server/incidents";
 import { track, type EventSource } from "@/server/analytics";
 import { getDb, schema } from "@/server/db";
 import { hasPii, maskPii } from "@/server/moderation/pii";
@@ -25,6 +27,8 @@ export interface NewComplaintInput {
   voice?: StoredFile | null;
   photos?: StoredFile[];
   classification: Classification;
+  /** signal — сигнал о сбое: в инцидент и «у меня тоже», не в ленту и не в очередь. */
+  kind?: ComplaintKind;
   /** Демо-данные: без алертов компании, детектора всплесков и аналитики. */
   isDemo?: boolean;
 }
@@ -33,6 +37,9 @@ export interface CreatedComplaint {
   id: string;
   number: number;
   piiMasked: boolean;
+  kind: ComplaintKind;
+  /** Для сигнала: инцидент, к которому он присоединён. */
+  incident?: { id: string; meToo: number } | null;
 }
 
 /**
@@ -43,6 +50,7 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
   const masked = maskPii(input.rawText);
   const maskedTranscript = input.transcript ? maskPii(input.transcript).text : null;
   const c = input.classification;
+  const kind: ComplaintKind = input.kind ?? "case";
 
   const created = await getDb().transaction(async (tx) => {
     const [row] = await tx
@@ -62,6 +70,7 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
         amount: c.amountUzs !== null ? String(c.amountUzs) : null,
         incidentDate: validIncidentDate(c.incidentDate),
         aiConfidence: c.companyConfidence,
+        kind,
         isDemo: input.isDemo ?? false,
       })
       .returning({ id: schema.complaints.id, number: schema.complaints.number });
@@ -92,10 +101,11 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
     }
     return row;
   });
-  if (input.isDemo) return { ...created, piiMasked: hasPii(masked) };
+  const piiMasked = hasPii(masked);
+  if (input.isDemo) return { ...created, piiMasked, kind };
 
   await track({
-    name: "complaint_created",
+    name: kind === "signal" ? "complaint_signal_created" : "complaint_created",
     userId: input.authorId,
     source: input.source,
     props: {
@@ -109,17 +119,28 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
       photos: input.photos?.length ?? 0,
       classified_by: c.source,
       company_confidence: c.companyConfidence,
-      pii_masked: hasPii(masked),
+      pii_masked: piiMasked,
     },
   });
 
+  let incident: CreatedComplaint["incident"] = null;
   try {
-    await onComplaintCreated(created.id);
+    const incidentId = await onComplaintCreated(created.id);
+    if (kind === "signal" && incidentId) {
+      // Автор сигнала — первый «у меня тоже».
+      const vote = await addMeToo({
+        incidentId,
+        voterKey: `user:${input.authorId}`,
+        userId: input.authorId,
+        source: input.source,
+      });
+      incident = { id: incidentId, meToo: vote?.total ?? 1 };
+    }
   } catch (error) {
     console.error("[complaints] post-create hooks failed", error);
   }
 
-  return { ...created, piiMasked: hasPii(masked) };
+  return { ...created, piiMasked, kind, incident };
 }
 
 export async function getComplaintById(id: string) {

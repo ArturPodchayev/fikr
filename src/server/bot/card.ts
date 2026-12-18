@@ -1,3 +1,4 @@
+import { draftKind } from "@/server/ai/complaint-kind";
 import type { Catalog } from "@/server/companies/match";
 import { hasPii, maskPii } from "@/server/moderation/pii";
 import type { Draft } from "./context";
@@ -56,6 +57,7 @@ export function renderDraftCard(t: BotT, lang: BotLang, draft: Draft, catalog: C
   const lines = [
     `${emoji} <b>${escapeHtml(company?.name ?? t("card.companyUnknown"))}</b>`,
   ];
+  if (c?.features) lines.push(t(`card.kind.${draftKind(c.features)}`));
   if (topic) lines.push(t("card.topic", { name: escapeHtml(lang === "ru" ? topic.nameRu : topic.nameUz) }));
   if (c?.incidentDate) lines.push(t("card.date", { date: formatIncidentDate(c.incidentDate, lang) }));
   if (c?.amountUzs) lines.push(t("card.amount", { amount: `<b>${formatUzs(c.amountUzs)}</b>` }));

@@ -1,4 +1,5 @@
 import type { RiskFlags } from "@/server/db/schema";
+import type { ComplaintFeatures } from "./complaint-kind";
 
 export type Urgency = "low" | "normal" | "high" | "critical";
 
@@ -16,6 +17,8 @@ export interface Classification {
   incidentDate?: string | null;
   /** Короткий заголовок на языке жалобы */
   title: string | null;
+  /** Признаки конкретности (только от LLM); null/нет — считаем case. */
+  features?: ComplaintFeatures | null;
   source: "llm" | "heuristic";
 }
 

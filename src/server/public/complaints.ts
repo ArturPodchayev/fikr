@@ -46,7 +46,8 @@ function cardsQuery(where: SQL | undefined) {
     .from(c)
     .innerJoin(schema.companies, eq(c.companyId, schema.companies.id))
     .leftJoin(schema.topics, eq(c.topicId, schema.topics.id))
-    .where(and(isNull(c.hiddenAt), where))
+    // Сигналы о сбое живут в инцидентах («у меня тоже»), не в ленте.
+    .where(and(isNull(c.hiddenAt), eq(c.kind, "case"), where))
     .orderBy(desc(c.createdAt));
 }
 
