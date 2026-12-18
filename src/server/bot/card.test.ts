@@ -1,3 +1,4 @@
+import type { InlineKeyboard } from "grammy";
 import { describe, expect, it } from "vitest";
 import type { Catalog } from "@/server/companies/match";
 import { formatIncidentDate, formatUzs, renderDraftCard } from "./card";
@@ -72,8 +73,10 @@ describe("formatIncidentDate", () => {
 });
 
 describe("keyboards", () => {
-  const kinds = (kb: { inline_keyboard: { callback_data?: string }[][] }) =>
-    kb.inline_keyboard.map((row) => row.map((b) => decodeCallback(b.callback_data!)?.kind));
+  const kinds = (kb: InlineKeyboard) =>
+    kb.inline_keyboard.map((row) =>
+      row.map((b) => ("callback_data" in b ? decodeCallback(b.callback_data)?.kind : undefined)),
+    );
 
   it("confirm card: publish first, then bank/topic, then text", () => {
     const kb = confirmKeyboard(botT("ru"), "bank");
