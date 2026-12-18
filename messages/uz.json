@@ -234,7 +234,16 @@
       "karma": "Karma",
       "noData": "—",
       "recent": "So'nggi shikoyatlar",
-      "empty": "Bu kompaniya haqida hali shikoyatlar yo'q."
+      "empty": "Bu kompaniya haqida hali shikoyatlar yo'q.",
+      "flags": {
+        "state": "Davlat ulushi",
+        "systemic": "Tizimli ahamiyatli",
+        "digital": "Raqamli bank",
+        "foreign": "Xorijiy kapital",
+        "islamic": "Islomiy bank xizmatlari"
+      },
+      "emptyFirst": "Hozircha shikoyatlar yo'q — birinchi bo'ling.",
+      "emptyCta": "Telegramda yozish"
     },
     "complaint": {
       "heading": "Shikoyat №{number}",

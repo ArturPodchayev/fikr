@@ -113,8 +113,12 @@ export const companies = pgTable(
     categoryId: integer("category_id")
       .notNull()
       .references(() => categories.id),
+    /** Юридическое название: «АКБ «Hamkorbank»». */
+    legalName: text("legal_name"),
     logoUrl: text("logo_url"),
     website: text("website"),
+    /** Бейджи: state | systemic | digital | foreign | islamic. */
+    flags: jsonb("flags").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
     descriptionUz: text("description_uz"),
     descriptionRu: text("description_ru"),
     isPilot: boolean("is_pilot").notNull().default(false),
@@ -193,6 +197,8 @@ export const businessMembers = pgTable(
     /** Куда слать алерты о всплесках. */
     telegramChatId: bigint("telegram_chat_id", { mode: "number" }),
     isDemo: boolean("is_demo").notNull().default(false),
+    /** Первый вход сотрудника: кабинет подтверждён компанией. null — ещё не заходили. */
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [index("business_members_company_idx").on(t.companyId)],

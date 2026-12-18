@@ -138,4 +138,5 @@ npm run dev:respond -- <номер> "ответ" [--private]  # ответ ко�
 npm run dev:age -- <номер> 3                        # «состарить» жалобу (тест обращения в ЦБ)
 npm run demo:seed                                   # 18 демо-жалоб (is_demo, плашка «Демо» на сайте)
 npm run demo:clear                                  # удалить ВСЁ демо перед запуском реальных пользователей
+npm run companies:import                            # банки из data/fikr_companies_uz.json + кабинеты (логины → data/cabinet-credentials.local.csv, не в git)
 ```

@@ -23,3 +23,6 @@ Thumbs.db
 # testing / misc
 /coverage
 *.pem
+
+# Логины кабинетов банков — только локально
+data/cabinet-credentials.local.csv

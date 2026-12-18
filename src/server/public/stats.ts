@@ -13,6 +13,12 @@ export interface CompanyStats {
   slug: string;
   name: string;
   karma: number;
+  legalName: string | null;
+  website: string | null;
+  logoUrl: string | null;
+  descriptionUz: string | null;
+  descriptionRu: string | null;
+  flags: string[];
   categoryUz: string;
   categoryRu: string;
   complaints: number;
@@ -35,6 +41,12 @@ async function statsRows(slug?: string): Promise<CompanyStats[]> {
       slug: schema.companies.slug,
       name: schema.companies.name,
       karma: schema.companies.karma,
+      legalName: schema.companies.legalName,
+      website: schema.companies.website,
+      logoUrl: schema.companies.logoUrl,
+      descriptionUz: schema.companies.descriptionUz,
+      descriptionRu: schema.companies.descriptionRu,
+      flags: schema.companies.flags,
       categoryUz: schema.categories.nameUz,
       categoryRu: schema.categories.nameRu,
       complaints: sql<number>`count(${c.id})::int`,

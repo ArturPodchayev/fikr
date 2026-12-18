@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { track } from "@/server/analytics";
@@ -68,6 +68,7 @@ export async function signIn(email: string, password: string): Promise<CabinetMe
   }
   if (!(await verifyPassword(password, found.passwordHash))) return null;
   const { member } = found;
+  await markClaimed(member);
 
   const expiresAt = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
   (await cookies()).set(SESSION_COOKIE, signSession({ memberId: member.id, expiresAt }, sessionSecret()), {
@@ -86,6 +87,28 @@ export async function signIn(email: string, password: string): Promise<CabinetMe
   });
 
   return member;
+}
+
+/** Первый вход: сотрудник и компания считаются подтвердившими кабинет. */
+async function markClaimed(member: CabinetMember): Promise<void> {
+  const db = getDb();
+  const now = new Date();
+  const claimed = await db
+    .update(schema.businessMembers)
+    .set({ claimedAt: now })
+    .where(and(eq(schema.businessMembers.id, member.id), isNull(schema.businessMembers.claimedAt)))
+    .returning({ id: schema.businessMembers.id });
+  if (!claimed.length) return;
+  await db
+    .update(schema.companies)
+    .set({ claimedAt: now })
+    .where(and(eq(schema.companies.id, member.companyId), isNull(schema.companies.claimedAt)));
+  await track({
+    name: "cabinet_claimed",
+    anonId: `member:${member.id}`,
+    source: "web",
+    props: { company_id: member.companyId },
+  });
 }
 
 export async function signOut(): Promise<void> {
