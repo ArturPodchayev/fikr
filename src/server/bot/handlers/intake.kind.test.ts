@@ -10,6 +10,8 @@ vi.mock("@/server/ai/screenshot", () => ({
 vi.mock("../background", () => ({
   runInBackground: async (_ctx: unknown, _label: string, task: () => Promise<void>) => task(),
 }));
+const recent = vi.hoisted(() => ({ counts: { hour: 0, day: 0 } }));
+vi.mock("@/server/complaints/queries", () => ({ countRecentComplaints: async () => recent.counts }));
 vi.mock("@/server/analytics", () => ({ track: vi.fn(async () => undefined) }));
 vi.mock("@/server/stt", () => ({ getSpeechToText: () => null }));
 const create = vi.hoisted(() => ({ createComplaint: vi.fn() }));
@@ -167,5 +169,26 @@ describe("complaint kind in the bot", () => {
     await publish(5);
     expect(texts.at(-1)).toContain("similar.title");
     expect(texts.at(-1)).toContain("• Bank kartani blokdan chiqardi");
+  });
+
+  it("6th complaint in an hour is not started, and publishing is refused over the limit", async () => {
+    features.value = full;
+    const session: Record<string, unknown> = { step: "awaiting_problem", langManual: true };
+    const { ctx, texts } = makeCtx(session);
+    recent.counts = { hour: 5, day: 5 };
+    await handleText(ctx as never, "Hamkorbank 17-dekabr kartamni blokladi, ochib berishsin");
+    expect(texts.at(-1)).toBe("limits.complaintsHour");
+    expect(session.step).toBe("idle");
+
+    recent.counts = { hour: 0, day: 0 };
+    await handleText(ctx as never, "ochib berishsin iltimos");
+    expect(session.step).toBe("confirm");
+    recent.counts = { hour: 2, day: 15 };
+    create.createComplaint.mockClear();
+    await onPublish(ctx as never);
+    expect(create.createComplaint).not.toHaveBeenCalled();
+    expect(texts.at(-1)).toBe("limits.complaintsDay");
+    expect(session.draft).toBeDefined();
+    recent.counts = { hour: 0, day: 0 };
   });
 });

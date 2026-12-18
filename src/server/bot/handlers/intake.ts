@@ -6,6 +6,8 @@ import { decideKind, publishDecision, type Refusal } from "@/server/ai/complaint
 import { COMPANY_CONFIDENCE_THRESHOLD } from "@/server/ai/types";
 import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/catalog";
 import { createComplaint } from "@/server/complaints/create";
+import { countRecentComplaints } from "@/server/complaints/queries";
+import { complaintLimitHit, takeLlmBudget } from "../limits";
 import { similarStats, worthShowing, type SimilarStats } from "@/server/complaints/similar";
 import { getSpeechToText } from "@/server/stt";
 import { maskPii } from "@/server/moderation/pii";
@@ -107,6 +109,8 @@ export async function processComplaintText(
 ): Promise<void> {
   await adoptTextLang(ctx, text);
   const draft = currentDraft(ctx);
+  // Новая жалоба сверх лимита — не начинаем (текст сохраняем в черновике).
+  const isNew = !draft.text;
   draft.touchedAt = Date.now();
   // Дописанный в карточке текст дополняет жалобу, а не заменяет её.
   draft.text = draft.text ? `${draft.text}\n${text}`.trim() : text.trim();
@@ -117,12 +121,15 @@ export async function processComplaintText(
     else await ctx.reply(ctx.t("intake.tooShort"));
     return;
   }
+  if (isNew && (await refuseOverLimit(ctx, status))) return;
 
   showTyping(ctx);
   if (status) await status.update(ctx.t("intake.analyzing"));
   else status = await Status.start(ctx, ctx.t("intake.analyzing"));
   const catalog = await getCatalog();
-  const classification = await classifyComplaint(maskPii(draft.text).text, catalog);
+  const classification = await classifyComplaint(maskPii(draft.text).text, catalog, {
+    useLlm: takeLlmBudget(ctx.session, Date.now()),
+  });
   // Тему, выбранную пользователем вручную, тоже сохраняем.
   if (draft.topicPickedByUser && draft.classification) classification.topicSlug = draft.classification.topicSlug;
   draft.classification = classification;
@@ -166,6 +173,19 @@ export async function processComplaintText(
     return;
   }
   await showCard(ctx, catalog, status);
+}
+
+/** 5 жалоб в час / 15 в сутки на аккаунт. true — лимит, пользователю уже ответили. */
+async function refuseOverLimit(ctx: BotContext, status?: Status | null): Promise<boolean> {
+  if (!ctx.user) return false;
+  const hit = complaintLimitHit(await countRecentComplaints(ctx.user.id));
+  if (!hit) return false;
+  ctx.session.step = "idle";
+  await track({ name: "complaint_rate_limited", userId: ctx.user.id, source: "bot", props: { window: hit } });
+  const text = ctx.t(hit === "day" ? "limits.complaintsDay" : "limits.complaintsHour");
+  if (status) await status.update(text);
+  else await ctx.reply(text);
+  return true;
 }
 
 /**
@@ -358,7 +378,7 @@ export async function attachPhoto(
   if (opts.quiet) return;
 
   // Скриншот без подписи — и есть жалоба: читаем текст, если модель видит картинки.
-  if (bytes && !draft.text && canReadScreenshots()) {
+  if (bytes && !draft.text && canReadScreenshots() && takeLlmBudget(ctx.session, Date.now())) {
     const image = bytes;
     const status = await Status.start(ctx, ctx.t("intake.readingScreenshot"));
     await runInBackground(ctx, "screenshot", async () => {
@@ -507,6 +527,11 @@ export async function onPublish(ctx: BotContext): Promise<void> {
   if (!company) {
     await ctx.answerCallbackQuery();
     await showCompanyChooser(ctx, catalog);
+    return;
+  }
+
+  if (await refuseOverLimit(ctx)) {
+    await ctx.answerCallbackQuery();
     return;
   }
 

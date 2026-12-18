@@ -8,6 +8,8 @@ import { askContact, askLanguage, onboarding, onLanguageChosen, showMenu } from 
 import { offerOverdueAppeals, onPromiseAnswer, showApp, showMyComplaints } from "./handlers/my";
 import { onMeToo, showNow } from "./handlers/now";
 import { staff } from "./handlers/staff";
+import { floodCheck } from "./limits";
+import { track } from "@/server/analytics";
 import {
   askProblem,
   handlePhoto,
@@ -74,6 +76,17 @@ function createBot(): Bot<BotContext> {
     await offerOverdueAppeals(ctx).catch((error) =>
       botLog(ctx, "overdue check failed", error),
     );
+  });
+
+  // Антифлуд: сверх 20 сообщений в минуту — одно вежливое предупреждение, дальше тишина.
+  bot.use(async (ctx, next) => {
+    if (!ctx.message) return next();
+    const verdict = floodCheck(ctx.session, Date.now());
+    if (verdict === "ok") return next();
+    if (verdict === "warn") {
+      await track({ name: "bot_flood_limited", userId: ctx.user?.id, anonId: ctx.from ? `tg:${ctx.from.id}` : undefined, source: "bot" });
+      await ctx.reply(ctx.t("limits.flood"));
+    }
   });
 
   // Ответы сотрудников компаний — до онбординга клиента.

@@ -15,6 +15,7 @@ vi.mock("@/server/ai/screenshot", () => vision);
 vi.mock("../background", () => ({
   runInBackground: async (_ctx: unknown, _label: string, task: () => Promise<void>) => task(),
 }));
+vi.mock("@/server/complaints/queries", () => ({ countRecentComplaints: async () => ({ hour: 0, day: 0 }) }));
 vi.mock("@/server/analytics", () => ({ track: vi.fn(async () => undefined) }));
 vi.mock("@/server/stt", () => ({ getSpeechToText: () => null }));
 vi.mock("@/server/complaints/create", () => ({ createComplaint: vi.fn() }));

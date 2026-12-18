@@ -84,11 +84,13 @@ function catalogPrompt(catalog: Catalog): string {
 export async function classifyComplaint(
   rawText: string,
   catalog: Catalog,
+  opts: { useLlm?: boolean } = {},
 ): Promise<Classification> {
   // ПДн маскируем до любого разбора: в LLM и в подсказки уходит только маскированный текст.
   const text = maskPii(rawText).text;
   const fallback = heuristicClassification(text, catalog);
-  const llm = getLlm();
+  // Бюджет LLM пользователя исчерпан — только эвристики.
+  const llm = opts.useLlm === false ? null : getLlm();
   if (!llm) return fallback;
 
   try {

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, inArray, isNull, lt } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, lt, sql } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { SILENCE_DAYS_FOR_APPEAL } from "./overdue";
 
@@ -75,4 +75,18 @@ export async function takeOverdueForAppeal(userId: string): Promise<OverdueCompl
       .where(inArray(schema.complaints.id, rows.map((r) => r.id)));
   }
   return rows;
+}
+
+/** Жалобы аккаунта за последний час и сутки — для лимитов бота. */
+export async function countRecentComplaints(userId: string, now: Date = new Date()): Promise<{ hour: number; day: number }> {
+  const c = schema.complaints;
+  const hourAgo = new Date(now.getTime() - 60 * 60_000);
+  const [row] = await getDb()
+    .select({
+      day: sql<number>`count(*)::int`,
+      hour: sql<number>`(count(*) filter (where ${c.createdAt} > ${hourAgo}))::int`,
+    })
+    .from(c)
+    .where(and(eq(c.authorId, userId), gt(c.createdAt, new Date(now.getTime() - 24 * 60 * 60_000))));
+  return { hour: row?.hour ?? 0, day: row?.day ?? 0 };
 }

@@ -57,6 +57,10 @@ export interface SessionData {
   overdueCheckedAt?: number;
   /** По каким обещаниям (id ответа) уже спросили «Выполнили?» при случайном контакте. */
   promiseAsked?: string[];
+  /** Лимиты (см. bot/limits.ts): время LLM-вызовов и последних сообщений. */
+  llmCalls?: number[];
+  msgTimes?: number[];
+  floodWarnedAt?: number;
 }
 
 export type BotContext = Context &
