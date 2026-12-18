@@ -64,7 +64,8 @@
       "published": "✅ {number} shikoyat e'lon qilindi\n{url}\n\nTaymer ishga tushdi ⏱ {company} javob berishi bilan yozaman.",
       "photoFailed": "📎 Rasm biriktirilmadi, lekin shikoyatni usiz ham qabul qilamiz.",
       "editText": "To'g'rilangan matnni to'liq yuboring, eskisini almashtiraman.",
-      "readingScreenshot": "🔎 Skrinshotni o'qiyapman…"
+      "readingScreenshot": "🔎 Skrinshotni o'qiyapman…",
+      "resumeOffer": "Sizda tugallanmagan shikoyat bor:\n«{excerpt}»\n\nDavom ettiramizmi yoki yangisini boshlaymizmi?"
     },
     "card": {
       "companyUnknown": "Kompaniya aniqlanmadi",
@@ -111,7 +112,9 @@
       "editText": "✏️ Matnni o'zgartirish",
       "otherCompany": "🔎 Boshqasi",
       "myComplaints": "📋 Shikoyatlarim",
-      "newComplaint": "📝 Yangi shikoyat"
+      "newComplaint": "📝 Yangi shikoyat",
+      "resumeDraft": "▶️ Davom ettirish",
+      "restartDraft": "🔄 Qaytadan boshlash"
     },
     "status": {
       "new": "🆕 yangi",

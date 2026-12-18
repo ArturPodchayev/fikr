@@ -67,6 +67,12 @@ export function publishedKeyboard(t: BotT): InlineKeyboard {
     .text(t("btn.newComplaint"), encodeCallback({ kind: "newComplaint" }));
 }
 
+export function resumeKeyboard(t: BotT): InlineKeyboard {
+  return new InlineKeyboard()
+    .text(t("btn.resumeDraft"), encodeCallback({ kind: "resumeDraft" }))
+    .text(t("btn.restartDraft"), encodeCallback({ kind: "restartDraft" }));
+}
+
 export function ratingKeyboard(complaintId: string): InlineKeyboard {
   const kb = new InlineKeyboard();
   for (let rating = 1; rating <= 5; rating++) {

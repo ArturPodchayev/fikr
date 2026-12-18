@@ -6,13 +6,14 @@ import { COMPANY_CONFIDENCE_THRESHOLD } from "@/server/ai/types";
 import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/catalog";
 import { createComplaint } from "@/server/complaints/create";
 import { getSpeechToText } from "@/server/stt";
+import { maskPii } from "@/server/moderation/pii";
 import { canReadScreenshots, extractScreenshotText } from "@/server/ai/screenshot";
 import { complaintUrl } from "@/lib/urls";
 import { escapeHtml, renderDraftCard } from "../card";
 import { DRAFT_TTL_MS, emptyDraft, type BotContext, type Draft } from "../context";
 import { runInBackground } from "../background";
 import { downloadTelegramFile, storeComplaintFile } from "../files";
-import { companyPicker, confirmKeyboard, mainMenu, publishedKeyboard, topicPicker } from "../keyboards";
+import { companyPicker, confirmKeyboard, mainMenu, publishedKeyboard, resumeKeyboard, topicPicker } from "../keyboards";
 import { showTyping, Status } from "../status";
 import { adoptTextLang } from "./auto-lang";
 import { handleClarification } from "./followup";
@@ -36,7 +37,26 @@ export async function requireUser(ctx: BotContext): Promise<boolean> {
   return false;
 }
 
-export async function askProblem(ctx: BotContext): Promise<void> {
+/** Черновик, к которому можно вернуться: есть текст и не истёк срок. */
+export function unfinishedDraft(ctx: BotContext): Draft | null {
+  const draft = ctx.session.draft;
+  if (!draft?.text || Date.now() - draft.createdAt > DRAFT_TTL_MS) return null;
+  return draft;
+}
+
+/** Пауза, после которой новый текст — скорее новая жалоба, чем продолжение. */
+export const DRAFT_STALE_MS = 30 * 60_000;
+
+export async function offerResume(ctx: BotContext, draft: Draft): Promise<void> {
+  const excerpt = draft.text.length > 120 ? `${draft.text.slice(0, 120)}…` : draft.text;
+  await ctx.reply(ctx.t("intake.resumeOffer", { excerpt: maskPii(excerpt).text }), {
+    reply_markup: resumeKeyboard(ctx.t),
+  });
+}
+
+export async function askProblem(ctx: BotContext, opts: { fresh?: boolean } = {}): Promise<void> {
+  const unfinished = opts.fresh ? null : unfinishedDraft(ctx);
+  if (unfinished) return offerResume(ctx, unfinished);
   ctx.session.step = "awaiting_problem";
   ctx.session.draft = emptyDraft();
   await ctx.reply(ctx.t("intake.ask"));
@@ -53,6 +73,7 @@ function currentDraft(ctx: BotContext): Draft {
 /** Карточка подтверждения — на месте статуса, если он есть. */
 async function showCard(ctx: BotContext, catalog: Catalog, status?: Status | null): Promise<void> {
   const draft = ctx.session.draft!;
+  draft.touchedAt = Date.now();
   ctx.session.step = "confirm";
   const text = renderDraftCard(ctx.t, ctx.lang, draft, catalog);
   const category = catalog.companies.find((c) => c.slug === draft.companySlug)?.category;
@@ -83,6 +104,7 @@ export async function processComplaintText(
 ): Promise<void> {
   await adoptTextLang(ctx, text);
   const draft = currentDraft(ctx);
+  draft.touchedAt = Date.now();
   // Дописанный в карточке текст дополняет жалобу, а не заменяет её.
   draft.text = draft.text ? `${draft.text}\n${text}`.trim() : text.trim();
 
@@ -155,6 +177,14 @@ export async function handleText(
       return;
     }
     await ctx.reply(ctx.t("company.results"), { reply_markup: companyPicker(found, ctx.t) });
+    return;
+  }
+
+  // Вернулся после паузы с новым текстом, а старая жалоба не дописана — спросим, что делать.
+  const unfinished = unfinishedDraft(ctx);
+  if (unfinished && Date.now() - (unfinished.touchedAt ?? unfinished.createdAt) > DRAFT_STALE_MS) {
+    ctx.session.queuedText = text;
+    await offerResume(ctx, unfinished);
     return;
   }
   await processComplaintText(ctx, text);
@@ -498,4 +528,37 @@ export async function onRetry(ctx: BotContext): Promise<void> {
     return processComplaintText(ctx, text);
   }
   return askProblem(ctx);
+}
+
+/** «Продолжить»: карточка незаконченной жалобы (или выбор компании, если её нет). */
+export async function onResumeDraft(ctx: BotContext): Promise<void> {
+  await ctx.answerCallbackQuery();
+  await ctx.editMessageReplyMarkup().catch(() => undefined);
+  ctx.session.queuedText = undefined;
+  if (!(await requireUser(ctx))) return;
+  const draft = unfinishedDraft(ctx);
+  if (!draft) return askProblem(ctx, { fresh: true });
+  if (!draft.classification) {
+    const text = draft.text;
+    draft.text = "";
+    return processComplaintText(ctx, text);
+  }
+  const catalog = await getCatalog();
+  if (!draft.companySlug) return showCompanyChooser(ctx, catalog);
+  return showCard(ctx, catalog);
+}
+
+/** «Начать заново»: старый черновик удаляем; если пришёл новый текст — сразу разбираем его. */
+export async function onRestartDraft(ctx: BotContext): Promise<void> {
+  await ctx.answerCallbackQuery();
+  await ctx.editMessageReplyMarkup().catch(() => undefined);
+  if (!(await requireUser(ctx))) return;
+  const queued = ctx.session.queuedText;
+  ctx.session.queuedText = undefined;
+  if (ctx.session.draft?.text) {
+    await track({ name: "complaint_draft_cancelled", userId: ctx.user?.id, source: "bot", props: { via: "restart" } });
+  }
+  ctx.session.draft = undefined;
+  if (queued) return processComplaintText(ctx, queued);
+  return askProblem(ctx, { fresh: true });
 }

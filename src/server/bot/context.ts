@@ -28,6 +28,8 @@ export interface Draft {
   /** То же для темы. */
   topicPickedByUser?: boolean;
   createdAt: number;
+  /** Последнее действие с черновиком — после паузы предлагаем «Продолжить / Начать заново». */
+  touchedAt?: number;
 }
 
 /** То, что прислали до подтверждения номера: продолжим после контакта, ничего не теряя. */
@@ -46,6 +48,8 @@ export interface SessionData {
   draft?: Draft;
   /** «Не помогло» — к какой жалобе ждём уточнение (шаг clarify). */
   clarifyComplaintId?: string;
+  /** Новый текст, пришедший поверх незаконченного черновика: ждёт «Начать заново». */
+  queuedText?: string;
   /** Когда последний раз проверяли «молчит 3 дня» — не чаще раза в 10 минут. */
   overdueCheckedAt?: number;
 }

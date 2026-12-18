@@ -17,6 +17,8 @@ import {
   onPickCompany,
   onPublish,
   onRetry,
+  onResumeDraft,
+  onRestartDraft,
   onChangeTopic,
   onPickTopic,
   onEditText,
@@ -113,6 +115,10 @@ function createBot(): Bot<BotContext> {
         return onLanguageChosen(ctx, cb.lang);
       case "retry":
         return onRetry(ctx);
+      case "resumeDraft":
+        return onResumeDraft(ctx);
+      case "restartDraft":
+        return onRestartDraft(ctx);
       case "myComplaints":
         await ctx.answerCallbackQuery();
         return showMyComplaints(ctx);

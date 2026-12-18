@@ -16,7 +16,7 @@ import { contactKeyboard, languageKeyboard, mainMenu } from "../keyboards";
 import { askContact } from "./contact";
 import { resumePending } from "./pending";
 import { BIND_PREFIX, handleBindStart } from "./bind";
-import { askProblem } from "./intake";
+import { askProblem, offerResume, unfinishedDraft } from "./intake";
 
 export const onboarding = new Composer<BotContext>();
 
@@ -61,6 +61,8 @@ onboarding.command("start", async (ctx) => {
 
   if (ctx.user) {
     await showMenu(ctx);
+    const unfinished = unfinishedDraft(ctx);
+    if (unfinished) await offerResume(ctx, unfinished);
     return;
   }
   await welcome(ctx);
