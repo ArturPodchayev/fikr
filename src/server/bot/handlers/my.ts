@@ -4,7 +4,7 @@ import { regulatorFor } from "@/server/ai/appeal";
 import { track } from "@/server/analytics";
 import { daysSince } from "@/server/complaints/overdue";
 import { listUserComplaints, takeOverdueForAppeal } from "@/server/complaints/queries";
-import { complaintUrl } from "@/lib/urls";
+import { appUrl, complaintUrl } from "@/lib/urls";
 import { encodeCallback } from "../callbacks";
 import type { BotContext } from "../context";
 import { formatDuration } from "../i18n";
@@ -70,6 +70,11 @@ export async function showMyComplaints(ctx: BotContext): Promise<void> {
     });
     await ctx.reply([ctx.t("my.title"), "", items.join("\n\n")].join("\n"), {
       link_preview_options: { is_disabled: true },
+      // Mini App: те же жалобы с ответами банков, вход по initData без пароля.
+      // Telegram принимает web_app только по https — локально (http) кнопку не показываем.
+      reply_markup: appUrl().startsWith("https://")
+        ? new InlineKeyboard().webApp(ctx.t("btn.openApp"), `${appUrl()}/tma`)
+        : undefined,
     });
   }
   await offerOverdueAppeals(ctx, true);
