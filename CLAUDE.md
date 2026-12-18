@@ -115,7 +115,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 - Бизнес-логика в сервисах (`src/server/complaints`, `incidents`, `identity`, `ai`, `stt`), бот — тонкий слой. Права «только автор» проверяются в сервисах, не в боте.
 - callback_data — только через `bot/callbacks.ts` (кодек + валидация, ≤ 64 байт).
 - Скрипты вне Next запускать с `tsx --conditions=react-server` (иначе падает `server-only`); в vitest `server-only` подменён заглушкой.
-- События аналитики: `bot_started`, `signup`, `user_reverified`, `complaint_classified`, `complaint_company_corrected`, `voice_transcribed`, `voice_transcription_failed`, `complaint_photo_attached`, `complaint_created`, `complaint_draft_cancelled`, `my_complaints_opened`, `now_opened`, `me_too_clicked`, `incident_opened`, `response_posted`, `complaint_resolved`, `complaint_not_resolved`, `complaint_rated`, `appeal_offered`, `appeal_generated`, `appeal_sent`.
+- События аналитики: `bot_started`, `signup`, `user_reverified`, `complaint_classified`, `complaint_company_corrected`, `complaint_topic_corrected`, `complaint_screenshot_read`, `voice_transcribed`, `voice_transcription_failed`, `complaint_photo_attached`, `complaint_created`, `complaint_draft_cancelled`, `my_complaints_opened`, `now_opened`, `me_too_clicked`, `incident_opened`, `response_posted`, `complaint_resolved`, `complaint_not_resolved`, `complaint_rated`, `complaint_clarified`, `complaint_shared`, `appeal_offered`, `appeal_generated`, `appeal_sent`.
 
 ## Команды
 
