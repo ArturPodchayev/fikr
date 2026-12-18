@@ -19,6 +19,10 @@ export function getDb(): Db {
     const client = postgres(requireEnv("DATABASE_URL"), {
       prepare: false,
       max: 1,
+      // Пулер Supabase молча рвёт простаивающие соединения; без таймаутов
+      // запросы долгоживущего процесса (next dev, бот) висят на мёртвом сокете.
+      idle_timeout: 20,
+      connect_timeout: 10,
     });
     globalForDb.fikrDb = drizzle(client, { schema });
   }
