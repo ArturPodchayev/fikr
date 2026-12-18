@@ -55,7 +55,7 @@ function makeCtx(caption?: string) {
     chat: { id: 1 },
     api: {
       getFile: async () => ({ file_path: "photos/1.jpg" }),
-      editMessageText: vi.fn(async () => true),
+      editMessageText: vi.fn(async (_c: number, _m: number, _text: string, _extra?: unknown) => true),
       sendChatAction: async () => true,
       deleteMessage: async () => true,
     },
