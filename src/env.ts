@@ -33,6 +33,13 @@ const serverSchema = z.object({
   DEEPSEEK_BASE_URL: optionalString,
   DEEPSEEK_MODEL_FAST: optionalString,
   DEEPSEEK_MODEL_WRITER: optionalString,
+  /** Чтение скриншотов и фото: gemini | none; пусто — Gemini, если есть ключ. */
+  VISION_PROVIDER: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.enum(["gemini", "none"]).optional(),
+  ),
+  GEMINI_API_KEY: optionalString,
+  GEMINI_VISION_MODEL: optionalString,
   /** Подпись cookie сессии кабинета и токенов привязки Telegram (>= 32 символа). */
   SESSION_SECRET: optionalString,
 });

@@ -43,7 +43,7 @@ Rules:
 - company_slug: pick ONLY from the company list. Match brand names, transliterations and typos (e.g. "тибиси" = TBC Bank). If no company is named or it is ambiguous, return null and a low confidence. Never guess a company that is not mentioned or clearly implied.
 - topic_slug: pick ONLY from the topic list; prefer topics of the company's category; use "other" if nothing fits.
 - urgency: critical = fraud, money lost or blocked large sums, safety; high = money stuck, card/account blocked, repeated unanswered requests; normal = typical service issue; low = suggestion or minor inconvenience.
-- amount_uzs: convert "1,5 млн", "2 mln so'm", "500 ming" to a number in UZS. Null if there is no amount. Convert USD only if explicitly in dollars (1 USD ≈ 12 800 UZS).
+- amount_uzs: convert "1,5 млн", "2 mln so'm", "500 ming" to a number in UZS. Null if there is no amount. Convert USD only if explicitly in dollars (1 USD ≈ 12 800 UZS). For a double charge the amount at stake is the duplicate charge, not the total.
 - candidate_slugs: when you are not sure, list the closest companies (by name, alias or product mentioned) so the user can pick in one tap.
 - incident_date: resolve "today/yesterday/bugun/kecha/в понедельник" against the current date given in the message. Never return a future date.
 - title: neutral and factual, no personal data, no insults.`;
