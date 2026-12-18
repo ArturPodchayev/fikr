@@ -5,6 +5,15 @@ const files = vi.hoisted(() => ({
   storeComplaintFile: vi.fn(),
 }));
 vi.mock("../files", () => files);
+const vision = vi.hoisted(() => ({
+  canReadScreenshots: vi.fn(() => false),
+  extractScreenshotText: vi.fn(async (): Promise<string | null> => null),
+}));
+vi.mock("@/server/ai/screenshot", () => vision);
+// Фон в тестах — сразу, без after() и записи сессии в Postgres.
+vi.mock("../background", () => ({
+  runInBackground: async (_ctx: unknown, _label: string, task: () => Promise<void>) => task(),
+}));
 vi.mock("@/server/analytics", () => ({ track: vi.fn(async () => undefined) }));
 vi.mock("@/server/stt", () => ({ getSpeechToText: () => null }));
 vi.mock("@/server/complaints/create", () => ({ createComplaint: vi.fn() }));
@@ -39,8 +48,11 @@ function makeCtx(caption?: string) {
     t: (key: string) => key,
     session: { step: "idle" } as Record<string, unknown>,
     message: { photo: [{ file_id: "f", file_unique_id: "uniq" }], caption },
+    chat: { id: 1 },
     api: {
       getFile: async () => ({ file_path: "photos/1.jpg" }),
+      editMessageText: vi.fn(async () => true),
+      sendChatAction: async () => true,
       deleteMessage: async () => true,
     },
     replyWithChatAction: async () => true,
@@ -55,6 +67,7 @@ function makeCtx(caption?: string) {
 describe("handlePhoto", () => {
   beforeEach(() => {
     files.storeComplaintFile.mockReset();
+    vision.canReadScreenshots.mockReturnValue(false);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
 
@@ -89,5 +102,28 @@ describe("handlePhoto", () => {
 
     expect(replies).toEqual(["intake.photoAdded"]);
     expect((ctx.session.draft as { photos: unknown[] }).photos).toHaveLength(1);
+  });
+
+  it("reads a screenshot without a caption and goes straight to the card", async () => {
+    files.storeComplaintFile.mockResolvedValue({ path: "complaints/u1/x.jpg", mimeType: "image/jpeg" });
+    vision.canReadScreenshots.mockReturnValue(true);
+    vision.extractScreenshotText.mockResolvedValue("Hamkorbank: karta bloklandi, 2 mln so'm yechildi");
+    const { ctx, replies } = makeCtx();
+    await handlePhoto(ctx as never);
+
+    expect(replies[0]).toBe("intake.readingScreenshot");
+    expect(ctx.session.step).toBe("confirm");
+    expect((ctx.session.draft as { text: string }).text).toContain("karta bloklandi");
+  });
+
+  it("just attaches the screenshot when there is no readable text", async () => {
+    files.storeComplaintFile.mockResolvedValue({ path: "complaints/u1/x.jpg", mimeType: "image/jpeg" });
+    vision.canReadScreenshots.mockReturnValue(true);
+    vision.extractScreenshotText.mockResolvedValue(null);
+    const { ctx } = makeCtx();
+    await handlePhoto(ctx as never);
+
+    expect(ctx.session.step).toBe("awaiting_problem");
+    expect(ctx.api.editMessageText).toHaveBeenLastCalledWith(1, 1, "intake.photoAdded", expect.anything());
   });
 });

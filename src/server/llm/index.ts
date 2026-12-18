@@ -6,7 +6,7 @@ import { jsonInstruction, parseJsonOutput } from "./json";
 import { SpekoLlmBackend } from "./speko";
 import type { LlmBackend, LlmProvider, LlmProviderName } from "./types";
 
-export type { LlmProvider, LlmProviderName, LlmRequest, LlmTier } from "./types";
+export type { LlmImageRequest, LlmProvider, LlmProviderName, LlmRequest, LlmTier } from "./types";
 
 const ORDER: LlmProviderName[] = ["deepseek", "anthropic", "speko"];
 
@@ -60,6 +60,18 @@ export function wrapBackend(backend: LlmBackend): LlmProvider {
       });
       return parseJsonOutput(schema, raw);
     },
+    ...(backend.completeImage
+      ? {
+          async readImage(req) {
+            try {
+              return await backend.completeImage!(req);
+            } catch (error) {
+              console.error(`[llm:${backend.name}] image call failed`, error);
+              return null;
+            }
+          },
+        }
+      : {}),
   };
 }
 

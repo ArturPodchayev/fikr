@@ -63,7 +63,8 @@
       "draftExpired": "Bu qoralama eskirgan. Yangi shikoyat boshlang.",
       "published": "✅ Tayyor! {number} shikoyat saytda.\n\nTaymer ishga tushdi ⏱ {company} javob berishi bilan yozaman.",
       "photoFailed": "📎 Rasm biriktirilmadi, lekin shikoyatni usiz ham qabul qilamiz.",
-      "editText": "To'g'rilangan matnni to'liq yuboring, eskisini almashtiraman."
+      "editText": "To'g'rilangan matnni to'liq yuboring, eskisini almashtiraman.",
+      "readingScreenshot": "🔎 Skrinshotni o'qiyapman…"
     },
     "card": {
       "companyUnknown": "Kompaniya aniqlanmadi",

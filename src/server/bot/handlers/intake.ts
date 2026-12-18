@@ -8,6 +8,7 @@ import { COMPANY_CONFIDENCE_THRESHOLD } from "@/server/ai/types";
 import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/catalog";
 import { createComplaint } from "@/server/complaints/create";
 import { getSpeechToText } from "@/server/stt";
+import { canReadScreenshots, extractScreenshotText } from "@/server/ai/screenshot";
 import { banksUrl, companyUrl, complaintUrl } from "@/lib/urls";
 import { escapeHtml, renderDraftCard } from "../card";
 import { DRAFT_TTL_MS, emptyDraft, type BotContext, type Draft } from "../context";
@@ -128,7 +129,11 @@ export async function processComplaintText(
   await showCard(ctx, catalog, status);
 }
 
-export async function handleText(ctx: BotContext, text: string): Promise<void> {
+export async function handleText(
+  ctx: BotContext,
+  text: string,
+  opts: { forwarded?: boolean } = {},
+): Promise<void> {
   if (!ctx.user?.verifiedAt) return holdForVerification(ctx);
 
   if (ctx.session.step === "edit_text" && ctx.session.draft) {
@@ -140,7 +145,8 @@ export async function handleText(ctx: BotContext, text: string): Promise<void> {
   }
 
   // В поиске компании длинный текст — это уже жалоба (или её продолжение), а не название.
-  if (ctx.session.step === "company_search" && !looksLikeComplaint(text)) {
+  // Пересланное сообщение — всегда текст жалобы (переписка с банком, SMS), не название компании.
+  if (ctx.session.step === "company_search" && !opts.forwarded && !looksLikeComplaint(text)) {
     const catalog = await getCatalog();
     const found = searchCompanies(text, catalog);
     if (!found.length) {
@@ -251,10 +257,11 @@ export async function attachPhoto(
   const caption = opts.caption;
 
   // Фото — дополнение: если хранилище недоступно, жалоба всё равно идёт дальше.
+  let bytes: Uint8Array | null = null;
   let stored = null;
   try {
     const file = await ctx.api.getFile(photo.file_id);
-    const bytes = await downloadTelegramFile(file.file_path!);
+    bytes = await downloadTelegramFile(file.file_path!);
     stored = await storeComplaintFile({
       userId: ctx.user!.id,
       name: `${photo.file_unique_id}.jpg`,
@@ -276,12 +283,6 @@ export async function attachPhoto(
   } else {
     await track({ name: "complaint_photo_failed", userId: ctx.user!.id, source: "bot" });
     await ctx.reply(ctx.t("intake.photoFailed"));
-    if (!caption) {
-      if (opts.quiet) return;
-      if (ctx.session.step !== "confirm") ctx.session.step = "awaiting_problem";
-      if (!draft.text) await ctx.reply(ctx.t("intake.ask"));
-      return;
-    }
   }
 
   if (caption) {
@@ -289,12 +290,37 @@ export async function attachPhoto(
     return;
   }
   if (opts.quiet) return;
+
+  // Скриншот без подписи — и есть жалоба: читаем текст, если модель видит картинки.
+  if (bytes && !draft.text && canReadScreenshots()) {
+    const image = bytes;
+    const status = await Status.start(ctx, ctx.t("intake.readingScreenshot"));
+    await runInBackground(ctx, "screenshot", async () => {
+      showTyping(ctx);
+      const text = await extractScreenshotText(image);
+      await track({
+        name: "complaint_screenshot_read",
+        userId: ctx.user!.id,
+        source: "bot",
+        props: { found_text: Boolean(text), chars: text?.length ?? 0 },
+      });
+      if (text && text.length >= MIN_TEXT_LENGTH) {
+        await processComplaintText(ctx, text, status);
+        return;
+      }
+      ctx.session.step = "awaiting_problem";
+      await status.update(ctx.t("intake.photoAdded", { count: draft.photos.length }));
+    });
+    return;
+  }
+
   if (ctx.session.step === "confirm") {
-    await ctx.reply(ctx.t("intake.photoAttached", { count: draft.photos.length }));
+    if (stored) await ctx.reply(ctx.t("intake.photoAttached", { count: draft.photos.length }));
     return;
   }
   ctx.session.step = "awaiting_problem";
-  await ctx.reply(ctx.t("intake.photoAdded", { count: draft.photos.length }));
+  if (stored) await ctx.reply(ctx.t("intake.photoAdded", { count: draft.photos.length }));
+  else if (!draft.text) await ctx.reply(ctx.t("intake.ask"));
 }
 
 export async function onChangeCompany(ctx: BotContext): Promise<void> {

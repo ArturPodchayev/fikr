@@ -94,6 +94,7 @@ function createBot(): Bot<BotContext> {
   };
   bot.on("message:text", async (ctx) => {
     const text = ctx.message.text.trim();
+    if (ctx.message.forward_origin) return handleText(ctx, text, { forwarded: true });
     if (text.startsWith("/")) return ctx.user ? showMenu(ctx) : askContact(ctx, Boolean(ctx.session.pending));
     if (menu.new.has(text)) return (await requireUser(ctx)) ? askProblem(ctx) : undefined;
     if (menu.my.has(text)) return showMyComplaints(ctx);
