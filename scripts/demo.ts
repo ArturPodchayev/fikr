@@ -175,6 +175,17 @@ async function clear() {
     const events = conds.length
       ? await tx.delete(schema.analyticsEvents).where(or(...conds)).returning({ id: schema.analyticsEvents.id })
       : [];
+    // Карма компании — сумма в companies.karma: сначала вычитаем демо-вклад, потом удаляем записи.
+    if (complaintIds.length) {
+      await tx.execute(sql`
+        update ${schema.companies} co set karma = co.karma - k.total
+        from (
+          select company_id, sum(delta)::int as total from ${schema.karmaLog}
+          where complaint_id in (${sql.join(complaintIds.map((id) => sql`${id}::uuid`), sql`, `)})
+          group by company_id
+        ) k
+        where co.id = k.company_id`);
+    }
     const karma = complaintIds.length
       ? await tx
           .delete(schema.karmaLog)
