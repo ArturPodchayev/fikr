@@ -18,7 +18,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-20 border-b border-stone-200 bg-background/90 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-line bg-background/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-5xl items-center gap-4 px-4 py-3">
           <Link href="/" className="text-lg font-bold tracking-tight">
             fikr<span className="text-brand">.uz</span>
@@ -53,7 +53,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 py-6 sm:py-10">
         {children}
       </main>
-      <footer className="border-t border-stone-200">
+      <footer className="border-t border-line">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-stone-500">
           <p>{t("footer")}</p>
           <Link href="/stats" className="hover:text-stone-900">
