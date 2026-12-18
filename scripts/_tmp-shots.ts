@@ -56,7 +56,9 @@ async function main() {
   ];
 
   for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
-    const ctx = await browser.newContext({ viewport, locale: "ru-RU" });
+   for (const ctxLocale of ["uz", "ru"] as const) {
+    // Accept-Language должен совпадать с локалью пути, иначе proxy уводит на /ru.
+    const ctx = await browser.newContext({ viewport, locale: ctxLocale === "ru" ? "ru-RU" : "uz-UZ" });
     if (userCookie)
       await ctx.addCookies([{ name: "fikr_user", value: userCookie, url: BASE }]);
 
@@ -65,7 +67,7 @@ async function main() {
     if (cabinetPassword) {
       const page = await ctx.newPage();
       try {
-        await page.goto(`${BASE}/ru/cabinet/login`, { waitUntil: "load", timeout: 45000 });
+        await page.goto(`${BASE}${ctxLocale === "ru" ? "/ru" : ""}/cabinet/login`, { waitUntil: "load", timeout: 45000 });
         await page.fill('input[name="email"]', "avo-bank@cabinet.fikr.uz");
         await page.fill('input[name="password"]', cabinetPassword);
         await Promise.all([
@@ -81,6 +83,7 @@ async function main() {
 
     const page = await ctx.newPage();
     const shoot = async (name: string, path: string, locale: "uz" | "ru") => {
+      if (locale !== ctxLocale) return;
       const url = `${BASE}${locale === "ru" ? `/ru${path === "/" ? "" : path}` : path}`;
       try {
         await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
@@ -106,6 +109,7 @@ async function main() {
         await shoot(name, path, "ru");
       }
     await ctx.close();
+   }
   }
 
   await browser.close();

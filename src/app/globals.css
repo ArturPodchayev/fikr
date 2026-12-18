@@ -7,7 +7,7 @@
   --surface-soft: #f4f4f2;
   --foreground: #1c1917;
   --ink-soft: #57534e;
-  --ink-faint: #a8a29e;
+  --ink-faint: #78716c; /* stone-500: мелкий текст должен держать 4.5:1 */
   --line: #e7e5e4;
   --brand: #047857;
   --brand-strong: #065f46;
