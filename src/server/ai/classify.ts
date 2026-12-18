@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Catalog } from "@/server/companies/match";
 import { getLlm } from "@/server/llm";
-import { heuristicClassification } from "./heuristics";
+import { heuristicClassification, tashkentToday } from "./heuristics";
 import type { Classification } from "./types";
 
 const ClassificationSchema = z.object({
@@ -13,11 +13,18 @@ const ClassificationSchema = z.object({
   company_confidence: z
     .number()
     .describe("0..1, how sure you are about the company"),
+  candidate_slugs: z
+    .array(z.string())
+    .describe("up to 3 most likely company slugs from the list, best first; empty if nothing fits"),
   topic_slug: z.string().describe("slug from the topic list"),
   amount_uzs: z
     .number()
     .nullable()
     .describe("money amount at stake in UZS, or null"),
+  incident_date: z
+    .string()
+    .nullable()
+    .describe("date when it happened, YYYY-MM-DD, only if stated or clearly implied; else null"),
   urgency: z.enum(["low", "normal", "high", "critical"]),
   fraud: z.boolean().describe("fraud, scam, stolen money, social engineering"),
   regulator: z
@@ -37,6 +44,8 @@ Rules:
 - topic_slug: pick ONLY from the topic list; prefer topics of the company's category; use "other" if nothing fits.
 - urgency: critical = fraud, money lost or blocked large sums, safety; high = money stuck, card/account blocked, repeated unanswered requests; normal = typical service issue; low = suggestion or minor inconvenience.
 - amount_uzs: convert "1,5 млн", "2 mln so'm", "500 ming" to a number in UZS. Null if there is no amount. Convert USD only if explicitly in dollars (1 USD ≈ 12 800 UZS).
+- candidate_slugs: when you are not sure, list the closest companies (by name, alias or product mentioned) so the user can pick in one tap.
+- incident_date: resolve "today/yesterday/bugun/kecha/в понедельник" against the current date given in the message. Never return a future date.
 - title: neutral and factual, no personal data, no insults.`;
 
 function catalogPrompt(catalog: Catalog): string {
@@ -47,6 +56,12 @@ function catalogPrompt(catalog: Catalog): string {
     .map((t) => `${t.slug} | ${t.nameRu} / ${t.nameUz} | ${t.category ?? "any"}`)
     .join("\n");
   return `Companies (slug | name | category | aliases):\n${companies}\n\nTopics (slug | name | category):\n${topics}`;
+}
+
+/** Модель могла вернуть «2026-13-40» или будущее — такое не показываем. */
+export function validIncidentDate(value: string | null | undefined, now: Date = new Date()): string | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value))) return null;
+  return value <= tashkentToday(now) ? value : null;
 }
 
 /**
@@ -67,7 +82,7 @@ export async function classifyComplaint(
       system: SYSTEM,
       context: catalogPrompt(catalog),
       maxTokens: 1000,
-      user: `Hints from keyword matching (may be wrong): companies=${JSON.stringify(fallback.candidateSlugs)}, amount=${fallback.amountUzs ?? "none"}.\n\nComplaint:\n${text}`,
+      user: `Today in Tashkent: ${tashkentToday()}.\nHints from keyword matching (may be wrong): companies=${JSON.stringify(fallback.candidateSlugs)}, amount=${fallback.amountUzs ?? "none"}.\n\nComplaint:\n${text}`,
     });
     if (!out) {
       console.warn(`[ai] classification fell back (${llm.name})`);
@@ -80,7 +95,11 @@ export async function classifyComplaint(
       companySlug: company?.slug ?? null,
       companyConfidence: company ? Math.min(1, Math.max(0, out.company_confidence)) : 0,
       candidateSlugs: [
-        ...new Set([company?.slug, ...fallback.candidateSlugs].filter((s): s is string => Boolean(s))),
+        ...new Set(
+          [company?.slug, ...out.candidate_slugs, ...fallback.candidateSlugs].filter(
+            (s): s is string => Boolean(s) && catalog.companies.some((c) => c.slug === s),
+          ),
+        ),
       ],
       topicSlug: topic?.slug ?? "other",
       amountUzs: out.amount_uzs && out.amount_uzs > 0 ? Math.round(out.amount_uzs) : fallback.amountUzs,
@@ -91,6 +110,7 @@ export async function classifyComplaint(
         regulator: out.regulator || fallback.riskFlags.regulator,
         churn: out.churn || fallback.riskFlags.churn,
       },
+      incidentDate: validIncidentDate(out.incident_date) ?? fallback.incidentDate ?? null,
       title: out.title.slice(0, 120) || null,
       source: "llm",
     };

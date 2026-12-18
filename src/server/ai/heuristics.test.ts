@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Catalog } from "@/server/companies/match";
-import { detectRiskFlags, heuristicClassification, parseAmountUzs } from "./heuristics";
+import { detectRiskFlags, heuristicClassification, parseAmountUzs, parseIncidentDate } from "./heuristics";
 
 describe("parseAmountUzs", () => {
   it.each([
@@ -47,5 +47,25 @@ describe("heuristicClassification", () => {
 
   it("has zero confidence when no company is mentioned", () => {
     expect(heuristicClassification("не работает приложение", catalog).companyConfidence).toBe(0);
+  });
+});
+
+describe("parseIncidentDate", () => {
+  // 18.12.2026 12:00 по Ташкенту
+  const now = new Date("2026-12-18T07:00:00Z");
+  it.each([
+    ["Вчера списали деньги", "2026-12-17"],
+    ["bugun kartam bloklandi", "2026-12-18"],
+    ["kecha pul yechildi", "2026-12-17"],
+    ["позавчера не пришёл перевод", "2026-12-16"],
+    ["12.12 перевёл деньги", "2026-12-12"],
+    ["15.11.2026 открыл вклад", "2026-11-15"],
+    ["25.12 оплатил", "2025-12-25"],
+    ["31.12.2026 оплачу", null],
+    ["карта не работает", null],
+    ["заявка 45871 висит", null],
+    ["списали 1.5 млн сум", null],
+  ])("%s → %s", (text, expected) => {
+    expect(parseIncidentDate(text, now)).toBe(expected);
   });
 });

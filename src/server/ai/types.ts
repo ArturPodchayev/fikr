@@ -12,6 +12,8 @@ export interface Classification {
   amountUzs: number | null;
   urgency: Urgency;
   riskFlags: Required<Omit<RiskFlags, "amountUzs">>;
+  /** Дата случившегося, YYYY-MM-DD (Ташкент), если названа или ясна из текста */
+  incidentDate?: string | null;
   /** Короткий заголовок на языке жалобы */
   title: string | null;
   source: "llm" | "heuristic";

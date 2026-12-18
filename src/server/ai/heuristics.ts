@@ -49,6 +49,42 @@ export function detectRiskFlags(text: string): Required<Omit<RiskFlags, "amountU
   return { fraud: FRAUD.test(t), regulator: REGULATOR.test(t), churn: CHURN.test(t) };
 }
 
+const DAY_MS = 24 * 60 * 60_000;
+
+/** Сегодняшняя дата в Ташкенте (UTC+5, без перехода на летнее время), YYYY-MM-DD. */
+export function tashkentToday(now: Date = new Date()): string {
+  return new Date(now.getTime() + 5 * 60 * 60_000).toISOString().slice(0, 10);
+}
+
+function shiftDays(isoDate: string, days: number): string {
+  return new Date(Date.parse(`${isoDate}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/**
+ * Дата случившегося: «сегодня / bugun», «вчера / kecha», «позавчера», «12.12», «12.12.2026».
+ * Будущие даты не принимаем: жалоба — о том, что уже произошло.
+ */
+export function parseIncidentDate(text: string, now: Date = new Date()): string | null {
+  const t = normalize(text);
+  const today = tashkentToday(now);
+  if (/(позавчера|o'tgan kuni)/u.test(t)) return shiftDays(today, -2);
+  if (/(вчера|kecha(?!\p{L}))/u.test(t)) return shiftDays(today, -1);
+  if (/(сегодня|bugun)/u.test(t)) return today;
+
+  const m = t.match(/(?<!\d)(\d{1,2})[./](\d{2})(?:[./](\d{2,4}))?(?!\d)/);
+  if (!m) return null;
+  const day = Number(m[1]);
+  const month = Number(m[2]);
+  let year = m[3] ? Number(m[3]) : Number(today.slice(0, 4));
+  if (year < 100) year += 2000;
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  let iso = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  if (Number.isNaN(Date.parse(iso))) return null;
+  // «25.12» в начале января — это прошлый год.
+  if (!m[3] && iso > today) iso = `${year - 1}${iso.slice(4)}`;
+  return iso > today ? null : iso;
+}
+
 export function heuristicClassification(text: string, catalog: Catalog): Classification {
   const mentions = findCompanyMentions(text, catalog);
   const flags = detectRiskFlags(text);
@@ -69,6 +105,7 @@ export function heuristicClassification(text: string, catalog: Catalog): Classif
     amountUzs,
     urgency,
     riskFlags: flags,
+    incidentDate: parseIncidentDate(text),
     title: null,
     source: "heuristic",
   };
