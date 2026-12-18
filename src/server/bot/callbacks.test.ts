@@ -11,6 +11,13 @@ describe("callbacks", () => {
     { kind: "cancel" },
     { kind: "newComplaint" },
     { kind: "retry" },
+    { kind: "changeTopic" },
+    { kind: "pickTopic", slug: "card_blocked" },
+    { kind: "editText" },
+    { kind: "otherCompany" },
+    { kind: "myComplaints" },
+    { kind: "resumeDraft" },
+    { kind: "restartDraft" },
     { kind: "pickCompany", slug: "tbc-bank" },
     { kind: "resolve", complaintId: id, resolved: true },
     { kind: "resolve", complaintId: id, resolved: false },
@@ -33,6 +40,7 @@ describe("callbacks", () => {
     expect(decodeCallback("rate:" + id + ":9")).toBeNull();
     expect(decodeCallback("res:not-a-uuid:y")).toBeNull();
     expect(decodeCallback("co:DROP TABLE")).toBeNull();
+    expect(decodeCallback("tp:a b")).toBeNull();
     expect(decodeCallback("unknown")).toBeNull();
   });
 });

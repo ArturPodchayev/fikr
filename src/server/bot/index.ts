@@ -17,6 +17,10 @@ import {
   onPickCompany,
   onPublish,
   onRetry,
+  onChangeTopic,
+  onPickTopic,
+  onEditText,
+  onOtherCompany,
   requireUser,
 } from "./handlers/intake";
 import { onAppeal, onAppealLater, onAppealSchedule, onAppealSent, onRate, onResolve } from "./handlers/followup";
@@ -108,6 +112,14 @@ function createBot(): Bot<BotContext> {
         return onLanguageChosen(ctx, cb.lang);
       case "retry":
         return onRetry(ctx);
+      case "changeTopic":
+        return onChangeTopic(ctx);
+      case "pickTopic":
+        return onPickTopic(ctx, cb.slug);
+      case "editText":
+        return onEditText(ctx);
+      case "otherCompany":
+        return onOtherCompany(ctx);
       case "newComplaint":
         await ctx.answerCallbackQuery();
         return (await requireUser(ctx)) ? askProblem(ctx) : undefined;

@@ -62,7 +62,8 @@
       "cancelled": "Bekor qilindi.",
       "draftExpired": "Bu qoralama eskirgan. Yangi shikoyat boshlang.",
       "published": "✅ Tayyor! {number} shikoyat saytda.\n\nTaymer ishga tushdi ⏱ {company} javob berishi bilan yozaman.",
-      "photoFailed": "📎 Rasm biriktirilmadi, lekin shikoyatni usiz ham qabul qilamiz."
+      "photoFailed": "📎 Rasm biriktirilmadi, lekin shikoyatni usiz ham qabul qilamiz.",
+      "editText": "To'g'rilangan matnni to'liq yuboring, eskisini almashtiraman."
     },
     "card": {
       "companyUnknown": "Kompaniya aniqlanmadi",
@@ -77,17 +78,18 @@
       },
       "urgency": "Shoshilinchlik: {level}",
       "fromVoice": "🎧 ovozli xabardan",
-      "confirm": "Hammasi to'g'rimi? E'lon qilamiz — javob taymeri ishga tushadi ⏱"
+      "confirm": "Tekshirib, e'lon qiling ⏱ Javob taymeri darhol ishga tushadi.",
+      "date": "📅 {date}"
     },
     "company": {
-      "choose": "Kompaniyani aniq aniqlay olmadim. Nomini yozing yoki ro'yxatdan tanlang:",
-      "type": "Kompaniya nomini yozing:",
+      "choose": "Shikoyat qaysi kompaniya ustidan?",
+      "type": "Kompaniya nomini yozing.",
       "notFound": "«{query}» topilmadi. Boshqacha yozib ko'ring.",
       "results": "Topilganlar:"
     },
     "btn": {
       "publish": "✅ E'lon qilish",
-      "changeCompany": "✏️ Kompaniyani o'zgartirish",
+      "changeCompany": "🏢 Kompaniyani o'zgartirish",
       "cancel": "✖️ Bekor qilish",
       "resolved": "Hal bo'ldi ✅",
       "notResolved": "Hali yo'q ❌",
@@ -102,7 +104,11 @@
       "share": "📣 Ulashish",
       "banksRating": "🏦 Banklar reytingi",
       "companyPage": "🏢 Kompaniya sahifasi",
-      "retry": "🔄 Qayta urinish"
+      "retry": "🔄 Qayta urinish",
+      "changeBank": "🏦 Bankni o'zgartirish",
+      "changeTopic": "📌 Mavzuni o'zgartirish",
+      "editText": "✏️ Matnni o'zgartirish",
+      "otherCompany": "🔎 Boshqasi"
     },
     "status": {
       "new": "🆕 yangi",
@@ -180,6 +186,9 @@
       "now": "Hozir nima buzildi",
       "help": "Bot nima qila oladi",
       "lang": "Tilni o'zgartirish / Сменить язык"
+    },
+    "topic": {
+      "choose": "Mavzuni tanlang:"
     }
   },
   "web": {

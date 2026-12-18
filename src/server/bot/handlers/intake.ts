@@ -14,7 +14,7 @@ import { DRAFT_TTL_MS, emptyDraft, type BotContext, type Draft } from "../contex
 import { runInBackground } from "../background";
 import { encodeCallback } from "../callbacks";
 import { downloadTelegramFile, storeComplaintFile } from "../files";
-import { companyPicker, confirmKeyboard, mainMenu } from "../keyboards";
+import { companyPicker, confirmKeyboard, mainMenu, topicPicker } from "../keyboards";
 import { showTyping, Status } from "../status";
 import { holdForVerification } from "./pending";
 import { shareButton } from "./share";
@@ -56,7 +56,8 @@ async function showCard(ctx: BotContext, catalog: Catalog, status?: Status | nul
   const draft = ctx.session.draft!;
   ctx.session.step = "confirm";
   const text = renderDraftCard(ctx.t, ctx.lang, draft, catalog);
-  const extra = { reply_markup: confirmKeyboard(ctx.t), parse_mode: "HTML" as const };
+  const category = catalog.companies.find((c) => c.slug === draft.companySlug)?.category;
+  const extra = { reply_markup: confirmKeyboard(ctx.t, category), parse_mode: "HTML" as const };
   if (status) await status.update(text, extra);
   else await ctx.reply(text, { ...extra, link_preview_options: { is_disabled: true } });
 }
@@ -66,11 +67,13 @@ async function showCompanyChooser(ctx: BotContext, catalog: Catalog, status?: St
   const candidates = (draft.classification?.candidateSlugs ?? [])
     .map((slug) => catalog.companies.find((c) => c.slug === slug))
     .filter((c): c is NonNullable<typeof c> => Boolean(c))
-    .slice(0, 6);
+    .slice(0, 3);
   ctx.session.step = "company_search";
-  const extra = { reply_markup: companyPicker(candidates, ctx.t) };
-  if (status) await status.update(ctx.t("company.choose"), extra);
-  else await ctx.reply(ctx.t("company.choose"), extra);
+  // Кандидатов нет — сразу просим название, без лишнего нажатия «Другая».
+  const text = candidates.length ? ctx.t("company.choose") : ctx.t("company.type");
+  const extra = candidates.length ? { reply_markup: companyPicker(candidates, ctx.t) } : {};
+  if (status) await status.update(text, extra);
+  else await ctx.reply(text, extra);
 }
 
 /** Текст жалобы (набранный или распознанный) → классификация → карточка. */
@@ -95,6 +98,8 @@ export async function processComplaintText(
   else status = await Status.start(ctx, ctx.t("intake.analyzing"));
   const catalog = await getCatalog();
   const classification = await classifyComplaint(draft.text, catalog);
+  // Тему, выбранную пользователем вручную, тоже сохраняем.
+  if (draft.topicPickedByUser && draft.classification) classification.topicSlug = draft.classification.topicSlug;
   draft.classification = classification;
   // Компанию, выбранную пользователем вручную, классификация не перезаписывает.
   if (!draft.companyPickedByUser) {
@@ -125,6 +130,14 @@ export async function processComplaintText(
 
 export async function handleText(ctx: BotContext, text: string): Promise<void> {
   if (!ctx.user?.verifiedAt) return holdForVerification(ctx);
+
+  if (ctx.session.step === "edit_text" && ctx.session.draft) {
+    // Исправленный текст заменяет старый целиком; компания и тема, выбранные вручную, остаются.
+    ctx.session.draft.text = "";
+    ctx.session.draft.transcript = null;
+    await processComplaintText(ctx, text);
+    return;
+  }
 
   // В поиске компании длинный текст — это уже жалоба (или её продолжение), а не название.
   if (ctx.session.step === "company_search" && !looksLikeComplaint(text)) {
@@ -286,12 +299,72 @@ export async function attachPhoto(
 
 export async function onChangeCompany(ctx: BotContext): Promise<void> {
   await ctx.answerCallbackQuery();
-  if (!ctx.session.draft) {
+  if (!ctx.session.draft?.text) {
+    await ctx.reply(ctx.t("intake.draftExpired"));
+    return;
+  }
+  await showCompanyChooser(ctx, await getCatalog(), Status.fromCallback(ctx));
+}
+
+/** «Другая»: компании нет среди кандидатов — ищем по названию. */
+export async function onOtherCompany(ctx: BotContext): Promise<void> {
+  await ctx.answerCallbackQuery();
+  if (!ctx.session.draft?.text) {
     await ctx.reply(ctx.t("intake.draftExpired"));
     return;
   }
   ctx.session.step = "company_search";
-  await ctx.reply(ctx.t("company.type"));
+  await Status.fromCallback(ctx)?.update(ctx.t("company.type"));
+}
+
+export async function onChangeTopic(ctx: BotContext): Promise<void> {
+  await ctx.answerCallbackQuery();
+  const draft = ctx.session.draft;
+  if (!draft?.text || !draft.classification) {
+    await ctx.reply(ctx.t("intake.draftExpired"));
+    return;
+  }
+  const catalog = await getCatalog();
+  const category = catalog.companies.find((c) => c.slug === draft.companySlug)?.category ?? null;
+  const topics = catalog.topics
+    .filter((t) => t.category === category || t.category === null)
+    // Сначала темы отрасли, общие («другое») — в конце.
+    .sort((a, b) => Number(a.category === null) - Number(b.category === null))
+    .map((t) => ({ slug: t.slug, name: ctx.lang === "ru" ? t.nameRu : t.nameUz }));
+  const status = Status.fromCallback(ctx);
+  if (status) await status.update(ctx.t("topic.choose"), { reply_markup: topicPicker(topics) });
+  else await ctx.reply(ctx.t("topic.choose"), { reply_markup: topicPicker(topics) });
+}
+
+export async function onPickTopic(ctx: BotContext, slug: string): Promise<void> {
+  await ctx.answerCallbackQuery();
+  const draft = ctx.session.draft;
+  const catalog = await getCatalog();
+  if (!draft?.text || !draft.classification || !catalog.topics.some((t) => t.slug === slug)) {
+    await ctx.reply(ctx.t("intake.draftExpired"));
+    return;
+  }
+  const aiTopic = draft.classification.topicSlug;
+  draft.classification.topicSlug = slug;
+  draft.topicPickedByUser = true;
+  await track({
+    name: "complaint_topic_corrected",
+    userId: ctx.user?.id,
+    source: "bot",
+    props: { ai_topic: aiTopic, chosen_topic: slug, ai_was_right: aiTopic === slug },
+  });
+  await showCard(ctx, catalog, Status.fromCallback(ctx));
+}
+
+export async function onEditText(ctx: BotContext): Promise<void> {
+  await ctx.answerCallbackQuery();
+  if (!ctx.session.draft?.text) {
+    await ctx.reply(ctx.t("intake.draftExpired"));
+    return;
+  }
+  ctx.session.step = "edit_text";
+  await ctx.editMessageReplyMarkup().catch(() => undefined);
+  await ctx.reply(ctx.t("intake.editText"));
 }
 
 export async function onPickCompany(ctx: BotContext, slug: string): Promise<void> {

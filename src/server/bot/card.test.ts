@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Catalog } from "@/server/companies/match";
-import { formatUzs, renderDraftCard } from "./card";
+import { formatIncidentDate, formatUzs, renderDraftCard } from "./card";
+import { decodeCallback } from "./callbacks";
+import { companyPicker, confirmKeyboard } from "./keyboards";
 import { emptyDraft } from "./context";
 import { botT } from "./i18n";
 
@@ -24,6 +26,7 @@ describe("renderDraftCard", () => {
         amountUzs: 2_000_000,
         urgency: "high" as const,
         riskFlags: { fraud: false, regulator: true, churn: false },
+        incidentDate: "2026-12-17",
         title: null,
         source: "llm" as const,
       },
@@ -32,6 +35,7 @@ describe("renderDraftCard", () => {
     expect(card).toContain("🏦 <b>TBC Bank</b>");
     expect(card).toContain("📌 Блокировка карты");
     expect(card).toContain("💰 <b>2 000 000</b> сум");
+    expect(card).toContain("📅 17 декабря");
     expect(card).toContain("🟠 Срочность: высокая");
     expect(card).toContain("⚠️ обращение к регулятору");
     expect(card).toContain("📎 Фото: 1");
@@ -55,5 +59,32 @@ describe("formatUzs", () => {
   it("groups thousands with spaces", () => {
     expect(formatUzs(1500000)).toBe("1 500 000");
     expect(formatUzs(999)).toBe("999");
+  });
+});
+
+describe("formatIncidentDate", () => {
+  const now = new Date("2026-12-18T07:00:00Z");
+  it("omits the current year and keeps Uzbek Latin month names", () => {
+    expect(formatIncidentDate("2026-12-17", "ru", now)).toBe("17 декабря");
+    expect(formatIncidentDate("2026-12-17", "uz", now)).toBe("17-dekabr");
+    expect(formatIncidentDate("2025-12-25", "ru", now)).toContain("2025");
+  });
+});
+
+describe("keyboards", () => {
+  const kinds = (kb: { inline_keyboard: { callback_data?: string }[][] }) =>
+    kb.inline_keyboard.map((row) => row.map((b) => decodeCallback(b.callback_data!)?.kind));
+
+  it("confirm card: publish first, then bank/topic, then text", () => {
+    const kb = confirmKeyboard(botT("ru"), "bank");
+    expect(kinds(kb)).toEqual([["publish"], ["changeCompany", "changeTopic"], ["editText"]]);
+    expect(kb.inline_keyboard[1]![0]!.text).toContain("банк");
+  });
+
+  it("company picker: at most three candidates plus «other»", () => {
+    const companies = ["a", "b", "c", "d"].map((slug) => ({ slug, name: slug.toUpperCase() }));
+    expect(kinds(companyPicker(companies, botT("ru")))).toEqual([
+      ["pickCompany"], ["pickCompany"], ["pickCompany"], ["otherCompany"],
+    ]);
   });
 });

@@ -20,6 +20,23 @@ export function formatUzs(amount: number): string {
     .replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 }
 
+/** «17 декабря» / «17-dekabr» — дата без года, если год текущий. */
+export function formatIncidentDate(isoDate: string, lang: BotLang, now: Date = new Date()): string {
+  const date = new Date(`${isoDate}T12:00:00Z`);
+  const sameYear = isoDate.slice(0, 4) === String(now.getUTCFullYear());
+  if (lang === "uz") {
+    const months = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+    const text = `${date.getUTCDate()}-${months[date.getUTCMonth()]}`;
+    return sameYear ? text : `${date.getUTCFullYear()}-yil ${text}`;
+  }
+  return date.toLocaleDateString("ru-RU", {
+    day: "numeric",
+    month: "long",
+    ...(sameYear ? {} : { year: "numeric" }),
+    timeZone: "UTC",
+  });
+}
+
 /** Экранирование для parse_mode HTML: текст жалобы и названия — пользовательские данные. */
 export function escapeHtml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -40,6 +57,7 @@ export function renderDraftCard(t: BotT, lang: BotLang, draft: Draft, catalog: C
     `${emoji} <b>${escapeHtml(company?.name ?? t("card.companyUnknown"))}</b>`,
   ];
   if (topic) lines.push(t("card.topic", { name: escapeHtml(lang === "ru" ? topic.nameRu : topic.nameUz) }));
+  if (c?.incidentDate) lines.push(t("card.date", { date: formatIncidentDate(c.incidentDate, lang) }));
   if (c?.amountUzs) lines.push(t("card.amount", { amount: `<b>${formatUzs(c.amountUzs)}</b>` }));
   if (c) lines.push(`${URGENCY_EMOJI[c.urgency]} ${t("card.urgency", { level: t(`alert.urgency.${c.urgency}`) })}`);
 

@@ -24,24 +24,40 @@ export function mainMenu(t: BotT): Keyboard {
     .persistent();
 }
 
-export function confirmKeyboard(t: BotT): InlineKeyboard {
+/** Карточка «Проверьте»: публикация в одно нажатие, правки — во втором ряду. */
+export function confirmKeyboard(t: BotT, companyCategory?: string | null): InlineKeyboard {
   return new InlineKeyboard()
     .text(t("btn.publish"), encodeCallback({ kind: "publish" }))
     .row()
-    .text(t("btn.changeCompany"), encodeCallback({ kind: "changeCompany" }))
-    .text(t("btn.cancel"), encodeCallback({ kind: "cancel" }));
+    .text(
+      companyCategory === "bank" ? t("btn.changeBank") : t("btn.changeCompany"),
+      encodeCallback({ kind: "changeCompany" }),
+    )
+    .text(t("btn.changeTopic"), encodeCallback({ kind: "changeTopic" }))
+    .row()
+    .text(t("btn.editText"), encodeCallback({ kind: "editText" }));
 }
 
+/** Кандидаты (до трёх, по одному в ряд — длинные названия не обрезаются) и «Другая». */
 export function companyPicker(
   companies: { slug: string; name: string }[],
   t: BotT,
 ): InlineKeyboard {
   const kb = new InlineKeyboard();
-  companies.forEach((c, i) => {
-    kb.text(c.name, encodeCallback({ kind: "pickCompany", slug: c.slug }));
+  for (const c of companies.slice(0, 3)) {
+    kb.text(c.name, encodeCallback({ kind: "pickCompany", slug: c.slug })).row();
+  }
+  return kb.text(t("btn.otherCompany"), encodeCallback({ kind: "otherCompany" }));
+}
+
+/** Темы по две в ряд. */
+export function topicPicker(topics: { slug: string; name: string }[]): InlineKeyboard {
+  const kb = new InlineKeyboard();
+  topics.forEach((topic, i) => {
+    kb.text(topic.name, encodeCallback({ kind: "pickTopic", slug: topic.slug }));
     if (i % 2 === 1) kb.row();
   });
-  return kb.row().text(t("btn.cancel"), encodeCallback({ kind: "cancel" }));
+  return kb;
 }
 
 export function ratingKeyboard(complaintId: string): InlineKeyboard {

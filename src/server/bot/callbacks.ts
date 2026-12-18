@@ -19,7 +19,14 @@ export type Callback =
   | { kind: "appealScheduleNo"; complaintId: string }
   | { kind: "meToo"; incidentId: string }
   | { kind: "newComplaint" }
-  | { kind: "retry" };
+  | { kind: "retry" }
+  | { kind: "changeTopic" }
+  | { kind: "pickTopic"; slug: string }
+  | { kind: "editText" }
+  | { kind: "otherCompany" }
+  | { kind: "myComplaints" }
+  | { kind: "resumeDraft" }
+  | { kind: "restartDraft" };
 
 export function encodeCallback(cb: Callback): string {
   switch (cb.kind) {
@@ -53,6 +60,20 @@ export function encodeCallback(cb: Callback): string {
       return "new";
     case "retry":
       return "rty";
+    case "changeTopic":
+      return "tpc";
+    case "pickTopic":
+      return `tp:${cb.slug}`;
+    case "editText":
+      return "edt";
+    case "otherCompany":
+      return "coo";
+    case "myComplaints":
+      return "my";
+    case "resumeDraft":
+      return "rsm";
+    case "restartDraft":
+      return "rst";
   }
 }
 
@@ -73,6 +94,20 @@ export function decodeCallback(data: string): Callback | null {
       return { kind: "newComplaint" };
     case "rty":
       return { kind: "retry" };
+    case "tpc":
+      return { kind: "changeTopic" };
+    case "tp":
+      return a && /^[a-z0-9_-]{1,50}$/.test(a) ? { kind: "pickTopic", slug: a } : null;
+    case "edt":
+      return { kind: "editText" };
+    case "coo":
+      return { kind: "otherCompany" };
+    case "my":
+      return { kind: "myComplaints" };
+    case "rsm":
+      return { kind: "resumeDraft" };
+    case "rst":
+      return { kind: "restartDraft" };
     case "co":
       return a && /^[a-z0-9-]{1,50}$/.test(a) ? { kind: "pickCompany", slug: a } : null;
     case "res":

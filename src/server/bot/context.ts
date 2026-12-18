@@ -10,7 +10,9 @@ export type Step =
   | "contact" // ждём контакт
   | "awaiting_problem" // «Что случилось?»
   | "confirm" // карточка подтверждения
-  | "company_search"; // ввод названия компании
+  | "company_search" // ввод названия компании
+  | "edit_text" // ждём исправленный текст жалобы
+  | "clarify"; // «Не помогло» — ждём одну фразу, что не так
 
 /** Черновик жалобы — живёт в сессии (Postgres) до публикации или отмены. */
 export interface Draft {
@@ -23,6 +25,8 @@ export interface Draft {
   companySlug: string | null;
   /** Пользователь выбрал компанию сам — повторная классификация её не меняет. */
   companyPickedByUser: boolean;
+  /** То же для темы. */
+  topicPickedByUser?: boolean;
   createdAt: number;
 }
 
