@@ -25,7 +25,8 @@
     "demo:seed": "tsx --conditions=react-server scripts/demo.ts seed",
     "demo:clear": "tsx --conditions=react-server scripts/demo.ts clear",
     "companies:import": "tsx --conditions=react-server scripts/import-companies.ts",
-    "companies:translate": "tsx --conditions=react-server scripts/translate-descriptions.ts"
+    "companies:translate": "tsx --conditions=react-server scripts/translate-descriptions.ts",
+    "replies:check": "tsx --conditions=react-server scripts/check-replies.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
