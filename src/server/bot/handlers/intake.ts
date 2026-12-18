@@ -204,34 +204,43 @@ async function transcribeVoice(
 export async function handlePhoto(ctx: BotContext): Promise<void> {
   if (!(await requireUser(ctx)) || !ctx.message?.photo) return;
   // Самый большой размер — последний в массиве.
-  const photo = ctx.message.photo[ctx.message.photo.length - 1];
-  const file = await ctx.api.getFile(photo.file_id);
-  const bytes = await downloadTelegramFile(file.file_path!);
+  const photo = ctx.message.photo[ctx.message.photo.length - 1]!;
+  const draft = currentDraft(ctx);
+  const caption = ctx.message.caption?.trim();
 
-  const stored = await storeComplaintFile({
-    userId: ctx.user!.id,
-    name: `${photo.file_unique_id}.jpg`,
-    bytes,
-    mimeType: "image/jpeg",
-  }).catch((error) => {
+  // Фото — дополнение: если хранилище недоступно, жалоба всё равно идёт дальше.
+  let stored = null;
+  try {
+    const file = await ctx.api.getFile(photo.file_id);
+    const bytes = await downloadTelegramFile(file.file_path!);
+    stored = await storeComplaintFile({
+      userId: ctx.user!.id,
+      name: `${photo.file_unique_id}.jpg`,
+      bytes,
+      mimeType: "image/jpeg",
+    });
+  } catch (error) {
     console.error("[bot] photo upload failed", error);
-    return null;
-  });
-  if (!stored) {
-    await ctx.reply(ctx.t("error.generic"));
-    return;
   }
 
-  const draft = currentDraft(ctx);
-  draft.photos.push(stored);
-  await track({
-    name: "complaint_photo_attached",
-    userId: ctx.user!.id,
-    source: "bot",
-    props: { photos: draft.photos.length },
-  });
+  if (stored) {
+    draft.photos.push(stored);
+    await track({
+      name: "complaint_photo_attached",
+      userId: ctx.user!.id,
+      source: "bot",
+      props: { photos: draft.photos.length },
+    });
+  } else {
+    await track({ name: "complaint_photo_failed", userId: ctx.user!.id, source: "bot" });
+    await ctx.reply(ctx.t("intake.photoFailed"));
+    if (!caption) {
+      if (ctx.session.step !== "confirm") ctx.session.step = "awaiting_problem";
+      if (!draft.text) await ctx.reply(ctx.t("intake.ask"));
+      return;
+    }
+  }
 
-  const caption = ctx.message.caption?.trim();
   if (caption) {
     await processComplaintText(ctx, caption);
     return;

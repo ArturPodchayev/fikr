@@ -61,7 +61,8 @@
       "tooShort": "Biroz batafsilroq yozing: nima bo'ldi, qachon va qaysi kompaniya bilan.",
       "cancelled": "Bekor qilindi.",
       "draftExpired": "Bu qoralama eskirgan. Yangi shikoyat boshlang.",
-      "published": "✅ Shikoyat e'lon qilindi: #{number}\n{url}\n\nKompaniya javob berganda xabar beramiz. Taymer ishga tushdi ⏱"
+      "published": "✅ Shikoyat e'lon qilindi: #{number}\n{url}\n\nKompaniya javob berganda xabar beramiz. Taymer ishga tushdi ⏱",
+      "photoFailed": "📎 Rasm biriktirilmadi, lekin shikoyatni usiz ham qabul qilamiz."
     },
     "card": {
       "title": "Shikoyatni tekshiring:",
