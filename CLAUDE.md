@@ -95,12 +95,30 @@ fikr.uz — независимая площадка жалоб и отзывов
 
 Резать первыми: Jira/Bitrix, филиалы/регионы, PDF (→ print-страница), сравнение с рынком.
 
+## Грабли окружения (проверено)
+
+- **Next.js 16.5**: API отличаются от привычных — сверяться с `node_modules/next/dist/docs/`. `middleware` переименован в `src/proxy.ts`. Включён `cacheComponents`: GET route handlers пререндерятся, если не вызвать `await connection()`; `params` — Promise; для `[locale]` нужен `generateStaticParams` + `setRequestLocale`.
+- **postgres.js закреплён на v3** (Drizzle проверен на v3, v4 меняет типизацию параметров). Supabase pooler → `prepare: false`.
+- **vitest на Windows**: запускать из пути с заглавной `C:` (`cd "C:/Projects/fekr"`). Из `c:\...` модули раннера грузятся дважды → `Cannot read properties of undefined (reading 'config')`.
+- **i18n**: next-intl, `localePrefix: "as-needed"` — uz на `/`, ru на `/ru`. Ключи типизированы по `messages/uz.json`: новый ключ добавлять в оба файла.
+
+## Speko (STT), по докам docs.speko.ai
+
+- Шлюз к провайдерам (ElevenLabs, OpenAI и др.), `Authorization: Bearer <key>`.
+- (A) `POST https://api.speko.dev/v1/transcribe` — сырые байты аудио, заголовок `x-speko-intent: {"language":"uz"}`; SDK `@spekoai/sdk`. Поддержка OGG не подтверждена — проверить первым делом.
+- (B) `POST https://router.speko.dev/v1/stt/transcriptions/jobs` — multipart (`request` JSON, затем `audio`), OGG/Opus принимается, нужен `Idempotency-Key`, далее polling.
+- Узбекский маршрутизируется на ElevenLabs Scribe / OpenAI transcribe, замеров качества у Speko нет. Фолбэк — тот же ключ с закреплённым другим провайдером (`x-speko-constraints`), затем отдельный STT за интерфейсом `SpeechToText`.
+
 ## Команды
 
 ```bash
 npm run dev          # локально
 npm run build        # проверка перед push
 npm run lint
+npm run typecheck    # next typegen + tsc
+npm test             # vitest (из пути C:/...)
 npm run db:generate  # drizzle-kit generate
-npm run db:migrate   # применить миграции
+npm run db:migrate   # применить миграции (DIRECT_URL)
+npm run db:seed      # справочники и компании, идемпотентно
+npm run bot:webhook -- https://<deploy>.vercel.app
 ```
