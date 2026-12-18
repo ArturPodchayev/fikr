@@ -35,6 +35,7 @@ const VALUES = {
   urgency: "высокая",
   level: "высокая",
   code: "a1b2c3",
+  stars: "⭐⭐⭐",
   excerpt: "...",
   date: "18.12.2026",
   regulator: "ЦБ",

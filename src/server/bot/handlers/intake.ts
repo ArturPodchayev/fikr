@@ -15,6 +15,7 @@ import { downloadTelegramFile, storeComplaintFile } from "../files";
 import { companyPicker, confirmKeyboard, mainMenu, publishedKeyboard, topicPicker } from "../keyboards";
 import { showTyping, Status } from "../status";
 import { adoptTextLang } from "./auto-lang";
+import { handleClarification } from "./followup";
 import { holdForVerification } from "./pending";
 
 type VoiceRef = { file_id: string; file_unique_id: string; duration: number; mime_type?: string };
@@ -133,6 +134,8 @@ export async function handleText(
   opts: { forwarded?: boolean } = {},
 ): Promise<void> {
   if (!ctx.user?.verifiedAt) return holdForVerification(ctx);
+
+  if (ctx.session.step === "clarify") return handleClarification(ctx, text);
 
   if (ctx.session.step === "edit_text" && ctx.session.draft) {
     // Исправленный текст заменяет старый целиком; компания и тема, выбранные вручную, остаются.

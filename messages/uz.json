@@ -92,8 +92,8 @@
       "publish": "✅ E'lon qilish",
       "changeCompany": "🏢 Kompaniyani o'zgartirish",
       "cancel": "✖️ Bekor qilish",
-      "resolved": "Hal bo'ldi ✅",
-      "notResolved": "Hali yo'q ❌",
+      "resolved": "👍 Ha",
+      "notResolved": "👎 Yo'q",
       "appealYes": "📄 Murojaat tayyorlash",
       "appealLater": "Keyinroq",
       "appealSent": "✅ Yubordim",
@@ -148,12 +148,14 @@
       "autoReady": "⏰ {company} #{number} shikoyatga javob bermadi. Kelishganimizdek, tayyor murojaat: {regulator}. Nusxa olib, rasmiy sayt orqali yuboring, so'ng tugmani bosing."
     },
     "response": {
-      "notify": "💬 {company} #{number} shikoyatingizga javob berdi:\n\n{text}\n\nMuammo hal bo'ldimi?",
+      "notify": "💬 {company} #{number} shikoyatga javob berdi:\n\n{text}\n\nYordam berdimi?",
       "privateNote": "(shaxsiy xabar, ommaga ko'rinmaydi)",
-      "rateAsk": "Kompaniya javobini baholang (1–5):",
-      "rateThanks": "Rahmat! Bahoingiz reytingga qo'shildi.",
+      "rateAsk": "Javobni 1 dan 5 gacha baholang:",
+      "rateThanks": "{stars} Rahmat, baho reytingga qo'shildi.",
       "notResolvedAck": "Tushunarli. Shikoyat ochiq qoladi, kompaniyaga xabar beramiz.",
-      "notAuthor": "Bu amalni faqat shikoyat muallifi bajara oladi."
+      "notAuthor": "Bu amalni faqat shikoyat muallifi bajara oladi.",
+      "whatsWrong": "Nima noto'g'ri? Bir jumla bilan yozing, bankka yetkazaman.",
+      "clarificationSent": "{company}ga yetkazdim. Shikoyat ochiq qoladi, holati: «hal qilinmadi»."
     },
     "now": {
       "title": "🔥 Hozir nima buzildi (oxirgi soat):",
@@ -171,7 +173,8 @@
         "normal": "oddiy",
         "high": "yuqori",
         "critical": "kritik"
-      }
+      },
+      "clarification": "💬 #{number} shikoyat muallifi yordam bermaganini yozmoqda:\n\n{text}\n\n{url}"
     },
     "error": {
       "generic": "Nimadir xato ketdi. Birozdan keyin qayta urinib ko'ring.",

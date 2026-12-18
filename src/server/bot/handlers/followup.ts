@@ -3,6 +3,7 @@ import { InlineKeyboard } from "grammy";
 import { createRegulatorAppeal, markAppealSent } from "@/server/complaints/appeal";
 import { ComplaintError } from "@/server/complaints/errors";
 import { requestScheduledAppeal } from "@/server/complaints/scheduled-appeal";
+import { addAuthorClarification } from "@/server/complaints/clarify";
 import { recordRating, recordResolution } from "@/server/complaints/resolution";
 import { encodeCallback } from "../callbacks";
 import type { BotContext } from "../context";
@@ -28,20 +29,46 @@ async function guard(ctx: BotContext, action: () => Promise<void>): Promise<void
   }
 }
 
+/**
+ * Дописывает строку к сообщению с кнопкой — одна карточка вместо цепочки сообщений.
+ * Если править нельзя (старое сообщение), шлём строку отдельно.
+ */
+async function extendCard(
+  ctx: BotContext,
+  line: string,
+  replyMarkup?: InlineKeyboard,
+  replaceLine?: string,
+): Promise<void> {
+  const msg = ctx.callbackQuery?.message;
+  const base = msg && "text" in msg && msg.text ? msg.text : null;
+  if (base) {
+    const text = replaceLine && base.endsWith(replaceLine)
+      ? `${base.slice(0, -replaceLine.length)}${line}`
+      : `${base}\n\n${line}`;
+    try {
+      await ctx.editMessageText(text, { reply_markup: replyMarkup, link_preview_options: { is_disabled: true } });
+      return;
+    } catch {
+      // ниже — запасной путь
+    }
+  }
+  await ctx.editMessageReplyMarkup().catch(() => undefined);
+  await ctx.reply(line, { reply_markup: replyMarkup });
+}
+
+/** «Помогло?» Да → оценка 1–5 в той же карточке. Нет → просим одну фразу для банка. */
 export async function onResolve(ctx: BotContext, complaintId: string, resolved: boolean): Promise<void> {
   if (!(await requireUser(ctx))) return void (await ctx.answerCallbackQuery());
   await guard(ctx, async () => {
     await recordResolution({ complaintId, userId: ctx.user!.id, resolved, source: "bot" });
     await ctx.answerCallbackQuery();
-    await ctx.editMessageReplyMarkup().catch(() => undefined);
     if (resolved) {
-      await ctx.reply(ctx.t("response.rateAsk"), { reply_markup: ratingKeyboard(complaintId) });
-    } else {
-      // Оценить ответ можно и без решения: «ответили, но не помогли».
-      await ctx.reply(`${ctx.t("response.notResolvedAck")}\n\n${ctx.t("response.rateAsk")}`, {
-        reply_markup: ratingKeyboard(complaintId),
-      });
+      await extendCard(ctx, ctx.t("response.rateAsk"), ratingKeyboard(complaintId));
+      return;
     }
+    ctx.session.step = "clarify";
+    ctx.session.clarifyComplaintId = complaintId;
+    await extendCard(ctx, ctx.t("response.whatsWrong"));
   });
 }
 
@@ -50,9 +77,38 @@ export async function onRate(ctx: BotContext, complaintId: string, rating: numbe
   await guard(ctx, async () => {
     await recordRating({ complaintId, userId: ctx.user!.id, rating, source: "bot" });
     await ctx.answerCallbackQuery();
-    await ctx.editMessageReplyMarkup().catch(() => undefined);
-    await ctx.reply(ctx.t("response.rateThanks"));
+    await extendCard(
+      ctx,
+      ctx.t("response.rateThanks", { stars: "⭐".repeat(rating) }),
+      undefined,
+      ctx.t("response.rateAsk"),
+    );
   });
+}
+
+/** Шаг clarify: фраза «что не так» уходит банку, жалоба остаётся «не решено». */
+export async function handleClarification(ctx: BotContext, text: string): Promise<void> {
+  const complaintId = ctx.session.clarifyComplaintId;
+  ctx.session.step = "idle";
+  ctx.session.clarifyComplaintId = undefined;
+  if (!complaintId || !(await requireUser(ctx))) return;
+  try {
+    const { companyName, masked } = await addAuthorClarification({
+      complaintId,
+      userId: ctx.user!.id,
+      text,
+      source: "bot",
+    });
+    const lines = [ctx.t("response.clarificationSent", { company: companyName })];
+    if (masked) lines.push(ctx.t("card.masked"));
+    await ctx.reply(lines.join("\n"));
+  } catch (error) {
+    if (error instanceof ComplaintError) {
+      await ctx.reply(error.code === "not_author" ? ctx.t("response.notAuthor") : ctx.t("error.generic"));
+      return;
+    }
+    throw error;
+  }
 }
 
 export async function onAppeal(ctx: BotContext, complaintId: string): Promise<void> {

@@ -3,7 +3,8 @@ export type ComplaintErrorCode =
   | "not_author"
   | "not_answered"
   | "no_resolution"
-  | "invalid_rating";
+  | "invalid_rating"
+  | "empty";
 
 export class ComplaintError extends Error {
   constructor(readonly code: ComplaintErrorCode) {

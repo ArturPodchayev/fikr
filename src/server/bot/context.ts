@@ -44,6 +44,8 @@ export interface SessionData {
   /** Язык выбран вручную — автоопределение по тексту его не меняет. */
   langManual?: boolean;
   draft?: Draft;
+  /** «Не помогло» — к какой жалобе ждём уточнение (шаг clarify). */
+  clarifyComplaintId?: string;
   /** Когда последний раз проверяли «молчит 3 дня» — не чаще раза в 10 минут. */
   overdueCheckedAt?: number;
 }
