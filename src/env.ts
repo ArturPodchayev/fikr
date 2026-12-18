@@ -19,6 +19,9 @@ const serverSchema = z.object({
   TELEGRAM_WEBHOOK_SECRET: optionalString,
   POSTHOG_API_KEY: optionalString,
   POSTHOG_HOST: optionalString,
+  SUPABASE_URL: optionalString,
+  SUPABASE_SERVICE_ROLE_KEY: optionalString,
+  SUPABASE_STORAGE_BUCKET: optionalString,
   SPEKO_API_KEY: optionalString,
   ANTHROPIC_API_KEY: optionalString,
 });
