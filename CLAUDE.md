@@ -57,7 +57,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 | Бот | grammY, webhook `POST /api/telegram` внутри Next.js |
 | Mini App | маршрут `/tma`, вход по проверенному `initData` |
 | i18n | next-intl; **uz (латиница) по умолчанию**, переключатель на ru |
-| AI | Speko — STT (сначала проверить узбекский); LLM — классификация, черновики ответов, обращение в ЦБ |
+| AI | Speko — STT; LLM за интерфейсом `src/server/llm` (`LLM_PROVIDER=deepseek\|anthropic\|speko\|none`, по умолчанию DeepSeek) — классификация, черновики ответов, обращение в ЦБ |
 | Аналитика | PostHog + своя таблица `analytics_events` + публичная `/stats` |
 | Хостинг | Vercel (прод из `main`), сначала `*.vercel.app` |
 
@@ -66,7 +66,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 - Внешние сервисы — **за интерфейсами** в `src/server/providers/*`, реализация выбирается конфигом:
   - `IdentityProvider` — `telegram_phone` (сейчас), `oneid` / `myid` (позже, кнопка «Подтвердить через OneID — скоро»).
   - `SpeechToText` — Speko.
-  - `LlmProvider` — классификация / черновики.
+  - `LlmProvider` (`getLlm()` → `completeText` / `completeJson(zodSchema)`, null = фолбэк) — DeepSeek (OpenAI-совместимый, JSON mode), Anthropic, Speko (`/v1/complete`, SSE, JSON промптом). Без ключа — эвристики и шаблоны.
 - Нет cron: таймеры и «молчит 3 дня» считаются при чтении; детектор всплесков запускается после каждой новой жалобы.
 - Бизнес-логика в `src/server/*` (чистые функции, тестируемы), роуты/страницы тонкие.
 - Все env читаются через `src/env.ts` (zod-валидация). Код не должен падать без опциональных ключей (PostHog, Speko, LLM) — деградирует в no-op.
@@ -132,6 +132,7 @@ npm run bot:webhook -- https://<deploy>.vercel.app
 npm run bot:dev      # бот локально (long polling, снимает webhook!)
 npm run storage:setup                     # приватный бакет Supabase
 npm run stt:check -- sample.ogg uz        # сравнить STT-провайдеров на голосовом
+npm run llm:check -- "текст жалобы"       # классификация + обращение текущим LLM_PROVIDER
 npm run member:create -- <slug> <email> [chat-id]   # сотрудник компании + чат алертов
 npm run dev:respond -- <номер> "ответ" [--private]  # ответ компании (тест уведомлений)
 npm run dev:age -- <номер> 3                        # «состарить» жалобу (тест обращения в ЦБ)

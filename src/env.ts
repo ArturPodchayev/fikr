@@ -24,6 +24,17 @@ const serverSchema = z.object({
   SUPABASE_STORAGE_BUCKET: optionalString,
   SPEKO_API_KEY: optionalString,
   ANTHROPIC_API_KEY: optionalString,
+  /** deepseek | anthropic | speko | none; пусто — первый провайдер с ключом. */
+  LLM_PROVIDER: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.enum(["deepseek", "anthropic", "speko", "none"]).optional(),
+  ),
+  DEEPSEEK_API_KEY: optionalString,
+  DEEPSEEK_BASE_URL: optionalString,
+  DEEPSEEK_MODEL_FAST: optionalString,
+  DEEPSEEK_MODEL_WRITER: optionalString,
+  /** Подпись cookie сессии кабинета и токенов привязки Telegram (>= 32 символа). */
+  SESSION_SECRET: optionalString,
 });
 
 const clientSchema = z.object({

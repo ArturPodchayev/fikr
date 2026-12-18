@@ -1,8 +1,7 @@
 import "server-only";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import type { Catalog } from "@/server/companies/match";
-import { CLASSIFY_MODEL, getAnthropic, isAiConfigured } from "./client";
+import { getLlm } from "@/server/llm";
 import { heuristicClassification } from "./heuristics";
 import type { Classification } from "./types";
 
@@ -59,31 +58,21 @@ export async function classifyComplaint(
   catalog: Catalog,
 ): Promise<Classification> {
   const fallback = heuristicClassification(text, catalog);
-  if (!isAiConfigured()) return fallback;
+  const llm = getLlm();
+  if (!llm) return fallback;
 
   try {
-    const response = await getAnthropic().messages.parse({
-      model: CLASSIFY_MODEL,
-      max_tokens: 2000,
-      // Справочник стабилен между запросами — кэшируем его.
-      system: [
-        { type: "text", text: SYSTEM },
-        { type: "text", text: catalogPrompt(catalog), cache_control: { type: "ephemeral" } },
-      ],
-      output_config: { effort: "low", format: zodOutputFormat(ClassificationSchema) },
-      messages: [
-        {
-          role: "user",
-          content: `Hints from keyword matching (may be wrong): companies=${JSON.stringify(fallback.candidateSlugs)}, amount=${fallback.amountUzs ?? "none"}.\n\nComplaint:\n${text}`,
-        },
-      ],
+    const out = await llm.completeJson(ClassificationSchema, {
+      tier: "fast",
+      system: SYSTEM,
+      context: catalogPrompt(catalog),
+      maxTokens: 1000,
+      user: `Hints from keyword matching (may be wrong): companies=${JSON.stringify(fallback.candidateSlugs)}, amount=${fallback.amountUzs ?? "none"}.\n\nComplaint:\n${text}`,
     });
-
-    if (response.stop_reason === "refusal" || !response.parsed_output) {
-      console.warn("[ai] classification fell back", response.stop_reason);
+    if (!out) {
+      console.warn(`[ai] classification fell back (${llm.name})`);
       return fallback;
     }
-    const out = response.parsed_output;
 
     const company = catalog.companies.find((c) => c.slug === out.company_slug);
     const topic = catalog.topics.find((t) => t.slug === out.topic_slug);
