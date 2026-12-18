@@ -21,6 +21,7 @@ import {
 import { onAppeal, onAppealLater, onAppealSchedule, onAppealSent, onRate, onResolve } from "./handlers/followup";
 import { botT, guessLang, isBotLang, menuLabels } from "./i18n";
 import { PostgresSessionStorage } from "./session-storage";
+import { showTyping } from "./status";
 import type { SessionData } from "./context";
 
 /**
@@ -33,6 +34,12 @@ function createBot(): Bot<BotContext> {
 
   // Пользовательские сценарии — только в личке. Группы позже используем для алертов компаниям.
   bot.drop((ctx) => ctx.chat?.type !== undefined && ctx.chat.type !== "private");
+
+  // «Печатает…» на каждый входящий шаг — сразу, до запросов в БД и к AI.
+  bot.use(async (ctx, next) => {
+    if (ctx.message || ctx.callbackQuery) showTyping(ctx as BotContext);
+    await next();
+  });
 
   bot.use(
     session<SessionData, BotContext>({

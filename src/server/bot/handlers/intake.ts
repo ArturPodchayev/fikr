@@ -14,6 +14,7 @@ import { runInBackground } from "../background";
 import { encodeCallback } from "../callbacks";
 import { downloadTelegramFile, storeComplaintFile } from "../files";
 import { companyPicker, confirmKeyboard, mainMenu } from "../keyboards";
+import { showTyping, Status } from "../status";
 
 const MIN_TEXT_LENGTH = 15;
 const MAX_VOICE_SECONDS = 180;
@@ -39,41 +40,48 @@ function currentDraft(ctx: BotContext): Draft {
   return ctx.session.draft!;
 }
 
-async function showCard(ctx: BotContext, catalog: Catalog): Promise<void> {
+/** Карточка подтверждения — на месте статуса, если он есть. */
+async function showCard(ctx: BotContext, catalog: Catalog, status?: Status | null): Promise<void> {
   const draft = ctx.session.draft!;
   ctx.session.step = "confirm";
-  await ctx.reply(renderDraftCard(ctx.t, ctx.lang, draft, catalog), {
-    reply_markup: confirmKeyboard(ctx.t),
-    link_preview_options: { is_disabled: true },
-  });
+  const text = renderDraftCard(ctx.t, ctx.lang, draft, catalog);
+  const extra = { reply_markup: confirmKeyboard(ctx.t) };
+  if (status) await status.update(text, extra);
+  else await ctx.reply(text, { ...extra, link_preview_options: { is_disabled: true } });
 }
 
-async function showCompanyChooser(ctx: BotContext, catalog: Catalog): Promise<void> {
+async function showCompanyChooser(ctx: BotContext, catalog: Catalog, status?: Status | null): Promise<void> {
   const draft = ctx.session.draft!;
   const candidates = (draft.classification?.candidateSlugs ?? [])
     .map((slug) => catalog.companies.find((c) => c.slug === slug))
     .filter((c): c is NonNullable<typeof c> => Boolean(c))
     .slice(0, 6);
   ctx.session.step = "company_search";
-  await ctx.reply(ctx.t("company.choose"), {
-    reply_markup: companyPicker(candidates, ctx.t),
-  });
+  const extra = { reply_markup: companyPicker(candidates, ctx.t) };
+  if (status) await status.update(ctx.t("company.choose"), extra);
+  else await ctx.reply(ctx.t("company.choose"), extra);
 }
 
 /** Текст жалобы (набранный или распознанный) → классификация → карточка. */
-export async function processComplaintText(ctx: BotContext, text: string): Promise<void> {
+export async function processComplaintText(
+  ctx: BotContext,
+  text: string,
+  status?: Status,
+): Promise<void> {
   const draft = currentDraft(ctx);
   // Дописанный в карточке текст дополняет жалобу, а не заменяет её.
   draft.text = draft.text ? `${draft.text}\n${text}`.trim() : text.trim();
 
   if (draft.text.length < MIN_TEXT_LENGTH) {
     ctx.session.step = "awaiting_problem";
-    await ctx.reply(ctx.t("intake.tooShort"));
+    if (status) await status.update(ctx.t("intake.tooShort"));
+    else await ctx.reply(ctx.t("intake.tooShort"));
     return;
   }
 
-  await ctx.replyWithChatAction("typing");
-  const status = await ctx.reply(ctx.t("intake.analyzing"));
+  showTyping(ctx);
+  if (status) await status.update(ctx.t("intake.analyzing"));
+  else status = await Status.start(ctx, ctx.t("intake.analyzing"));
   const catalog = await getCatalog();
   const classification = await classifyComplaint(draft.text, catalog);
   draft.classification = classification;
@@ -84,8 +92,6 @@ export async function processComplaintText(ctx: BotContext, text: string): Promi
         ? classification.companySlug
         : null;
   }
-  await ctx.api.deleteMessage(status.chat.id, status.message_id).catch(() => undefined);
-
   await track({
     name: "complaint_classified",
     userId: ctx.user?.id,
@@ -100,10 +106,10 @@ export async function processComplaintText(ctx: BotContext, text: string): Promi
   });
 
   if (!draft.companySlug) {
-    await showCompanyChooser(ctx, catalog);
+    await showCompanyChooser(ctx, catalog, status);
     return;
   }
-  await showCard(ctx, catalog);
+  await showCard(ctx, catalog, status);
 }
 
 export async function handleText(ctx: BotContext, text: string): Promise<void> {
@@ -138,7 +144,7 @@ export async function handleVoice(ctx: BotContext): Promise<void> {
 
   // Сразу отвечаем «распознаю…», распознавание и классификация — в фоне:
   // цепочка STT + LLM может не уложиться в ответ webhook.
-  const status = await ctx.reply(ctx.t("intake.transcribing"));
+  const status = await Status.start(ctx, ctx.t("intake.transcribing"));
   await runInBackground(ctx, "voice", () => transcribeVoice(ctx, voice, stt, status));
 }
 
@@ -146,9 +152,9 @@ async function transcribeVoice(
   ctx: BotContext,
   voice: NonNullable<NonNullable<BotContext["message"]>["voice"]>,
   stt: NonNullable<ReturnType<typeof getSpeechToText>>,
-  status: { chat: { id: number }; message_id: number },
+  status: Status,
 ): Promise<void> {
-  await ctx.replyWithChatAction("typing").catch(() => undefined);
+  showTyping(ctx);
   const file = await ctx.api.getFile(voice.file_id);
   const bytes = await downloadTelegramFile(file.file_path!);
   const mimeType = voice.mime_type ?? "audio/ogg";
@@ -165,11 +171,9 @@ async function transcribeVoice(
       source: "bot",
       props: { duration_s: voice.duration },
     });
-    await ctx.api.deleteMessage(status.chat.id, status.message_id).catch(() => undefined);
-    await ctx.reply(ctx.t("intake.voiceFailed"));
+    await status.update(ctx.t("intake.voiceFailed"));
     return;
   }
-  await ctx.api.deleteMessage(status.chat.id, status.message_id).catch(() => undefined);
 
   await track({
     name: "voice_transcribed",
@@ -197,8 +201,8 @@ async function transcribeVoice(
   });
   draft.transcript = draft.transcript ? `${draft.transcript}\n${transcript.text}` : transcript.text;
 
-  await ctx.reply(ctx.t("intake.transcript", { text: transcript.text }));
-  await processComplaintText(ctx, transcript.text);
+  // Распознанный текст виден в карточке — отдельным сообщением не дублируем.
+  await processComplaintText(ctx, transcript.text, status);
 }
 
 export async function handlePhoto(ctx: BotContext): Promise<void> {
@@ -281,8 +285,7 @@ export async function onPickCompany(ctx: BotContext, slug: string): Promise<void
     // Метрика качества классификации: как часто AI ошибается или не уверен.
     props: { ai_company: aiSlug, chosen_company: slug, ai_was_right: aiSlug === slug },
   });
-  await ctx.editMessageReplyMarkup().catch(() => undefined);
-  await showCard(ctx, catalog);
+  await showCard(ctx, catalog, Status.fromCallback(ctx));
 }
 
 export async function onCancel(ctx: BotContext): Promise<void> {

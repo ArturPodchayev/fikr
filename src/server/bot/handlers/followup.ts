@@ -7,6 +7,7 @@ import { recordRating, recordResolution } from "@/server/complaints/resolution";
 import { encodeCallback } from "../callbacks";
 import type { BotContext } from "../context";
 import { ratingKeyboard } from "../keyboards";
+import { showTyping, Status } from "../status";
 import { requireUser } from "./intake";
 
 /** Ошибки прав показываем всплывашкой, остальные пробрасываем. */
@@ -59,8 +60,8 @@ export async function onAppeal(ctx: BotContext, complaintId: string): Promise<vo
   await guard(ctx, async () => {
     await ctx.answerCallbackQuery();
     await ctx.editMessageReplyMarkup().catch(() => undefined);
-    await ctx.replyWithChatAction("typing");
-    const status = await ctx.reply(ctx.t("appeal.generating"));
+    showTyping(ctx);
+    const status = await Status.start(ctx, ctx.t("appeal.generating"));
 
     const appeal = await createRegulatorAppeal({
       complaintId,
@@ -68,9 +69,7 @@ export async function onAppeal(ctx: BotContext, complaintId: string): Promise<vo
       lang: ctx.lang,
       source: "bot",
     });
-    await ctx.api.deleteMessage(status.chat.id, status.message_id).catch(() => undefined);
-
-    await ctx.reply(
+    await status.update(
       ctx.t("appeal.ready", { regulator: ctx.t(`appeal.regulator.${appeal.regulator}`) }),
     );
     // Текст обращения — отдельным сообщением, чтобы его было удобно скопировать целиком.
