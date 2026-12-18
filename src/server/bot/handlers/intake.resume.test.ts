@@ -111,4 +111,23 @@ describe("unfinished draft", () => {
     expect(replies.map((r) => r.text)).not.toContain("intake.resumeOffer");
     expect((session.draft as { text: string }).text).toContain("звонил в поддержку");
   });
+
+  it("/new over a fresh draft waits for a button: typed text is held, not searched or merged", async () => {
+    const draft = { ...oldDraft(), createdAt: Date.now(), touchedAt: Date.now() };
+    const session: Record<string, unknown> = { step: "company_search", draft };
+    const { ctx, replies } = makeCtx(session);
+    await askProblem(ctx as never);
+    expect(replies.map((r) => r.text)).toEqual(["intake.resumeOffer"]);
+    expect(session.step).toBe("resume_offer");
+
+    await handleText(ctx as never, "Uzum");
+    expect(replies.map((r) => r.text)).toEqual(["intake.resumeOffer", "intake.resumeOffer"]);
+    expect(session.queuedText).toBe("Uzum");
+    expect((session.draft as { text: string }).text).not.toContain("Uzum");
+
+    await onResumeDraft(ctx as never);
+    expect(session.queuedText).toBeUndefined();
+    expect(session.step).toBe("confirm");
+    expect((session.draft as { text: string }).text).toContain("blokladi");
+  });
 });

@@ -54,11 +54,25 @@ export function unfinishedDraft(ctx: BotContext): Draft | null {
 /** Пауза, после которой новый текст — скорее новая жалоба, чем продолжение. */
 export const DRAFT_STALE_MS = 30 * 60_000;
 
+/** Предлагает «Продолжить / Начать заново» и ждёт нажатия: до него новый ввод только откладывается. */
 export async function offerResume(ctx: BotContext, draft: Draft): Promise<void> {
+  ctx.session.step = "resume_offer";
   const excerpt = draft.text.length > 120 ? `${draft.text.slice(0, 120)}…` : draft.text;
   await ctx.reply(ctx.t("intake.resumeOffer", { excerpt: maskPii(excerpt).text }), {
     reply_markup: resumeKeyboard(ctx.t),
   });
+}
+
+/** Голос или фото, пока ждём нажатия: напоминаем про кнопки и ничего не трогаем. */
+async function repeatResumeOffer(ctx: BotContext): Promise<boolean> {
+  if (ctx.session.step !== "resume_offer") return false;
+  const unfinished = unfinishedDraft(ctx);
+  if (!unfinished) {
+    ctx.session.step = "awaiting_problem";
+    return false;
+  }
+  await offerResume(ctx, unfinished);
+  return true;
 }
 
 export async function askProblem(ctx: BotContext, opts: { fresh?: boolean } = {}): Promise<void> {
@@ -258,6 +272,16 @@ export async function handleText(
 
   if (ctx.session.step === "clarify") return handleClarification(ctx, text);
 
+  // Ждём «Продолжить / Начать заново»: текст не разбираем, а держим до «Начать заново».
+  if (ctx.session.step === "resume_offer") {
+    const unfinished = unfinishedDraft(ctx);
+    if (unfinished) {
+      ctx.session.queuedText = text;
+      return offerResume(ctx, unfinished);
+    }
+    ctx.session.step = "awaiting_problem";
+  }
+
   if (ctx.session.step === "edit_text" && ctx.session.draft) {
     // Исправленный текст заменяет старый целиком; компания и тема, выбранные вручную, остаются.
     ctx.session.draft.text = "";
@@ -292,6 +316,7 @@ export async function handleText(
 export async function handleVoice(ctx: BotContext): Promise<void> {
   if (!ctx.message?.voice) return;
   if (!ctx.user?.verifiedAt) return holdForVerification(ctx);
+  if (await repeatResumeOffer(ctx)) return;
   await startVoice(ctx, ctx.message.voice);
 }
 
@@ -372,6 +397,7 @@ async function transcribeVoice(
 export async function handlePhoto(ctx: BotContext): Promise<void> {
   if (!ctx.message?.photo) return;
   if (!ctx.user?.verifiedAt) return holdForVerification(ctx);
+  if (await repeatResumeOffer(ctx)) return;
   // Самый большой размер — последний в массиве.
   const photo = ctx.message.photo[ctx.message.photo.length - 1]!;
   await attachPhoto(ctx, photo, { caption: ctx.message.caption?.trim() });
