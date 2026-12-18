@@ -1,0 +1,136 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { BlockSkeleton, botStartUrl, SiteShell } from "@/components/site/site-shell";
+import { StatusBadge } from "@/components/site/status-badge";
+import { Link } from "@/i18n/navigation";
+import { getCurrentUser } from "@/server/users/auth";
+import { listMyComplaints } from "@/server/users/me";
+import { telegramLoginClient } from "@/server/users/telegram-login";
+import { toLocale } from "../cabinet/guard";
+
+type Props = PageProps<"/[locale]/me">;
+
+export default function MePage(props: Props) {
+  return (
+    <Suspense fallback={<BlockSkeleton lines={5} />}>
+      <Me {...props} />
+    </Suspense>
+  );
+}
+
+async function Me({ params, searchParams }: Props) {
+  const locale = toLocale((await params).locale);
+  setRequestLocale(locale);
+  await connection();
+  const t = await getTranslations("web.me");
+  const user = await getCurrentUser();
+
+  if (!user) {
+    const login = (await searchParams).login;
+    const canLogin = telegramLoginClient() !== null;
+    const bot = botStartUrl();
+    return (
+      <SiteShell>
+        <section className="mx-auto flex w-full max-w-md flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-6 text-center">
+          <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+          <p className="text-stone-600">{t("loginLead")}</p>
+          {login === "failed" ? <p className="text-sm text-rose-700">{t("loginFailed")}</p> : null}
+          {canLogin ? (
+            <a
+              href={`/api/auth/telegram/start?locale=${locale}`}
+              className="rounded-xl bg-[#2AABEE] px-4 py-3 font-semibold text-white hover:opacity-90"
+            >
+              {t("loginTelegram")}
+            </a>
+          ) : (
+            <p className="text-sm text-stone-500">{t("loginSoon")}</p>
+          )}
+          {bot ? (
+            <a href={bot} className="text-sm font-medium text-brand hover:underline">
+              {t("openBot")}
+            </a>
+          ) : null}
+        </section>
+      </SiteShell>
+    );
+  }
+
+  const complaints = await listMyComplaints(user.id);
+  const format = await getFormatter();
+  const dateTime = (d: Date) => format.dateTime(d, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  const name = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.telegramUsername || t("anonymous");
+
+  return (
+    <SiteShell>
+      <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5">
+        <div className="flex flex-1 flex-col gap-1">
+          <h1 className="text-2xl font-bold tracking-tight">{name}</h1>
+          <div className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
+            {user.telegramUsername ? <span>@{user.telegramUsername}</span> : null}
+          </div>
+        </div>
+        <form action="/api/auth/logout" method="post">
+          <input type="hidden" name="locale" value={locale} />
+          <button className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50">
+            {t("logout")}
+          </button>
+        </form>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">{t("complaintsTitle", { count: complaints.length })}</h2>
+        {complaints.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-stone-300 p-5 text-sm text-stone-500">{t("empty")}</p>
+        ) : (
+          complaints.map((c) => (
+            <article key={c.id} className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-5">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
+                <Link href={`/c/${c.number}`} className="font-semibold text-stone-900 hover:text-brand">
+                  #{c.number}
+                </Link>
+                <span>·</span>
+                <Link href={`/company/${c.companySlug}`} className="hover:text-stone-900">
+                  {c.companyName}
+                </Link>
+                <span>·</span>
+                <time dateTime={c.createdAt.toISOString()}>{dateTime(c.createdAt)}</time>
+                <StatusBadge status={c.status} />
+              </div>
+              <p className="line-clamp-3 whitespace-pre-line text-stone-800">{c.title ?? c.body}</p>
+              {c.messages.map((m) => (
+                <div
+                  key={m.id}
+                  className={
+                    m.authorType === "company"
+                      ? "rounded-xl border border-emerald-100 bg-emerald-50/60 p-3"
+                      : "rounded-xl border-l-4 border-rose-300 bg-rose-50/60 p-3"
+                  }
+                >
+                  <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-stone-500">
+                    <span className="font-medium text-stone-700">
+                      {m.authorType === "company" ? c.companyName : t("you")}
+                    </span>
+                    {m.visibility === "private" ? <span>· {t("private")}</span> : null}
+                    <time dateTime={m.createdAt.toISOString()}>· {dateTime(m.createdAt)}</time>
+                  </div>
+                  <p className="whitespace-pre-line text-sm text-stone-800">{m.body}</p>
+                </div>
+              ))}
+              {c.resolution ? (
+                <p className={c.resolution.resolved ? "text-sm text-emerald-700" : "text-sm text-rose-700"}>
+                  {c.resolution.resolved ? t("resolved") : t("notResolved")}
+                  {c.resolution.rating ? ` · ${"★".repeat(c.resolution.rating)}` : ""}
+                </p>
+              ) : c.firstResponseAt ? (
+                <p className="text-sm text-stone-500">{t("answerInBot")}</p>
+              ) : (
+                <p className="text-sm text-stone-500">{t("waiting")}</p>
+              )}
+            </article>
+          ))
+        )}
+      </section>
+    </SiteShell>
+  );
+}

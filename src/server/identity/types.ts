@@ -4,7 +4,8 @@
  * IdentityProvider без изменений в боте и сайте.
  */
 
-export type IdentityProviderId = "telegram_phone" | "oneid" | "myid";
+/** telegram_oidc — номер из «Войти через Telegram» (scope phone) на сайте. */
+export type IdentityProviderId = "telegram_phone" | "telegram_oidc" | "oneid" | "myid";
 
 /** Результат успешной проверки: кто подтвердил и что именно. */
 export interface VerifiedIdentity {

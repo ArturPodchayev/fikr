@@ -83,3 +83,50 @@ export function verifyBindToken(token: string, secret: string): string | null {
   if (!safeEqual(sig, hmac(secret, "bind", hex).slice(0, BIND_SIG_LENGTH))) return null;
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
 }
+
+// ---------------------------------------------------------------- generic signed payloads
+
+/**
+ * `<base64url(json)>.<hmac>` с назначением (purpose) и сроком `e` (секунды).
+ * Сессия пользователя сайта, состояние OIDC-входа — всё через одну пару функций.
+ */
+export function signPayload<T extends object>(
+  purpose: string,
+  payload: T,
+  expiresAt: number,
+  secret: string,
+): string {
+  const data = Buffer.from(JSON.stringify({ ...payload, e: expiresAt })).toString("base64url");
+  return `${data}.${hmac(secret, purpose, data)}`;
+}
+
+export function verifyPayload<T extends object>(
+  purpose: string,
+  token: string | undefined,
+  secret: string,
+  nowSeconds = Math.floor(Date.now() / 1000),
+): (T & { e: number }) | null {
+  if (!token) return null;
+  const [data, sig, extra] = token.split(".");
+  if (!data || !sig || extra !== undefined) return null;
+  if (!safeEqual(sig, hmac(secret, purpose, data))) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(data, "base64url").toString("utf8")) as T & { e?: unknown };
+    if (typeof parsed.e !== "number" || parsed.e <= nowSeconds) return null;
+    return parsed as T & { e: number };
+  } catch {
+    return null;
+  }
+}
+
+/** Сессия пользователя сайта и Mini App (не путать с сессией кабинета компании). */
+export const USER_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
+
+export function signUserSession(userId: string, expiresAt: number, secret: string): string {
+  return signPayload("user", { u: userId }, expiresAt, secret);
+}
+
+export function verifyUserSession(token: string | undefined, secret: string, nowSeconds?: number): string | null {
+  const payload = verifyPayload<{ u?: unknown }>("user", token, secret, nowSeconds);
+  return payload && typeof payload.u === "string" ? payload.u : null;
+}

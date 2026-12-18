@@ -35,6 +35,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </Link>
           </nav>
           <div className="ml-auto flex items-center gap-3">
+            <Link href="/me" className="text-sm font-medium text-stone-600 hover:text-stone-900">
+              {t("nav.me")}
+            </Link>
             <LanguageSwitcher label={tc("switchLanguage")} />
             {bot ? (
               <a

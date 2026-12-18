@@ -205,7 +205,8 @@
       "feed": "Lenta",
       "search": "Kompaniyalarni qidirish",
       "complain": "Shikoyat qilish",
-      "banks": "Banklar"
+      "banks": "Banklar",
+      "me": "Profil"
     },
     "footer": "fikr.uz — mustaqil shikoyatlar maydoni. Shikoyatlardagi shaxsiy ma'lumotlar avtomatik yashiriladi.",
     "loading": "Yuklanmoqda…",
@@ -323,6 +324,24 @@
       "unanswered": "{count} ta javobsiz",
       "directory": "Barcha banklar ({count})",
       "complaints": "{count, plural, =0 {shikoyat yo'q} other {# ta shikoyat}}"
+    },
+    "me": {
+      "title": "Mening profilim",
+      "loginLead": "Telegram orqali kiring: bu botdagi akkauntning o'zi, shikoyatlar ham o'sha.",
+      "loginTelegram": "Telegram orqali kirish",
+      "loginSoon": "Saytga kirish tez orada ishlaydi. Hozircha barcha shikoyatlar botda.",
+      "loginFailed": "Kirib bo'lmadi. Yana urinib ko'ring.",
+      "openBot": "Botni ochish",
+      "anonymous": "Telegram foydalanuvchisi",
+      "logout": "Chiqish",
+      "complaintsTitle": "Shikoyatlarim ({count})",
+      "empty": "Hozircha shikoyat yo'q. Botga nima bo'lganini yozing.",
+      "you": "Siz",
+      "private": "faqat sizga",
+      "resolved": "Siz belgiladingiz: hal qilindi",
+      "notResolved": "Siz belgiladingiz: yordam bermadi",
+      "answerInBot": "Kompaniya javob berdi. «Yordam berdimi» ni botda belgilash mumkin.",
+      "waiting": "Kompaniya javobini kutyapmiz"
     }
   },
   "cabinet": {

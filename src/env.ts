@@ -40,6 +40,9 @@ const serverSchema = z.object({
   ),
   GEMINI_API_KEY: optionalString,
   GEMINI_VISION_MODEL: optionalString,
+  /** «Войти через Telegram» (OIDC): Client ID / Secret из @BotFather → бот → Login Widget. */
+  TELEGRAM_LOGIN_CLIENT_ID: optionalString,
+  TELEGRAM_LOGIN_CLIENT_SECRET: optionalString,
   /** Подпись cookie сессии кабинета и токенов привязки Telegram (>= 32 символа). */
   SESSION_SECRET: optionalString,
 });

@@ -59,3 +59,19 @@ describe("telegram bind token", () => {
     }
   });
 });
+
+describe("user session", () => {
+  it("round-trips and is not interchangeable with the cabinet session", async () => {
+    const { signUserSession, verifyUserSession, signPayload, verifyPayload } = await import("./tokens");
+    const token = signUserSession("user-1", NOW + 60, SECRET);
+    expect(verifyUserSession(token, SECRET, NOW)).toBe("user-1");
+    expect(verifyUserSession(token, SECRET, NOW + 61)).toBeNull();
+    expect(verifySession(token, SECRET, NOW)).toBeNull();
+    const cabinet = signSession({ memberId: MEMBER, expiresAt: NOW + 60 }, SECRET);
+    expect(verifyUserSession(cabinet, SECRET, NOW)).toBeNull();
+    // Подпись одного назначения не подходит для другого.
+    const state = signPayload("oidc", { s: "x" }, NOW + 60, SECRET);
+    expect(verifyPayload("oidc", state, SECRET, NOW)).toMatchObject({ s: "x" });
+    expect(verifyUserSession(state, SECRET, NOW)).toBeNull();
+  });
+});

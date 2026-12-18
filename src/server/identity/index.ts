@@ -1,7 +1,7 @@
 import "server-only";
 import { eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
-import type { TelegramProfile, VerifiedIdentity } from "./types";
+import type { IdentityProviderId, TelegramProfile, VerifiedIdentity } from "./types";
 
 export * from "./types";
 export { oneIdProvider } from "./oneid";
@@ -81,6 +81,53 @@ export async function registerVerifiedTelegramUser(
       .where(eq(schema.users.id, row.id));
     return { user, isNew: row.inserted };
   });
+}
+
+/**
+ * Вход на сайт или в Mini App: тот же пользователь, что в боте (по telegram_id).
+ * Профиль обновляем, язык не трогаем (он выбран в боте). Номер — только подтверждённый
+ * Telegram (OIDC scope phone): тогда пользователь считается верифицированным.
+ */
+export async function upsertTelegramLogin(
+  profile: TelegramProfile,
+  verifiedPhone?: { phone: string; provider: IdentityProviderId; payload?: Record<string, unknown> },
+): Promise<{ user: User; isNew: boolean }> {
+  if (verifiedPhone) {
+    return registerVerifiedTelegramUser(profile, {
+      provider: verifiedPhone.provider,
+      subject: verifiedPhone.phone,
+      phone: verifiedPhone.phone,
+      payload: verifiedPhone.payload,
+    });
+  }
+  const now = new Date();
+  const [row] = await getDb()
+    .insert(schema.users)
+    .values({
+      telegramId: profile.telegramId,
+      telegramUsername: profile.username,
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      lang: profile.lang,
+      lastSeenAt: now,
+    })
+    .onConflictDoUpdate({
+      target: schema.users.telegramId,
+      set: {
+        telegramUsername: profile.username ?? sql`${schema.users.telegramUsername}`,
+        firstName: profile.firstName ?? sql`${schema.users.firstName}`,
+        lastName: profile.lastName ?? sql`${schema.users.lastName}`,
+        lastSeenAt: now,
+      },
+    })
+    .returning({ id: schema.users.id, inserted: sql<boolean>`(xmax = 0)` });
+  const [user] = await getDb().select().from(schema.users).where(eq(schema.users.id, row.id));
+  return { user, isNew: row.inserted };
+}
+
+export async function getUserById(id: string): Promise<User | undefined> {
+  const [user] = await getDb().select().from(schema.users).where(eq(schema.users.id, id)).limit(1);
+  return user;
 }
 
 export async function setUserLang(userId: string, lang: string): Promise<void> {
