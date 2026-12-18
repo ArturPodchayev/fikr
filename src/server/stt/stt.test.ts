@@ -89,6 +89,16 @@ describe("FallbackStt", () => {
     await expect(stt.transcribe(input)).rejects.toThrow(/all providers failed/);
   });
 
+  it("stops starting providers once the time budget is spent", async () => {
+    const slow: SpeechToText = {
+      name: "slow",
+      transcribe: () => new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 30)),
+    };
+    const never = fake("never", good);
+    const stt = new FallbackStt([slow, never], silent, { startBudgetMs: 10 });
+    await expect(stt.transcribe(input)).rejects.toThrow(/all providers failed/);
+  });
+
   it("treats empty text as unacceptable even without confidence", () => {
     expect(isAcceptable({ text: " . ", provider: "x", confidence: null })).toBe(false);
   });

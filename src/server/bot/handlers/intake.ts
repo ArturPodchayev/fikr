@@ -8,6 +8,7 @@ import { getSpeechToText } from "@/server/stt";
 import { complaintUrl } from "@/lib/urls";
 import { renderDraftCard } from "../card";
 import { DRAFT_TTL_MS, emptyDraft, type BotContext, type Draft } from "../context";
+import { runInBackground } from "../background";
 import { downloadTelegramFile, storeComplaintFile } from "../files";
 import { companyPicker, confirmKeyboard, mainMenu } from "../keyboards";
 
@@ -132,9 +133,20 @@ export async function handleVoice(ctx: BotContext): Promise<void> {
     return;
   }
 
-  await ctx.replyWithChatAction("typing");
+  // Сразу отвечаем «распознаю…», распознавание и классификация — в фоне:
+  // цепочка STT + LLM может не уложиться в ответ webhook.
   const status = await ctx.reply(ctx.t("intake.transcribing"));
-  const file = await ctx.getFile();
+  await runInBackground(ctx, "voice", () => transcribeVoice(ctx, voice, stt, status));
+}
+
+async function transcribeVoice(
+  ctx: BotContext,
+  voice: NonNullable<NonNullable<BotContext["message"]>["voice"]>,
+  stt: NonNullable<ReturnType<typeof getSpeechToText>>,
+  status: { chat: { id: number }; message_id: number },
+): Promise<void> {
+  await ctx.replyWithChatAction("typing").catch(() => undefined);
+  const file = await ctx.api.getFile(voice.file_id);
   const bytes = await downloadTelegramFile(file.file_path!);
   const mimeType = voice.mime_type ?? "audio/ogg";
 

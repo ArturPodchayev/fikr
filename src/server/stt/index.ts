@@ -15,9 +15,9 @@ export * from "./types";
  */
 export function buildSttChain(apiKey: string): SpeechToText[] {
   return [
-    new SpekoOneShotStt({ apiKey, pinProvider: "elevenlabs", autoLanguage: true }),
-    new SpekoOneShotStt({ apiKey, pinProvider: "openai" }),
-    new SpekoRouterJobsStt(apiKey),
+    new SpekoOneShotStt({ apiKey, pinProvider: "elevenlabs", autoLanguage: true, timeoutMs: 12_000 }),
+    new SpekoOneShotStt({ apiKey, pinProvider: "openai", timeoutMs: 12_000 }),
+    new SpekoRouterJobsStt(apiKey, { timeoutMs: 20_000 }),
   ];
 }
 
@@ -27,7 +27,8 @@ let cached: SpeechToText | null | undefined;
 export function getSpeechToText(): SpeechToText | null {
   if (cached === undefined) {
     const key = serverEnv().SPEKO_API_KEY;
-    cached = key ? new FallbackStt(buildSttChain(key)) : null;
+    // Бюджет: STT ≤ ~32 с + LLM ≤ 25 с укладываются в maxDuration = 60 функции webhook.
+    cached = key ? new FallbackStt(buildSttChain(key), undefined, { startBudgetMs: 20_000 }) : null;
   }
   return cached;
 }

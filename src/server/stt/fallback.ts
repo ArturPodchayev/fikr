@@ -19,6 +19,8 @@ export class FallbackStt implements SpeechToText {
   constructor(
     private readonly chain: SpeechToText[],
     private readonly log: (msg: string) => void = (m) => console.warn(m),
+    /** Не начинать следующий распознаватель, если с начала прошло больше startBudgetMs. */
+    private readonly opts: { startBudgetMs?: number } = {},
   ) {
     this.name = `fallback(${chain.map((s) => s.name).join(" → ")})`;
   }
@@ -26,8 +28,13 @@ export class FallbackStt implements SpeechToText {
   async transcribe(input: TranscribeInput): Promise<Transcript> {
     const weak: Transcript[] = [];
     const errors: string[] = [];
+    const started = Date.now();
 
     for (const stt of this.chain) {
+      if (this.opts.startBudgetMs !== undefined && Date.now() - started > this.opts.startBudgetMs) {
+        this.log(`[stt] time budget spent, skipping ${stt.name}`);
+        break;
+      }
       try {
         const result = await stt.transcribe(input);
         if (isAcceptable(result)) return result;
