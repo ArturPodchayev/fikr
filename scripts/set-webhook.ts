@@ -31,8 +31,8 @@ async function main() {
     }),
   });
   console.log(url, await res.json());
-  await setupCommands(new Api(token));
-  console.log("Команды и меню обновлены (uz по умолчанию, ru для русскоязычных клиентов)");
+  await setupCommands(new Api(token), baseUrl);
+  console.log(`Команды обновлены (uz по умолчанию, ru для русскоязычных), кнопка меню → ${baseUrl}/tma`);
 }
 
 main().catch((error) => {

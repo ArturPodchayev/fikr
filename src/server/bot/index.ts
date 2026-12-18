@@ -5,7 +5,7 @@ import { findUserByTelegramId } from "@/server/identity";
 import { decodeCallback } from "./callbacks";
 import { initialSession, type BotContext } from "./context";
 import { askContact, askLanguage, onboarding, onLanguageChosen, showMenu } from "./handlers/onboarding";
-import { offerOverdueAppeals, onPromiseAnswer, showMyComplaints } from "./handlers/my";
+import { offerOverdueAppeals, onPromiseAnswer, showApp, showMyComplaints } from "./handlers/my";
 import { onMeToo, showNow } from "./handlers/now";
 import { staff } from "./handlers/staff";
 import {
@@ -85,6 +85,7 @@ function createBot(): Bot<BotContext> {
   });
   bot.command("my", showMyComplaints);
   bot.command("now", showNow);
+  bot.command("app", showApp);
   bot.command("help", showMenu);
 
   bot.on("message:voice", handleVoice);

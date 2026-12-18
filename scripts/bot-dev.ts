@@ -13,7 +13,7 @@ async function main() {
 
   await bot.api.deleteWebhook();
   const { ALLOWED_UPDATES, setupCommands } = await import("../src/server/bot/commands");
-  await setupCommands(bot.api);
+  await setupCommands(bot.api, process.env.NEXT_PUBLIC_APP_URL);
   const me = await bot.api.getMe();
   console.log(`@${me.username} — long polling. Ctrl+C для остановки.`);
   console.log("Webhook снят; после проверки: npm run bot:webhook -- https://<deploy>.vercel.app");

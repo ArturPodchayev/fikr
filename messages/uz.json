@@ -217,6 +217,7 @@
       "new": "Yangi shikoyat",
       "my": "Mening shikoyatlarim",
       "now": "Hozir nima buzildi",
+      "app": "fikr ilovasini ochish",
       "help": "Bot nima qila oladi",
       "lang": "Tilni o'zgartirish / Сменить язык"
     },
@@ -260,6 +261,10 @@
       "counts": "{company} ustidan «{topic}» mavzusida o'xshash shikoyatlar: {total}, hal qilingan: {resolved}.",
       "avg": "O'rtacha {time} ichida hal qilingan.",
       "helped": "Nima yordam bergan:"
+    },
+    "app": {
+      "open": "📱 fikr to'g'ridan-to'g'ri Telegramda: shikoyatlaringiz, banklar javoblari va reyting — parolsiz.",
+      "site": "Saytni oching: {url}"
     }
   },
   "web": {

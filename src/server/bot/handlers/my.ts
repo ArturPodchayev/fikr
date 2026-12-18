@@ -7,6 +7,7 @@ import { answerPromise, listDuePromises } from "@/server/complaints/promises";
 import { listUserComplaints, takeOverdueForAppeal } from "@/server/complaints/queries";
 import { appUrl, complaintUrl } from "@/lib/urls";
 import { encodeCallback } from "../callbacks";
+import { miniAppUrl } from "../commands";
 import { formatIncidentDate } from "../card";
 import type { BotContext } from "../context";
 import { formatDuration } from "../i18n";
@@ -118,4 +119,17 @@ export async function showMyComplaints(ctx: BotContext): Promise<void> {
     });
   }
   await offerOverdueAppeals(ctx, true);
+}
+
+/** /app — Mini App кнопкой (https) или ссылка на сайт (локально). */
+export async function showApp(ctx: BotContext): Promise<void> {
+  const url = miniAppUrl(appUrl());
+  if (!url) {
+    await ctx.reply(ctx.t("app.site", { url: appUrl() }));
+    return;
+  }
+  await ctx.reply(ctx.t("app.open"), {
+    reply_markup: new InlineKeyboard().webApp(ctx.t("btn.openApp"), url),
+  });
+  await track({ name: "mini_app_offered", userId: ctx.user?.id, source: "bot", props: { via: "command" } });
 }
