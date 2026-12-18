@@ -382,8 +382,8 @@
       "incidentDate": "Sodir bo'lgan: {date}",
       "clarificationFrom": "mijozning izohi",
       "signal": {
-        "badge": "📡 Nosozlik signali",
-        "title": "📡 Nosozlik signali",
+        "badge": "Nosozlik signali",
+        "title": "Nosozlik signali",
         "hint": "Bu shaxsiy shikoyat emas, ko'pchilikdagi nosozlik haqida xabar. Sizda ham shunday bo'lsa — belgilang, shunda kompaniya va boshqalar ko'lamini ko'radi.",
         "meToo": "Menda ham: {n}",
         "meTooButton": "Menda ham — botda belgilash",
@@ -391,7 +391,8 @@
         "ended": "Nosozlik tugadi"
       },
       "when": "Qachon: {date}",
-      "ask": "Nima istaydi: {text}"
+      "ask": "Nima istaydi: {text}",
+      "threadComplaint": "Shikoyat"
     },
     "demo": {
       "badge": "Demo",
@@ -483,10 +484,10 @@
       "disputed": "Kompaniya bu bahoga e'tiroz bildirdi"
     },
     "promise": {
-      "pending": "⏳ {date} gacha va'da qilingan",
-      "overdue": "⌛ Muddat {date} da tugadi — mijoz javobini kutyapmiz",
-      "kept": "✅ So'zida turdi — mijoz tasdiqladi",
-      "broken": "❌ Va'da bajarilmadi — mijoz so'ziga ko'ra",
+      "pending": "{date} gacha va'da qilingan",
+      "overdue": "Muddat {date} da tugadi — mijoz javobini kutyapmiz",
+      "kept": "So'zida turdi — mijoz tasdiqladi",
+      "broken": "Va'da bajarilmadi — mijoz so'ziga ko'ra",
       "overdueBadge": "Muddat o'tdi"
     }
   },

@@ -60,3 +60,30 @@ export function Signal(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+export function Question(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="8" cy="8" r="5.75" />
+      <path d="M6.3 6.2a1.8 1.8 0 1 1 2.55 2.1c-.5.35-.85.6-.85 1.2" />
+      <circle cx="8" cy="11.4" r="0.55" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function Minus(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4 8h8" />
+    </svg>
+  );
+}
+
+export function Star({ filled, ...props }: SVGProps<SVGSVGElement> & { filled?: boolean }) {
+  return (
+    <svg {...base(props)} fill={filled ? "currentColor" : "none"}>
+      <path d="m8 2.2 1.7 3.6 3.8.5-2.8 2.7.7 3.8L8 11l-3.4 1.8.7-3.8-2.8-2.7 3.8-.5L8 2.2Z" />
+    </svg>
+  );
+}
+

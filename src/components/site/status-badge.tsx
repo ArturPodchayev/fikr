@@ -1,13 +1,14 @@
 import { useTranslations } from "next-intl";
 import type { ComplaintStatus } from "@/server/public/complaints";
 
+/** Семантика DESIGN.md: серый — процесс, янтарь — ждём, изумруд — есть ответ/решено, красный — плохо. */
 const STYLES: Record<ComplaintStatus, string> = {
   new: "bg-stone-100 text-stone-700",
-  in_progress: "bg-sky-50 text-sky-700",
-  answered: "bg-indigo-50 text-indigo-700",
-  resolved: "bg-emerald-50 text-emerald-700",
-  not_resolved: "bg-rose-50 text-rose-700",
-  escalated: "bg-amber-50 text-amber-800",
+  in_progress: "bg-warn-soft text-warn",
+  answered: "bg-brand-soft text-brand-strong",
+  resolved: "bg-emerald-600 text-white",
+  not_resolved: "bg-danger-soft text-danger",
+  escalated: "bg-danger-soft text-danger",
 };
 
 /** Плашка демо-данных: выдуманная жалоба не должна выглядеть настоящей. */
