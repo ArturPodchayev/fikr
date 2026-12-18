@@ -371,7 +371,18 @@
       "confirmDemo": "Demo-tekshiruvdan o'tish",
       "failed": "Tasdiqlab bo'lmadi. Keyinroq urinib ko'ring.",
       "back": "Profilga"
-    }
+    },
+    "stats": {
+      "title": "fikr.uz statistikasi",
+      "lead": "Haqiqiy foydalanuvchilar va shikoyatlar bo'yicha jonli raqamlar, demo-ma'lumotlarsiz.",
+      "users": "Foydalanuvchilar",
+      "phoneVerifiedUz": "+998 raqami tasdiqlangan foydalanuvchilar",
+      "myidVerified": "Shaxsi MyID orqali tasdiqlangan",
+      "complaints": "Shikoyatlar",
+      "answered": "Kompaniya javob bergan",
+      "resolved": "Mijoz fikricha hal qilingan"
+    },
+    "footerStats": "Statistika"
   },
   "cabinet": {
     "title": "Kompaniya kabineti",
