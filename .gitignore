@@ -1,0 +1,21 @@
+# env — секреты никогда не коммитим
+.env*
+!.env.example
+
+# deps / build
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# vercel
+.vercel
+
+# logs / os
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
