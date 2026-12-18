@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "@/i18n/navigation";
 import { signIn, signOut } from "@/server/cabinet/auth";
 import { draftReply, replyToComplaint, takeInWork } from "@/server/cabinet/complaint";
+import { createTemplate, deleteTemplate, saveCompanySettings, updateTemplate } from "@/server/cabinet/settings";
 import { memberForAction, toLocale } from "./guard";
 
 /**
@@ -79,4 +80,41 @@ export async function draftReplyAction(
   const member = await memberForAction();
   const n = complaintNumber(number);
   return n ? draftReply(member, n, toLocale(locale)) : null;
+}
+
+// ---------------------------------------------------------------- settings
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function saveSettingsAction(form: FormData): Promise<void> {
+  const member = await memberForAction();
+  const threshold = Number(form.get("alertThreshold"));
+  await saveCompanySettings(member, {
+    toneOfVoice: String(form.get("toneOfVoice") ?? ""),
+    alertThreshold: Number.isFinite(threshold) ? threshold : 0,
+  });
+  redirect({ href: "/cabinet/settings?saved=1", locale: toLocale(form.get("locale")) });
+}
+
+function templateInput(form: FormData) {
+  return { title: String(form.get("title") ?? ""), body: String(form.get("body") ?? "") };
+}
+
+export async function createTemplateAction(form: FormData): Promise<void> {
+  const member = await memberForAction();
+  if (await createTemplate(member, templateInput(form))) refresh();
+}
+
+export async function updateTemplateAction(form: FormData): Promise<void> {
+  const member = await memberForAction();
+  const id = String(form.get("id") ?? "");
+  if (UUID.test(id) && (await updateTemplate(member, id, templateInput(form)))) refresh();
+}
+
+export async function deleteTemplateAction(form: FormData): Promise<void> {
+  const member = await memberForAction();
+  const id = String(form.get("id") ?? "");
+  if (!UUID.test(id)) return;
+  await deleteTemplate(member, id);
+  refresh();
 }

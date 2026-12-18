@@ -1,7 +1,11 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
+import { clientEnv } from "@/env";
 import { track } from "@/server/analytics";
+import { sessionSecret } from "@/server/auth/secret";
+import { signBindToken } from "@/server/auth/tokens";
 import { getDb, schema } from "@/server/db";
+import { BIND_PREFIX } from "@/server/bot/handlers/bind";
 import { DEFAULT_SPIKE_THRESHOLD } from "@/server/incidents";
 import type { CabinetMember } from "./auth";
 
@@ -81,4 +85,11 @@ export async function deleteTemplate(member: CabinetMember, id: string): Promise
   await getDb()
     .delete(schema.responseTemplates)
     .where(and(eq(schema.responseTemplates.id, id), eq(schema.responseTemplates.companyId, member.companyId)));
+}
+
+/** Deep link для привязки Telegram к алертам. null — имя бота не настроено. */
+export function telegramBindLink(memberId: string): string | null {
+  const bot = clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
+  if (!bot) return null;
+  return `https://t.me/${bot}?start=${BIND_PREFIX}${signBindToken(memberId, sessionSecret())}`;
 }
