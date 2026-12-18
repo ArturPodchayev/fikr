@@ -27,7 +27,7 @@ export default function CabinetComplaintPage(props: Props) {
   );
 }
 
-const card = "flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-4";
+const card = "flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5";
 
 async function ComplaintDetail({ params }: Props) {
   const { locale: raw, number: rawNumber } = await params;
@@ -53,14 +53,14 @@ async function ComplaintDetail({ params }: Props) {
 
   return (
     <CabinetShell member={member} active="queue">
-      <Link href="/cabinet" className="text-sm font-medium text-stone-500 hover:text-stone-900">
+      <Link href="/cabinet" className="text-sm font-medium text-ink-soft hover:text-stone-900">
         {t("detail.back")}
       </Link>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-4">
           <article className={card}>
             <div className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
-              <span className="font-mono">#{complaint.number}</span>
+              <span className="tabular-nums">#{complaint.number}</span>
               <span>·</span>
               <span className="font-medium text-stone-800">{topic ?? t("queue.noTopic")}</span>
               <span>·</span>
@@ -110,7 +110,7 @@ async function ComplaintDetail({ params }: Props) {
                       <a key={a.id} href={a.url} target="_blank" rel="noreferrer" title={t("detail.photo")}>
                         {/* Подписанная ссылка на приватный бакет: next/image тут не нужен */}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={a.url} alt={t("detail.photo")} className="h-40 rounded-lg border border-stone-200 object-cover" />
+                        <img src={a.url} alt={t("detail.photo")} className="h-40 rounded-lg border border-line object-cover" />
                       </a>
                     ) : (
                       <div key={a.id} className="flex flex-col gap-1">
@@ -132,18 +132,18 @@ async function ComplaintDetail({ params }: Props) {
                   <li
                     key={m.id}
                     className={`flex flex-col gap-1 rounded-lg p-3 text-sm ${
-                      m.authorType === "company" ? "ml-6 bg-emerald-50" : "mr-6 bg-stone-50"
+                      m.authorType === "company" ? "ml-6 bg-brand-soft/70" : "mr-6 bg-surface-soft"
                     }`}
                   >
                     <span className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
                       <span className="font-semibold text-stone-700">{fromLabel[m.authorType]}</span>
                       {m.memberEmail ? <span>{m.memberEmail}</span> : null}
                       <span
-                        className={`rounded px-1.5 py-0.5 ${m.visibility === "private" ? "bg-amber-100 text-amber-800" : "bg-stone-200 text-stone-700"}`}
+                        className={`rounded px-1.5 py-0.5 ${m.visibility === "private" ? "bg-warn-soft text-warn" : "bg-stone-200 text-stone-700"}`}
                       >
                         {m.visibility === "private" ? t("detail.private") : t("detail.public")}
                       </span>
-                      {m.fromAiDraft ? <span className="rounded bg-violet-100 px-1.5 py-0.5 text-violet-800">{t("detail.aiBadge")}</span> : null}
+                      {m.fromAiDraft ? <span className="rounded bg-stone-200 px-1.5 py-0.5 text-stone-700">{t("detail.aiBadge")}</span> : null}
                       <span className="ml-auto">{dateTime(m.createdAt)}</span>
                     </span>
                     <p className="whitespace-pre-wrap">{m.body}</p>
@@ -182,7 +182,7 @@ async function ComplaintDetail({ params }: Props) {
               <input type="hidden" name="number" value={complaint.number} />
               <button
                 type="submit"
-                className="w-full rounded-lg border border-violet-300 bg-violet-50 px-4 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-100"
+                className="w-full rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
               >
                 {t("detail.take")}
               </button>
@@ -198,7 +198,7 @@ async function ComplaintDetail({ params }: Props) {
             <h2 className="text-sm font-bold">{t("detail.verdictTitle")}</h2>
             {resolution ? (
               <div className="flex flex-col gap-1 text-sm">
-                <p className={resolution.resolved ? "font-medium text-emerald-700" : "font-medium text-rose-700"}>
+                <p className={resolution.resolved ? "font-medium text-brand-strong" : "font-medium text-danger"}>
                   {resolution.resolved ? t("detail.verdictResolved") : t("detail.verdictNotResolved")}
                 </p>
                 {resolution.rating ? <p>{t("detail.rating", { n: resolution.rating })}</p> : null}

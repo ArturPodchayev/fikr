@@ -65,9 +65,9 @@ async function Queue({ params, searchParams }: Props) {
     <li key={c.id}>
       <Link
         href={`/cabinet/c/${c.number}`}
-        className="flex flex-col gap-1.5 px-4 py-3 hover:bg-stone-50 sm:flex-row sm:items-start sm:gap-4"
+        className="flex flex-col gap-1.5 px-4 py-3 transition-colors hover:bg-surface-soft sm:flex-row sm:items-start sm:gap-4"
       >
-        <span className="w-14 shrink-0 font-mono text-sm text-stone-500">#{c.number}</span>
+        <span className="w-14 shrink-0 pt-0.5 text-sm tabular-nums text-ink-faint">#{c.number}</span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-semibold text-stone-900">
@@ -76,7 +76,7 @@ async function Queue({ params, searchParams }: Props) {
             <StatusPill status={c.status} />
             <RiskBadges complaint={c} />
           </span>
-          <span className="line-clamp-2 text-sm text-stone-600">{c.title ? `${c.title}. ${c.excerpt}` : c.excerpt}</span>
+          <span className="line-clamp-2 text-sm text-ink-soft">{c.title ? `${c.title}. ${c.excerpt}` : c.excerpt}</span>
         </span>
         <span className="shrink-0">
           <LiveTimer
@@ -89,11 +89,18 @@ async function Queue({ params, searchParams }: Props) {
     </li>
   );
 
+  // Спокойно, пока пусто: заголовок нейтральный, цвет несёт только счётчик при n > 0.
   const block = (title: string, items: QueueItem[], empty: string, accent: string) => (
-    <section className="flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white">
-      <h2 className={`flex items-center justify-between border-b border-stone-200 px-4 py-2.5 text-sm font-bold ${accent}`}>
+    <section className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+      <h2 className="flex items-center justify-between border-b border-line px-4 py-2.5 text-sm font-semibold">
         {title}
-        <span className="text-xs font-medium text-stone-500">{t("queue.count", { count: items.length })}</span>
+        <span
+          className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
+            items.length ? accent : "bg-surface-soft text-ink-faint"
+          }`}
+        >
+          {t("queue.count", { count: items.length })}
+        </span>
       </h2>
       {items.length ? (
         <ul className="divide-y divide-stone-100">{items.slice(0, TOP_BLOCK_SIZE).map(row)}</ul>
@@ -109,7 +116,7 @@ async function Queue({ params, searchParams }: Props) {
       <select
         name={name}
         defaultValue={value ?? ""}
-        className="rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-sm text-stone-900"
+        className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-sm text-stone-900 transition-colors hover:border-stone-400"
       >
         <option value="">{t("queue.any")}</option>
         {options.map((o) => (
@@ -124,12 +131,12 @@ async function Queue({ params, searchParams }: Props) {
   return (
     <CabinetShell member={member} active="queue">
       <div className="grid gap-4 lg:grid-cols-2">
-        {block(t("queue.burningTitle"), queue.burning, t("queue.burningEmpty"), "text-orange-700")}
-        {block(t("queue.riskTitle"), queue.highRisk, t("queue.riskEmpty"), "text-red-700")}
+        {block(t("queue.burningTitle"), queue.burning, t("queue.burningEmpty"), "bg-warn-soft text-warn")}
+        {block(t("queue.riskTitle"), queue.highRisk, t("queue.riskEmpty"), "bg-danger-soft text-danger")}
       </div>
 
-      <section className="flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white">
-        <div className="flex flex-col gap-3 border-b border-stone-200 px-4 py-3">
+      <section className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+        <div className="flex flex-col gap-3 border-b border-line px-4 py-3">
           <h2 className="flex items-center justify-between text-sm font-bold">
             {t("queue.allTitle")}
             <span className="text-xs font-medium text-stone-500">{t("queue.count", { count: queue.total })}</span>
@@ -154,10 +161,10 @@ async function Queue({ params, searchParams }: Props) {
               filters.topic,
               topics.map((tp) => ({ value: tp.slug, label: ru ? tp.nameRu : tp.nameUz })),
             )}
-            <button type="submit" className="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90">
+            <button type="submit" className="rounded-lg bg-brand px-3.5 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong">
               {t("queue.apply")}
             </button>
-            <Link href="/cabinet" className="py-1.5 text-sm text-stone-500 hover:text-stone-900">
+            <Link href="/cabinet" className="py-1.5 text-sm text-ink-soft hover:text-stone-900">
               {t("queue.reset")}
             </Link>
           </form>
@@ -165,10 +172,10 @@ async function Queue({ params, searchParams }: Props) {
         {queue.items.length ? (
           <ul className="divide-y divide-stone-100">{queue.items.map(row)}</ul>
         ) : (
-          <p className="px-4 py-8 text-center text-sm text-stone-500">{t("queue.empty")}</p>
+          <p className="px-4 py-8 text-center text-sm text-ink-soft">{t("queue.empty")}</p>
         )}
         {filters.page > 1 || queue.hasNext ? (
-          <nav className="flex justify-between border-t border-stone-200 px-4 py-2.5 text-sm font-medium">
+          <nav className="flex justify-between border-t border-line px-4 py-2.5 text-sm font-medium">
             {filters.page > 1 ? (
               <Link href={hrefWith(filters.page - 1)} className="text-brand">
                 {t("queue.prev")}

@@ -2,12 +2,13 @@ import { useTranslations } from "next-intl";
 import { amountUzs, riskReasons, type PriorityInput } from "@/server/cabinet/priority";
 import type { ComplaintStatus } from "@/server/cabinet/queue";
 
+/** Палитра DESIGN.md: янтарь — ждёт действия, изумруд — отвечено/решено, красный — плохо. */
 const STATUS_CLASS: Record<ComplaintStatus, string> = {
-  new: "bg-sky-100 text-sky-800",
-  in_progress: "bg-violet-100 text-violet-800",
-  answered: "bg-emerald-50 text-emerald-700",
+  new: "bg-warn-soft text-warn",
+  in_progress: "bg-stone-100 text-stone-700",
+  answered: "bg-brand-soft text-brand-strong",
   resolved: "bg-emerald-600 text-white",
-  not_resolved: "bg-rose-100 text-rose-700",
+  not_resolved: "bg-danger-soft text-danger",
   escalated: "bg-red-600 text-white",
 };
 

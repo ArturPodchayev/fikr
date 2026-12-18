@@ -27,8 +27,8 @@ export function CabinetShell({
   ];
 
   return (
-    <div className="flex flex-1 flex-col bg-stone-50">
-      <header className="sticky top-0 z-20 border-b border-stone-200 bg-white">
+    <div className="flex flex-1 flex-col bg-background">
+      <header className="sticky top-0 z-20 border-b border-line bg-surface">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link href="/cabinet" className="flex items-baseline gap-2">
             <span className="text-lg font-bold tracking-tight">
@@ -43,7 +43,7 @@ export function CabinetShell({
                 href={s.href}
                 className={
                   s.key === active
-                    ? "rounded-md bg-brand/10 px-2.5 py-1 text-brand"
+                    ? "rounded-md bg-brand-soft px-2.5 py-1 font-semibold text-brand-strong"
                     : "rounded-md px-2.5 py-1 text-stone-600 hover:bg-stone-100 hover:text-stone-900"
                 }
               >
@@ -66,7 +66,7 @@ export function CabinetShell({
           </div>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6">{children}</main>
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:py-8">{children}</main>
     </div>
   );
 }
