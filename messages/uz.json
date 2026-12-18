@@ -303,8 +303,8 @@
       "answeredIn": "javob {time} ichida"
     },
     "home": {
-      "title": "Bank muammoingizni hal qilmayaptimi?",
-      "lead": "O'zbekiston banklari haqida ochiq shikoyatlar: kim tez javob berib, haqiqatan hal qilishi, kim esa jim turishi ko'rinadi. Bank 3 kun jim tursa — Markaziy bankka murojaat yozishga yordam beramiz.",
+      "title": "Bank so'zida turadimi — tekshiramiz",
+      "lead": "Shikoyat ochiq e'lon qilinadi, yonida javob taymeri yuradi: bank qachon javob bergani, nima va'da bergani va bajarganmi — hammasi ko'rinadi. 3 kun jim tursa — Markaziy bankka murojaat yozishga yordam beramiz.",
       "cta": "Bank ustidan shikoyat qilish",
       "ctaHint": "Telegramda matn yoki ovoz bilan — bir daqiqa vaqt oladi",
       "resolvedToday": "ta shikoyat bugun hal qilindi",
@@ -326,8 +326,9 @@
       "feedAll": "Butun lenta",
       "trendsTitle": "Hafta mavzulari",
       "trendsEmpty": "Bu hafta hali shikoyatlar yo'q.",
-      "banksTitle": "Top-5 bank",
-      "banksAll": "Barcha banklar reytingi"
+      "banksTitle": "Banklar reytingi",
+      "banksAll": "Barcha banklar",
+      "resolvedShare": "{pct} hal qilindi"
     },
     "card": {
       "open": "{number}-shikoyatni ochish"

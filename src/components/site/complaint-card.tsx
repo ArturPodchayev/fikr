@@ -24,7 +24,7 @@ export function ComplaintCard({
   const topic = locale === "ru" ? complaint.topicRu : complaint.topicUz;
 
   return (
-    <article className="relative rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-stone-300 hover:shadow-sm">
+    <article className="relative rounded-2xl border border-line bg-surface p-4 transition duration-150 hover:border-stone-300 hover:shadow-card">
       <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         {showCompany ? (
           <Link
@@ -34,7 +34,7 @@ export function ComplaintCard({
             {complaint.companyName}
           </Link>
         ) : null}
-        {topic ? <span className="text-stone-500">{topic}</span> : null}
+        {topic ? <span className="text-ink-faint">{topic}</span> : null}
         <span className="ml-auto flex items-center gap-2">
           {complaint.isDemo ? <DemoBadge /> : null}
           <StatusBadge status={complaint.status} />
@@ -43,11 +43,11 @@ export function ComplaintCard({
       <Link href={`/c/${complaint.number}`} className="block after:absolute after:inset-0">
         <span className="sr-only">{t("open", { number: complaint.number })}</span>
         {complaint.title ? (
-          <h3 className="mb-1 font-medium text-stone-900">{complaint.title}</h3>
+          <h3 className="mb-1 font-semibold leading-snug text-stone-900">{complaint.title}</h3>
         ) : null}
-        <p className="text-sm leading-relaxed text-stone-600">{excerpt(complaint.body)}</p>
+        <p className="line-clamp-2 text-sm leading-relaxed text-ink-soft">{excerpt(complaint.body)}</p>
       </Link>
-      <div className="mt-3 flex items-center justify-between text-xs text-stone-400">
+      <div className="mt-3 flex items-center justify-between text-xs text-ink-faint">
         <ComplaintTimer
           createdAt={complaint.createdAt.toISOString()}
           firstResponseAt={complaint.firstResponseAt?.toISOString() ?? null}
