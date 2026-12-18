@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { webhookCallback } from "grammy";
+import { maybeDeliverScheduledAppeals } from "@/server/complaints/scheduled-appeal";
 import { serverEnv } from "@/env";
 import { getBot } from "@/server/bot";
 
@@ -20,5 +22,7 @@ export async function POST(req: Request) {
     timeoutMilliseconds: 55_000,
     onTimeout: "return",
   });
+  // Отложенные обращения в ЦБ — без cron, попутно с апдейтами бота (троттлинг внутри).
+  after(maybeDeliverScheduledAppeals);
   return handler(req);
 }

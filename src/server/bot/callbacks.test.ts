@@ -17,6 +17,8 @@ describe("callbacks", () => {
     { kind: "appeal", complaintId: id },
     { kind: "appealLater", complaintId: id },
     { kind: "appealSent", appealId: id },
+    { kind: "appealSchedule", complaintId: id },
+    { kind: "appealScheduleNo", complaintId: id },
     { kind: "meToo", incidentId: id },
   ];
 

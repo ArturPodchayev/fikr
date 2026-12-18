@@ -15,6 +15,8 @@ export type Callback =
   | { kind: "appeal"; complaintId: string }
   | { kind: "appealLater"; complaintId: string }
   | { kind: "appealSent"; appealId: string }
+  | { kind: "appealSchedule"; complaintId: string }
+  | { kind: "appealScheduleNo"; complaintId: string }
   | { kind: "meToo"; incidentId: string }
   | { kind: "newComplaint" };
 
@@ -40,6 +42,10 @@ export function encodeCallback(cb: Callback): string {
       return `apll:${cb.complaintId}`;
     case "appealSent":
       return `apls:${cb.appealId}`;
+    case "appealSchedule":
+      return `apsc:${cb.complaintId}`;
+    case "appealScheduleNo":
+      return `apsn:${cb.complaintId}`;
     case "meToo":
       return `me2:${cb.incidentId}`;
     case "newComplaint":
@@ -80,6 +86,10 @@ export function decodeCallback(data: string): Callback | null {
       return a && UUID.test(a) ? { kind: "appealLater", complaintId: a } : null;
     case "apls":
       return a && UUID.test(a) ? { kind: "appealSent", appealId: a } : null;
+    case "apsc":
+      return a && UUID.test(a) ? { kind: "appealSchedule", complaintId: a } : null;
+    case "apsn":
+      return a && UUID.test(a) ? { kind: "appealScheduleNo", complaintId: a } : null;
     case "me2":
       return a && UUID.test(a) ? { kind: "meToo", incidentId: a } : null;
     default:

@@ -18,7 +18,7 @@ import {
   onPublish,
   requireUser,
 } from "./handlers/intake";
-import { onAppeal, onAppealLater, onAppealSent, onRate, onResolve } from "./handlers/followup";
+import { onAppeal, onAppealLater, onAppealSchedule, onAppealSent, onRate, onResolve } from "./handlers/followup";
 import { botT, guessLang, isBotLang, menuLabels } from "./i18n";
 import { PostgresSessionStorage } from "./session-storage";
 import type { SessionData } from "./context";
@@ -115,6 +115,10 @@ function createBot(): Bot<BotContext> {
         return onAppealLater(ctx);
       case "appealSent":
         return onAppealSent(ctx, cb.appealId);
+      case "appealSchedule":
+        return onAppealSchedule(ctx, cb.complaintId);
+      case "appealScheduleNo":
+        return onAppealLater(ctx);
       case "meToo":
         return onMeToo(ctx, cb.incidentId);
     }

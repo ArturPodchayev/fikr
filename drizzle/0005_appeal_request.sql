@@ -1,0 +1,1 @@
+ALTER TABLE "complaints" ADD COLUMN "appeal_requested_at" timestamp with time zone;

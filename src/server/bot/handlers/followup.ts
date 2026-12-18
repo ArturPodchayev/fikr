@@ -2,6 +2,7 @@ import "server-only";
 import { InlineKeyboard } from "grammy";
 import { createRegulatorAppeal, markAppealSent } from "@/server/complaints/appeal";
 import { ComplaintError } from "@/server/complaints/errors";
+import { requestScheduledAppeal } from "@/server/complaints/scheduled-appeal";
 import { recordRating, recordResolution } from "@/server/complaints/resolution";
 import { encodeCallback } from "../callbacks";
 import type { BotContext } from "../context";
@@ -79,6 +80,30 @@ export async function onAppeal(ctx: BotContext, complaintId: string): Promise<vo
         encodeCallback({ kind: "appealSent", appealId: appeal.appealId }),
       ),
     });
+  });
+}
+
+/** «Отправить в ЦБ через 3 дня, если банк не ответит» — после публикации. */
+export async function onAppealSchedule(ctx: BotContext, complaintId: string): Promise<void> {
+  if (!(await requireUser(ctx))) return void (await ctx.answerCallbackQuery());
+  await guard(ctx, async () => {
+    const { companyName, dueAt } = await requestScheduledAppeal({
+      complaintId,
+      userId: ctx.user!.id,
+      source: "bot",
+    });
+    await ctx.answerCallbackQuery();
+    await ctx.editMessageReplyMarkup().catch(() => undefined);
+    await ctx.reply(
+      ctx.t("appeal.scheduled", {
+        company: companyName,
+        date: dueAt.toLocaleDateString(ctx.lang === "ru" ? "ru-RU" : "uz-UZ", {
+          timeZone: "Asia/Tashkent",
+          day: "numeric",
+          month: "long",
+        }),
+      }),
+    );
   });
 }
 

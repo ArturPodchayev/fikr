@@ -1,4 +1,6 @@
 import "server-only";
+import { InlineKeyboard } from "grammy";
+import { regulatorFor } from "@/server/ai/appeal";
 import { track } from "@/server/analytics";
 import { classifyComplaint } from "@/server/ai/classify";
 import { COMPANY_CONFIDENCE_THRESHOLD } from "@/server/ai/types";
@@ -9,6 +11,7 @@ import { complaintUrl } from "@/lib/urls";
 import { renderDraftCard } from "../card";
 import { DRAFT_TTL_MS, emptyDraft, type BotContext, type Draft } from "../context";
 import { runInBackground } from "../background";
+import { encodeCallback } from "../callbacks";
 import { downloadTelegramFile, storeComplaintFile } from "../files";
 import { companyPicker, confirmKeyboard, mainMenu } from "../keyboards";
 
@@ -327,4 +330,20 @@ export async function onPublish(ctx: BotContext): Promise<void> {
     ctx.t("intake.published", { number: created.number, url: complaintUrl(created.number) }),
     { reply_markup: mainMenu(ctx.t), link_preview_options: { is_disabled: true } },
   );
+
+  // Банки и платёжки регулирует ЦБ: сразу предлагаем обращение «по таймеру».
+  if (regulatorFor(company.category) === "cbu") {
+    await ctx.reply(ctx.t("appeal.scheduleOffer", { company: company.name }), {
+      reply_markup: new InlineKeyboard()
+        .text(ctx.t("btn.appealSchedule"), encodeCallback({ kind: "appealSchedule", complaintId: created.id }))
+        .row()
+        .text(ctx.t("btn.appealScheduleNo"), encodeCallback({ kind: "appealScheduleNo", complaintId: created.id })),
+    });
+    await track({
+      name: "appeal_schedule_offered",
+      userId: ctx.user!.id,
+      source: "bot",
+      props: { complaint_id: created.id, company: company.slug },
+    });
+  }
 }

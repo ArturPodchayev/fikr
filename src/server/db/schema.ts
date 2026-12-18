@@ -278,6 +278,8 @@ export const complaints = pgTable(
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
     /** Когда автору предложили обращение в ЦБ (чтобы не предлагать повторно). */
     appealOfferedAt: timestamp("appeal_offered_at", { withTimezone: true }),
+    /** Автор попросил: «отправить в ЦБ через 3 дня, если не ответят». */
+    appealRequestedAt: timestamp("appeal_requested_at", { withTimezone: true }),
     /** Демо-жалоба: на сайте помечается плашкой, удаляется npm run demo:clear. */
     isDemo: boolean("is_demo").notNull().default(false),
     createdAt: createdAt(),

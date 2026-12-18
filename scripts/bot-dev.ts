@@ -16,7 +16,13 @@ async function main() {
   console.log(`@${me.username} — long polling. Ctrl+C для остановки.`);
   console.log("Webhook снят; после проверки: npm run bot:webhook -- https://<deploy>.vercel.app");
 
-  const stop = () => bot.stop();
+  // Отложенные обращения в ЦБ: на webhook их запускают апдейты, здесь — таймер.
+  const { maybeDeliverScheduledAppeals } = await import("../src/server/complaints/scheduled-appeal");
+  const sweep = setInterval(() => void maybeDeliverScheduledAppeals(), 60_000);
+  const stop = () => {
+    clearInterval(sweep);
+    void bot.stop();
+  };
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);
 
