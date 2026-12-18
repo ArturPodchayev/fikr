@@ -11,8 +11,9 @@ import { ComplaintError } from "./errors";
 const MAX_CLARIFICATION = 1000;
 
 /**
- * «Не помогло»: автор одной фразой объясняет, что не так. Уходит компании
- * личным сообщением в кабинет и в её Telegram-чат алертов; жалоба — «не решено».
+ * «Не помогло»: автор одной фразой объясняет, что не так. Текст уже с маской ПДн:
+ * виден на публичной странице («Клиент: не помогло»), в кабинете и в Telegram-чате
+ * алертов компании; жалоба — «не решено».
  */
 export async function addAuthorClarification(input: {
   complaintId: string;
@@ -39,7 +40,7 @@ export async function addAuthorClarification(input: {
       authorType: "user",
       userId: input.userId,
       body: masked.text,
-      visibility: "private",
+      visibility: "public",
     });
     await tx
       .update(schema.complaints)

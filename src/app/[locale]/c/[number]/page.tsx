@@ -143,6 +143,17 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
               {complaint.resolution.comment ? (
                 <p className="text-sm text-stone-600">«{complaint.resolution.comment}»</p>
               ) : null}
+              {!complaint.resolution.resolved && complaint.clarification ? (
+                <blockquote className="rounded-xl border-l-4 border-rose-300 bg-rose-50/60 px-4 py-3 text-stone-800">
+                  <p className="whitespace-pre-line">{complaint.clarification.body}</p>
+                  <footer className="mt-1 text-xs text-stone-500">
+                    {t("clarificationFrom")} ·{" "}
+                    <time dateTime={complaint.clarification.createdAt.toISOString()}>
+                      {dateTime(complaint.clarification.createdAt)}
+                    </time>
+                  </footer>
+                </blockquote>
+              ) : null}
             </>
           ) : (
             <p className="text-sm text-stone-500">{t("verdictPending")}</p>

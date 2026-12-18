@@ -158,7 +158,7 @@
       "notResolvedAck": "Tushunarli. Shikoyat ochiq qoladi, kompaniyaga xabar beramiz.",
       "notAuthor": "Bu amalni faqat shikoyat muallifi bajara oladi.",
       "whatsWrong": "Nima noto'g'ri? Bir jumla bilan yozing, bankka yetkazaman.",
-      "clarificationSent": "{company}ga yetkazdim. Shikoyat ochiq qoladi, holati: «hal qilinmadi»."
+      "clarificationSent": "{company}ga yetkazdim va shikoyat sahifasida ko'rsatdim. Shikoyat ochiq qoladi, holati: «hal qilinmadi»."
     },
     "now": {
       "title": "🔥 Hozir nima buzildi (oxirgi soat):",
@@ -298,10 +298,11 @@
       "companyRep": "Kompaniya vakili",
       "verdictTitle": "Muallif xulosasi",
       "verdictResolved": "Muallif tasdiqladi: muammo hal qilindi",
-      "verdictNotResolved": "Muallif: muammo hali hal qilinmadi",
+      "verdictNotResolved": "Mijoz: yordam bermadi",
       "verdictPending": "Muallif hali kompaniya javobini baholamadi.",
       "rating": "Javob bahosi: 5 dan {n}",
-      "incidentDate": "Sodir bo'lgan: {date}"
+      "incidentDate": "Sodir bo'lgan: {date}",
+      "clarificationFrom": "mijozning izohi"
     },
     "demo": {
       "badge": "Demo",

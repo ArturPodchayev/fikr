@@ -77,6 +77,8 @@ export interface PublicComplaint extends PublicComplaintCard {
   incidentDate: string | null;
   resolution: { resolved: boolean; rating: number | null; comment: string | null } | null;
   messages: PublicMessage[];
+  /** «Не помогло»: последнее уточнение автора (с маской ПДн), только пока жалоба не решена. */
+  clarification: PublicMessage | null;
 }
 
 /** Страница жалобы /c/N. null — нет такой или скрыта модерацией. */
@@ -118,6 +120,22 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
     )
     .orderBy(asc(schema.messages.createdAt));
 
+  const [clarification] =
+    row.status === "not_resolved"
+      ? await db
+          .select({ id: schema.messages.id, body: schema.messages.body, createdAt: schema.messages.createdAt })
+          .from(schema.messages)
+          .where(
+            and(
+              eq(schema.messages.complaintId, row.id),
+              eq(schema.messages.visibility, "public"),
+              eq(schema.messages.authorType, "user"),
+            ),
+          )
+          .orderBy(desc(schema.messages.createdAt))
+          .limit(1)
+      : [];
+
   const { resolved, rating, comment } = row;
   return {
     number: row.number,
@@ -136,6 +154,7 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
     incidentDate: row.incidentDate,
     resolution: resolved === null ? null : { resolved, rating, comment },
     messages,
+    clarification: clarification ?? null,
   };
 }
 
