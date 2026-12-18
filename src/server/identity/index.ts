@@ -1,0 +1,91 @@
+import "server-only";
+import { eq, sql } from "drizzle-orm";
+import { getDb, schema } from "@/server/db";
+import type { TelegramProfile, VerifiedIdentity } from "./types";
+
+export * from "./types";
+export { oneIdProvider } from "./oneid";
+export { normalizePhone, telegramPhoneProvider } from "./telegram-phone";
+
+export type User = typeof schema.users.$inferSelect;
+
+export async function findUserByTelegramId(
+  telegramId: number,
+): Promise<User | undefined> {
+  const [user] = await getDb()
+    .select()
+    .from(schema.users)
+    .where(eq(schema.users.telegramId, telegramId))
+    .limit(1);
+  return user;
+}
+
+/**
+ * Создаёт или обновляет пользователя по Telegram-профилю и записывает
+ * подтверждённую личность. Общая точка для всех провайдеров.
+ */
+export async function registerVerifiedTelegramUser(
+  profile: TelegramProfile,
+  identity: VerifiedIdentity,
+): Promise<{ user: User; isNew: boolean }> {
+  const db = getDb();
+  return db.transaction(async (tx) => {
+    const now = new Date();
+    const [row] = await tx
+      .insert(schema.users)
+      .values({
+        telegramId: profile.telegramId,
+        telegramUsername: profile.username,
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        lang: profile.lang,
+        phone: identity.phone,
+        verifiedAt: now,
+        lastSeenAt: now,
+      })
+      .onConflictDoUpdate({
+        target: schema.users.telegramId,
+        set: {
+          telegramUsername: profile.username,
+          firstName: profile.firstName,
+          lastName: profile.lastName,
+          lang: profile.lang,
+          phone: identity.phone ?? sql`${schema.users.phone}`,
+          verifiedAt: now,
+          lastSeenAt: now,
+        },
+      })
+      // xmax = 0 только у только что вставленной строки.
+      .returning({ id: schema.users.id, inserted: sql<boolean>`(xmax = 0)` });
+
+    await tx
+      .insert(schema.identityVerifications)
+      .values({
+        userId: row.id,
+        provider: identity.provider,
+        subject: identity.subject,
+        payload: identity.payload,
+        verifiedAt: now,
+      })
+      .onConflictDoUpdate({
+        target: [
+          schema.identityVerifications.provider,
+          schema.identityVerifications.subject,
+        ],
+        set: { userId: row.id, verifiedAt: now, payload: identity.payload },
+      });
+
+    const [user] = await tx
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.id, row.id));
+    return { user, isNew: row.inserted };
+  });
+}
+
+export async function setUserLang(userId: string, lang: string): Promise<void> {
+  await getDb()
+    .update(schema.users)
+    .set({ lang })
+    .where(eq(schema.users.id, userId));
+}
