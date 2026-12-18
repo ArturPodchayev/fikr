@@ -26,8 +26,16 @@ export interface Draft {
   createdAt: number;
 }
 
+/** То, что прислали до подтверждения номера: продолжим после контакта, ничего не теряя. */
+export interface Pending {
+  text?: string;
+  voice?: { fileId: string; uniqueId: string; duration: number; mimeType?: string };
+  photos?: { fileId: string; uniqueId: string }[];
+}
+
 export interface SessionData {
   step: Step;
+  pending?: Pending;
   lang?: BotLang;
   draft?: Draft;
   /** Когда последний раз проверяли «молчит 3 дня» — не чаще раза в 10 минут. */

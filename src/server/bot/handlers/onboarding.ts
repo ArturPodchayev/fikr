@@ -1,5 +1,5 @@
 import "server-only";
-import { Composer } from "grammy";
+import { Composer, InlineKeyboard } from "grammy";
 import { track } from "@/server/analytics";
 import {
   IdentityError,
@@ -9,7 +9,10 @@ import {
 } from "@/server/identity";
 import type { BotContext } from "../context";
 import { botT, type BotLang } from "../i18n";
+import { encodeCallback } from "../callbacks";
 import { contactKeyboard, languageKeyboard, mainMenu } from "../keyboards";
+import { askContact } from "./contact";
+import { resumePending } from "./pending";
 import { BIND_PREFIX, handleBindStart } from "./bind";
 import { askProblem } from "./intake";
 
@@ -28,11 +31,18 @@ export async function askLanguage(ctx: BotContext): Promise<void> {
   await ctx.reply(ctx.t("chooseLanguage"), { reply_markup: languageKeyboard() });
 }
 
-export async function askContact(ctx: BotContext): Promise<void> {
-  ctx.session.step = "contact";
-  await ctx.reply(`${ctx.t("askContact")}\n\n${ctx.t("oneidSoon")}`, {
-    reply_markup: contactKeyboard(ctx.t),
+export { askContact };
+
+/** Первое знакомство: язык угадан по Telegram, сразу просим номер; сменить язык — одной кнопкой. */
+async function welcome(ctx: BotContext): Promise<void> {
+  const other = ctx.lang === "ru" ? "uz" : "ru";
+  await ctx.reply(ctx.t("welcome"), {
+    reply_markup: new InlineKeyboard().text(
+      other === "uz" ? "🇺🇿 O'zbekcha" : "🇷🇺 Русский",
+      encodeCallback({ kind: "lang", lang: other }),
+    ),
   });
+  await askContact(ctx);
 }
 
 onboarding.command("start", async (ctx) => {
@@ -51,7 +61,7 @@ onboarding.command("start", async (ctx) => {
     await showMenu(ctx);
     return;
   }
-  await askLanguage(ctx);
+  await welcome(ctx);
 });
 
 onboarding.command("lang", askLanguage);
@@ -70,7 +80,7 @@ export async function onLanguageChosen(ctx: BotContext, lang: BotLang): Promise<
     return;
   }
   await ctx.reply(ctx.t("languageSet"));
-  await askContact(ctx);
+  await askContact(ctx, Boolean(ctx.session.pending));
 }
 
 onboarding.on("message:contact", async (ctx) => {
@@ -100,7 +110,8 @@ onboarding.on("message:contact", async (ctx) => {
     await ctx.reply(ctx.t("verified", { name: ctx.from.first_name }), {
       reply_markup: mainMenu(ctx.t),
     });
-    await askProblem(ctx);
+    // Жалоба, присланная до подтверждения, продолжается сама — без повторного ввода.
+    if (!(await resumePending(ctx))) await askProblem(ctx);
   } catch (error) {
     if (error instanceof IdentityError) {
       await ctx.reply(ctx.t("contactNotOwn"), { reply_markup: contactKeyboard(ctx.t) });

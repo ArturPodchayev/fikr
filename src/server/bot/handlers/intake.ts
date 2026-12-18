@@ -15,6 +15,15 @@ import { encodeCallback } from "../callbacks";
 import { downloadTelegramFile, storeComplaintFile } from "../files";
 import { companyPicker, confirmKeyboard, mainMenu } from "../keyboards";
 import { showTyping, Status } from "../status";
+import { holdForVerification } from "./pending";
+
+type VoiceRef = { file_id: string; file_unique_id: string; duration: number; mime_type?: string };
+type PhotoRef = { file_id: string; file_unique_id: string };
+
+/** Похоже на жалобу, а не на название компании или команду. */
+export function looksLikeComplaint(text: string): boolean {
+  return text.length >= 40 || text.trim().split(/\s+/).length >= 6;
+}
 
 const MIN_TEXT_LENGTH = 15;
 const MAX_VOICE_SECONDS = 180;
@@ -113,9 +122,10 @@ export async function processComplaintText(
 }
 
 export async function handleText(ctx: BotContext, text: string): Promise<void> {
-  if (!(await requireUser(ctx))) return;
+  if (!ctx.user?.verifiedAt) return holdForVerification(ctx);
 
-  if (ctx.session.step === "company_search") {
+  // В поиске компании длинный текст — это уже жалоба (или её продолжение), а не название.
+  if (ctx.session.step === "company_search" && !looksLikeComplaint(text)) {
     const catalog = await getCatalog();
     const found = searchCompanies(text, catalog);
     if (!found.length) {
@@ -129,9 +139,12 @@ export async function handleText(ctx: BotContext, text: string): Promise<void> {
 }
 
 export async function handleVoice(ctx: BotContext): Promise<void> {
-  if (!(await requireUser(ctx)) || !ctx.message?.voice) return;
-  const voice = ctx.message.voice;
+  if (!ctx.message?.voice) return;
+  if (!ctx.user?.verifiedAt) return holdForVerification(ctx);
+  await startVoice(ctx, ctx.message.voice);
+}
 
+export async function startVoice(ctx: BotContext, voice: VoiceRef): Promise<void> {
   if (voice.duration > MAX_VOICE_SECONDS) {
     await ctx.reply(ctx.t("intake.voiceTooLong", { max: MAX_VOICE_SECONDS / 60 }));
     return;
@@ -150,7 +163,7 @@ export async function handleVoice(ctx: BotContext): Promise<void> {
 
 async function transcribeVoice(
   ctx: BotContext,
-  voice: NonNullable<NonNullable<BotContext["message"]>["voice"]>,
+  voice: VoiceRef,
   stt: NonNullable<ReturnType<typeof getSpeechToText>>,
   status: Status,
 ): Promise<void> {
@@ -206,11 +219,21 @@ async function transcribeVoice(
 }
 
 export async function handlePhoto(ctx: BotContext): Promise<void> {
-  if (!(await requireUser(ctx)) || !ctx.message?.photo) return;
+  if (!ctx.message?.photo) return;
+  if (!ctx.user?.verifiedAt) return holdForVerification(ctx);
   // Самый большой размер — последний в массиве.
   const photo = ctx.message.photo[ctx.message.photo.length - 1]!;
+  await attachPhoto(ctx, photo, { caption: ctx.message.caption?.trim() });
+}
+
+/** Фото в черновик. quiet — без подсказок (фото, присланные до подтверждения номера). */
+export async function attachPhoto(
+  ctx: BotContext,
+  photo: PhotoRef,
+  opts: { caption?: string; quiet?: boolean } = {},
+): Promise<void> {
   const draft = currentDraft(ctx);
-  const caption = ctx.message.caption?.trim();
+  const caption = opts.caption;
 
   // Фото — дополнение: если хранилище недоступно, жалоба всё равно идёт дальше.
   let stored = null;
@@ -239,6 +262,7 @@ export async function handlePhoto(ctx: BotContext): Promise<void> {
     await track({ name: "complaint_photo_failed", userId: ctx.user!.id, source: "bot" });
     await ctx.reply(ctx.t("intake.photoFailed"));
     if (!caption) {
+      if (opts.quiet) return;
       if (ctx.session.step !== "confirm") ctx.session.step = "awaiting_problem";
       if (!draft.text) await ctx.reply(ctx.t("intake.ask"));
       return;
@@ -249,6 +273,7 @@ export async function handlePhoto(ctx: BotContext): Promise<void> {
     await processComplaintText(ctx, caption);
     return;
   }
+  if (opts.quiet) return;
   if (ctx.session.step === "confirm") {
     await ctx.reply(ctx.t("intake.photoAttached", { count: draft.photos.length }));
     return;

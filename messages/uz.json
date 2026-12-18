@@ -163,7 +163,9 @@
     },
     "error": {
       "generic": "Nimadir xato ketdi. Birozdan keyin qayta urinib ko'ring."
-    }
+    },
+    "welcome": "Salom! Men fikr.uz botiman 👋\nBank yoki xizmat ustidan shikoyat qilishga yordam beraman: shikoyat ochiq bo'ladi, kompaniya qancha jim turganini esa hisoblab boramiz.",
+    "pendingSaved": "Shikoyatingizni saqlab qo'ydim ✍️ Bitta qadam qoldi: raqamingizni tasdiqlang, darhol davom etaman."
   },
   "web": {
     "nav": {

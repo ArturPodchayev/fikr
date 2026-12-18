@@ -83,15 +83,13 @@ function createBot(): Bot<BotContext> {
   };
   bot.on("message:text", async (ctx) => {
     const text = ctx.message.text.trim();
-    if (text.startsWith("/")) return ctx.user ? showMenu(ctx) : askLanguage(ctx);
+    if (text.startsWith("/")) return ctx.user ? showMenu(ctx) : askContact(ctx, Boolean(ctx.session.pending));
     if (menu.new.has(text)) return (await requireUser(ctx)) ? askProblem(ctx) : undefined;
     if (menu.my.has(text)) return showMyComplaints(ctx);
     if (menu.now.has(text)) return showNow(ctx);
     if (menu.language.has(text)) return askLanguage(ctx);
-    if (ctx.session.step === "contact" && !ctx.user) {
-      // Ждём именно контакт кнопкой: набранный вручную номер не подтверждает владение.
-      return askContact(ctx);
-    }
+    // Неподтверждённый пользователь: жалобу сохраняем и просим контакт (см. holdForVerification).
+    // Набранный вручную номер не подтверждает владение — нужен контакт кнопкой.
     return handleText(ctx, text);
   });
 
