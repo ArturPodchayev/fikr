@@ -20,7 +20,7 @@ const serverSchema = z.object({
   POSTHOG_API_KEY: optionalString,
   POSTHOG_HOST: optionalString,
   SPEKO_API_KEY: optionalString,
-  LLM_API_KEY: optionalString,
+  ANTHROPIC_API_KEY: optionalString,
 });
 
 const clientSchema = z.object({
