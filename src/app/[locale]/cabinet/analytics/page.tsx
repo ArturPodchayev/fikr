@@ -17,9 +17,9 @@ export default function AnalyticsPage(props: Props) {
   );
 }
 
-const card = "flex flex-col gap-4 rounded-xl border border-stone-200 bg-white p-4";
-/** Цвета тем в стековой диаграмме; последняя группа («прочее») — серая. */
-const TOPIC_COLORS = ["bg-emerald-600", "bg-sky-500", "bg-amber-500", "bg-violet-500", "bg-rose-500"];
+const card = "flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5";
+/** Одна краска бренда лестницей тонов (dashboard-design: цвет следует сущности); «прочее» — серое. */
+const TOPIC_COLORS = ["bg-emerald-700", "bg-emerald-500", "bg-emerald-300", "bg-teal-600", "bg-teal-400"];
 const OTHER_COLOR = "bg-stone-300";
 const KARMA_REASONS = ["resolved", "resolution_revoked", "rating", "fast_first_response"] as const;
 
@@ -67,9 +67,12 @@ async function Analytics({ params }: Props) {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {kpiRows.map((k) => (
-          <div key={k.label} className="rounded-xl border border-stone-200 bg-white p-4">
-            <p className="text-xs font-medium text-stone-500">{k.label}</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums">{k.pick(data.own)}</p>
+          <div key={k.label} className="rounded-2xl border border-line bg-surface p-4 shadow-card">
+            <p className="text-[13px] font-medium text-ink-soft">{k.label}</p>
+            <p className="mt-1.5 text-[28px] font-semibold leading-none tabular-nums">{k.pick(data.own)}</p>
+            <p className="mt-2 text-xs tabular-nums text-ink-faint">
+              {t("analytics.market")} · {data.market ? k.pick(data.market) : "—"}
+            </p>
           </div>
         ))}
       </div>
@@ -114,7 +117,7 @@ async function Analytics({ params }: Props) {
                   <span className="text-[11px] text-stone-500">{shortDate(w)}</span>
                   {eventsByWeek.has(w) ? (
                     <span
-                      className="size-2.5 rounded-full bg-red-500 ring-2 ring-red-100"
+                      className="size-2.5 rounded-full bg-danger ring-2 ring-red-100"
                       title={eventsByWeek.get(w)!.join("\n")}
                     />
                   ) : null}
@@ -136,7 +139,7 @@ async function Analytics({ params }: Props) {
             <span className="font-semibold text-stone-800">{t("analytics.events")}</span>
             {data.events.map((e) => (
               <span key={`${e.date}-${e.label}`} className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-red-500" />
+                <span className="size-2 rounded-full bg-danger" />
                 {shortDate(e.date)} — {e.label}
               </span>
             ))}
@@ -191,13 +194,13 @@ async function Analytics({ params }: Props) {
       <section className={card}>
         <h2 className="flex items-baseline justify-between text-sm font-bold">
           {t("analytics.karmaTitle")}
-          <span className="text-2xl tabular-nums">{t("analytics.karmaNow", { n: member.companyKarma })}</span>
+          <span className="text-2xl font-semibold tabular-nums">{t("analytics.karmaNow", { n: member.companyKarma })}</span>
         </h2>
         {data.karma.length ? (
           <ul className="divide-y divide-stone-100 text-sm">
             {data.karma.map((k, i) => (
               <li key={i} className="flex items-center gap-3 py-1.5">
-                <span className={`w-10 text-right font-semibold tabular-nums ${k.delta >= 0 ? "text-emerald-700" : "text-red-600"}`}>
+                <span className={`w-10 text-right font-semibold tabular-nums ${k.delta >= 0 ? "text-brand-strong" : "text-danger"}`}>
                   {k.delta > 0 ? `+${k.delta}` : k.delta}
                 </span>
                 <span className="flex-1">
