@@ -15,6 +15,13 @@
       "when": 1797607053500,
       "tag": "0001_core_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797607700160,
+      "tag": "0002_bot_sessions_attachments",
+      "breakpoints": true
     }
   ]
 }

@@ -267,6 +267,8 @@ export const complaints = pgTable(
     hiddenAt: timestamp("hidden_at", { withTimezone: true }),
     firstResponseAt: timestamp("first_response_at", { withTimezone: true }),
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    /** Когда автору предложили обращение в ЦБ (чтобы не предлагать повторно). */
+    appealOfferedAt: timestamp("appeal_offered_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
@@ -278,6 +280,29 @@ export const complaints = pgTable(
     index("complaints_created_idx").on(t.createdAt),
     index("complaints_author_idx").on(t.authorId),
   ],
+);
+
+export const attachmentKind = pgEnum("attachment_kind", ["voice", "photo"]);
+
+/**
+ * Файлы жалобы в приватном бакете Supabase Storage (голос, фото чека).
+ * Публично не показываются: могут содержать ПДн.
+ */
+export const complaintAttachments = pgTable(
+  "complaint_attachments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    complaintId: uuid("complaint_id")
+      .notNull()
+      .references(() => complaints.id, { onDelete: "cascade" }),
+    kind: attachmentKind("kind").notNull(),
+    /** Путь в бакете: <bucket>/<path> */
+    storagePath: text("storage_path").notNull(),
+    mimeType: text("mime_type"),
+    sizeBytes: integer("size_bytes"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("complaint_attachments_complaint_idx").on(t.complaintId)],
 );
 
 export const messages = pgTable(
@@ -423,6 +448,20 @@ export const moderationLog = pgTable(
   },
   (t) => [index("moderation_log_complaint_idx").on(t.complaintId)],
 );
+
+// ---------------------------------------------------------------- bot
+
+/**
+ * Сессии grammY. Бот не держит состояние в памяти: webhook на Vercel
+ * и long polling на ВМ работают с одной и той же таблицей.
+ */
+export const botSessions = pgTable("bot_sessions", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
 
 // ---------------------------------------------------------------- analytics
 
