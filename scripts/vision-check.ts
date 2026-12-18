@@ -20,7 +20,7 @@ async function main() {
   if (!paths.length) throw new Error("Передайте пути к картинкам");
 
   const { getVision } = await import("../src/server/vision/index");
-  const { extractScreenshotText } = await import("../src/server/ai/screenshot");
+  const { readComplaintImage } = await import("../src/server/ai/screenshot");
   const { classifyComplaint } = await import("../src/server/ai/classify");
   const { getCatalog } = await import("../src/server/companies/catalog");
   const { getLlm } = await import("../src/server/llm/index");
@@ -31,9 +31,14 @@ async function main() {
   for (const path of paths) {
     const mime = MIME[extname(path).toLowerCase()] ?? "image/jpeg";
     const started = Date.now();
-    const text = await extractScreenshotText(new Uint8Array(await readFile(path)), mime);
+    const reading = await readComplaintImage(new Uint8Array(await readFile(path)), mime);
     const visionMs = Date.now() - started;
     console.log(`── ${path} (${visionMs} ms)`);
+    if (reading && !reading.relevant) {
+      console.log("   не чек и не скриншот → фото НЕ прикладывается\n");
+      continue;
+    }
+    const text = reading?.text;
     if (!text) {
       console.log("   текста нет → фото просто прикладывается\n");
       continue;

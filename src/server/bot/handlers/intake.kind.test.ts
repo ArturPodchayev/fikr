@@ -5,7 +5,7 @@ vi.mock("@/server/identity", () => ({ setUserLang: vi.fn(async () => undefined) 
 vi.mock("../files", () => ({ downloadTelegramFile: vi.fn(), storeComplaintFile: vi.fn() }));
 vi.mock("@/server/ai/screenshot", () => ({
   canReadScreenshots: () => false,
-  extractScreenshotText: async () => null,
+  readComplaintImage: async () => null,
 }));
 vi.mock("../background", () => ({
   runInBackground: async (_ctx: unknown, _label: string, task: () => Promise<void>) => task(),

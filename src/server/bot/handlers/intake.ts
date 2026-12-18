@@ -13,7 +13,7 @@ import { complaintLimitHit, takeLlmBudget } from "../limits";
 import { similarStats, worthShowing, type SimilarStats } from "@/server/complaints/similar";
 import { getSpeechToText } from "@/server/stt";
 import { maskPii } from "@/server/moderation/pii";
-import { canReadScreenshots, extractScreenshotText } from "@/server/ai/screenshot";
+import { canReadScreenshots, readComplaintImage } from "@/server/ai/screenshot";
 import { complaintUrl } from "@/lib/urls";
 import { formatDuration } from "../i18n";
 import { escapeHtml, renderDraftCard } from "../card";
@@ -196,6 +196,8 @@ async function afterClassification(ctx: BotContext, draft: Draft, catalog: Catal
   // Не хватает события или «когда / чего хотите» — переспрашиваем один раз про этот пункт.
   // Компанию не проверяем: её спросит выбор компании ниже.
   const features = classification.features;
+  // «Реклама» — только по тексту автора: текст со скриншота (SMS банка, акция) так не блокируем.
+  if (features?.blocked === "ad" && draft.fromImage) features.blocked = null;
   // Оскорбления, частное лицо, реклама — не публикуем никогда; черновик остаётся у автора.
   if (features?.blocked) return refuseDraft(ctx, features.blocked, status);
   const decision = decideKind(features ? { ...features, hasCompany: true } : null);
@@ -386,69 +388,90 @@ export async function attachPhoto(
 
   // Фото — дополнение: если хранилище недоступно, жалоба всё равно идёт дальше.
   let bytes: Uint8Array | null = null;
-  let stored = null;
   try {
     const file = await ctx.api.getFile(photo.file_id);
     bytes = await downloadTelegramFile(file.file_path!);
-    stored = await storeComplaintFile({
-      userId: ctx.user!.id,
-      name: `${photo.file_unique_id}.jpg`,
-      bytes,
-      mimeType: "image/jpeg",
-    });
   } catch (error) {
-    botLog(ctx, "photo upload failed", error);
+    botLog(ctx, "photo download failed", error);
   }
 
-  if (stored) {
-    draft.photos.push(stored);
-    await track({
-      name: "complaint_photo_attached",
-      userId: ctx.user!.id,
-      source: "bot",
-      props: { photos: draft.photos.length },
+  // Gemini сначала решает, документ ли это (чек, SMS, скрин) — мемы и селфи не прикладываем.
+  const image = bytes;
+  if (image && !opts.quiet && canReadScreenshots() && takeLlmBudget(ctx.session, Date.now())) {
+    const status = await Status.start(ctx, ctx.t("intake.readingScreenshot"));
+    await runInBackground(ctx, "photo", async () => {
+      showTyping(ctx);
+      const reading = await readComplaintImage(image);
+      await track({
+        name: "complaint_screenshot_read",
+        userId: ctx.user!.id,
+        source: "bot",
+        props: { relevant: reading?.relevant ?? null, found_text: Boolean(reading?.text), chars: reading?.text?.length ?? 0 },
+      });
+      if (reading && !reading.relevant) {
+        await track({ name: "complaint_photo_rejected", userId: ctx.user!.id, source: "bot" });
+        await status.update(ctx.t("intake.photoRejected"));
+        // Жалобу разбираем по подписи как обычно.
+        if (caption) await processComplaintText(ctx, caption);
+        else if (!draft.text) ctx.session.step = "awaiting_problem";
+        return;
+      }
+      const stored = await storePhoto(ctx, draft, photo, image);
+      if (caption) return processComplaintText(ctx, caption, status);
+      if (!draft.text && reading?.text && reading.text.length >= MIN_TEXT_LENGTH) {
+        // Текст со скриншота: рекламу по нему не определяем (это может быть SMS банка).
+        draft.fromImage = true;
+        return processComplaintText(ctx, reading.text, status);
+      }
+      await afterPhoto(ctx, draft, stored, status);
     });
-  } else {
+    return;
+  }
+
+  const stored = image ? await storePhoto(ctx, draft, photo, image) : false;
+  if (!stored) {
     await track({ name: "complaint_photo_failed", userId: ctx.user!.id, source: "bot" });
     await ctx.reply(ctx.t("intake.photoFailed"));
   }
-
   if (caption) {
     await processComplaintText(ctx, caption);
     return;
   }
   if (opts.quiet) return;
+  await afterPhoto(ctx, draft, stored, null);
+}
 
-  // Скриншот без подписи — и есть жалоба: читаем текст, если модель видит картинки.
-  if (bytes && !draft.text && canReadScreenshots() && takeLlmBudget(ctx.session, Date.now())) {
-    const image = bytes;
-    const status = await Status.start(ctx, ctx.t("intake.readingScreenshot"));
-    await runInBackground(ctx, "screenshot", async () => {
-      showTyping(ctx);
-      const text = await extractScreenshotText(image);
-      await track({
-        name: "complaint_screenshot_read",
-        userId: ctx.user!.id,
-        source: "bot",
-        props: { found_text: Boolean(text), chars: text?.length ?? 0 },
-      });
-      if (text && text.length >= MIN_TEXT_LENGTH) {
-        await processComplaintText(ctx, text, status);
-        return;
-      }
-      ctx.session.step = "awaiting_problem";
-      await status.update(ctx.t("intake.photoAdded", { count: draft.photos.length }));
-    });
-    return;
-  }
+async function storePhoto(ctx: BotContext, draft: Draft, photo: PhotoRef, bytes: Uint8Array): Promise<boolean> {
+  const stored = await storeComplaintFile({
+    userId: ctx.user!.id,
+    name: `${photo.file_unique_id}.jpg`,
+    bytes,
+    mimeType: "image/jpeg",
+  }).catch((error: unknown) => {
+    botLog(ctx, "photo upload failed", error);
+    return null;
+  });
+  if (!stored) return false;
+  draft.photos.push(stored);
+  await track({
+    name: "complaint_photo_attached",
+    userId: ctx.user!.id,
+    source: "bot",
+    props: { photos: draft.photos.length },
+  });
+  return true;
+}
 
+/** Фото без подписи и без текста со скрина: подтверждаем и ждём описание. */
+async function afterPhoto(ctx: BotContext, draft: Draft, stored: boolean, status: Status | null): Promise<void> {
+  const say = async (text: string) => (status ? status.update(text) : ctx.reply(text));
   if (ctx.session.step === "confirm") {
-    if (stored) await ctx.reply(ctx.t("intake.photoAttached", { count: draft.photos.length }));
+    if (stored) await say(ctx.t("intake.photoAttached", { count: draft.photos.length }));
     return;
   }
   ctx.session.step = "awaiting_problem";
-  if (stored) await ctx.reply(ctx.t("intake.photoAdded", { count: draft.photos.length }));
-  else if (!draft.text) await ctx.reply(ctx.t("intake.ask"));
+  if (stored) await say(ctx.t("intake.photoAdded", { count: draft.photos.length }));
+  else if (!draft.text) await say(ctx.t("intake.ask"));
 }
 
 export async function onChangeCompany(ctx: BotContext): Promise<void> {

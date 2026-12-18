@@ -8,7 +8,7 @@ vi.mock("@/server/identity", () => ({ setUserLang: vi.fn(async () => undefined) 
 vi.mock("../files", () => files);
 const vision = vi.hoisted(() => ({
   canReadScreenshots: vi.fn(() => false),
-  extractScreenshotText: vi.fn(async (): Promise<string | null> => null),
+  readComplaintImage: vi.fn(async (): Promise<unknown> => null),
 }));
 vi.mock("@/server/ai/screenshot", () => vision);
 // Фон в тестах — сразу, без after() и записи сессии в Postgres.
@@ -26,8 +26,10 @@ vi.mock("@/server/companies/catalog", () => ({
   }),
   searchCompanies: () => [],
 }));
+const blocked = vi.hoisted(() => ({ value: null as null | "ad" }));
 vi.mock("@/server/ai/classify", () => ({
   classifyComplaint: async () => ({
+    features: { hasCompany: true, hasEvent: true, hasWhen: true, hasAsk: true, personal: true, blocked: blocked.value },
     companySlug: "hamkorbank",
     companyConfidence: 0.95,
     candidateSlugs: ["hamkorbank"],
@@ -109,7 +111,7 @@ describe("handlePhoto", () => {
   it("reads a screenshot without a caption and goes straight to the card", async () => {
     files.storeComplaintFile.mockResolvedValue({ path: "complaints/u1/x.jpg", mimeType: "image/jpeg" });
     vision.canReadScreenshots.mockReturnValue(true);
-    vision.extractScreenshotText.mockResolvedValue("Hamkorbank: karta bloklandi, 2 mln so'm yechildi");
+    vision.readComplaintImage.mockResolvedValue({ relevant: true, text: "Hamkorbank: karta bloklandi, 2 mln so'm yechildi" });
     const { ctx, replies } = makeCtx();
     await handlePhoto(ctx as never);
 
@@ -121,11 +123,48 @@ describe("handlePhoto", () => {
   it("just attaches the screenshot when there is no readable text", async () => {
     files.storeComplaintFile.mockResolvedValue({ path: "complaints/u1/x.jpg", mimeType: "image/jpeg" });
     vision.canReadScreenshots.mockReturnValue(true);
-    vision.extractScreenshotText.mockResolvedValue(null);
+    vision.readComplaintImage.mockResolvedValue({ relevant: true, text: null });
     const { ctx } = makeCtx();
     await handlePhoto(ctx as never);
 
     expect(ctx.session.step).toBe("awaiting_problem");
     expect(ctx.api.editMessageText).toHaveBeenLastCalledWith(1, 1, "intake.photoAdded", expect.anything());
+  });
+
+  it("a meme or a selfie is not attached; the caption is handled as usual", async () => {
+    files.storeComplaintFile.mockResolvedValue({ path: "complaints/u1/x.jpg", mimeType: "image/jpeg" });
+    vision.canReadScreenshots.mockReturnValue(true);
+    vision.readComplaintImage.mockResolvedValue({ relevant: false, text: null });
+    const { ctx } = makeCtx("Хамкорбанк заблокировал карту без причины, третий день жду");
+    await handlePhoto(ctx as never);
+
+    expect(files.storeComplaintFile).not.toHaveBeenCalled();
+    expect(ctx.api.editMessageText).toHaveBeenCalledWith(1, 1, "intake.photoRejected", expect.anything());
+    expect(ctx.session.step).toBe("confirm");
+    expect((ctx.session.draft as { photos: unknown[] }).photos).toHaveLength(0);
+  });
+
+  it("a rejected photo without a caption: one line, then we wait for the text", async () => {
+    vision.canReadScreenshots.mockReturnValue(true);
+    vision.readComplaintImage.mockResolvedValue({ relevant: false, text: null });
+    const { ctx, replies } = makeCtx();
+    await handlePhoto(ctx as never);
+
+    expect(files.storeComplaintFile).not.toHaveBeenCalled();
+    expect(replies).toEqual(["intake.readingScreenshot"]);
+    expect(ctx.api.editMessageText).toHaveBeenLastCalledWith(1, 1, "intake.photoRejected", expect.anything());
+    expect(ctx.session.step).toBe("awaiting_problem");
+  });
+
+  it("text read from a screenshot is never refused as an ad", async () => {
+    files.storeComplaintFile.mockResolvedValue({ path: "complaints/u1/x.jpg", mimeType: "image/jpeg" });
+    vision.canReadScreenshots.mockReturnValue(true);
+    vision.readComplaintImage.mockResolvedValue({ relevant: true, text: "Hamkorbank: aksiya! Kredit 0%. Karta bloklandi" });
+    blocked.value = "ad";
+    const { ctx } = makeCtx();
+    await handlePhoto(ctx as never);
+    blocked.value = null;
+
+    expect(ctx.session.step).toBe("confirm");
   });
 });

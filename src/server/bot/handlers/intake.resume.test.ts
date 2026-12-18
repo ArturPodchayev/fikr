@@ -8,7 +8,7 @@ vi.mock("@/server/identity", () => ({ setUserLang: vi.fn(async () => undefined) 
 vi.mock("../files", () => files);
 const vision = vi.hoisted(() => ({
   canReadScreenshots: vi.fn(() => false),
-  extractScreenshotText: vi.fn(async (): Promise<string | null> => null),
+  readComplaintImage: vi.fn(async (): Promise<unknown> => null),
 }));
 vi.mock("@/server/ai/screenshot", () => vision);
 // Фон в тестах — сразу, без after() и записи сессии в Postgres.
