@@ -6,6 +6,7 @@ const intake = vi.hoisted(() => ({
   startVoice: vi.fn(async () => undefined),
 }));
 const contact = vi.hoisted(() => ({ askContact: vi.fn(async () => undefined) }));
+vi.mock("@/server/identity", () => ({ setUserLang: vi.fn(async () => undefined) }));
 vi.mock("./intake", () => intake);
 vi.mock("./contact", () => contact);
 

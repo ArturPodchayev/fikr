@@ -17,6 +17,7 @@ import { encodeCallback } from "../callbacks";
 import { downloadTelegramFile, storeComplaintFile } from "../files";
 import { companyPicker, confirmKeyboard, mainMenu, topicPicker } from "../keyboards";
 import { showTyping, Status } from "../status";
+import { adoptTextLang } from "./auto-lang";
 import { holdForVerification } from "./pending";
 import { shareButton } from "./share";
 
@@ -83,6 +84,7 @@ export async function processComplaintText(
   text: string,
   status?: Status,
 ): Promise<void> {
+  await adoptTextLang(ctx, text);
   const draft = currentDraft(ctx);
   // Дописанный в карточке текст дополняет жалобу, а не заменяет её.
   draft.text = draft.text ? `${draft.text}\n${text}`.trim() : text.trim();

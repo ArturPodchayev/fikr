@@ -41,6 +41,8 @@ export interface SessionData {
   step: Step;
   pending?: Pending;
   lang?: BotLang;
+  /** Язык выбран вручную — автоопределение по тексту его не меняет. */
+  langManual?: boolean;
   draft?: Draft;
   /** Когда последний раз проверяли «молчит 3 дня» — не чаще раза в 10 минут. */
   overdueCheckedAt?: number;

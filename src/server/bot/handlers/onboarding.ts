@@ -71,6 +71,7 @@ onboarding.command("lang", askLanguage);
 /** Выбор языка: в онбординге ведёт к контакту, у подтверждённого — просто меняет язык. */
 export async function onLanguageChosen(ctx: BotContext, lang: BotLang): Promise<void> {
   ctx.session.lang = lang;
+  ctx.session.langManual = true;
   ctx.lang = lang;
   ctx.t = botT(lang);
   await ctx.answerCallbackQuery();

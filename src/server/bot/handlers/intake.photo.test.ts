@@ -4,6 +4,7 @@ const files = vi.hoisted(() => ({
   downloadTelegramFile: vi.fn(async () => new Uint8Array([1, 2, 3])),
   storeComplaintFile: vi.fn(),
 }));
+vi.mock("@/server/identity", () => ({ setUserLang: vi.fn(async () => undefined) }));
 vi.mock("../files", () => files);
 const vision = vi.hoisted(() => ({
   canReadScreenshots: vi.fn(() => false),

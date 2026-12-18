@@ -1,5 +1,6 @@
 import "server-only";
 import { emptyDraft, type BotContext, type Pending } from "../context";
+import { adoptTextLang } from "./auto-lang";
 import { askContact } from "./contact";
 import { attachPhoto, processComplaintText, startVoice } from "./intake";
 
@@ -12,6 +13,8 @@ export async function holdForVerification(ctx: BotContext): Promise<void> {
   const pending: Pending = ctx.session.pending ?? {};
   // «Привет» или набранный вручную номер — не жалоба: просто просим контакт.
   if (msg?.text && isComplaintText(msg.text)) {
+    // Просьбу о контакте — уже на языке жалобы.
+    await adoptTextLang(ctx, msg.text);
     pending.text = pending.text ? `${pending.text}\n${msg.text}` : msg.text;
   }
   if (msg?.voice) {
