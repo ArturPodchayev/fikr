@@ -64,7 +64,8 @@ fikr.uz — независимая площадка жалоб и отзывов
 ### Архитектурные правила
 
 - Внешние сервисы — **за интерфейсами** в `src/server/providers/*`, реализация выбирается конфигом:
-  - `IdentityProvider` — `telegram_phone` (сейчас), `oneid` / `myid` (позже, кнопка «Подтвердить через OneID — скоро»).
+  - `IdentityProvider` — `telegram_phone` (контакт в боте), `telegram_oidc` (номер из «Войти через Telegram»), `myid` (`MYID_MODE=demo|live|off`, демо явно помечено), `oneid` (позже). Уровень доверия `users.trust_level`: telegram → phone (+998) → myid, пересчёт `refreshTrustLevel`.
+  - Единый аккаунт по `telegram_id`: бот, сайт (OIDC, cookie `fikr_user`, `/me`) и Mini App (`/tma`, initData) — один пользователь.
   - `SpeechToText` — Speko.
   - `VisionProvider` (`getVision()`, `src/server/vision`) — только чтение скриншотов/фото: Gemini (`GEMINI_API_KEY`, модель `gemini-3.5-flash-lite`: 2.5-flash закрыт для новых ключей). Упал — фото просто прикладывается.
   - `LlmProvider` (`getLlm()` → `completeText` / `completeJson(zodSchema)`, null = фолбэк) — DeepSeek (OpenAI-совместимый, JSON mode), Anthropic, Speko (`/v1/complete`, SSE, JSON промптом). Без ключа — эвристики и шаблоны.
@@ -116,7 +117,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 - Бизнес-логика в сервисах (`src/server/complaints`, `incidents`, `identity`, `ai`, `stt`), бот — тонкий слой. Права «только автор» проверяются в сервисах, не в боте.
 - callback_data — только через `bot/callbacks.ts` (кодек + валидация, ≤ 64 байт).
 - Скрипты вне Next запускать с `tsx --conditions=react-server` (иначе падает `server-only`); в vitest `server-only` подменён заглушкой.
-- События аналитики: `bot_started`, `signup`, `user_reverified`, `complaint_classified`, `complaint_company_corrected`, `complaint_topic_corrected`, `complaint_screenshot_read`, `voice_transcribed`, `voice_transcription_failed`, `complaint_photo_attached`, `complaint_created`, `complaint_draft_cancelled`, `my_complaints_opened`, `now_opened`, `me_too_clicked`, `incident_opened`, `response_posted`, `complaint_resolved`, `complaint_not_resolved`, `complaint_rated`, `complaint_clarified`, `complaint_shared`, `appeal_offered`, `appeal_generated`, `appeal_sent`.
+- События аналитики: `bot_started`, `signup`, `user_reverified`, `complaint_classified`, `complaint_company_corrected`, `complaint_topic_corrected`, `complaint_screenshot_read`, `voice_transcribed`, `voice_transcription_failed`, `complaint_photo_attached`, `complaint_created`, `complaint_draft_cancelled`, `my_complaints_opened`, `now_opened`, `me_too_clicked`, `incident_opened`, `response_posted`, `complaint_resolved`, `complaint_not_resolved`, `complaint_rated`, `complaint_clarified`, `complaint_shared`, `appeal_offered`, `appeal_generated`, `appeal_sent`, `user_logged_in`, `myid_verified`.
 
 ## Команды
 
