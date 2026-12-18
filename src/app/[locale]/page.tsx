@@ -138,62 +138,70 @@ async function Incidents() {
 async function RatingBlocks() {
   await connection();
   const [{ best, silent }, t, tu, format] = await Promise.all([
-    getRatings(5),
+    getRatings(5, { category: "bank" }),
     getTranslations("web.home"),
     getTranslations("web.units"),
     getFormatter(),
   ]);
 
   return (
-    <section className="grid gap-6 md:grid-cols-2">
-      <Panel title={t("bestTitle")} hint={t("bestHint")}>
-        {best.length ? (
-          <ol className="flex flex-col divide-y divide-stone-100">
-            {best.map((c, i) => (
-              <li key={c.id} className="flex items-center gap-3 py-2.5">
-                <span className="w-5 text-sm font-semibold text-stone-400">{i + 1}</span>
-                <Link href={`/company/${c.slug}`} className="flex-1 font-medium hover:text-brand">
-                  {c.name}
-                </Link>
-                <span className="text-sm text-stone-500">
-                  {format.number(c.resolved / c.complaints, { style: "percent" })}
-                </span>
-                <span
-                  className="w-14 rounded-lg bg-emerald-50 px-2 py-0.5 text-center text-sm font-semibold tabular-nums text-emerald-700"
-                  title={t("score")}
-                >
-                  {format.number(c.score, { maximumFractionDigits: 0 })}
-                </span>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <Empty>{t("bestEmpty")}</Empty>
-        )}
-      </Panel>
-      <Panel title={t("silentTitle")} hint={t("silentHint")}>
-        {silent.length ? (
-          <ol className="flex flex-col divide-y divide-stone-100">
-            {silent.map((c) => (
-              <li key={c.id} className="flex items-center gap-3 py-2.5">
-                <Link href={`/company/${c.slug}`} className="flex-1 font-medium hover:text-brand">
-                  {c.name}
-                </Link>
-                <span className="text-sm font-semibold text-rose-700">
-                  {t("unanswered", { count: c.unanswered })}
-                </span>
-                {c.medianWaitHours !== null ? (
-                  <span className="w-24 text-right text-xs text-stone-500">
-                    {formatDurationWith(tu, c.medianWaitHours * HOUR_MS)}
+    <section className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-xl font-semibold">{t("banksTitle")}</h2>
+        <Link href="/banks" className="text-sm font-medium text-brand hover:underline">
+          {t("banksAll")} →
+        </Link>
+      </div>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Panel title={t("bestTitle")} hint={t("bestHint")}>
+          {best.length ? (
+            <ol className="flex flex-col divide-y divide-stone-100">
+              {best.map((c, i) => (
+                <li key={c.id} className="flex items-center gap-3 py-2.5">
+                  <span className="w-5 text-sm font-semibold text-stone-400">{i + 1}</span>
+                  <Link href={`/company/${c.slug}`} className="flex-1 font-medium hover:text-brand">
+                    {c.name}
+                  </Link>
+                  <span className="text-sm text-stone-500">
+                    {format.number(c.resolved / c.complaints, { style: "percent" })}
                   </span>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <Empty>{t("silentEmpty")}</Empty>
-        )}
-      </Panel>
+                  <span
+                    className="w-14 rounded-lg bg-emerald-50 px-2 py-0.5 text-center text-sm font-semibold tabular-nums text-emerald-700"
+                    title={t("score")}
+                  >
+                    {format.number(c.score, { maximumFractionDigits: 0 })}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <Empty>{t("bestEmpty")}</Empty>
+          )}
+        </Panel>
+        <Panel title={t("silentTitle")} hint={t("silentHint")}>
+          {silent.length ? (
+            <ol className="flex flex-col divide-y divide-stone-100">
+              {silent.map((c) => (
+                <li key={c.id} className="flex items-center gap-3 py-2.5">
+                  <Link href={`/company/${c.slug}`} className="flex-1 font-medium hover:text-brand">
+                    {c.name}
+                  </Link>
+                  <span className="text-sm font-semibold text-rose-700">
+                    {t("unanswered", { count: c.unanswered })}
+                  </span>
+                  {c.medianWaitHours !== null ? (
+                    <span className="w-24 text-right text-xs text-stone-500">
+                      {formatDurationWith(tu, c.medianWaitHours * HOUR_MS)}
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <Empty>{t("silentEmpty")}</Empty>
+          )}
+        </Panel>
+      </div>
     </section>
   );
 }

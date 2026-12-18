@@ -192,9 +192,9 @@
       "answeredIn": "javob {time} ichida"
     },
     "home": {
-      "title": "Kompaniya muammoingizni hal qildimi?",
-      "lead": "Banklar, to'lov tizimlari va aloqa operatorlari haqida ochiq shikoyatlar. Kim tez javob berishi va haqiqatan hal qilishi ko'rinib turadi.",
-      "cta": "Nima bo'lganini aytib bering",
+      "title": "Bank muammoingizni hal qilmayaptimi?",
+      "lead": "O'zbekiston banklari haqida ochiq shikoyatlar: kim tez javob berib, haqiqatan hal qilishi, kim esa jim turishi ko'rinadi. Bank 3 kun jim tursa — Markaziy bankka murojaat yozishga yordam beramiz.",
+      "cta": "Bank ustidan shikoyat qilish",
       "ctaHint": "Telegramda matn yoki ovoz bilan — bir daqiqa vaqt oladi",
       "resolvedToday": "ta shikoyat bugun hal qilindi",
       "incidentsTitle": "Hozir nima buzildi",
@@ -208,13 +208,15 @@
       "bestEmpty": "Reyting birinchi shikoyatlardan keyin paydo bo'ladi.",
       "silentTitle": "Kim jim",
       "silentHint": "Javobsiz shikoyatlar eng ko'p.",
-      "silentEmpty": "Barcha kompaniyalar shikoyatlarga javob berdi.",
+      "silentEmpty": "Barcha banklar shikoyatlarga javob berdi.",
       "unanswered": "{count} ta javobsiz",
       "score": "ball",
       "feedTitle": "Jonli lenta",
       "feedAll": "Butun lenta",
       "trendsTitle": "Hafta mavzulari",
-      "trendsEmpty": "Bu hafta hali shikoyatlar yo'q."
+      "trendsEmpty": "Bu hafta hali shikoyatlar yo'q.",
+      "banksTitle": "Top-5 bank",
+      "banksAll": "Barcha banklar reytingi"
     },
     "card": {
       "open": "{number}-shikoyatni ochish"
