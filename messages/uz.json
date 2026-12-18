@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "title": "fikr.uz — kompaniyalar muammoni hal qiladimi?",
+    "description": "O'zbekiston kompaniyalari haqida ochiq shikoyatlar va reyting: kim tez javob beradi va muammoni hal qiladi."
+  },
+  "common": {
+    "beta": "beta",
+    "switchLanguage": "Русский",
+    "footer": "Mustaqil platforma. Shikoyat va fikrlar uchun."
+  },
+  "landing": {
+    "title": "Kompaniya muammoingizni hal qildimi?",
+    "lead": "Bank, to'lov tizimi yoki operator haqida shikoyat qoldiring — matn yoki ovoz bilan. Biz kompaniya javob berishini va muammoni hal qilishini ochiq kuzatamiz.",
+    "cta": "Telegram orqali shikoyat qoldirish",
+    "points": {
+      "public": {
+        "title": "Ochiq shikoyat",
+        "text": "Shikoyatingiz darhol e'lon qilinadi — kompaniya uni e'tiborsiz qoldira olmaydi."
+      },
+      "timer": {
+        "title": "Javob taymeri",
+        "text": "Har bir shikoyat ostida: qancha vaqt o'tdi va kompaniya javob berdimi."
+      },
+      "rating": {
+        "title": "Halol reyting",
+        "text": "Reyting shikoyatlar soniga emas, hal qilinganlar ulushi va javob tezligiga qarab hisoblanadi."
+      }
+    }
+  }
+}

@@ -19,6 +19,7 @@
     "drizzle-orm": "^0.45.4",
     "grammy": "^1.48.0",
     "next": "16.5.3",
+    "next-intl": "^4.17.4",
     "postgres": "^3.4.11",
     "posthog-js": "^1.467.0",
     "posthog-node": "^6.12.0",
