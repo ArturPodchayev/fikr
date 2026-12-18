@@ -101,7 +101,8 @@
       "openComplaint": "🔗 Shikoyatni ochish",
       "share": "📣 Ulashish",
       "banksRating": "🏦 Banklar reytingi",
-      "companyPage": "🏢 Kompaniya sahifasi"
+      "companyPage": "🏢 Kompaniya sahifasi",
+      "retry": "🔄 Qayta urinish"
     },
     "status": {
       "new": "🆕 yangi",
@@ -164,7 +165,8 @@
       }
     },
     "error": {
-      "generic": "Nimadir xato ketdi. Birozdan keyin qayta urinib ko'ring."
+      "generic": "Nimadir xato ketdi. Birozdan keyin qayta urinib ko'ring.",
+      "retry": "Bizda nimadir buzildi 😔 Yana bir bor urinib ko'ring, odatda ikkinchi marta o'xshaydi.\nXato kodi: {code}"
     },
     "welcome": "Salom! Men fikr.uz botiman 👋\nBank yoki xizmat ustidan shikoyat qilishga yordam beraman: shikoyat ochiq bo'ladi, kompaniya qancha jim turganini esa hisoblab boramiz.",
     "pendingSaved": "Shikoyatingizni saqlab qo'ydim ✍️ Bitta qadam qoldi: raqamingizni tasdiqlang, darhol davom etaman.",

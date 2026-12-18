@@ -16,12 +16,14 @@ import {
   onChangeCompany,
   onPickCompany,
   onPublish,
+  onRetry,
   requireUser,
 } from "./handlers/intake";
 import { onAppeal, onAppealLater, onAppealSchedule, onAppealSent, onRate, onResolve } from "./handlers/followup";
 import { botT, guessLang, isBotLang, menuLabels } from "./i18n";
 import { PostgresSessionStorage } from "./session-storage";
 import { onInlineQuery } from "./handlers/share";
+import { botLog, newRequestId, replyWithRetry } from "./errors";
 import { showTyping } from "./status";
 import type { SessionData } from "./context";
 
@@ -38,6 +40,7 @@ function createBot(): Bot<BotContext> {
 
   // «Печатает…» на каждый входящий шаг — сразу, до запросов в БД и к AI.
   bot.use(async (ctx, next) => {
+    ctx.requestId = newRequestId();
     if (ctx.message || ctx.callbackQuery) showTyping(ctx as BotContext);
     await next();
   });
@@ -62,7 +65,7 @@ function createBot(): Bot<BotContext> {
     await next();
     // «Молчит 3 дня» — при любом взаимодействии подтверждённого пользователя.
     await offerOverdueAppeals(ctx).catch((error) =>
-      console.error("[bot] overdue check failed", error),
+      botLog(ctx, "overdue check failed", error),
     );
   });
 
@@ -103,6 +106,8 @@ function createBot(): Bot<BotContext> {
     switch (cb.kind) {
       case "lang":
         return onLanguageChosen(ctx, cb.lang);
+      case "retry":
+        return onRetry(ctx);
       case "newComplaint":
         await ctx.answerCallbackQuery();
         return (await requireUser(ctx)) ? askProblem(ctx) : undefined;
@@ -133,13 +138,7 @@ function createBot(): Bot<BotContext> {
     }
   });
 
-  bot.catch(async (err) => {
-    console.error("[bot] update failed", err.error);
-    const ctx = err.ctx;
-    const t = ctx.t ?? botT(guessLang(ctx.from?.language_code));
-    if (ctx.callbackQuery) await ctx.answerCallbackQuery().catch(() => undefined);
-    await ctx.reply(t("error.generic")).catch(() => undefined);
-  });
+  bot.catch((err) => replyWithRetry(err.ctx, `update ${err.ctx.update.update_id}`, err.error));
 
   return bot;
 }

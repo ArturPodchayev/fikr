@@ -1,5 +1,6 @@
 import "server-only";
 import { after } from "next/server";
+import { replyWithRetry } from "./errors";
 import type { BotContext, SessionData } from "./context";
 import { PostgresSessionStorage } from "./session-storage";
 
@@ -25,10 +26,10 @@ export async function runInBackground(
       await task();
       if (key) await storage.write(key, ctx.session);
     } catch (error) {
-      console.error(`[bot] background ${label} failed`, error);
-      await ctx.reply(ctx.t("error.generic")).catch(() => undefined);
+      await replyWithRetry(ctx, `background ${label}`, error);
+      if (key) await storage.write(key, ctx.session).catch(() => undefined);
     } finally {
-      console.info(`[bot] background ${label} took ${Date.now() - started} ms`);
+      console.info(`[bot ${ctx.requestId}] background ${label} took ${Date.now() - started} ms`);
     }
   };
 

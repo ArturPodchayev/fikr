@@ -46,6 +46,8 @@ export type BotContext = Context &
   SessionFlavor<SessionData> & {
     t: BotT;
     lang: BotLang;
+    /** Короткий id апдейта: в логах и в сообщении об ошибке («Код ошибки»). */
+    requestId: string;
     /** Подтверждённый пользователь или null до шага с контактом */
     user: User | null;
   };

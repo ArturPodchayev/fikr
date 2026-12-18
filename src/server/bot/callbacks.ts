@@ -18,7 +18,8 @@ export type Callback =
   | { kind: "appealSchedule"; complaintId: string }
   | { kind: "appealScheduleNo"; complaintId: string }
   | { kind: "meToo"; incidentId: string }
-  | { kind: "newComplaint" };
+  | { kind: "newComplaint" }
+  | { kind: "retry" };
 
 export function encodeCallback(cb: Callback): string {
   switch (cb.kind) {
@@ -50,6 +51,8 @@ export function encodeCallback(cb: Callback): string {
       return `me2:${cb.incidentId}`;
     case "newComplaint":
       return "new";
+    case "retry":
+      return "rty";
   }
 }
 
@@ -68,6 +71,8 @@ export function decodeCallback(data: string): Callback | null {
       return { kind: "cancel" };
     case "new":
       return { kind: "newComplaint" };
+    case "rty":
+      return { kind: "retry" };
     case "co":
       return a && /^[a-z0-9-]{1,50}$/.test(a) ? { kind: "pickCompany", slug: a } : null;
     case "res":

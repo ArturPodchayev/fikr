@@ -1,4 +1,5 @@
 import "server-only";
+import { botLog } from "../errors";
 import { InlineKeyboard } from "grammy";
 import { regulatorFor } from "@/server/ai/appeal";
 import { track } from "@/server/analytics";
@@ -178,7 +179,7 @@ async function transcribeVoice(
   try {
     transcript = await stt.transcribe({ audio: bytes, contentType: mimeType, languageHint: ctx.lang });
   } catch (error) {
-    console.error("[bot] transcription failed", error);
+    botLog(ctx, "transcription failed", error);
     await track({
       name: "voice_transcription_failed",
       userId: ctx.user!.id,
@@ -210,7 +211,7 @@ async function transcribeVoice(
     bytes,
     mimeType,
   }).catch((error) => {
-    console.error("[bot] voice upload failed", error);
+    botLog(ctx, "voice upload failed", error);
     return null;
   });
   draft.transcript = draft.transcript ? `${draft.transcript}\n${transcript.text}` : transcript.text;
@@ -248,7 +249,7 @@ export async function attachPhoto(
       mimeType: "image/jpeg",
     });
   } catch (error) {
-    console.error("[bot] photo upload failed", error);
+    botLog(ctx, "photo upload failed", error);
   }
 
   if (stored) {
@@ -351,6 +352,7 @@ export async function onPublish(ctx: BotContext): Promise<void> {
   await ctx.editMessageReplyMarkup().catch(() => undefined);
 
   const topic = catalog.topics.find((t) => t.slug === draft.classification!.topicSlug);
+  // Сбой записи — черновик возвращаем, чтобы «Попробовать ещё раз» не потеряло текст.
   const created = await createComplaint({
     authorId: ctx.user!.id,
     companyId: company.id,
@@ -362,7 +364,12 @@ export async function onPublish(ctx: BotContext): Promise<void> {
     voice: draft.voice,
     photos: draft.photos,
     classification: draft.classification,
+  }).catch((error: unknown) => {
+    ctx.session.draft = draft;
+    ctx.session.step = "confirm";
+    throw error;
   });
+
 
   // Карточка превращается в «опубликовано»: ссылка, «Поделиться», рейтинг.
   const url = complaintUrl(created.number, ctx.lang);
@@ -390,4 +397,20 @@ export async function onPublish(ctx: BotContext): Promise<void> {
       props: { complaint_id: created.id, company: company.slug },
     });
   }
+}
+
+/** «Попробовать ещё раз»: продолжаем с того места, где сломалось, по черновику в сессии. */
+export async function onRetry(ctx: BotContext): Promise<void> {
+  await ctx.answerCallbackQuery();
+  await ctx.editMessageReplyMarkup().catch(() => undefined);
+  if (!(await requireUser(ctx))) return;
+  const draft = ctx.session.draft;
+  if (draft?.text && Date.now() - draft.createdAt <= DRAFT_TTL_MS) {
+    if (draft.classification) return showCard(ctx, await getCatalog());
+    // processComplaintText дописывает текст к черновику — не удваиваем.
+    const text = draft.text;
+    draft.text = "";
+    return processComplaintText(ctx, text);
+  }
+  return askProblem(ctx);
 }

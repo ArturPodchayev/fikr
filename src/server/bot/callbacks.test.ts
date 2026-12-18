@@ -10,6 +10,7 @@ describe("callbacks", () => {
     { kind: "changeCompany" },
     { kind: "cancel" },
     { kind: "newComplaint" },
+    { kind: "retry" },
     { kind: "pickCompany", slug: "tbc-bank" },
     { kind: "resolve", complaintId: id, resolved: true },
     { kind: "resolve", complaintId: id, resolved: false },
