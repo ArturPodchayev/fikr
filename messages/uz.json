@@ -35,6 +35,10 @@
     "contactNotOwn": "Iltimos, o'zingizning kontaktingizni pastdagi tugma orqali yuboring.",
     "verified": "Rahmat, {name}! Raqam tasdiqlandi ✅",
     "oneidSoon": "OneID orqali tasdiqlash — tez orada.",
+    "bind": {
+      "ok": "Tayyor ✅ «{company}» haqidagi shikoyatlar ko'payishi bo'yicha ogohlantirishlar shu chatga keladi.",
+      "invalid": "Bog'lash havolasi yaroqsiz. Uni kabinet sozlamalaridan qaytadan oching."
+    },
     "notVerified": "Avval /start orqali raqamingizni tasdiqlang.",
     "menuHint": "Quyidagi menyudan tanlang.",
     "help": "/new — yangi shikoyat\n/my — mening shikoyatlarim\n/now — hozir nima buzildi\n/lang — tilni o'zgartirish",
@@ -244,6 +248,168 @@
       "verdictNotResolved": "Muallif: muammo hali hal qilinmadi",
       "verdictPending": "Muallif hali kompaniya javobini baholamadi.",
       "rating": "Javob bahosi: 5 dan {n}"
+    }
+  },
+  "cabinet": {
+    "title": "Kompaniya kabineti",
+    "nav": {
+      "queue": "Navbat",
+      "analytics": "Analitika",
+      "settings": "Sozlamalar",
+      "logout": "Chiqish",
+      "publicPage": "Ochiq sahifa"
+    },
+    "login": {
+      "title": "Kompaniya kabinetiga kirish",
+      "lead": "Taymer qizarib ketmasidan mijozlar shikoyatlariga javob bering.",
+      "email": "Email",
+      "password": "Parol",
+      "submit": "Kirish",
+      "invalid": "Email yoki parol noto'g'ri.",
+      "hint": "Kirish huquqini fikr.uz jamoasi beradi. Huquq bo'lmasa — bizga yozing."
+    },
+    "status": {
+      "new": "Yangi",
+      "in_progress": "Ishlanmoqda",
+      "answered": "Javob berildi",
+      "resolved": "Mijoz hal qildi deb tasdiqladi",
+      "not_resolved": "Hal qilinmadi",
+      "escalated": "Regulyatorga murojaat"
+    },
+    "urgency": {
+      "low": "Past",
+      "normal": "Oddiy",
+      "high": "Yuqori",
+      "critical": "Kritik"
+    },
+    "risk": {
+      "urgency": "Shoshilinch",
+      "fraud": "Firibgarlik",
+      "regulator": "Regulyator",
+      "churn": "Ketish xavfi",
+      "amount": "{amount} so'm"
+    },
+    "units": {
+      "lessThanMinute": "< 1 daq",
+      "m": "{n} daq",
+      "h": "{n} soat",
+      "d": "{n} kun"
+    },
+    "timer": {
+      "waiting": "javobsiz {time}",
+      "answeredIn": "{time} ichida javob"
+    },
+    "queue": {
+      "burningTitle": "Yonayotganlar — javobsiz",
+      "burningEmpty": "Barcha shikoyatlarga javob berilgan. Barakalla!",
+      "riskTitle": "Yuqori xavf",
+      "riskEmpty": "Yuqori xavfli ochiq shikoyatlar yo'q.",
+      "allTitle": "Barcha shikoyatlar",
+      "empty": "Bu filtrlar bo'yicha shikoyatlar yo'q.",
+      "count": "{count, plural, other {# ta shikoyat}}",
+      "filterStatus": "Holat",
+      "filterUrgency": "Shoshilinchlik",
+      "filterTopic": "Mavzu",
+      "any": "Hammasi",
+      "apply": "Ko'rsatish",
+      "reset": "Tozalash",
+      "noTopic": "Mavzusiz",
+      "next": "Keyingi →",
+      "prev": "← Oldingi"
+    },
+    "detail": {
+      "back": "← Navbat",
+      "heading": "Shikoyat №{number}",
+      "created": "{date} yaratilgan",
+      "author": "Muallif: {name}",
+      "anonymous": "mijoz",
+      "transcript": "Ovozli xabar matni",
+      "attachments": "Ilovalar",
+      "storageOff": "Fayl ombori sozlanmagan — ilovalar mavjud emas.",
+      "attachmentError": "Faylga havola olib bo'lmadi.",
+      "photo": "Rasm",
+      "voice": "Ovozli xabar",
+      "thread": "Yozishma",
+      "noMessages": "Hozircha xabarlar yo'q.",
+      "fromUser": "Mijoz",
+      "fromCompany": "Kompaniya",
+      "fromSystem": "Tizim",
+      "private": "shaxsiy",
+      "public": "ochiq",
+      "aiBadge": "AI qoralama",
+      "verdictTitle": "Muallif xulosasi",
+      "verdictResolved": "Mijoz tasdiqladi: muammo hal qilindi",
+      "verdictNotResolved": "Mijoz: muammo hali hal qilinmadi",
+      "verdictPending": "Mijoz hali javobni baholamadi.",
+      "rating": "Javob bahosi: 5 dan {n}",
+      "take": "Ishga olish",
+      "publicPage": "Ochiq sahifani ochish"
+    },
+    "reply": {
+      "title": "Mijozga javob",
+      "placeholder": "Mazmunan javob yozing: nima bo'ldi va siz nima qilyapsiz.",
+      "public": "Ochiq",
+      "private": "Shaxsiy",
+      "privateHint": "Shaxsiy javobni faqat muallif ko'radi (Telegramda). Ikkala holatda ham taymer to'xtaydi.",
+      "submit": "Javob yuborish",
+      "sending": "Yuborilmoqda…",
+      "sent": "Javob yuborildi, mijoz xabarnoma oldi.",
+      "error": "Javobni yuborib bo'lmadi. Qayta urinib ko'ring.",
+      "tooShort": "Javob juda qisqa.",
+      "aiDraft": "✨ AI qoralama",
+      "aiDrafting": "Qoralama tayyorlanmoqda…",
+      "aiTemplate": "AI mavjud emas — shablon qo'yildi. Yuborishdan oldin tahrirlang.",
+      "aiReady": "Qoralama tayyor. Yuborishdan oldin tekshirib, tahrirlang.",
+      "templates": "Shablon…"
+    },
+    "settings": {
+      "title": "Sozlamalar",
+      "voiceTitle": "Ohang va ogohlantirishlar",
+      "tone": "Tone of voice",
+      "toneHint": "Kompaniya mijozlar bilan qanday gaplashadi. AI qoralamalarda ishlatiladi. Masalan: «siz deb, samimiy, rasmiyatchiliksiz, doim uzr so'raymiz va muddatni aytamiz».",
+      "threshold": "Ko'payish chegarasi (soatiga shikoyatlar)",
+      "thresholdHint": "Soatiga nechta shikoyat ko'payish hisoblanib, Telegramga ogohlantirish yuboriladi.",
+      "save": "Saqlash",
+      "saved": "Saqlandi.",
+      "templatesTitle": "Javob shablonlari",
+      "templateTitle": "Nomi",
+      "templateBody": "Matn",
+      "templateHint": "{number} — shikoyat raqami va {company} — kompaniya nomidan foydalanish mumkin.",
+      "add": "Shablon qo'shish",
+      "update": "Yangilash",
+      "delete": "O'chirish",
+      "noTemplates": "Hozircha shablonlar yo'q.",
+      "telegramTitle": "Telegramdagi ogohlantirishlar",
+      "telegramBound": "Ko'payish haqidagi ogohlantirishlar Telegramingizga keladi. Chatni almashtirish uchun havolani qayta oching.",
+      "telegramNotBound": "Havolani Telegramda oching va «Start»ni bosing — bot shikoyatlar ko'payishi haqida xabar beradi.",
+      "telegramLink": "Telegramni ulash",
+      "botMissing": "Bot nomi sozlanmagan (NEXT_PUBLIC_TELEGRAM_BOT_USERNAME)."
+    },
+    "analytics": {
+      "title": "Analitika",
+      "weeklyTitle": "Mavzular bo'yicha shikoyatlar, 8 hafta",
+      "weekOf": "{date} haftasi",
+      "events": "Kompaniya voqealari",
+      "kpiTotal": "Jami shikoyatlar",
+      "kpiResolved": "Mijoz hal qildi",
+      "kpiFirstResponse": "Birinchi javobgacha mediana",
+      "kpiResolution": "Hal qilishgacha mediana",
+      "marketTitle": "Bozor bilan solishtirish",
+      "marketHint": "Bozor — sohangizdagi barcha kompaniyalar bo'yicha umumiy ko'rsatkichlar. Boshqalarning shikoyatlari ko'rsatilmaydi.",
+      "you": "Siz",
+      "market": "Bozor",
+      "metric": "Ko'rsatkich",
+      "topTopicsTitle": "Takroriy sabablar (90 kun)",
+      "karmaTitle": "Karma",
+      "karmaNow": "Hozir: {n}",
+      "karmaReason": {
+        "resolved": "Mijoz hal qilinganini tasdiqladi",
+        "resolution_revoked": "Tasdiq bekor qilindi",
+        "rating": "Javob bahosi",
+        "fast_first_response": "Tez birinchi javob",
+        "other": "Boshqa"
+      },
+      "noData": "Hozircha ma'lumot yetarli emas."
     }
   }
 }
