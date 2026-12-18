@@ -10,6 +10,7 @@ import {
 import type { BotContext } from "../context";
 import { botT, type BotLang } from "../i18n";
 import { contactKeyboard, languageKeyboard, mainMenu } from "../keyboards";
+import { BIND_PREFIX, handleBindStart } from "./bind";
 import { askProblem } from "./intake";
 
 export const onboarding = new Composer<BotContext>();
@@ -35,6 +36,9 @@ export async function askContact(ctx: BotContext): Promise<void> {
 }
 
 onboarding.command("start", async (ctx) => {
+  // Привязка чата сотрудника компании к алертам (ссылка из настроек кабинета).
+  if (ctx.match.startsWith(BIND_PREFIX)) return handleBindStart(ctx, ctx.match);
+
   await track({
     name: "bot_started",
     userId: ctx.user?.id,
