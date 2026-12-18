@@ -1,0 +1,125 @@
+"use client";
+
+import { useActionState, useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { draftReplyAction, replyAction, type ReplyState } from "@/app/[locale]/cabinet/actions";
+
+/**
+ * Ответ на жалобу: публично или в личку, с AI-черновиком и шаблонами.
+ * Черновик попадает в textarea — сотрудник обязательно видит и правит текст.
+ */
+export function ReplyForm({
+  number,
+  companyName,
+  templates,
+}: {
+  number: number;
+  companyName: string;
+  templates: { id: string; title: string; body: string }[];
+}) {
+  const t = useTranslations("cabinet.reply");
+  const locale = useLocale();
+  const [text, setText] = useState("");
+  const [fromAiDraft, setFromAiDraft] = useState(false);
+  const [draftNote, setDraftNote] = useState<"ready" | "template" | null>(null);
+  const [drafting, startDrafting] = useTransition();
+  const [state, action, sending] = useActionState<ReplyState, FormData>(async (prev, form) => {
+    const result = await replyAction(prev, form);
+    // Ответ ушёл — очищаем форму.
+    if (result.status === "sent") {
+      setText("");
+      setFromAiDraft(false);
+      setDraftNote(null);
+    }
+    return result;
+  }, {});
+
+  const generate = () =>
+    startDrafting(async () => {
+      const draft = await draftReplyAction(number, locale);
+      if (!draft) return;
+      setText(draft.text);
+      setFromAiDraft(true);
+      setDraftNote(draft.source === "llm" ? "ready" : "template");
+    });
+
+  const insertTemplate = (id: string) => {
+    const template = templates.find((tpl) => tpl.id === id);
+    if (!template) return;
+    setText(template.body.replaceAll("{number}", String(number)).replaceAll("{company}", companyName));
+    setFromAiDraft(false);
+    setDraftNote(null);
+  };
+
+  return (
+    <form action={action} className="flex flex-col gap-3">
+      <input type="hidden" name="number" value={number} />
+      <input type="hidden" name="fromAiDraft" value={fromAiDraft ? "1" : "0"} />
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={generate}
+          disabled={drafting || sending}
+          className="rounded-lg border border-brand/30 bg-brand/5 px-3 py-1.5 text-sm font-semibold text-brand hover:bg-brand/10 disabled:opacity-60"
+        >
+          {drafting ? t("aiDrafting") : t("aiDraft")}
+        </button>
+        {templates.length ? (
+          <select
+            value=""
+            onChange={(e) => insertTemplate(e.target.value)}
+            className="rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-sm"
+          >
+            <option value="">{t("templates")}</option>
+            {templates.map((tpl) => (
+              <option key={tpl.id} value={tpl.id}>
+                {tpl.title}
+              </option>
+            ))}
+          </select>
+        ) : null}
+      </div>
+      {draftNote ? (
+        <p className="text-xs text-stone-500">{draftNote === "ready" ? t("aiReady") : t("aiTemplate")}</p>
+      ) : null}
+      <textarea
+        name="body"
+        required
+        minLength={10}
+        maxLength={4000}
+        rows={7}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={t("placeholder")}
+        className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+      />
+      <div className="flex flex-wrap items-center gap-4">
+        <label className="flex items-center gap-1.5 text-sm">
+          <input type="radio" name="visibility" value="public" defaultChecked className="accent-brand" />
+          {t("public")}
+        </label>
+        <label className="flex items-center gap-1.5 text-sm">
+          <input type="radio" name="visibility" value="private" className="accent-brand" />
+          {t("private")}
+        </label>
+        <button
+          type="submit"
+          disabled={sending || drafting}
+          className="ml-auto rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+        >
+          {sending ? t("sending") : t("submit")}
+        </button>
+      </div>
+      <p className="text-xs text-stone-500">{t("privateHint")}</p>
+      {state.status === "sent" ? (
+        <p role="status" className="text-sm font-medium text-emerald-700">
+          {t("sent")}
+        </p>
+      ) : state.status ? (
+        <p role="alert" className="text-sm text-red-600">
+          {state.status === "tooShort" ? t("tooShort") : t("error")}
+        </p>
+      ) : null}
+    </form>
+  );
+}

@@ -5,6 +5,7 @@ import { RiskBadges, StatusPill } from "@/components/cabinet/badges";
 import { LiveTimer } from "@/components/cabinet/live-timer";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { Link } from "@/i18n/navigation";
+import { requestNow } from "@/server/public/time";
 import {
   getQueue,
   STATUSES,
@@ -48,7 +49,7 @@ async function Queue({ params, searchParams }: Props) {
   const queue = await getQueue(member.companyId, filters);
 
   const t = await getTranslations("cabinet");
-  const now = Date.now();
+  const now = await requestNow();
   const ru = locale === "ru";
   const hrefWith = (page: number) => {
     const q = new URLSearchParams();
