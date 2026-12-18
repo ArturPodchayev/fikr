@@ -29,3 +29,7 @@ data/cabinet-credentials.local.csv
 
 # дампы прод-базы (npm run db:backup)
 /backups/
+
+# ночная работа: локальные артефакты
+/NIGHT_REPORT.md
+/screenshots/
