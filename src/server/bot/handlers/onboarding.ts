@@ -15,6 +15,7 @@ import { encodeCallback } from "../callbacks";
 import { contactKeyboard, languageKeyboard, mainMenu } from "../keyboards";
 import { askContact } from "./contact";
 import { resumePending } from "./pending";
+import { ME_TOO_START_PREFIX, meTooFromStart } from "./now";
 import { BIND_PREFIX, handleBindStart } from "./bind";
 import { askProblem, offerResume, unfinishedDraft } from "./intake";
 
@@ -50,6 +51,8 @@ async function welcome(ctx: BotContext): Promise<void> {
 onboarding.command("start", async (ctx) => {
   // Привязка чата сотрудника компании к алертам (ссылка из настроек кабинета).
   if (ctx.match.startsWith(BIND_PREFIX)) return handleBindStart(ctx, ctx.match);
+  // «У меня тоже» со страницы сигнала — отмечаем и продолжаем обычный /start.
+  const meToo = ctx.match.startsWith(ME_TOO_START_PREFIX) && (await meTooFromStart(ctx, ctx.match));
 
   await track({
     name: "bot_started",
@@ -60,6 +63,7 @@ onboarding.command("start", async (ctx) => {
   });
 
   if (ctx.user) {
+    if (meToo) return;
     await showMenu(ctx);
     const unfinished = unfinishedDraft(ctx);
     if (unfinished) await offerResume(ctx, unfinished);

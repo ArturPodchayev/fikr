@@ -37,6 +37,8 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             <CompanySearchForm />
           </div>
         </div>
+        {/* Якорь «Что сломалось сейчас»: на него ссылаются страницы сигналов (/#now). */}
+        <div id="now" className="scroll-mt-20" />
         <Panel title={t("incidentsTitle")} accent>
           <Suspense fallback={<BlockSkeleton lines={2} />}>
             <ResolvedToday />

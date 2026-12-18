@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, count, desc, eq, gte, isNull, sql, type SQL } from "drizzle-orm";
+import { incidentForSignal, type SignalIncident } from "@/server/incidents";
 import type { ReplyCheck } from "@/server/ai/reply-check";
 import { getDb, schema } from "@/server/db";
 
@@ -88,6 +89,9 @@ export interface PublicComplaint extends PublicComplaintCard {
   authorTrust: { level: "telegram" | "phone" | "myid"; demo: boolean };
   resolution: { resolved: boolean; rating: number | null; comment: string | null } | null;
   messages: PublicReply[];
+  kind: "case" | "signal";
+  /** Для сигнала о сбое: инцидент и «у меня тоже». */
+  signal: SignalIncident | null;
   /** «Не помогло»: последнее уточнение автора (с маской ПДн), только пока жалоба не решена. */
   clarification: PublicMessage | null;
 }
@@ -104,6 +108,8 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
     .select({
       ...cardFields,
       id: c.id,
+      kind: c.kind,
+      companyId: c.companyId,
       incidentDate: c.incidentDate,
       authorTrustLevel: schema.users.trustLevel,
       authorTrustDemo: schema.users.trustDemo,
@@ -176,6 +182,8 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
     authorTrust: { level: row.authorTrustLevel, demo: row.authorTrustDemo },
     resolution: resolved === null ? null : { resolved, rating, comment },
     messages,
+    kind: row.kind,
+    signal: row.kind === "signal" ? await incidentForSignal(row.companyId, row.createdAt) : null,
     clarification: clarification ?? null,
   };
 }

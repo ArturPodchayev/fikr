@@ -377,7 +377,16 @@
       "verdictPending": "Muallif hali kompaniya javobini baholamadi.",
       "rating": "Javob bahosi: 5 dan {n}",
       "incidentDate": "Sodir bo'lgan: {date}",
-      "clarificationFrom": "mijozning izohi"
+      "clarificationFrom": "mijozning izohi",
+      "signal": {
+        "badge": "📡 Nosozlik signali",
+        "title": "📡 Nosozlik signali",
+        "hint": "Bu shaxsiy shikoyat emas, ko'pchilikdagi nosozlik haqida xabar. Sizda ham shunday bo'lsa — belgilang, shunda kompaniya va boshqalar ko'lamini ko'radi.",
+        "meToo": "Menda ham: {n}",
+        "meTooButton": "Menda ham — botda belgilash",
+        "nowLink": "Hozir nima buzildi →",
+        "ended": "Nosozlik tugadi"
+      }
     },
     "demo": {
       "badge": "Demo",

@@ -49,3 +49,17 @@ export async function onMeToo(ctx: BotContext, incidentId: string): Promise<void
     await ctx.reply(ctx.t("now.offerComplaint"), { reply_markup: writeComplaintKeyboard(ctx.t) });
   }
 }
+
+export const ME_TOO_START_PREFIX = "me2_";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** «У меня тоже» со страницы сигнала на сайте: t.me/<bot>?start=me2_<incidentId>. */
+export async function meTooFromStart(ctx: BotContext, payload: string): Promise<boolean> {
+  const incidentId = payload.slice(ME_TOO_START_PREFIX.length);
+  if (!UUID.test(incidentId) || !ctx.from) return false;
+  const voterKey = ctx.user ? `user:${ctx.user.id}` : `tg:${ctx.from.id}`;
+  const result = await addMeToo({ incidentId, voterKey, userId: ctx.user?.id, source: "web" });
+  if (!result) return false;
+  await ctx.reply(result.added ? ctx.t("now.meTooThanks", { count: result.total }) : ctx.t("now.meTooAlready"));
+  return true;
+}

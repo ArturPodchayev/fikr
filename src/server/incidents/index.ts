@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, desc, eq, gt, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, gte, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
 import { track, type EventSource } from "@/server/analytics";
 import { botT } from "@/server/bot/i18n";
 import { getDb, schema } from "@/server/db";
@@ -203,3 +203,34 @@ export async function addMeToo(input: {
   return { added: inserted.length > 0, total: n };
 }
 
+
+export interface SignalIncident {
+  id: string;
+  meToo: number;
+  /** Инцидент ещё открыт (виден в «Что сломалось сейчас»). */
+  active: boolean;
+}
+
+/**
+ * Инцидент, к которому присоединился сигнал о сбое: инцидент компании,
+ * открытый на момент сигнала (сигнал открывает его сам, если открытого не было).
+ */
+export async function incidentForSignal(companyId: string, createdAt: Date): Promise<SignalIncident | null> {
+  const db = getDb();
+  const i = schema.incidents;
+  const [row] = await db
+    .select({ id: i.id, endedAt: i.endedAt })
+    .from(i)
+    .where(
+      and(
+        eq(i.companyId, companyId),
+        lte(i.startedAt, new Date(createdAt.getTime() + 60_000)),
+        or(isNull(i.endedAt), gte(i.endedAt, createdAt)),
+      ),
+    )
+    .orderBy(desc(i.startedAt))
+    .limit(1);
+  if (!row) return null;
+  const [{ n }] = await db.select({ n: count() }).from(schema.meToo).where(eq(schema.meToo.incidentId, row.id));
+  return { id: row.id, meToo: n, active: row.endedAt === null };
+}
