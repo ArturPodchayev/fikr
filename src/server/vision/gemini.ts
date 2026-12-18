@@ -49,6 +49,7 @@ export class GeminiVision implements VisionProvider {
             temperature: 0,
             maxOutputTokens: req.maxTokens ?? 1500,
             thinkingConfig: thinkingConfigFor(this.model),
+            ...(req.json ? { responseMimeType: "application/json" } : {}),
           },
         }),
       });
@@ -57,11 +58,20 @@ export class GeminiVision implements VisionProvider {
         return null;
       }
       const data = (await res.json()) as GeminiResponse;
-      if (data.promptFeedback?.blockReason) return null;
-      const text = (data.candidates?.[0]?.content?.parts ?? [])
+      const candidate = data.candidates?.[0];
+      const text = (candidate?.content?.parts ?? [])
         .map((p) => p.text ?? "")
         .join("")
         .trim();
+      // Отказ по safety (шок-контент, 18+) — это точно не чек: вызывающий решает, что вернуть.
+      const blocked =
+        Boolean(data.promptFeedback?.blockReason) ||
+        (!text && /SAFETY|PROHIBITED|BLOCKLIST|IMAGE_SAFETY/.test(candidate?.finishReason ?? ""));
+      if (blocked) {
+        console.warn("[vision:gemini] blocked", data.promptFeedback?.blockReason ?? candidate?.finishReason);
+        return req.blockedText ?? null;
+      }
+      if (!text) console.warn("[vision:gemini] empty answer", candidate?.finishReason);
       return text || null;
     } catch (error) {
       console.error("[vision:gemini] call failed", error);

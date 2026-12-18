@@ -6,6 +6,10 @@ export interface VisionImageRequest {
   system: string;
   prompt: string;
   maxTokens?: number;
+  /** Ответ строго JSON (Gemini responseMimeType). */
+  json?: boolean;
+  /** Что вернуть, если модель отказалась смотреть картинку (safety): иначе — null. */
+  blockedText?: string;
 }
 
 /** Чтение картинок (скриншоты, фото чеков). Отдельно от LLM: текст пишет DeepSeek. */

@@ -2,13 +2,13 @@ import "server-only";
 import { getVision } from "@/server/vision";
 
 const SYSTEM = `You look at images that customers in Uzbekistan attach to complaints about companies.
-First line of your answer — exactly one word:
-DOCUMENT if the image is a bank SMS, payment receipt or cheque, app or website screen, error message, chat with support, bank statement, card or contract;
-OTHER if it is anything else: a meme, an animal, a selfie or person, a landscape, food, a random photo.
-If DOCUMENT, on the next lines transcribe the text that matters for the complaint: sender or company name, what happened, amounts with currency, dates and times, error messages, transaction status.
-Keep the original language (Uzbek Latin or Cyrillic, Russian, English). Each SMS or message on its own line. No comments, no translation, no markdown.
-Skip phone status bars, buttons and ads. If a DOCUMENT has no readable text about a problem or a transaction, write NONE on the second line.
-Do not judge whether the text is advertising — only transcribe.`;
+Answer with JSON only: {"kind": "DOCUMENT" | "OTHER", "text": string | null}.
+kind DOCUMENT: a bank SMS, payment receipt or cheque, app or website screen, error message, chat with support, bank statement, card or contract.
+kind OTHER: anything else — a meme (even with captions), an animal, a selfie or person, a landscape, food, a random photo.
+text (only for DOCUMENT): the text that matters for the complaint — sender or company name, what happened, amounts with currency, dates and times, error messages, transaction status.
+Keep the original language (Uzbek Latin or Cyrillic, Russian, English), each SMS or message on its own line, no comments, no translation.
+Skip phone status bars, buttons and ads. null if there is no readable text about a problem or a transaction, and always null for OTHER.
+Do not judge whether the text is advertising — only transcribe.`
 
 /** Что на фото: документ к жалобе (чек, SMS, скрин) или постороннее (мем, животное, селфи). */
 export interface ImageReading {
@@ -22,11 +22,24 @@ export function canReadScreenshots(): boolean {
   return getVision() !== null;
 }
 
-/** Разбор ответа модели. null — ответ не по формату: тогда фото просто прикладываем. */
+/** Разбор ответа модели: JSON, а если модель ответила текстом — первая строка DOCUMENT / OTHER. null — не поняли: фото прикладываем. */
 export function parseImageReading(raw: string | null | undefined): ImageReading | null {
   if (!raw) return null;
-  const [head = "", ...rest] = raw.trim().split(/\r?\n/);
-  const verdict = head.trim().replace(/[^a-z]/gi, "").toUpperCase();
+  const trimmed = raw.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
+  try {
+    const json = JSON.parse(trimmed) as { kind?: unknown; text?: unknown };
+    const kind = typeof json.kind === "string" ? json.kind.toUpperCase() : "";
+    if (kind === "OTHER") return { relevant: false, text: null };
+    if (kind === "DOCUMENT") {
+      const text = typeof json.text === "string" ? json.text.trim() : "";
+      return { relevant: true, text: text && !/^none\.?$/i.test(text) ? text.slice(0, 3000) : null };
+    }
+    return null;
+  } catch {
+    // не JSON — разбираем как текст
+  }
+  const [head = "", ...rest] = trimmed.split(/\r?\n/);
+  const verdict = /\b(DOCUMENT|OTHER)\b/i.exec(head)?.[1]?.toUpperCase();
   if (verdict === "OTHER") return { relevant: false, text: null };
   if (verdict !== "DOCUMENT") return null;
   const text = rest.join("\n").trim();
@@ -44,11 +57,16 @@ export async function readComplaintImage(
 ): Promise<ImageReading | null> {
   const vision = getVision();
   if (!vision) return null;
-  const raw = await vision.readImage({
+  const req = {
     image,
     mimeType,
     system: SYSTEM,
-    prompt: "Is this a complaint document (DOCUMENT) or something else (OTHER)? Then transcribe if DOCUMENT.",
-  });
+    prompt: "Is this a complaint document or something else? Answer with the JSON.",
+    json: true,
+    // Отказ модели смотреть картинку (safety) — точно не чек и не скриншот.
+    blockedText: JSON.stringify({ kind: "OTHER", text: null }),
+  };
+  // Gemini изредка отвечает пусто или 5xx — один повтор, иначе мем прикрепится «на всякий случай».
+  const raw = (await vision.readImage(req)) ?? (await vision.readImage(req));
   return parseImageReading(raw);
 }

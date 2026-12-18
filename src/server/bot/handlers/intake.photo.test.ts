@@ -26,10 +26,10 @@ vi.mock("@/server/companies/catalog", () => ({
   }),
   searchCompanies: () => [],
 }));
-const blocked = vi.hoisted(() => ({ value: null as null | "ad" }));
+const blocked = vi.hoisted(() => ({ value: null as null | "ad", hasWhen: true }));
 vi.mock("@/server/ai/classify", () => ({
   classifyComplaint: async () => ({
-    features: { hasCompany: true, hasEvent: true, hasWhen: true, hasAsk: true, personal: true, blocked: blocked.value },
+    features: { hasCompany: true, hasEvent: true, hasWhen: blocked.hasWhen, hasAsk: blocked.hasWhen, personal: true, blocked: blocked.value },
     companySlug: "hamkorbank",
     companyConfidence: 0.95,
     candidateSlugs: ["hamkorbank"],
@@ -166,5 +166,31 @@ describe("handlePhoto", () => {
     blocked.value = null;
 
     expect(ctx.session.step).toBe("confirm");
+  });
+
+  it("the «not a receipt» line comes BEFORE the clarifying question; nothing is stored", async () => {
+    vision.canReadScreenshots.mockReturnValue(true);
+    vision.readComplaintImage.mockResolvedValue({ relevant: false, text: null });
+    blocked.hasWhen = false;
+    const { ctx } = makeCtx("Hamkorbank kartamni blokladi");
+    ctx.session.langManual = true;
+    const log: string[] = [];
+    ctx.reply.mockImplementation(async (text: string) => {
+      log.push(`send ${text}`);
+      return { chat: { id: 1 }, message_id: log.length };
+    });
+    ctx.api.editMessageText.mockImplementation(async (_c: number, _m: number, text: string) => {
+      log.push(`edit ${text}`);
+      return true;
+    });
+    await handlePhoto(ctx as never);
+    blocked.hasWhen = true;
+
+    const rejected = log.indexOf("edit intake.photoRejected");
+    const question = log.findIndex((l) => l.endsWith("intake.need.when_or_ask"));
+    expect(rejected).toBeGreaterThanOrEqual(0);
+    expect(question).toBeGreaterThan(rejected);
+    expect(files.storeComplaintFile).not.toHaveBeenCalled();
+    expect((ctx.session.draft as { photos: unknown[] }).photos).toHaveLength(0);
   });
 });

@@ -41,4 +41,21 @@ describe("GeminiVision", () => {
     }));
     expect(await new GeminiVision("k").readImage(req)).toBeNull();
   });
+
+  it("a safety refusal returns blockedText (the image is surely not a receipt)", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ candidates: [{ finishReason: "IMAGE_SAFETY" }] }))));
+    expect(await new GeminiVision("k").readImage({ ...req, blockedText: "BLOCKED" })).toBe("BLOCKED");
+    expect(await new GeminiVision("k").readImage(req)).toBeNull();
+  });
+
+  it("asks for JSON when requested", async () => {
+    const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
+      expect(JSON.parse(String(init.body)).generationConfig.responseMimeType).toBe("application/json");
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "{}" }] } }] }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    await new GeminiVision("k").readImage({ ...req, json: true });
+    expect(fetchMock).toHaveBeenCalled();
+  });
 });

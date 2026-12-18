@@ -19,4 +19,15 @@ describe("parseImageReading", () => {
     expect(parseImageReading("Here is the text: ...")).toBeNull();
     expect(parseImageReading(null)).toBeNull();
   });
+  it("JSON answers (Gemini JSON mode)", () => {
+    expect(parseImageReading('{"kind":"OTHER","text":null}')).toEqual({ relevant: false, text: null });
+    expect(parseImageReading('```json\n{"kind":"DOCUMENT","text":"Karta *4417: yechildi"}\n```')).toEqual({
+      relevant: true,
+      text: "Karta *4417: yechildi",
+    });
+    expect(parseImageReading('{"kind":"DOCUMENT","text":null}')).toEqual({ relevant: true, text: null });
+  });
+  it("verdict word inside the first line", () => {
+    expect(parseImageReading("Answer: OTHER")).toEqual({ relevant: false, text: null });
+  });
 });
