@@ -87,8 +87,7 @@ export async function getQueue(companyId: string, filters: QueueFilters) {
     filters.topic ? eq(schema.topics.slug, filters.topic) : undefined,
   );
 
-  // Последовательно, не Promise.all: параллельные запросы на одном соединении
-  // postgres.js во время рендера Next 16 могут зависнуть (см. server/public/serial.ts).
+  // Последовательно (историческое; с драйвером pg можно параллелить).
   const open = await select(and(scope, inArray(c.status, ["new", "in_progress", "not_resolved"])))
     .orderBy(c.createdAt)
     .limit(OPEN_LIMIT);

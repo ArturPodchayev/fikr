@@ -35,7 +35,7 @@ export async function getCabinetComplaint(member: CabinetMember, number: number)
   const row = await findOwnComplaint(member, number);
   if (!row) return null;
   const db = getDb();
-  // Последовательно: см. server/public/serial.ts про параллельные запросы во время рендера.
+  // Последовательно (историческое; с драйвером pg можно параллелить).
   const thread = await db
     .select({
       id: schema.messages.id,
