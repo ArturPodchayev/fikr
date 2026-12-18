@@ -7,6 +7,25 @@ import { PostgresSessionStorage } from "./session-storage";
 const storage = new PostgresSessionStorage<SessionData>();
 
 /**
+ * Пока шёл фон, пользователь мог выбрать язык (/lang) — эта запись уже в базе.
+ * Фон держит сессию со старта и не должен затирать ручной выбор старым значением.
+ */
+export function keepLanguageChoice(ours: SessionData, stored: SessionData | undefined): SessionData {
+  if (ours.langManual || !stored?.langManual) return ours;
+  return { ...ours, lang: stored.lang, langManual: true };
+}
+
+async function saveSession(ctx: BotContext, key: string): Promise<void> {
+  const stored = await storage.read(key).catch(() => undefined);
+  const merged = keepLanguageChoice(ctx.session, stored);
+  if (merged !== ctx.session) {
+    ctx.session.lang = merged.lang;
+    ctx.session.langManual = true;
+  }
+  await storage.write(key, merged);
+}
+
+/**
  * Тяжёлая работа (распознавание голоса, LLM) вне ответа Telegram.
  *
  * На webhook (Vercel) — через after(): Telegram сразу получает 200,
@@ -24,10 +43,10 @@ export async function runInBackground(
     const started = Date.now();
     try {
       await task();
-      if (key) await storage.write(key, ctx.session);
+      if (key) await saveSession(ctx, key);
     } catch (error) {
       await replyWithRetry(ctx, `background ${label}`, error);
-      if (key) await storage.write(key, ctx.session).catch(() => undefined);
+      if (key) await saveSession(ctx, key).catch(() => undefined);
     } finally {
       console.info(`[bot ${ctx.requestId}] background ${label} took ${Date.now() - started} ms`);
     }
