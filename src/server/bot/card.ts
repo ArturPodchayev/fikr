@@ -5,14 +5,28 @@ import type { BotLang, BotT } from "./i18n";
 
 const MAX_PREVIEW = 700;
 
+const CATEGORY_EMOJI: Record<string, string> = {
+  bank: "🏦",
+  payments: "💳",
+  telecom: "📶",
+  services: "🛎",
+};
+
+const URGENCY_EMOJI = { low: "🟢", normal: "🟡", high: "🟠", critical: "🔴" } as const;
+
 export function formatUzs(amount: number): string {
   return Math.round(amount)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 }
 
+/** Экранирование для parse_mode HTML: текст жалобы и названия — пользовательские данные. */
+export function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
 /**
- * Карточка подтверждения: что именно уйдёт в публичную ленту.
+ * Карточка подтверждения (parse_mode HTML): что именно уйдёт в публичную ленту.
  * Текст показываем уже с маской ПДн — пользователь видит итог до публикации.
  */
 export function renderDraftCard(t: BotT, lang: BotLang, draft: Draft, catalog: Catalog): string {
@@ -20,27 +34,29 @@ export function renderDraftCard(t: BotT, lang: BotLang, draft: Draft, catalog: C
   const company = catalog.companies.find((x) => x.slug === draft.companySlug);
   const topic = catalog.topics.find((x) => x.slug === c?.topicSlug);
   const masked = maskPii(draft.text);
+  const emoji = (company && CATEGORY_EMOJI[company.category]) ?? "🏢";
 
   const lines = [
-    t("card.title"),
-    "",
-    t("card.company", { name: company?.name ?? t("card.companyUnknown") }),
+    `${emoji} <b>${escapeHtml(company?.name ?? t("card.companyUnknown"))}</b>`,
   ];
-  if (topic) lines.push(t("card.topic", { name: lang === "ru" ? topic.nameRu : topic.nameUz }));
-  if (c?.amountUzs) lines.push(t("card.amount", { amount: formatUzs(c.amountUzs) }));
-  if (c && (c.urgency === "high" || c.urgency === "critical")) lines.push(t("card.urgent"));
+  if (topic) lines.push(t("card.topic", { name: escapeHtml(lang === "ru" ? topic.nameRu : topic.nameUz) }));
+  if (c?.amountUzs) lines.push(t("card.amount", { amount: `<b>${formatUzs(c.amountUzs)}</b>` }));
+  if (c) lines.push(`${URGENCY_EMOJI[c.urgency]} ${t("card.urgency", { level: t(`alert.urgency.${c.urgency}`) })}`);
 
   const risks = c
-    ? (["fraud", "regulator", "churn"] as const)
-        .filter((k) => c.riskFlags[k])
-        .map((k) => t(`card.risk.${k}`))
+    ? (["fraud", "regulator", "churn"] as const).filter((k) => c.riskFlags[k]).map((k) => t(`card.risk.${k}`))
     : [];
-  if (risks.length) lines.push(t("card.risks", { list: risks.join(", ") }));
-  if (draft.photos.length) lines.push(t("card.photos", { count: draft.photos.length }));
+  if (risks.length) lines.push(`⚠️ ${risks.join(" · ")}`);
 
-  const preview =
-    masked.text.length > MAX_PREVIEW ? `${masked.text.slice(0, MAX_PREVIEW)}…` : masked.text;
-  lines.push("", t("card.text"), preview);
-  if (hasPii(masked)) lines.push("", t("card.masked"));
+  const extras = [
+    draft.photos.length ? t("card.photos", { count: draft.photos.length }) : null,
+    draft.transcript ? t("card.fromVoice") : null,
+  ].filter(Boolean);
+  if (extras.length) lines.push(extras.join(" · "));
+
+  const preview = masked.text.length > MAX_PREVIEW ? `${masked.text.slice(0, MAX_PREVIEW)}…` : masked.text;
+  lines.push("", `<blockquote>${escapeHtml(preview)}</blockquote>`);
+  if (hasPii(masked)) lines.push(t("card.masked"));
+  lines.push("", t("card.confirm"));
   return lines.join("\n");
 }

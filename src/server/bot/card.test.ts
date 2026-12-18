@@ -29,11 +29,11 @@ describe("renderDraftCard", () => {
       },
     };
     const card = renderDraftCard(botT("ru"), "ru", draft, catalog);
-    expect(card).toContain("Компания: TBC Bank");
-    expect(card).toContain("Тема: Блокировка карты");
-    expect(card).toContain("Сумма: 2 000 000 сум");
-    expect(card).toContain("⚠️ Срочно");
-    expect(card).toContain("Признаки: обращение к регулятору");
+    expect(card).toContain("🏦 <b>TBC Bank</b>");
+    expect(card).toContain("📌 Блокировка карты");
+    expect(card).toContain("💰 <b>2 000 000</b> сум");
+    expect(card).toContain("🟠 Срочность: высокая");
+    expect(card).toContain("⚠️ обращение к регулятору");
     expect(card).toContain("📎 Фото: 1");
     expect(card).toContain("**** **** **** 9012");
     expect(card).not.toContain("8600 1234");
@@ -42,7 +42,12 @@ describe("renderDraftCard", () => {
 
   it("marks an unknown company", () => {
     const card = renderDraftCard(botT("uz"), "uz", { ...emptyDraft(), text: "salom" }, catalog);
-    expect(card).toContain("Kompaniya: aniqlanmadi");
+    expect(card).toContain("🏢 <b>Kompaniya aniqlanmadi</b>");
+  });
+
+  it("escapes HTML in the complaint text", () => {
+    const card = renderDraftCard(botT("ru"), "ru", { ...emptyDraft(), text: "<b>не жирный</b> & <script>" }, catalog);
+    expect(card).toContain("&lt;b&gt;не жирный&lt;/b&gt; &amp; &lt;script&gt;");
   });
 });
 

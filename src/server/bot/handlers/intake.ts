@@ -54,7 +54,7 @@ async function showCard(ctx: BotContext, catalog: Catalog, status?: Status | nul
   const draft = ctx.session.draft!;
   ctx.session.step = "confirm";
   const text = renderDraftCard(ctx.t, ctx.lang, draft, catalog);
-  const extra = { reply_markup: confirmKeyboard(ctx.t) };
+  const extra = { reply_markup: confirmKeyboard(ctx.t), parse_mode: "HTML" as const };
   if (status) await status.update(text, extra);
   else await ctx.reply(text, { ...extra, link_preview_options: { is_disabled: true } });
 }

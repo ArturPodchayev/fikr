@@ -65,21 +65,19 @@
       "photoFailed": "📎 Rasm biriktirilmadi, lekin shikoyatni usiz ham qabul qilamiz."
     },
     "card": {
-      "title": "Shikoyatni tekshiring:",
-      "company": "Kompaniya: {name}",
-      "companyUnknown": "aniqlanmadi",
-      "topic": "Mavzu: {name}",
-      "amount": "Summa: {amount} so'm",
-      "urgent": "⚠️ Shoshilinch",
-      "risks": "Belgilar: {list}",
-      "photos": "📎 Rasmlar: {count}",
-      "masked": "🔒 Karta, telefon va pasport raqamlari yashirildi.",
-      "text": "Matn:",
+      "companyUnknown": "Kompaniya aniqlanmadi",
+      "topic": "📌 {name}",
+      "amount": "💰 {amount} so'm",
+      "photos": "📎 Rasm: {count}",
+      "masked": "🔒 Karta, telefon va pasport raqamlarini yashirdik.",
       "risk": {
         "fraud": "firibgarlik",
         "regulator": "regulyatorga murojaat",
         "churn": "kompaniyadan ketmoqchi"
-      }
+      },
+      "urgency": "Shoshilinchlik: {level}",
+      "fromVoice": "🎧 ovozli xabardan",
+      "confirm": "Hammasi to'g'rimi? E'lon qilamiz — javob taymeri ishga tushadi ⏱"
     },
     "company": {
       "choose": "Kompaniyani aniq aniqlay olmadim. Nomini yozing yoki ro'yxatdan tanlang:",

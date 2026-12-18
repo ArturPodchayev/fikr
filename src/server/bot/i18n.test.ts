@@ -33,6 +33,7 @@ const VALUES = {
   time: "2 ч",
   topic: "Перевод",
   urgency: "высокая",
+  level: "высокая",
   excerpt: "...",
   date: "18.12.2026",
   regulator: "ЦБ",
@@ -63,7 +64,7 @@ describe("bot dictionaries", () => {
   });
 
   it("keeps Uzbek apostrophes literal", () => {
-    expect(botT("uz")("card.amount", { amount: "500" })).toBe("Summa: 500 so'm");
+    expect(botT("uz")("card.amount", { amount: "500" })).toBe("💰 500 so'm");
   });
 
   it("uses Russian plurals", () => {
