@@ -1,0 +1,138 @@
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { requestNow } from "@/server/public/time";
+import type { Locale } from "next-intl";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { ComplaintTimer } from "@/components/site/complaint-timer";
+import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
+import { StatusBadge } from "@/components/site/status-badge";
+import { Link } from "@/i18n/navigation";
+import { getPublicComplaint } from "@/server/public/complaints";
+
+export default function ComplaintPage({ params }: PageProps<"/[locale]/c/[number]">) {
+  return (
+    <Suspense fallback={<BlockSkeleton lines={4} />}>
+      <Complaint params={params} />
+    </Suspense>
+  );
+}
+
+function Stars({ value }: { value: number }) {
+  return (
+    <span aria-hidden className="text-lg tracking-wide">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <span key={i} className={i <= value ? "text-amber-400" : "text-stone-300"}>
+          ★
+        </span>
+      ))}
+    </span>
+  );
+}
+
+async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">["params"] }) {
+  const { locale, number } = await params;
+  setRequestLocale(locale as Locale);
+  const now = await requestNow();
+
+  const complaint = /^\d+$/.test(number) ? await getPublicComplaint(Number(number)) : null;
+  if (!complaint) notFound();
+
+  const t = await getTranslations("web.complaint");
+  const format = await getFormatter();
+  const ru = locale === "ru";
+  const topic = ru ? complaint.topicRu : complaint.topicUz;
+  const category = ru ? complaint.companyCategoryRu : complaint.companyCategoryUz;
+  const dateTime = (d: Date) =>
+    format.dateTime(d, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+
+  return (
+    <SiteShell>
+      <article className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+        <header className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
+            <Link
+              href={`/company/${complaint.companySlug}`}
+              className="font-semibold text-stone-900 hover:text-brand"
+            >
+              {complaint.companyName}
+            </Link>
+            <span>·</span>
+            <span>{category}</span>
+            {topic ? (
+              <>
+                <span>·</span>
+                <span>{topic}</span>
+              </>
+            ) : null}
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            {complaint.title ?? t("heading", { number: complaint.number })}
+          </h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <StatusBadge status={complaint.status} />
+            <ComplaintTimer
+              createdAt={complaint.createdAt.toISOString()}
+              firstResponseAt={complaint.firstResponseAt?.toISOString() ?? null}
+              now={now}
+            />
+            <span className="text-sm text-stone-500">
+              {t("published", { date: dateTime(complaint.createdAt) })} · #{complaint.number}
+            </span>
+          </div>
+        </header>
+
+        <section className="rounded-2xl border border-stone-200 bg-white p-5">
+          <p className="whitespace-pre-line leading-relaxed text-stone-800">{complaint.body}</p>
+          <p className="mt-4 text-xs text-stone-400">{t("piiNote")}</p>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">{t("repliesTitle")}</h2>
+          {complaint.messages.length ? (
+            complaint.messages.map((m) => (
+              <div key={m.id} className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+                <div className="mb-1 flex items-center justify-between text-xs text-stone-500">
+                  <span className="font-medium text-emerald-800">
+                    {complaint.companyName} · {t("companyRep")}
+                  </span>
+                  <time dateTime={m.createdAt.toISOString()}>{dateTime(m.createdAt)}</time>
+                </div>
+                <p className="whitespace-pre-line text-stone-800">{m.body}</p>
+              </div>
+            ))
+          ) : (
+            <p className="rounded-2xl border border-dashed border-stone-300 p-4 text-sm text-stone-500">
+              {t("noReplies")}
+            </p>
+          )}
+        </section>
+
+        <section className="flex flex-col gap-2 rounded-2xl border border-stone-200 bg-white p-5">
+          <h2 className="text-lg font-semibold">{t("verdictTitle")}</h2>
+          {complaint.resolution ? (
+            <>
+              <p
+                className={
+                  complaint.resolution.resolved ? "font-medium text-emerald-700" : "font-medium text-rose-700"
+                }
+              >
+                {complaint.resolution.resolved ? t("verdictResolved") : t("verdictNotResolved")}
+              </p>
+              {complaint.resolution.rating ? (
+                <p className="flex items-center gap-2 text-sm text-stone-600">
+                  <Stars value={complaint.resolution.rating} />
+                  {t("rating", { n: complaint.resolution.rating })}
+                </p>
+              ) : null}
+              {complaint.resolution.comment ? (
+                <p className="text-sm text-stone-600">«{complaint.resolution.comment}»</p>
+              ) : null}
+            </>
+          ) : (
+            <p className="text-sm text-stone-500">{t("verdictPending")}</p>
+          )}
+        </section>
+      </article>
+    </SiteShell>
+  );
+}

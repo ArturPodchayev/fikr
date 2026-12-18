@@ -1,0 +1,59 @@
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import type { PublicComplaintCard } from "@/server/public/complaints";
+import { ComplaintTimer } from "./complaint-timer";
+import { StatusBadge } from "./status-badge";
+
+function excerpt(text: string, max = 180): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  return flat.length > max ? `${flat.slice(0, max).trimEnd()}…` : flat;
+}
+
+/** Карточка жалобы для лент: компания, тема, статус, таймер, отрывок. */
+export function ComplaintCard({
+  complaint,
+  now,
+  showCompany = true,
+}: {
+  complaint: PublicComplaintCard;
+  now: number;
+  showCompany?: boolean;
+}) {
+  const locale = useLocale();
+  const t = useTranslations("web.card");
+  const topic = locale === "ru" ? complaint.topicRu : complaint.topicUz;
+
+  return (
+    <article className="relative rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-stone-300 hover:shadow-sm">
+      <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        {showCompany ? (
+          <Link
+            href={`/company/${complaint.companySlug}`}
+            className="relative z-10 font-semibold text-stone-900 hover:text-brand"
+          >
+            {complaint.companyName}
+          </Link>
+        ) : null}
+        {topic ? <span className="text-stone-500">{topic}</span> : null}
+        <span className="ml-auto">
+          <StatusBadge status={complaint.status} />
+        </span>
+      </div>
+      <Link href={`/c/${complaint.number}`} className="block after:absolute after:inset-0">
+        <span className="sr-only">{t("open", { number: complaint.number })}</span>
+        {complaint.title ? (
+          <h3 className="mb-1 font-medium text-stone-900">{complaint.title}</h3>
+        ) : null}
+        <p className="text-sm leading-relaxed text-stone-600">{excerpt(complaint.body)}</p>
+      </Link>
+      <div className="mt-3 flex items-center justify-between text-xs text-stone-400">
+        <ComplaintTimer
+          createdAt={complaint.createdAt.toISOString()}
+          firstResponseAt={complaint.firstResponseAt?.toISOString() ?? null}
+          now={now}
+        />
+        <span>#{complaint.number}</span>
+      </div>
+    </article>
+  );
+}

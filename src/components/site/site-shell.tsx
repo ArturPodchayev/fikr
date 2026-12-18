@@ -1,0 +1,66 @@
+import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { clientEnv } from "@/env";
+import { Link } from "@/i18n/navigation";
+
+/** Ссылка на бота: жалоба подаётся в Telegram. null — имя бота не настроено. */
+export function botStartUrl(): string | null {
+  const bot = clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
+  return bot ? `https://t.me/${bot}?start=web` : null;
+}
+
+/** Шапка и подвал публичных страниц. */
+export function SiteShell({ children }: { children: ReactNode }) {
+  const t = useTranslations("web");
+  const tc = useTranslations("common");
+  const bot = botStartUrl();
+
+  return (
+    <div className="flex flex-1 flex-col">
+      <header className="sticky top-0 z-20 border-b border-stone-200 bg-background/90 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-5xl items-center gap-4 px-4 py-3">
+          <Link href="/" className="text-lg font-bold tracking-tight">
+            fikr<span className="text-brand">.uz</span>
+          </Link>
+          <nav className="flex items-center gap-4 text-sm font-medium text-stone-600">
+            <Link href="/feed" className="hover:text-stone-900">
+              {t("nav.feed")}
+            </Link>
+            <Link href="/search" className="hidden hover:text-stone-900 sm:inline">
+              {t("nav.search")}
+            </Link>
+          </nav>
+          <div className="ml-auto flex items-center gap-3">
+            <LanguageSwitcher label={tc("switchLanguage")} />
+            {bot ? (
+              <a
+                href={bot}
+                className="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90"
+              >
+                {t("nav.complain")}
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 py-6 sm:py-10">
+        {children}
+      </main>
+      <footer className="border-t border-stone-200">
+        <p className="mx-auto w-full max-w-5xl px-4 py-6 text-sm text-stone-500">{t("footer")}</p>
+      </footer>
+    </div>
+  );
+}
+
+/** Нейтральный скелет для Suspense: без текстов и времени (детерминированный). */
+export function BlockSkeleton({ lines = 3 }: { lines?: number }) {
+  return (
+    <div className="flex animate-pulse flex-col gap-3" aria-hidden>
+      {Array.from({ length: lines }, (_, i) => (
+        <div key={i} className="h-16 rounded-2xl bg-stone-200/60" />
+      ))}
+    </div>
+  );
+}
