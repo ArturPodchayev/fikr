@@ -32,4 +32,5 @@ data/cabinet-credentials.local.csv
 
 # ночная работа: локальные артефакты
 /NIGHT_REPORT.md
+/.impeccable/
 /screenshots/

@@ -102,7 +102,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 - **Next.js 16.5**: API отличаются от привычных — сверяться с `node_modules/next/dist/docs/`. `middleware` переименован в `src/proxy.ts`. Включён `cacheComponents`: GET route handlers пререндерятся, если не вызвать `await connection()`; `params` — Promise; для `[locale]` нужен `generateStaticParams` + `setRequestLocale`.
 - **Драйвер БД — `pg` (node-postgres), не postgres.js**: postgres.js дописывает запрос в сокет через `setImmediate`, Next 16 подменяет его во время рендера → запросы висели в `ClientRead`. Пул `max: 10`, один на процесс (globalThis); DATABASE_URL — pooler 6543, DIRECT_URL — только миграции.
 - **vitest на Windows**: запускать из пути с заглавной `C:` (`cd "C:/Projects/fekr"`). Из `c:\...` модули раннера грузятся дважды → `Cannot read properties of undefined (reading 'config')`.
-- **i18n**: next-intl, `localePrefix: "as-needed"` — uz на `/`, ru на `/ru`. Ключи типизированы по `messages/uz.json`: новый ключ добавлять в оба файла.
+- **i18n**: next-intl, `localePrefix: "as-needed"` — uz на `/`, ru на `/ru`. Ключи типизированы по `messages/uz.json`: новый ключ добавлять в оба файла. **Апостроф в узбекском — только обычный `'`** (o'z, to'lov); модификатор ʻ (U+02BB) не ставить нигде: ни в словарях, ни в текстах бота, ни в seed.
 
 ## Speko (STT), по докам docs.speko.ai
 
