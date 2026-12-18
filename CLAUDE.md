@@ -114,10 +114,11 @@ fikr.uz — независимая площадка жалоб и отзывов
 ## Бот (src/server/bot)
 
 - Состояние диалога — только в Postgres (`bot_sessions`, адаптер grammY). Webhook (`/api/telegram`) и long polling (`npm run bot:dev`) — один код.
+- AI-арбитр: `ai/complaint-kind.ts` (`decideKind`: case / signal / чего не хватает — бот переспрашивает один раз; сигналы только в инцидентах, не в ленте, очереди и рейтинге), `ai/reply-check.ts` (`replyVerdict`: substantive / clarification / formal, `messages.check`), `ai/promise.ts` (`promiseState` при чтении: pending / overdue / kept / broken). Перед любым вызовом LLM текст проходит `maskPii`.
 - Бизнес-логика в сервисах (`src/server/complaints`, `incidents`, `identity`, `ai`, `stt`), бот — тонкий слой. Права «только автор» проверяются в сервисах, не в боте.
 - callback_data — только через `bot/callbacks.ts` (кодек + валидация, ≤ 64 байт).
 - Скрипты вне Next запускать с `tsx --conditions=react-server` (иначе падает `server-only`); в vitest `server-only` подменён заглушкой.
-- События аналитики: `bot_started`, `signup`, `user_reverified`, `complaint_classified`, `complaint_company_corrected`, `complaint_topic_corrected`, `complaint_screenshot_read`, `voice_transcribed`, `voice_transcription_failed`, `complaint_photo_attached`, `complaint_created`, `complaint_draft_cancelled`, `my_complaints_opened`, `now_opened`, `me_too_clicked`, `incident_opened`, `response_posted`, `complaint_resolved`, `complaint_not_resolved`, `complaint_rated`, `complaint_clarified`, `complaint_shared`, `appeal_offered`, `appeal_generated`, `appeal_sent`, `user_logged_in`, `myid_verified`.
+- События аналитики: `bot_started`, `signup`, `user_reverified`, `complaint_classified`, `complaint_company_corrected`, `complaint_topic_corrected`, `complaint_screenshot_read`, `voice_transcribed`, `voice_transcription_failed`, `complaint_photo_attached`, `complaint_created`, `complaint_signal_created`, `complaint_draft_cancelled`, `my_complaints_opened`, `now_opened`, `me_too_clicked`, `incident_opened`, `response_posted`, `reply_checked`, `reply_label_disputed`, `promise_set`, `promise_kept`, `promise_broken`, `complaint_resolved`, `complaint_not_resolved`, `complaint_rated`, `complaint_clarified`, `complaint_shared`, `appeal_offered`, `appeal_generated`, `appeal_sent`, `user_logged_in`, `myid_verified`.
 
 ## Команды
 
