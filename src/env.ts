@@ -1,0 +1,63 @@
+import { z } from "zod";
+
+/**
+ * Единая точка доступа к переменным окружения.
+ * Все ключи опциональны на уровне схемы: приложение собирается и стартует
+ * без них, а конкретная фича требует свой ключ через `requireEnv`.
+ */
+
+// Пустая строка в env (частый случай в Vercel UI) = переменная не задана.
+const optionalString = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+  z.string().optional(),
+);
+
+const serverSchema = z.object({
+  DATABASE_URL: optionalString,
+  DIRECT_URL: optionalString,
+  TELEGRAM_BOT_TOKEN: optionalString,
+  TELEGRAM_WEBHOOK_SECRET: optionalString,
+  POSTHOG_API_KEY: optionalString,
+  POSTHOG_HOST: optionalString,
+  SPEKO_API_KEY: optionalString,
+  LLM_API_KEY: optionalString,
+});
+
+const clientSchema = z.object({
+  NEXT_PUBLIC_APP_URL: optionalString,
+  NEXT_PUBLIC_POSTHOG_KEY: optionalString,
+  NEXT_PUBLIC_POSTHOG_HOST: optionalString,
+  NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: optionalString,
+});
+
+export type ServerEnv = z.infer<typeof serverSchema>;
+export type ClientEnv = z.infer<typeof clientSchema>;
+
+// NEXT_PUBLIC_* должны упоминаться буквально, чтобы Next.js подставил их в клиентский бандл.
+export const clientEnv: ClientEnv = clientSchema.parse({
+  NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+  NEXT_PUBLIC_POSTHOG_KEY: process.env.NEXT_PUBLIC_POSTHOG_KEY,
+  NEXT_PUBLIC_POSTHOG_HOST: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+  NEXT_PUBLIC_TELEGRAM_BOT_USERNAME:
+    process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME,
+});
+
+let cachedServerEnv: ServerEnv | undefined;
+
+export function serverEnv(): ServerEnv {
+  if (typeof window !== "undefined") {
+    throw new Error("serverEnv() вызван на клиенте");
+  }
+  cachedServerEnv ??= serverSchema.parse(process.env);
+  return cachedServerEnv;
+}
+
+export function requireEnv<K extends keyof ServerEnv>(key: K): string {
+  const value = serverEnv()[key];
+  if (!value) {
+    throw new Error(`Не задана переменная окружения ${key}`);
+  }
+  return value;
+}
+
+export const POSTHOG_DEFAULT_HOST = "https://eu.i.posthog.com";
