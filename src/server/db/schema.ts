@@ -355,6 +355,34 @@ export const messages = pgTable(
   (t) => [index("messages_complaint_idx").on(t.complaintId, t.createdAt)],
 );
 
+/**
+ * Черновик ответа компании, отправленный сотруднику в Telegram:
+ * [Отправить] [Править] [Открыть в кабинете]. Один черновик — один сотрудник.
+ */
+export const replyDrafts = pgTable(
+  "reply_drafts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    complaintId: uuid("complaint_id")
+      .notNull()
+      .references(() => complaints.id, { onDelete: "cascade" }),
+    memberId: uuid("member_id")
+      .notNull()
+      .references(() => businessMembers.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    check: jsonb("check").$type<ReplyCheck>(),
+    /** Текст от AI без правок сотрудника. */
+    fromAi: boolean("from_ai").notNull().default(true),
+    chatId: bigint("chat_id", { mode: "number" }).notNull(),
+    /** Сообщение с черновиком и кнопками; ответом на него (или на подсказку «Править») присылают свой текст. */
+    cardMessageId: integer("card_message_id"),
+    promptMessageId: integer("prompt_message_id"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("reply_drafts_chat_idx").on(t.chatId)],
+);
+
 /** Оценка автора. Писать сюда может только автор жалобы (проверка на сервере). */
 export const resolutions = pgTable("resolutions", {
   complaintId: uuid("complaint_id")

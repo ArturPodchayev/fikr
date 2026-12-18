@@ -133,7 +133,10 @@
       "restartDraft": "🔄 Qaytadan boshlash",
       "openApp": "📱 Ilovada ochish",
       "promiseKept": "Ha, bajarildi ✅",
-      "promiseBroken": "Yo'q ❌"
+      "promiseBroken": "Yo'q ❌",
+      "staffSend": "✅ Yuborish",
+      "staffEdit": "✏️ Tahrirlash",
+      "staffOpen": "Kabinetda ochish"
     },
     "status": {
       "new": "🆕 yangi",
@@ -225,6 +228,32 @@
       "thanksKept": "Rahmat! Belgiladik: {company} so'zida turdi.",
       "thanksBroken": "Tushunarli. Va'da bajarilmaganini belgiladik — bu shikoyat sahifasida va {company} reytingida ko'rinadi.",
       "notAllowed": "Faqat shikoyat muallifi javob bera oladi."
+    },
+    "staff": {
+      "draftAi": "✍️ #{number} shikoyatga AI javob qoralamasi:",
+      "draftOwn": "✍️ #{number} shikoyatga sizning javobingiz:",
+      "noCheck": "Tekshiruv hozir mavjud emas.",
+      "verdict": {
+        "substantive": "✅ Mazmunli — mijoz «Mazmunli javob» belgisini ko'radi",
+        "clarification": "❓ Tafsilotlarni aniqlashtirish",
+        "formal": "⚠️ Rasmiyatchilikka o'xshaydi"
+      },
+      "point": {
+        "onPoint": "Aynan shu holat haqida",
+        "hasAction": "Aniq harakat aytilgan",
+        "hasDeadline": "Muddat aytilgan",
+        "hasNextStep": "Keyingi qadam aniq"
+      },
+      "missing": {
+        "onPoint": "Aynan shu holat haqida yozing: summa, sana, nima bo'lgani.",
+        "actionOrDeadline": "Harakatni (qaytaramiz, blokdan chiqaramiz) yoki muddatni ayting."
+      },
+      "editPrompt": "O'z matningizni shu xabarga javob qilib yuboring — yuborishdan oldin tekshiraman.",
+      "sent": "✅ #{number} ga javob e'lon qilindi, mijozga xabar ketdi.",
+      "alreadySent": "Bu javob allaqachon yuborilgan.",
+      "forbidden": "Faqat kompaniyaga bog'langan xodimlar javob bera oladi.",
+      "tooShort": "Juda qisqa: 10 dan 4000 belgigacha.",
+      "checking": "Javobni tekshiryapman…"
     }
   },
   "web": {

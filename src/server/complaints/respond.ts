@@ -2,7 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { InlineKeyboard } from "grammy";
 import { checkReply, type ReplyCheck } from "@/server/ai/reply-check";
-import { track } from "@/server/analytics";
+import { track, type EventSource } from "@/server/analytics";
 import { encodeCallback } from "@/server/bot/callbacks";
 import { formatIncidentDate } from "@/server/bot/card";
 import { botT, isBotLang } from "@/server/bot/i18n";
@@ -23,6 +23,9 @@ export async function postCompanyResponse(input: {
   body: string;
   visibility: "public" | "private";
   fromAiDraft?: boolean;
+  /** Проверка уже сделана (черновик из Telegram) — не зовём LLM второй раз. */
+  check?: ReplyCheck | null;
+  source?: EventSource;
 }): Promise<{ messageId: string }> {
   const db = getDb();
   const result = await db.transaction(async (tx) => {
@@ -73,7 +76,7 @@ export async function postCompanyResponse(input: {
   await track({
     name: "response_posted",
     anonId: `member:${input.memberId}`,
-    source: "web",
+    source: input.source ?? "web",
     props: {
       complaint_id: input.complaintId,
       company_id: result.complaint.companyId,
@@ -94,6 +97,7 @@ export async function postCompanyResponse(input: {
       complaintId: result.complaint.id,
       companyId: result.complaint.companyId,
       memberId: input.memberId,
+      check: input.check,
     }).catch((error) => console.error("[respond] reply check failed", error));
   }
 
@@ -116,9 +120,10 @@ async function checkAndStoreReply(
     complaintId: string;
     companyId: string;
     memberId: string;
+    check?: ReplyCheck | null;
   },
 ): Promise<ReplyCheck | null> {
-  const check = await checkReply(input);
+  const check = input.check ?? (await checkReply(input));
   if (!check) return null;
   await getDb()
     .update(schema.messages)

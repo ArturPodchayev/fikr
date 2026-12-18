@@ -2,7 +2,9 @@ import "server-only";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { botT, isBotLang } from "@/server/bot/i18n";
 import { getDb, schema } from "@/server/db";
+import { runAfterResponse } from "@/server/background";
 import { detectSpike } from "@/server/incidents";
+import { sendStaffDrafts } from "./staff-reply";
 import { safeSend } from "@/server/notify/telegram";
 import { complaintUrl } from "@/lib/urls";
 
@@ -54,6 +56,9 @@ export async function onComplaintCreated(complaintId: string): Promise<string | 
       chats.map((chat) => (chat.chatId ? safeSend(chat.chatId, text) : false)),
     );
   }
+
+  // Конкретной жалобе — AI-черновик ответа в личку привязанным сотрудникам (после ответа автору).
+  if (!signal) runAfterResponse("staff drafts", () => sendStaffDrafts(c.id));
 
   const spike = await detectSpike(c.companyId, { signal });
   return spike?.incidentId ?? null;

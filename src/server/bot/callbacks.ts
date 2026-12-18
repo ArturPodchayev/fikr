@@ -27,7 +27,9 @@ export type Callback =
   | { kind: "myComplaints" }
   | { kind: "resumeDraft" }
   | { kind: "restartDraft" }
-  | { kind: "promise"; messageId: string; kept: boolean };
+  | { kind: "promise"; messageId: string; kept: boolean }
+  | { kind: "staffSend"; draftId: string }
+  | { kind: "staffEdit"; draftId: string };
 
 export function encodeCallback(cb: Callback): string {
   switch (cb.kind) {
@@ -77,6 +79,10 @@ export function encodeCallback(cb: Callback): string {
       return "rst";
     case "promise":
       return `pk:${cb.messageId}:${cb.kept ? "y" : "n"}`;
+    case "staffSend":
+      return `ss:${cb.draftId}`;
+    case "staffEdit":
+      return `se:${cb.draftId}`;
   }
 }
 
@@ -135,6 +141,10 @@ export function decodeCallback(data: string): Callback | null {
       return a && UUID.test(a) ? { kind: "appealScheduleNo", complaintId: a } : null;
     case "me2":
       return a && UUID.test(a) ? { kind: "meToo", incidentId: a } : null;
+    case "ss":
+      return a && UUID.test(a) ? { kind: "staffSend", draftId: a } : null;
+    case "se":
+      return a && UUID.test(a) ? { kind: "staffEdit", draftId: a } : null;
     case "pk":
       return a && UUID.test(a) && (b === "y" || b === "n")
         ? { kind: "promise", messageId: a, kept: b === "y" }

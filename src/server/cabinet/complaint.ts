@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { checkReply, missingForSubstantive, type ReplyCheck } from "@/server/ai/reply-check";
-import { generateReplyDraft } from "@/server/ai/reply-draft";
+import { companyDraftFor } from "@/server/complaints/company-draft";
 import { track } from "@/server/analytics";
 import { postCompanyResponse } from "@/server/complaints/respond";
 import { getDb, schema } from "@/server/db";
@@ -133,40 +133,17 @@ export async function draftReply(
   number: number,
   uiLocale: "uz" | "ru",
 ): Promise<{ text: string; source: "llm" | "template" } | null> {
-  const data = await getCabinetComplaint(member, number);
-  if (!data) return null;
-  const db = getDb();
-  const [settings] = await db
-    .select({ tone: schema.companySettings.toneOfVoice })
-    .from(schema.companySettings)
-    .where(eq(schema.companySettings.companyId, member.companyId));
-  const templates = await db
-    .select({ title: schema.responseTemplates.title, body: schema.responseTemplates.body })
-    .from(schema.responseTemplates)
-    .where(eq(schema.responseTemplates.companyId, member.companyId))
-    .orderBy(asc(schema.responseTemplates.createdAt));
-
-  // Отвечаем на языке жалобы; если он неизвестен — на языке интерфейса.
-  const lang = data.complaint.lang === "ru" || data.complaint.lang === "uz" ? data.complaint.lang : uiLocale;
-  const draft = await generateReplyDraft({
-    lang,
-    companyName: member.companyName,
-    complaintNumber: data.complaint.number,
-    body: data.complaint.body,
-    transcript: data.complaint.transcript,
-    topic: (lang === "ru" ? data.topicRu : data.topicUz) ?? null,
-    toneOfVoice: settings?.tone ?? null,
-    templates,
-    thread: data.thread.map((m) => ({ from: m.authorType, body: m.body })),
-  });
-
+  const row = await findOwnComplaint(member, number);
+  if (!row) return null;
+  const draft = await companyDraftFor(row.complaint.id, uiLocale);
+  if (!draft) return null;
   await track({
     name: "ai_draft_generated",
     anonId: `member:${member.id}`,
     source: "web",
-    props: { complaint_id: data.complaint.id, company_id: member.companyId, draft_source: draft.source, lang },
+    props: { complaint_id: row.complaint.id, company_id: member.companyId, draft_source: draft.source, lang: draft.lang },
   });
-  return draft;
+  return { text: draft.text, source: draft.source };
 }
 
 export interface DraftCheck {

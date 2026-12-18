@@ -7,6 +7,7 @@ import { initialSession, type BotContext } from "./context";
 import { askContact, askLanguage, onboarding, onLanguageChosen, showMenu } from "./handlers/onboarding";
 import { offerOverdueAppeals, onPromiseAnswer, showMyComplaints } from "./handlers/my";
 import { onMeToo, showNow } from "./handlers/now";
+import { staff } from "./handlers/staff";
 import {
   askProblem,
   handlePhoto,
@@ -75,6 +76,8 @@ function createBot(): Bot<BotContext> {
     );
   });
 
+  // Ответы сотрудников компаний — до онбординга клиента.
+  bot.use(staff);
   bot.use(onboarding);
 
   bot.command("new", async (ctx) => {
