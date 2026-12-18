@@ -87,20 +87,20 @@ export async function getQueue(companyId: string, filters: QueueFilters) {
     filters.topic ? eq(schema.topics.slug, filters.topic) : undefined,
   );
 
-  const [open, page, [total]] = await Promise.all([
-    select(and(scope, inArray(c.status, ["new", "in_progress", "not_resolved"])))
-      .orderBy(c.createdAt)
-      .limit(OPEN_LIMIT),
-    select(filterWhere)
-      .orderBy(desc(c.createdAt))
-      .limit(PER_PAGE + 1)
-      .offset((filters.page - 1) * PER_PAGE),
-    getDb()
-      .select({ n: count() })
-      .from(c)
-      .leftJoin(schema.topics, eq(c.topicId, schema.topics.id))
-      .where(filterWhere),
-  ]);
+  // Последовательно, не Promise.all: параллельные запросы на одном соединении
+  // postgres.js во время рендера Next 16 могут зависнуть (см. server/public/serial.ts).
+  const open = await select(and(scope, inArray(c.status, ["new", "in_progress", "not_resolved"])))
+    .orderBy(c.createdAt)
+    .limit(OPEN_LIMIT);
+  const page = await select(filterWhere)
+    .orderBy(desc(c.createdAt))
+    .limit(PER_PAGE + 1)
+    .offset((filters.page - 1) * PER_PAGE);
+  const [total] = await getDb()
+    .select({ n: count() })
+    .from(c)
+    .leftJoin(schema.topics, eq(c.topicId, schema.topics.id))
+    .where(filterWhere);
 
   const { burning, highRisk } = splitQueue(open.map(toItem));
   return {
