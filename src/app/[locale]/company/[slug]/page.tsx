@@ -35,14 +35,18 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
   // Описания из открытых данных пока только на русском.
   const description = locale === "ru" ? stats.descriptionRu : (stats.descriptionUz ?? stats.descriptionRu);
 
-  const tiles = [
-    { label: t("complaints"), value: format.number(stats.complaints) },
+  // Три главные доли — ответ на вопрос «держит ли банк слово», остальное — справка.
+  const kept = keptShare(stats.promisesKept, stats.promisesBroken);
+  const primary: { label: string; share: number | null }[] = [
+    { label: t("resolvedShare"), share: stats.complaints ? stats.resolved / stats.complaints : null },
+    { label: t("keptShare"), share: kept },
     {
-      label: t("resolvedShare"),
-      value: stats.complaints
-        ? format.number(stats.resolved / stats.complaints, { style: "percent" })
-        : none,
+      label: t("substantiveShare"),
+      share: stats.checkedReplies ? stats.substantiveReplies / stats.checkedReplies : null,
     },
+  ];
+  const secondary = [
+    { label: t("complaints"), value: format.number(stats.complaints) },
     {
       label: t("medianResponse"),
       value:
@@ -56,19 +60,6 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
         stats.avgRating === null
           ? none
           : `${format.number(stats.avgRating, { maximumFractionDigits: 1 })} / 5`,
-    },
-    {
-      label: t("substantiveShare"),
-      value: stats.checkedReplies
-        ? format.number(stats.substantiveReplies / stats.checkedReplies, { style: "percent" })
-        : none,
-    },
-    {
-      label: t("keptShare"),
-      value: (() => {
-        const share = keptShare(stats.promisesKept, stats.promisesBroken);
-        return share === null ? none : format.number(share, { style: "percent" });
-      })(),
     },
     { label: t("karma"), value: format.number(stats.karma) },
   ];
@@ -84,13 +75,13 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
             alt=""
             width={56}
             height={56}
-            className="h-14 w-14 shrink-0 rounded-2xl border border-stone-200 bg-white object-contain p-1.5"
+            className="h-14 w-14 shrink-0 rounded-2xl border border-line bg-surface object-contain p-1.5 shadow-card"
           />
         ) : null}
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-sm text-stone-500">{locale === "ru" ? stats.categoryRu : stats.categoryUz}</p>
+          <p className="text-sm text-ink-faint">{locale === "ru" ? stats.categoryRu : stats.categoryUz}</p>
           <h1 className="text-3xl font-bold tracking-tight">{stats.name}</h1>
-          {stats.legalName ? <p className="text-sm text-stone-500">{stats.legalName}</p> : null}
+          {stats.legalName ? <p className="text-sm text-ink-faint">{stats.legalName}</p> : null}
           {stats.flags.length || stats.website ? (
             <div className="mt-1 flex flex-wrap items-center gap-2">
               {stats.flags.map((flag) => (
@@ -115,12 +106,30 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
           ) : null}
         </div>
       </header>
-      {description ? <p className="max-w-3xl text-stone-600">{description}</p> : null}
+      {description ? <p className="max-w-3xl text-pretty text-ink-soft">{description}</p> : null}
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {tiles.map((tile) => (
-          <div key={tile.label} className="rounded-2xl border border-stone-200 bg-white p-4">
-            <dt className="text-xs text-stone-500">{tile.label}</dt>
+      <dl className="grid gap-3 sm:grid-cols-3">
+        {primary.map((tile) => (
+          <div key={tile.label} className="rounded-2xl border border-line bg-surface p-5 shadow-card">
+            <dt className="text-[13px] font-medium text-ink-soft">{tile.label}</dt>
+            <dd className="mt-1.5 text-[28px] font-semibold leading-none tabular-nums">
+              {tile.share === null ? none : format.number(tile.share, { style: "percent" })}
+            </dd>
+            <div className="mt-3 h-[3px] rounded-full bg-stone-100" aria-hidden>
+              {tile.share !== null ? (
+                <div
+                  className="h-[3px] rounded-full bg-brand"
+                  style={{ width: `${Math.round(tile.share * 100)}%` }}
+                />
+              ) : null}
+            </div>
+          </div>
+        ))}
+      </dl>
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {secondary.map((tile) => (
+          <div key={tile.label} className="rounded-2xl border border-line bg-surface p-4">
+            <dt className="text-xs text-ink-soft">{tile.label}</dt>
             <dd className="mt-1 text-xl font-semibold tabular-nums">{tile.value}</dd>
           </div>
         ))}
@@ -136,7 +145,7 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
             {bot ? (
               <a
                 href={bot}
-                className="rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-95"
+                className="rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
               >
                 {t("emptyCta")} →
               </a>
