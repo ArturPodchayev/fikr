@@ -270,6 +270,8 @@ export const complaints = pgTable(
       .notNull()
       .default(sql`'{}'::jsonb`),
     amount: numeric("amount", { precision: 16, scale: 2 }),
+    /** Когда случилось (из текста, AI/эвристика; пользователь видит в карточке до публикации). */
+    incidentDate: date("incident_date", { mode: "string" }),
     status: complaintStatus("status").notNull().default("new"),
     aiConfidence: real("ai_confidence"),
     /** Скрыта модерацией. */

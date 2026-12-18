@@ -73,6 +73,8 @@ export interface PublicMessage {
 export interface PublicComplaint extends PublicComplaintCard {
   companyCategoryUz: string;
   companyCategoryRu: string;
+  /** Когда случилось, YYYY-MM-DD (из карточки бота). */
+  incidentDate: string | null;
   resolution: { resolved: boolean; rating: number | null; comment: string | null } | null;
   messages: PublicMessage[];
 }
@@ -89,6 +91,7 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
     .select({
       ...cardFields,
       id: c.id,
+      incidentDate: c.incidentDate,
       companyCategoryUz: schema.categories.nameUz,
       companyCategoryRu: schema.categories.nameRu,
       resolved: schema.resolutions.resolved,
@@ -130,6 +133,7 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
     topicRu: row.topicRu,
     companyCategoryUz: row.companyCategoryUz,
     companyCategoryRu: row.companyCategoryRu,
+    incidentDate: row.incidentDate,
     resolution: resolved === null ? null : { resolved, rating, comment },
     messages,
   };

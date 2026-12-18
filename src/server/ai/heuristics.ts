@@ -79,10 +79,18 @@ export function parseIncidentDate(text: string, now: Date = new Date()): string 
   if (year < 100) year += 2000;
   if (month < 1 || month > 12 || day < 1 || day > 31) return null;
   let iso = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-  if (Number.isNaN(Date.parse(iso))) return null;
   // «25.12» в начале января — это прошлый год.
   if (!m[3] && iso > today) iso = `${year - 1}${iso.slice(4)}`;
-  return iso > today ? null : iso;
+  return validIncidentDate(iso, now);
+}
+
+/** Модель могла вернуть «2026-13-40» или будущее — такое не показываем. */
+export function validIncidentDate(value: string | null | undefined, now: Date = new Date()): string | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  // «2026-02-30» JS молча превращает в 2 марта, а Postgres отвергнет — проверяем туда-обратно.
+  const parsed = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) return null;
+  return value <= tashkentToday(now) ? value : null;
 }
 
 export function heuristicClassification(text: string, catalog: Catalog): Classification {

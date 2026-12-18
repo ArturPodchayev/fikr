@@ -64,6 +64,21 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                 <span>{topic}</span>
               </>
             ) : null}
+            {complaint.incidentDate ? (
+              <>
+                <span>·</span>
+                <time dateTime={complaint.incidentDate}>
+                  {t("incidentDate", {
+                    date: format.dateTime(new Date(`${complaint.incidentDate}T12:00:00+05:00`), {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                      timeZone: "Asia/Tashkent",
+                    }),
+                  })}
+                </time>
+              </>
+            ) : null}
           </div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             {complaint.title ?? t("heading", { number: complaint.number })}

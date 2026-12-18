@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Catalog } from "@/server/companies/match";
-import { detectRiskFlags, heuristicClassification, parseAmountUzs, parseIncidentDate } from "./heuristics";
+import { detectRiskFlags, heuristicClassification, parseAmountUzs, parseIncidentDate, validIncidentDate } from "./heuristics";
 
 describe("parseAmountUzs", () => {
   it.each([
@@ -65,7 +65,21 @@ describe("parseIncidentDate", () => {
     ["карта не работает", null],
     ["заявка 45871 висит", null],
     ["списали 1.5 млн сум", null],
+    ["30.02 перевёл", null],
   ])("%s → %s", (text, expected) => {
     expect(parseIncidentDate(text, now)).toBe(expected);
+  });
+});
+
+describe("validIncidentDate", () => {
+  const now = new Date("2026-12-18T07:00:00Z");
+  it("keeps real past dates and drops garbage or future ones before saving", () => {
+    expect(validIncidentDate("2026-12-17", now)).toBe("2026-12-17");
+    expect(validIncidentDate("2026-12-18", now)).toBe("2026-12-18");
+    expect(validIncidentDate("2026-12-19", now)).toBeNull();
+    expect(validIncidentDate("2026-13-40", now)).toBeNull();
+    expect(validIncidentDate("2026-02-30", now)).toBeNull();
+    expect(validIncidentDate("17.12.2026", now)).toBeNull();
+    expect(validIncidentDate(undefined, now)).toBeNull();
   });
 });

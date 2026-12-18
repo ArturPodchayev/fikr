@@ -1,4 +1,5 @@
 import "server-only";
+import { validIncidentDate } from "@/server/ai/heuristics";
 import { eq } from "drizzle-orm";
 import type { Classification } from "@/server/ai/types";
 import { track, type EventSource } from "@/server/analytics";
@@ -59,6 +60,7 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
         urgency: c.urgency,
         riskFlags: { ...c.riskFlags, amountUzs: c.amountUzs ?? undefined },
         amount: c.amountUzs !== null ? String(c.amountUzs) : null,
+        incidentDate: validIncidentDate(c.incidentDate),
         aiConfidence: c.companyConfidence,
         isDemo: input.isDemo ?? false,
       })

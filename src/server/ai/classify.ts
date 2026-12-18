@@ -2,7 +2,9 @@ import "server-only";
 import { z } from "zod";
 import type { Catalog } from "@/server/companies/match";
 import { getLlm } from "@/server/llm";
-import { heuristicClassification, tashkentToday } from "./heuristics";
+import { heuristicClassification, tashkentToday, validIncidentDate } from "./heuristics";
+
+export { validIncidentDate };
 import type { Classification } from "./types";
 
 const ClassificationSchema = z.object({
@@ -56,12 +58,6 @@ function catalogPrompt(catalog: Catalog): string {
     .map((t) => `${t.slug} | ${t.nameRu} / ${t.nameUz} | ${t.category ?? "any"}`)
     .join("\n");
   return `Companies (slug | name | category | aliases):\n${companies}\n\nTopics (slug | name | category):\n${topics}`;
-}
-
-/** Модель могла вернуть «2026-13-40» или будущее — такое не показываем. */
-export function validIncidentDate(value: string | null | undefined, now: Date = new Date()): string | null {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value))) return null;
-  return value <= tashkentToday(now) ? value : null;
 }
 
 /**

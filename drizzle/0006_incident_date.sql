@@ -1,0 +1,1 @@
+ALTER TABLE "complaints" ADD COLUMN "incident_date" date;
