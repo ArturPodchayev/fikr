@@ -154,5 +154,96 @@
     "error": {
       "generic": "Nimadir xato ketdi. Birozdan keyin qayta urinib ko'ring."
     }
+  },
+  "web": {
+    "nav": {
+      "feed": "Lenta",
+      "search": "Kompaniyalarni qidirish",
+      "complain": "Shikoyat qilish"
+    },
+    "footer": "fikr.uz — mustaqil shikoyatlar maydoni. Shikoyatlardagi shaxsiy ma'lumotlar avtomatik yashiriladi.",
+    "loading": "Yuklanmoqda…",
+    "status": {
+      "new": "Yangi",
+      "in_progress": "Ishlanmoqda",
+      "answered": "Javob bor",
+      "resolved": "Hal qilindi",
+      "not_resolved": "Hal qilinmadi",
+      "escalated": "MBga murojaat"
+    },
+    "units": {
+      "d": "{n} kun",
+      "h": "{n} soat",
+      "m": "{n} daq",
+      "lessThanMinute": "1 daqiqadan kam"
+    },
+    "timer": {
+      "waiting": "javobsiz {time}",
+      "answeredIn": "javob {time} ichida"
+    },
+    "home": {
+      "title": "Kompaniya muammoingizni hal qildimi?",
+      "lead": "Banklar, to'lov tizimlari va aloqa operatorlari haqida ochiq shikoyatlar. Kim tez javob berishi va haqiqatan hal qilishi ko'rinib turadi.",
+      "cta": "Nima bo'lganini aytib bering",
+      "ctaHint": "Telegramda matn yoki ovoz bilan — bir daqiqa vaqt oladi",
+      "resolvedToday": "ta shikoyat bugun hal qilindi",
+      "incidentsTitle": "Hozir nima buzildi",
+      "incidentsEmpty": "Hammasi joyida — shikoyatlar to'lqini yo'q.",
+      "incidentCount": "bir soatda {count} ta shikoyat",
+      "incidentMeToo": "menda ham: {n}",
+      "searchPlaceholder": "Bank, operator, xizmat…",
+      "searchButton": "Qidirish",
+      "bestTitle": "Kim yaxshiroq hal qiladi",
+      "bestHint": "Hal qilingan shikoyatlar ulushi va javob tezligi, shikoyatlar kam bo'lsa tuzatish bilan.",
+      "bestEmpty": "Reyting birinchi shikoyatlardan keyin paydo bo'ladi.",
+      "silentTitle": "Kim jim",
+      "silentHint": "Javobsiz shikoyatlar eng ko'p.",
+      "silentEmpty": "Barcha kompaniyalar shikoyatlarga javob berdi.",
+      "unanswered": "{count} ta javobsiz",
+      "score": "ball",
+      "feedTitle": "Jonli lenta",
+      "feedAll": "Butun lenta",
+      "trendsTitle": "Hafta mavzulari",
+      "trendsEmpty": "Bu hafta hali shikoyatlar yo'q."
+    },
+    "card": {
+      "open": "{number}-shikoyatni ochish"
+    },
+    "feed": {
+      "title": "Shikoyatlar lentasi",
+      "lead": "Barcha ochiq shikoyatlar — yangilari yuqorida.",
+      "empty": "Hali shikoyatlar yo'q. Birinchi bo'ling — nima bo'lganini aytib bering.",
+      "prev": "Yangiroq",
+      "next": "Eskiroq",
+      "page": "{n}-sahifa"
+    },
+    "search": {
+      "title": "Kompaniyalarni qidirish",
+      "empty": "«{query}» bo'yicha hech narsa topilmadi.",
+      "hint": "Kompaniya nomidan kamida ikki harf kiriting."
+    },
+    "company": {
+      "complaints": "Shikoyatlar",
+      "resolvedShare": "Hal qilingan",
+      "medianResponse": "Javob medianasi",
+      "avgRating": "Javoblar bahosi",
+      "karma": "Karma",
+      "noData": "—",
+      "recent": "So'nggi shikoyatlar",
+      "empty": "Bu kompaniya haqida hali shikoyatlar yo'q."
+    },
+    "complaint": {
+      "heading": "Shikoyat №{number}",
+      "published": "{date} e'lon qilingan",
+      "piiNote": "Shaxsiy ma'lumotlar avtomatik yashirilgan.",
+      "repliesTitle": "Kompaniya javobi",
+      "noReplies": "Kompaniya hali javob bermadi.",
+      "companyRep": "Kompaniya vakili",
+      "verdictTitle": "Muallif xulosasi",
+      "verdictResolved": "Muallif tasdiqladi: muammo hal qilindi",
+      "verdictNotResolved": "Muallif: muammo hali hal qilinmadi",
+      "verdictPending": "Muallif hali kompaniya javobini baholamadi.",
+      "rating": "Javob bahosi: 5 dan {n}"
+    }
   }
 }

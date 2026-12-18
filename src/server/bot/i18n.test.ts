@@ -34,6 +34,7 @@ const VALUES = {
   topic: "Перевод",
   urgency: "высокая",
   excerpt: "...",
+  date: "18.12.2026",
   regulator: "ЦБ",
 };
 

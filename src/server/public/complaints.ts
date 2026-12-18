@@ -1,0 +1,176 @@
+import "server-only";
+import { and, asc, count, desc, eq, gte, isNull, sql, type SQL } from "drizzle-orm";
+import { getDb, schema } from "@/server/db";
+import { serial } from "./serial";
+
+/**
+ * Публичное чтение жалоб для сайта. Только то, что можно показать всем:
+ * скрытые модерацией жалобы, приватные сообщения, вложения и данные автора сюда не попадают.
+ */
+
+const c = schema.complaints;
+
+export type ComplaintStatus = (typeof schema.complaintStatus.enumValues)[number];
+
+export interface PublicComplaintCard {
+  number: number;
+  title: string | null;
+  body: string;
+  status: ComplaintStatus;
+  createdAt: Date;
+  firstResponseAt: Date | null;
+  companyName: string;
+  companySlug: string;
+  topicUz: string | null;
+  topicRu: string | null;
+}
+
+const cardFields = {
+  number: c.number,
+  title: c.title,
+  body: c.body,
+  status: c.status,
+  createdAt: c.createdAt,
+  firstResponseAt: c.firstResponseAt,
+  companyName: schema.companies.name,
+  companySlug: schema.companies.slug,
+  topicUz: schema.topics.nameUz,
+  topicRu: schema.topics.nameRu,
+};
+
+function cardsQuery(where: SQL | undefined) {
+  return getDb()
+    .select(cardFields)
+    .from(c)
+    .innerJoin(schema.companies, eq(c.companyId, schema.companies.id))
+    .leftJoin(schema.topics, eq(c.topicId, schema.topics.id))
+    .where(and(isNull(c.hiddenAt), where))
+    .orderBy(desc(c.createdAt));
+}
+
+/** Лента: страница `page` (с 1). hasNext — есть ли следующая страница. */
+export async function listPublicComplaints(opts: {
+  page?: number;
+  perPage?: number;
+  companyId?: string;
+}): Promise<{ items: PublicComplaintCard[]; hasNext: boolean }> {
+  const perPage = opts.perPage ?? 20;
+  const page = Math.max(1, opts.page ?? 1);
+  const rows = await serial(() =>
+    cardsQuery(opts.companyId ? eq(c.companyId, opts.companyId) : undefined)
+      .limit(perPage + 1)
+      .offset((page - 1) * perPage),
+  );
+  return { items: rows.slice(0, perPage), hasNext: rows.length > perPage };
+}
+
+export interface PublicMessage {
+  id: string;
+  body: string;
+  createdAt: Date;
+}
+
+export interface PublicComplaint extends PublicComplaintCard {
+  companyCategoryUz: string;
+  companyCategoryRu: string;
+  resolution: { resolved: boolean; rating: number | null; comment: string | null } | null;
+  messages: PublicMessage[];
+}
+
+/** Страница жалобы /c/N. null — нет такой или скрыта модерацией. */
+export async function getPublicComplaint(number: number): Promise<PublicComplaint | null> {
+  if (!Number.isSafeInteger(number) || number <= 0) return null;
+  return serial(() => loadPublicComplaint(number));
+}
+
+async function loadPublicComplaint(number: number): Promise<PublicComplaint | null> {
+  const db = getDb();
+  const [row] = await db
+    .select({
+      ...cardFields,
+      id: c.id,
+      companyCategoryUz: schema.categories.nameUz,
+      companyCategoryRu: schema.categories.nameRu,
+      resolved: schema.resolutions.resolved,
+      rating: schema.resolutions.rating,
+      comment: schema.resolutions.comment,
+    })
+    .from(c)
+    .innerJoin(schema.companies, eq(c.companyId, schema.companies.id))
+    .innerJoin(schema.categories, eq(schema.companies.categoryId, schema.categories.id))
+    .leftJoin(schema.topics, eq(c.topicId, schema.topics.id))
+    .leftJoin(schema.resolutions, eq(schema.resolutions.complaintId, c.id))
+    .where(and(eq(c.number, number), isNull(c.hiddenAt)));
+  if (!row) return null;
+
+  const messages = await db
+    .select({ id: schema.messages.id, body: schema.messages.body, createdAt: schema.messages.createdAt })
+    .from(schema.messages)
+    .where(
+      and(
+        eq(schema.messages.complaintId, row.id),
+        eq(schema.messages.visibility, "public"),
+        eq(schema.messages.authorType, "company"),
+      ),
+    )
+    .orderBy(asc(schema.messages.createdAt));
+
+  const { resolved, rating, comment } = row;
+  return {
+    number: row.number,
+    title: row.title,
+    body: row.body,
+    status: row.status,
+    createdAt: row.createdAt,
+    firstResponseAt: row.firstResponseAt,
+    companyName: row.companyName,
+    companySlug: row.companySlug,
+    topicUz: row.topicUz,
+    topicRu: row.topicRu,
+    companyCategoryUz: row.companyCategoryUz,
+    companyCategoryRu: row.companyCategoryRu,
+    resolution: resolved === null ? null : { resolved, rating, comment },
+    messages,
+  };
+}
+
+/** «Сегодня решено N»: жалобы, которые автор отметил решёнными с начала дня по Ташкенту. */
+export async function countResolvedToday(): Promise<number> {
+  const startOfDay = sql`date_trunc('day', now() at time zone 'Asia/Tashkent') at time zone 'Asia/Tashkent'`;
+  const [row] = await serial(() =>
+    getDb()
+      .select({ n: count() })
+      .from(schema.resolutions)
+      .innerJoin(c, eq(schema.resolutions.complaintId, c.id))
+      .where(
+        and(
+          eq(schema.resolutions.resolved, true),
+          isNull(c.hiddenAt),
+          gte(schema.resolutions.updatedAt, startOfDay),
+        ),
+      ),
+  );
+  return row?.n ?? 0;
+}
+
+export interface TopicTrend {
+  topicUz: string;
+  topicRu: string;
+  count: number;
+}
+
+/** Самые частые темы жалоб за последние `days` дней. */
+export async function topicTrends(days = 7, limit = 5): Promise<TopicTrend[]> {
+  const since = new Date(Date.now() - days * 24 * 60 * 60_000);
+  const n = count();
+  return serial(() =>
+    getDb()
+      .select({ topicUz: schema.topics.nameUz, topicRu: schema.topics.nameRu, count: n })
+      .from(c)
+      .innerJoin(schema.topics, eq(c.topicId, schema.topics.id))
+      .where(and(isNull(c.hiddenAt), gte(c.createdAt, since)))
+      .groupBy(schema.topics.id)
+      .orderBy(desc(n))
+      .limit(limit),
+  );
+}
