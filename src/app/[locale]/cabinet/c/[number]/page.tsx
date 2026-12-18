@@ -10,7 +10,10 @@ import { Link } from "@/i18n/navigation";
 import { requestNow } from "@/server/public/time";
 import { getCabinetComplaint, signAttachments } from "@/server/cabinet/complaint";
 import { listTemplates } from "@/server/cabinet/settings";
+import { PromiseLine } from "@/components/site/promise-line";
 import { ReplyCheckView } from "@/components/site/reply-check";
+import { tashkentToday } from "@/server/ai/heuristics";
+import { promiseState } from "@/server/ai/promise";
 import { disputeLabelAction, takeInWorkAction } from "../../actions";
 import { requireMember, toLocale } from "../../guard";
 
@@ -144,6 +147,10 @@ async function ComplaintDetail({ params }: Props) {
                       <span className="ml-auto">{dateTime(m.createdAt)}</span>
                     </span>
                     <p className="whitespace-pre-wrap">{m.body}</p>
+                    {(() => {
+                      const state = promiseState(m.promisedUntil, m.promiseKept, tashkentToday());
+                      return state && m.promisedUntil ? <PromiseLine state={state} promisedUntil={m.promisedUntil} /> : null;
+                    })()}
                     {m.check ? (
                       <>
                         <ReplyCheckView check={m.check} />

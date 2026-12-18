@@ -55,6 +55,8 @@ export interface SessionData {
   queuedText?: string;
   /** Когда последний раз проверяли «молчит 3 дня» — не чаще раза в 10 минут. */
   overdueCheckedAt?: number;
+  /** По каким обещаниям (id ответа) уже спросили «Выполнили?» при случайном контакте. */
+  promiseAsked?: string[];
 }
 
 export type BotContext = Context &

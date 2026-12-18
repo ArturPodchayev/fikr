@@ -30,7 +30,22 @@ export interface CompanyStats {
   /** То же, но неотвеченные жалобы идут со временем ожидания «на сейчас» — для рейтинга. */
   medianWaitHours: number | null;
   avgRating: number | null;
+  /** Публичные ответы с AI-проверкой и из них «по делу». */
+  checkedReplies: number;
+  substantiveReplies: number;
+  /** Обещания, по которым автор ответил «Выполнили?». */
+  promisesKept: number;
+  promisesBroken: number;
 }
+
+const m = schema.messages;
+/** Ответы компании на её конкретные жалобы (не сигналы, не скрытые). */
+const replyCount = (filter: ReturnType<typeof sql>) => sql<number>`(
+  select count(*)::int from ${m}
+  join ${schema.complaints} cc on cc.id = ${m.complaintId}
+  where cc.company_id = ${schema.companies.id} and cc.hidden_at is null and cc.kind = 'case'
+    and ${m.authorType} = 'company' and ${m.visibility} = 'public' and ${filter}
+)`;
 
 const hours = (from: unknown, to: unknown) =>
   sql`extract(epoch from (${to} - ${from})) / 3600`;
@@ -57,6 +72,10 @@ async function statsRows(slug?: string, category?: string): Promise<CompanyStats
       medianResponseHours: sql<number | null>`(percentile_cont(0.5) within group (order by ${hours(c.createdAt, c.firstResponseAt)}))::float8`,
       medianWaitHours: sql<number | null>`(percentile_cont(0.5) within group (order by ${hours(c.createdAt, sql`coalesce(${c.firstResponseAt}, now())`)}))::float8`,
       avgRating: sql<number | null>`(avg(${r.rating}))::float8`,
+      checkedReplies: replyCount(sql`${m.check} is not null`),
+      substantiveReplies: replyCount(sql`${m.check}->>'verdict' = 'substantive'`),
+      promisesKept: replyCount(sql`${m.promiseKept} = true`),
+      promisesBroken: replyCount(sql`${m.promiseKept} = false`),
     })
     .from(schema.companies)
     .innerJoin(schema.categories, eq(schema.companies.categoryId, schema.categories.id))

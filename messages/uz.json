@@ -124,7 +124,9 @@
       "newComplaint": "📝 Yangi shikoyat",
       "resumeDraft": "▶️ Davom ettirish",
       "restartDraft": "🔄 Qaytadan boshlash",
-      "openApp": "📱 Ilovada ochish"
+      "openApp": "📱 Ilovada ochish",
+      "promiseKept": "Ha, bajarildi ✅",
+      "promiseBroken": "Yo'q ❌"
     },
     "status": {
       "new": "🆕 yangi",
@@ -210,6 +212,12 @@
     },
     "topic": {
       "choose": "Mavzuni tanlang:"
+    },
+    "promise": {
+      "ask": "⏳ {company} #{number} shikoyatni {date} gacha hal qilishni va'da qilgan edi. Muddat o'tdi — bajarildimi?",
+      "thanksKept": "Rahmat! Belgiladik: {company} so'zida turdi.",
+      "thanksBroken": "Tushunarli. Va'da bajarilmaganini belgiladik — bu shikoyat sahifasida va {company} reytingida ko'rinadi.",
+      "notAllowed": "Faqat shikoyat muallifi javob bera oladi."
     }
   },
   "web": {
@@ -300,7 +308,9 @@
         "islamic": "Islomiy bank xizmatlari"
       },
       "emptyFirst": "Hozircha shikoyatlar yo'q — birinchi bo'ling.",
-      "emptyCta": "Telegramda yozish"
+      "emptyCta": "Telegramda yozish",
+      "substantiveShare": "Mazmunli javoblar",
+      "keptShare": "So'zida turadi"
     },
     "complaint": {
       "heading": "Shikoyat №{number}",
@@ -405,6 +415,13 @@
       "meaning": "Siz uchun bu nimani anglatadi: {text}",
       "aiNote": "AI bahosi, xato bo'lishi mumkin",
       "disputed": "Kompaniya bu bahoga e'tiroz bildirdi"
+    },
+    "promise": {
+      "pending": "⏳ {date} gacha va'da qilingan",
+      "overdue": "⌛ Muddat {date} da tugadi — mijoz javobini kutyapmiz",
+      "kept": "✅ So'zida turdi — mijoz tasdiqladi",
+      "broken": "❌ Va'da bajarilmadi — mijoz so'ziga ko'ra",
+      "overdueBadge": "Muddat o'tdi"
     }
   },
   "cabinet": {

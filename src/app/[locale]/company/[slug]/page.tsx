@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { keptShare } from "@/server/ai/promise";
 import { requestNow } from "@/server/public/time";
 import type { Locale } from "next-intl";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
@@ -55,6 +56,19 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
         stats.avgRating === null
           ? none
           : `${format.number(stats.avgRating, { maximumFractionDigits: 1 })} / 5`,
+    },
+    {
+      label: t("substantiveShare"),
+      value: stats.checkedReplies
+        ? format.number(stats.substantiveReplies / stats.checkedReplies, { style: "percent" })
+        : none,
+    },
+    {
+      label: t("keptShare"),
+      value: (() => {
+        const share = keptShare(stats.promisesKept, stats.promisesBroken);
+        return share === null ? none : format.number(share, { style: "percent" });
+      })(),
     },
     { label: t("karma"), value: format.number(stats.karma) },
   ];

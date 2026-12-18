@@ -3,9 +3,11 @@ import { InlineKeyboard } from "grammy";
 import { regulatorFor } from "@/server/ai/appeal";
 import { track } from "@/server/analytics";
 import { daysSince } from "@/server/complaints/overdue";
+import { answerPromise, listDuePromises } from "@/server/complaints/promises";
 import { listUserComplaints, takeOverdueForAppeal } from "@/server/complaints/queries";
 import { appUrl, complaintUrl } from "@/lib/urls";
 import { encodeCallback } from "../callbacks";
+import { formatIncidentDate } from "../card";
 import type { BotContext } from "../context";
 import { formatDuration } from "../i18n";
 import { requireUser } from "./intake";
@@ -44,6 +46,44 @@ export async function offerOverdueAppeals(ctx: BotContext, force = false): Promi
       props: { complaint_id: c.id, days_silent: daysSince(c.createdAt) },
     });
   }
+  await askDuePromises(ctx, force);
+}
+
+/**
+ * «Выполнили?» по обещаниям с вышедшим сроком. При случайном контакте — один раз
+ * на обещание; в «Мои жалобы» (force) — пока автор не ответит.
+ */
+export async function askDuePromises(ctx: BotContext, force = false): Promise<void> {
+  if (!ctx.user) return;
+  const asked = new Set(ctx.session.promiseAsked ?? []);
+  const due = (await listDuePromises(ctx.user.id)).filter((p) => force || !asked.has(p.messageId));
+  for (const p of due) {
+    const keyboard = new InlineKeyboard()
+      .text(ctx.t("btn.promiseKept"), encodeCallback({ kind: "promise", messageId: p.messageId, kept: true }))
+      .text(ctx.t("btn.promiseBroken"), encodeCallback({ kind: "promise", messageId: p.messageId, kept: false }));
+    await ctx.reply(
+      ctx.t("promise.ask", {
+        company: p.companyName,
+        number: p.number,
+        date: formatIncidentDate(p.promisedUntil, ctx.lang),
+      }),
+      { reply_markup: keyboard },
+    );
+    asked.add(p.messageId);
+  }
+  if (due.length) ctx.session.promiseAsked = [...asked].slice(-50);
+}
+
+export async function onPromiseAnswer(ctx: BotContext, messageId: string, kept: boolean): Promise<void> {
+  await ctx.answerCallbackQuery();
+  if (!ctx.user) return;
+  const result = await answerPromise({ userId: ctx.user.id, messageId, kept, source: "bot" });
+  await ctx.editMessageReplyMarkup().catch(() => undefined);
+  if (!result.ok) {
+    await ctx.reply(ctx.t("promise.notAllowed"));
+    return;
+  }
+  await ctx.reply(ctx.t(kept ? "promise.thanksKept" : "promise.thanksBroken", { company: result.companyName }));
 }
 
 export async function showMyComplaints(ctx: BotContext): Promise<void> {

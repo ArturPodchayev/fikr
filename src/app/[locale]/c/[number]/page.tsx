@@ -6,7 +6,10 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { ComplaintTimer } from "@/components/site/complaint-timer";
 import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
 import { DemoBadge, StatusBadge } from "@/components/site/status-badge";
+import { PromiseLine } from "@/components/site/promise-line";
 import { ReplyCheckView } from "@/components/site/reply-check";
+import { tashkentToday } from "@/server/ai/heuristics";
+import { promiseState } from "@/server/ai/promise";
 import { TrustBadge } from "@/components/site/trust-badge";
 import { Link } from "@/i18n/navigation";
 import { getPublicComplaint } from "@/server/public/complaints";
@@ -40,6 +43,10 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
   if (!complaint) notFound();
 
   const t = await getTranslations("web.complaint");
+  const tp = await getTranslations("web.promise");
+  const today = tashkentToday(new Date(now));
+  const replies = complaint.messages.map((m) => ({ ...m, promise: promiseState(m.promisedUntil, m.promiseKept, today) }));
+  const promiseOverdue = complaint.status !== "resolved" && replies.some((m) => m.promise === "overdue" || m.promise === "broken");
   const format = await getFormatter();
   const ru = locale === "ru";
   const topic = ru ? complaint.topicRu : complaint.topicUz;
@@ -88,6 +95,11 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
           <div className="flex flex-wrap items-center gap-3">
             {complaint.isDemo ? <DemoBadge /> : null}
             <StatusBadge status={complaint.status} />
+            {promiseOverdue ? (
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900">
+                ⌛ {tp("overdueBadge")}
+              </span>
+            ) : null}
             <TrustBadge level={complaint.authorTrust.level} demo={complaint.authorTrust.demo} />
             <ComplaintTimer
               createdAt={complaint.createdAt.toISOString()}
@@ -107,8 +119,8 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
 
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold">{t("repliesTitle")}</h2>
-          {complaint.messages.length ? (
-            complaint.messages.map((m) => (
+          {replies.length ? (
+            replies.map((m) => (
               <div key={m.id} className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
                 <div className="mb-1 flex items-center justify-between text-xs text-stone-500">
                   <span className="font-medium text-emerald-800">
@@ -117,6 +129,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                   <time dateTime={m.createdAt.toISOString()}>{dateTime(m.createdAt)}</time>
                 </div>
                 <p className="whitespace-pre-line text-stone-800">{m.body}</p>
+                {m.promise && m.promisedUntil ? <PromiseLine state={m.promise} promisedUntil={m.promisedUntil} /> : null}
                 {m.check ? <ReplyCheckView check={m.check} /> : null}
               </div>
             ))

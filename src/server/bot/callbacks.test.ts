@@ -28,6 +28,8 @@ describe("callbacks", () => {
     { kind: "appealSchedule", complaintId: id },
     { kind: "appealScheduleNo", complaintId: id },
     { kind: "meToo", incidentId: id },
+    { kind: "promise", messageId: id, kept: true },
+    { kind: "promise", messageId: id, kept: false },
   ];
 
   it.each(cases)("round-trips %o within 64 bytes", (cb) => {

@@ -5,7 +5,7 @@ import { findUserByTelegramId } from "@/server/identity";
 import { decodeCallback } from "./callbacks";
 import { initialSession, type BotContext } from "./context";
 import { askContact, askLanguage, onboarding, onLanguageChosen, showMenu } from "./handlers/onboarding";
-import { offerOverdueAppeals, showMyComplaints } from "./handlers/my";
+import { offerOverdueAppeals, onPromiseAnswer, showMyComplaints } from "./handlers/my";
 import { onMeToo, showNow } from "./handlers/now";
 import {
   askProblem,
@@ -157,6 +157,8 @@ function createBot(): Bot<BotContext> {
         return onAppealLater(ctx);
       case "meToo":
         return onMeToo(ctx, cb.incidentId);
+      case "promise":
+        return onPromiseAnswer(ctx, cb.messageId, cb.kept);
     }
   });
 
