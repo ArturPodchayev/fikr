@@ -66,6 +66,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 - Внешние сервисы — **за интерфейсами** в `src/server/providers/*`, реализация выбирается конфигом:
   - `IdentityProvider` — `telegram_phone` (сейчас), `oneid` / `myid` (позже, кнопка «Подтвердить через OneID — скоро»).
   - `SpeechToText` — Speko.
+  - `VisionProvider` (`getVision()`, `src/server/vision`) — только чтение скриншотов/фото: Gemini (`GEMINI_API_KEY`, модель `gemini-3.5-flash-lite`: 2.5-flash закрыт для новых ключей). Упал — фото просто прикладывается.
   - `LlmProvider` (`getLlm()` → `completeText` / `completeJson(zodSchema)`, null = фолбэк) — DeepSeek (OpenAI-совместимый, JSON mode), Anthropic, Speko (`/v1/complete`, SSE, JSON промптом). Без ключа — эвристики и шаблоны.
 - Нет cron: таймеры и «молчит 3 дня» считаются при чтении; детектор всплесков запускается после каждой новой жалобы.
 - Бизнес-логика в `src/server/*` (чистые функции, тестируемы), роуты/страницы тонкие.
@@ -133,6 +134,7 @@ npm run bot:dev      # бот локально (long polling, снимает web
 npm run storage:setup                     # приватный бакет Supabase
 npm run stt:check -- sample.ogg uz        # сравнить STT-провайдеров на голосовом
 npm run llm:check -- "текст жалобы"       # классификация + обращение текущим LLM_PROVIDER
+npm run vision:check -- a.jpg b.png       # скриншот → текст (Gemini) → жалоба (DeepSeek)
 npm run member:create -- <slug> <email> [chat-id]   # сотрудник компании + чат алертов
 npm run dev:respond -- <номер> "ответ" [--private]  # ответ компании (тест уведомлений)
 npm run dev:age -- <номер> 3                        # «состарить» жалобу (тест обращения в ЦБ)
