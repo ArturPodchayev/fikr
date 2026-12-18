@@ -77,4 +77,13 @@ describe("wrapBackend", () => {
     expect(seen?.json).toBe(true);
     expect(seen?.system).toMatch(/^sys[\s\S]*json/);
   });
+
+  it("masks cards and phones before anything reaches the provider", async () => {
+    let seen: Parameters<LlmBackend["complete"]>[0] | undefined;
+    const llm = wrapBackend(backend(async (req) => { seen = req; return "ok"; }));
+    await llm.completeText({ tier: "fast", system: "s", user: "Карта 8600 1234 5678 9012, звоните +998 90 123 45 67" });
+    expect(seen?.user).not.toContain("8600 1234");
+    expect(seen?.user).not.toContain("123 45 67");
+    expect(seen?.user).toContain("9012");
+  });
 });

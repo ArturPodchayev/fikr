@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Catalog } from "@/server/companies/match";
 import { getLlm } from "@/server/llm";
+import { maskPii } from "@/server/moderation/pii";
 import { heuristicClassification, tashkentToday, validIncidentDate } from "./heuristics";
 
 export { validIncidentDate };
@@ -65,9 +66,11 @@ function catalogPrompt(catalog: Catalog): string {
  * эвристики (алиасы, суммы, ключевые слова), чтобы бот работал всегда.
  */
 export async function classifyComplaint(
-  text: string,
+  rawText: string,
   catalog: Catalog,
 ): Promise<Classification> {
+  // ПДн маскируем до любого разбора: в LLM и в подсказки уходит только маскированный текст.
+  const text = maskPii(rawText).text;
   const fallback = heuristicClassification(text, catalog);
   const llm = getLlm();
   if (!llm) return fallback;

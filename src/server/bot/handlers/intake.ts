@@ -119,7 +119,7 @@ export async function processComplaintText(
   if (status) await status.update(ctx.t("intake.analyzing"));
   else status = await Status.start(ctx, ctx.t("intake.analyzing"));
   const catalog = await getCatalog();
-  const classification = await classifyComplaint(draft.text, catalog);
+  const classification = await classifyComplaint(maskPii(draft.text).text, catalog);
   // Тему, выбранную пользователем вручную, тоже сохраняем.
   if (draft.topicPickedByUser && draft.classification) classification.topicSlug = draft.classification.topicSlug;
   draft.classification = classification;

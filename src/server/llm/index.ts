@@ -1,4 +1,5 @@
 import "server-only";
+import { maskPii } from "@/server/moderation/pii";
 import { serverEnv, type ServerEnv } from "@/env";
 import { AnthropicBackend } from "./anthropic";
 import { DeepSeekBackend } from "./deepseek";
@@ -43,7 +44,8 @@ function createBackend(name: LlmProviderName, env: ServerEnv): LlmBackend {
 export function wrapBackend(backend: LlmBackend): LlmProvider {
   const call = async (req: Parameters<LlmBackend["complete"]>[0]) => {
     try {
-      return await backend.complete(req);
+      // Последний рубеж: номера карт, телефонов, паспортов и ПИНФЛ не уходят провайдеру никогда.
+      return await backend.complete({ ...req, user: maskPii(req.user).text });
     } catch (error) {
       console.error(`[llm:${backend.name}] call failed`, error);
       return null;
