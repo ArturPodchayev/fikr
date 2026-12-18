@@ -26,5 +26,133 @@
         "text": "Reyting shikoyatlar soniga emas, hal qilinganlar ulushi va javob tezligiga qarab hisoblanadi."
       }
     }
+  },
+  "bot": {
+    "chooseLanguage": "Tilni tanlang / Выберите язык",
+    "languageSet": "Til: o'zbekcha ✅",
+    "askContact": "Shikoyatlar haqiqiy odamlardan bo'lishi uchun telefon raqamingizni tasdiqlang. Raqam hech qayerda e'lon qilinmaydi.",
+    "shareContact": "📱 Raqamni yuborish",
+    "contactNotOwn": "Iltimos, o'zingizning kontaktingizni pastdagi tugma orqali yuboring.",
+    "verified": "Rahmat, {name}! Raqam tasdiqlandi ✅",
+    "oneidSoon": "OneID orqali tasdiqlash — tez orada.",
+    "notVerified": "Avval /start orqali raqamingizni tasdiqlang.",
+    "menuHint": "Quyidagi menyudan tanlang.",
+    "help": "/new — yangi shikoyat\n/my — mening shikoyatlarim\n/now — hozir nima buzildi\n/lang — tilni o'zgartirish",
+    "menu": {
+      "new": "📝 Yangi shikoyat",
+      "my": "📋 Mening shikoyatlarim",
+      "now": "🔥 Hozir nima buzildi",
+      "language": "🌐 Til"
+    },
+    "intake": {
+      "ask": "Nima bo'ldi? Matn yozing yoki ovozli xabar yuboring. Chek yoki skrinshot rasmini ham qo'shishingiz mumkin.",
+      "photoAdded": "Rasm qo'shildi ({count}). Endi muammoni matn yoki ovoz bilan tasvirlab bering.",
+      "photoAttached": "Rasm shikoyatga qo'shildi ({count}).",
+      "transcribing": "🎧 Ovozli xabarni tanib olyapman…",
+      "voiceUnavailable": "Ovozli xabarlar vaqtincha qabul qilinmayapti. Iltimos, matn bilan yozing.",
+      "voiceFailed": "Ovozni tanib bo'lmadi. Matn bilan yozing yoki qayta yuboring.",
+      "voiceTooLong": "Ovozli xabar {max} daqiqadan oshmasin.",
+      "transcript": "Siz aytdingiz:\n«{text}»",
+      "analyzing": "🔎 Shikoyatni tahlil qilyapman…",
+      "tooShort": "Biroz batafsilroq yozing: nima bo'ldi, qachon va qaysi kompaniya bilan.",
+      "cancelled": "Bekor qilindi.",
+      "draftExpired": "Bu qoralama eskirgan. Yangi shikoyat boshlang.",
+      "published": "✅ Shikoyat e'lon qilindi: #{number}\n{url}\n\nKompaniya javob berganda xabar beramiz. Taymer ishga tushdi ⏱"
+    },
+    "card": {
+      "title": "Shikoyatni tekshiring:",
+      "company": "Kompaniya: {name}",
+      "companyUnknown": "aniqlanmadi",
+      "topic": "Mavzu: {name}",
+      "amount": "Summa: {amount} so'm",
+      "urgent": "⚠️ Shoshilinch",
+      "risks": "Belgilar: {list}",
+      "photos": "📎 Rasmlar: {count}",
+      "masked": "🔒 Karta, telefon va pasport raqamlari yashirildi.",
+      "text": "Matn:",
+      "risk": {
+        "fraud": "firibgarlik",
+        "regulator": "regulyatorga murojaat",
+        "churn": "kompaniyadan ketmoqchi"
+      }
+    },
+    "company": {
+      "choose": "Kompaniyani aniq aniqlay olmadim. Nomini yozing yoki ro'yxatdan tanlang:",
+      "type": "Kompaniya nomini yozing:",
+      "notFound": "«{query}» topilmadi. Boshqacha yozib ko'ring.",
+      "results": "Topilganlar:"
+    },
+    "btn": {
+      "publish": "✅ E'lon qilish",
+      "changeCompany": "✏️ Kompaniyani o'zgartirish",
+      "cancel": "✖️ Bekor qilish",
+      "resolved": "Hal bo'ldi ✅",
+      "notResolved": "Hali yo'q ❌",
+      "appealYes": "📄 Murojaat tayyorlash",
+      "appealLater": "Keyinroq",
+      "appealSent": "✅ Yubordim",
+      "meToo": "Menda ham — {company}",
+      "writeComplaint": "📝 Shikoyat yozish"
+    },
+    "status": {
+      "new": "🆕 yangi",
+      "in_progress": "🛠 ishlanmoqda",
+      "answered": "💬 javob bor",
+      "resolved": "✅ hal qilindi",
+      "not_resolved": "❌ hal qilinmadi",
+      "escalated": "🏛 regulyatorga yuborildi"
+    },
+    "units": {
+      "d": "{n} kun",
+      "h": "{n} soat",
+      "m": "{n} daq",
+      "lessThanMinute": "1 daqiqadan kam"
+    },
+    "my": {
+      "empty": "Sizda hali shikoyatlar yo'q.",
+      "title": "Sizning shikoyatlaringiz:",
+      "item": "#{number} · {company} · {status}\n{timer}",
+      "waiting": "⏱ javobsiz: {time}",
+      "answeredIn": "⏱ javob {time} ichida berildi"
+    },
+    "appeal": {
+      "offer": "⏰ {company} #{number} shikoyatingizga {days} kundan beri javob bermayapti. {regulator} uchun tayyor murojaat tayyorlaymi?",
+      "generating": "📝 Murojaat tayyorlanmoqda…",
+      "ready": "Murojaat tayyor. Nusxalab, {regulator} rasmiy sayti orqali yuboring. Yuborganingizdan so'ng tugmani bosing.",
+      "sentThanks": "Rahmat! Shikoyat holati yangilandi: regulyatorga yuborildi.",
+      "regulator": {
+        "cbu": "O'zbekiston Respublikasi Markaziy banki",
+        "consumer": "iste'molchilar huquqlarini himoya qilish organi"
+      }
+    },
+    "response": {
+      "notify": "💬 {company} #{number} shikoyatingizga javob berdi:\n\n{text}\n\nMuammo hal bo'ldimi?",
+      "privateNote": "(shaxsiy xabar, ommaga ko'rinmaydi)",
+      "rateAsk": "Kompaniya javobini baholang (1–5):",
+      "rateThanks": "Rahmat! Bahoingiz reytingga qo'shildi.",
+      "notResolvedAck": "Tushunarli. Shikoyat ochiq qoladi, kompaniyaga xabar beramiz.",
+      "notAuthor": "Bu amalni faqat shikoyat muallifi bajara oladi."
+    },
+    "now": {
+      "title": "🔥 Hozir nima buzildi (oxirgi soat):",
+      "item": "{company}: {count} ta shikoyat",
+      "empty": "Hozircha hammasi joyida 👌 Oxirgi soatda shikoyatlar to'lqini yo'q.",
+      "meTooThanks": "Qabul qilindi. Siz bilan birga: {count} kishi.",
+      "meTooAlready": "Siz allaqachon belgilagansiz.",
+      "offerComplaint": "Batafsil shikoyat qoldirmoqchimisiz?"
+    },
+    "alert": {
+      "newComplaint": "🆕 Yangi shikoyat #{number}\n{topic} · {urgency}\n\n{excerpt}\n\n{url}",
+      "spike": "🔥 Shikoyatlar to'lqini: oxirgi soatda {count} ta shikoyat.",
+      "urgency": {
+        "low": "past",
+        "normal": "oddiy",
+        "high": "yuqori",
+        "critical": "kritik"
+      }
+    },
+    "error": {
+      "generic": "Nimadir xato ketdi. Birozdan keyin qayta urinib ko'ring."
+    }
   }
 }
