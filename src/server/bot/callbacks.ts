@@ -1,0 +1,88 @@
+/**
+ * Формат callback_data inline-кнопок (лимит Telegram — 64 байта).
+ * Один модуль для построения и разбора — бот и уведомления с сайта
+ * создают одинаковые кнопки.
+ */
+
+export type Callback =
+  | { kind: "lang"; lang: "uz" | "ru" }
+  | { kind: "publish" }
+  | { kind: "changeCompany" }
+  | { kind: "cancel" }
+  | { kind: "pickCompany"; slug: string }
+  | { kind: "resolve"; complaintId: string; resolved: boolean }
+  | { kind: "rate"; complaintId: string; rating: number }
+  | { kind: "appeal"; complaintId: string }
+  | { kind: "appealLater"; complaintId: string }
+  | { kind: "appealSent"; appealId: string }
+  | { kind: "meToo"; incidentId: string }
+  | { kind: "newComplaint" };
+
+export function encodeCallback(cb: Callback): string {
+  switch (cb.kind) {
+    case "lang":
+      return `lang:${cb.lang}`;
+    case "publish":
+      return "pub";
+    case "changeCompany":
+      return "chg";
+    case "cancel":
+      return "cnl";
+    case "pickCompany":
+      return `co:${cb.slug}`;
+    case "resolve":
+      return `res:${cb.complaintId}:${cb.resolved ? "y" : "n"}`;
+    case "rate":
+      return `rate:${cb.complaintId}:${cb.rating}`;
+    case "appeal":
+      return `apl:${cb.complaintId}`;
+    case "appealLater":
+      return `apll:${cb.complaintId}`;
+    case "appealSent":
+      return `apls:${cb.appealId}`;
+    case "meToo":
+      return `me2:${cb.incidentId}`;
+    case "newComplaint":
+      return "new";
+  }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+export function decodeCallback(data: string): Callback | null {
+  const [head, a, b] = data.split(":");
+  switch (head) {
+    case "lang":
+      return a === "uz" || a === "ru" ? { kind: "lang", lang: a } : null;
+    case "pub":
+      return { kind: "publish" };
+    case "chg":
+      return { kind: "changeCompany" };
+    case "cnl":
+      return { kind: "cancel" };
+    case "new":
+      return { kind: "newComplaint" };
+    case "co":
+      return a && /^[a-z0-9-]{1,50}$/.test(a) ? { kind: "pickCompany", slug: a } : null;
+    case "res":
+      return a && UUID.test(a) && (b === "y" || b === "n")
+        ? { kind: "resolve", complaintId: a, resolved: b === "y" }
+        : null;
+    case "rate": {
+      const rating = Number(b);
+      return a && UUID.test(a) && Number.isInteger(rating) && rating >= 1 && rating <= 5
+        ? { kind: "rate", complaintId: a, rating }
+        : null;
+    }
+    case "apl":
+      return a && UUID.test(a) ? { kind: "appeal", complaintId: a } : null;
+    case "apll":
+      return a && UUID.test(a) ? { kind: "appealLater", complaintId: a } : null;
+    case "apls":
+      return a && UUID.test(a) ? { kind: "appealSent", appealId: a } : null;
+    case "me2":
+      return a && UUID.test(a) ? { kind: "meToo", incidentId: a } : null;
+    default:
+      return null;
+  }
+}
