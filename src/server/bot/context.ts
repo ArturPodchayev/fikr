@@ -1,0 +1,62 @@
+import type { Context, SessionFlavor } from "grammy";
+import type { Classification } from "@/server/ai/types";
+import type { StoredFile } from "@/server/complaints/create";
+import type { User } from "@/server/identity";
+import type { BotLang, BotT } from "./i18n";
+
+export type Step =
+  | "idle"
+  | "lang" // выбирает язык при онбординге
+  | "contact" // ждём контакт
+  | "awaiting_problem" // «Что случилось?»
+  | "confirm" // карточка подтверждения
+  | "company_search"; // ввод названия компании
+
+/** Черновик жалобы — живёт в сессии (Postgres) до публикации или отмены. */
+export interface Draft {
+  text: string;
+  transcript: string | null;
+  voice: StoredFile | null;
+  photos: StoredFile[];
+  classification: Classification | null;
+  /** Выбранная компания (AI или пользователь) */
+  companySlug: string | null;
+  /** Пользователь выбрал компанию сам — повторная классификация её не меняет. */
+  companyPickedByUser: boolean;
+  createdAt: number;
+}
+
+export interface SessionData {
+  step: Step;
+  lang?: BotLang;
+  draft?: Draft;
+  /** Когда последний раз проверяли «молчит 3 дня» — не чаще раза в 10 минут. */
+  overdueCheckedAt?: number;
+}
+
+export type BotContext = Context &
+  SessionFlavor<SessionData> & {
+    t: BotT;
+    lang: BotLang;
+    /** Подтверждённый пользователь или null до шага с контактом */
+    user: User | null;
+  };
+
+export function initialSession(): SessionData {
+  return { step: "idle" };
+}
+
+export function emptyDraft(): Draft {
+  return {
+    text: "",
+    transcript: null,
+    voice: null,
+    photos: [],
+    classification: null,
+    companySlug: null,
+    companyPickedByUser: false,
+    createdAt: Date.now(),
+  };
+}
+
+export const DRAFT_TTL_MS = 24 * 60 * 60_000;

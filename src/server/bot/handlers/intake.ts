@@ -1,0 +1,318 @@
+import "server-only";
+import { track } from "@/server/analytics";
+import { classifyComplaint } from "@/server/ai/classify";
+import { COMPANY_CONFIDENCE_THRESHOLD } from "@/server/ai/types";
+import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/catalog";
+import { createComplaint } from "@/server/complaints/create";
+import { getSpeechToText } from "@/server/stt";
+import { complaintUrl } from "@/lib/urls";
+import { renderDraftCard } from "../card";
+import { DRAFT_TTL_MS, emptyDraft, type BotContext, type Draft } from "../context";
+import { downloadTelegramFile, storeComplaintFile } from "../files";
+import { companyPicker, confirmKeyboard, mainMenu } from "../keyboards";
+
+const MIN_TEXT_LENGTH = 15;
+const MAX_VOICE_SECONDS = 180;
+
+/** Требует подтверждённого пользователя; иначе отправляет на /start. */
+export async function requireUser(ctx: BotContext): Promise<boolean> {
+  if (ctx.user?.verifiedAt) return true;
+  await ctx.reply(ctx.t("notVerified"));
+  return false;
+}
+
+export async function askProblem(ctx: BotContext): Promise<void> {
+  ctx.session.step = "awaiting_problem";
+  ctx.session.draft = emptyDraft();
+  await ctx.reply(ctx.t("intake.ask"));
+}
+
+function currentDraft(ctx: BotContext): Draft {
+  const draft = ctx.session.draft;
+  if (!draft || Date.now() - draft.createdAt > DRAFT_TTL_MS) {
+    ctx.session.draft = emptyDraft();
+  }
+  return ctx.session.draft!;
+}
+
+async function showCard(ctx: BotContext, catalog: Catalog): Promise<void> {
+  const draft = ctx.session.draft!;
+  ctx.session.step = "confirm";
+  await ctx.reply(renderDraftCard(ctx.t, ctx.lang, draft, catalog), {
+    reply_markup: confirmKeyboard(ctx.t),
+    link_preview_options: { is_disabled: true },
+  });
+}
+
+async function showCompanyChooser(ctx: BotContext, catalog: Catalog): Promise<void> {
+  const draft = ctx.session.draft!;
+  const candidates = (draft.classification?.candidateSlugs ?? [])
+    .map((slug) => catalog.companies.find((c) => c.slug === slug))
+    .filter((c): c is NonNullable<typeof c> => Boolean(c))
+    .slice(0, 6);
+  ctx.session.step = "company_search";
+  await ctx.reply(ctx.t("company.choose"), {
+    reply_markup: companyPicker(candidates, ctx.t),
+  });
+}
+
+/** Текст жалобы (набранный или распознанный) → классификация → карточка. */
+export async function processComplaintText(ctx: BotContext, text: string): Promise<void> {
+  const draft = currentDraft(ctx);
+  // Дописанный в карточке текст дополняет жалобу, а не заменяет её.
+  draft.text = draft.text ? `${draft.text}\n${text}`.trim() : text.trim();
+
+  if (draft.text.length < MIN_TEXT_LENGTH) {
+    ctx.session.step = "awaiting_problem";
+    await ctx.reply(ctx.t("intake.tooShort"));
+    return;
+  }
+
+  await ctx.replyWithChatAction("typing");
+  const status = await ctx.reply(ctx.t("intake.analyzing"));
+  const catalog = await getCatalog();
+  const classification = await classifyComplaint(draft.text, catalog);
+  draft.classification = classification;
+  // Компанию, выбранную пользователем вручную, классификация не перезаписывает.
+  if (!draft.companyPickedByUser) {
+    draft.companySlug =
+      classification.companyConfidence >= COMPANY_CONFIDENCE_THRESHOLD
+        ? classification.companySlug
+        : null;
+  }
+  await ctx.api.deleteMessage(status.chat.id, status.message_id).catch(() => undefined);
+
+  await track({
+    name: "complaint_classified",
+    userId: ctx.user?.id,
+    source: "bot",
+    props: {
+      classified_by: classification.source,
+      company: classification.companySlug,
+      company_confidence: classification.companyConfidence,
+      topic: classification.topicSlug,
+      urgency: classification.urgency,
+    },
+  });
+
+  if (!draft.companySlug) {
+    await showCompanyChooser(ctx, catalog);
+    return;
+  }
+  await showCard(ctx, catalog);
+}
+
+export async function handleText(ctx: BotContext, text: string): Promise<void> {
+  if (!(await requireUser(ctx))) return;
+
+  if (ctx.session.step === "company_search") {
+    const catalog = await getCatalog();
+    const found = searchCompanies(text, catalog);
+    if (!found.length) {
+      await ctx.reply(ctx.t("company.notFound", { query: text.slice(0, 50) }));
+      return;
+    }
+    await ctx.reply(ctx.t("company.results"), { reply_markup: companyPicker(found, ctx.t) });
+    return;
+  }
+  await processComplaintText(ctx, text);
+}
+
+export async function handleVoice(ctx: BotContext): Promise<void> {
+  if (!(await requireUser(ctx)) || !ctx.message?.voice) return;
+  const voice = ctx.message.voice;
+
+  if (voice.duration > MAX_VOICE_SECONDS) {
+    await ctx.reply(ctx.t("intake.voiceTooLong", { max: MAX_VOICE_SECONDS / 60 }));
+    return;
+  }
+  const stt = getSpeechToText();
+  if (!stt) {
+    await ctx.reply(ctx.t("intake.voiceUnavailable"));
+    return;
+  }
+
+  await ctx.replyWithChatAction("typing");
+  const status = await ctx.reply(ctx.t("intake.transcribing"));
+  const file = await ctx.getFile();
+  const bytes = await downloadTelegramFile(file.file_path!);
+  const mimeType = voice.mime_type ?? "audio/ogg";
+
+  let transcript;
+  const started = Date.now();
+  try {
+    transcript = await stt.transcribe({ audio: bytes, contentType: mimeType, languageHint: ctx.lang });
+  } catch (error) {
+    console.error("[bot] transcription failed", error);
+    await track({
+      name: "voice_transcription_failed",
+      userId: ctx.user!.id,
+      source: "bot",
+      props: { duration_s: voice.duration },
+    });
+    await ctx.api.deleteMessage(status.chat.id, status.message_id).catch(() => undefined);
+    await ctx.reply(ctx.t("intake.voiceFailed"));
+    return;
+  }
+  await ctx.api.deleteMessage(status.chat.id, status.message_id).catch(() => undefined);
+
+  await track({
+    name: "voice_transcribed",
+    userId: ctx.user!.id,
+    source: "bot",
+    props: {
+      provider: transcript.provider,
+      model: transcript.model,
+      confidence: transcript.confidence,
+      duration_s: voice.duration,
+      latency_ms: Date.now() - started,
+      lang_hint: ctx.lang,
+    },
+  });
+
+  const draft = currentDraft(ctx);
+  draft.voice = await storeComplaintFile({
+    userId: ctx.user!.id,
+    name: `${voice.file_unique_id}.ogg`,
+    bytes,
+    mimeType,
+  }).catch((error) => {
+    console.error("[bot] voice upload failed", error);
+    return null;
+  });
+  draft.transcript = draft.transcript ? `${draft.transcript}\n${transcript.text}` : transcript.text;
+
+  await ctx.reply(ctx.t("intake.transcript", { text: transcript.text }));
+  await processComplaintText(ctx, transcript.text);
+}
+
+export async function handlePhoto(ctx: BotContext): Promise<void> {
+  if (!(await requireUser(ctx)) || !ctx.message?.photo) return;
+  // Самый большой размер — последний в массиве.
+  const photo = ctx.message.photo[ctx.message.photo.length - 1];
+  const file = await ctx.api.getFile(photo.file_id);
+  const bytes = await downloadTelegramFile(file.file_path!);
+
+  const stored = await storeComplaintFile({
+    userId: ctx.user!.id,
+    name: `${photo.file_unique_id}.jpg`,
+    bytes,
+    mimeType: "image/jpeg",
+  }).catch((error) => {
+    console.error("[bot] photo upload failed", error);
+    return null;
+  });
+  if (!stored) {
+    await ctx.reply(ctx.t("error.generic"));
+    return;
+  }
+
+  const draft = currentDraft(ctx);
+  draft.photos.push(stored);
+  await track({
+    name: "complaint_photo_attached",
+    userId: ctx.user!.id,
+    source: "bot",
+    props: { photos: draft.photos.length },
+  });
+
+  const caption = ctx.message.caption?.trim();
+  if (caption) {
+    await processComplaintText(ctx, caption);
+    return;
+  }
+  if (ctx.session.step === "confirm") {
+    await ctx.reply(ctx.t("intake.photoAttached", { count: draft.photos.length }));
+    return;
+  }
+  ctx.session.step = "awaiting_problem";
+  await ctx.reply(ctx.t("intake.photoAdded", { count: draft.photos.length }));
+}
+
+export async function onChangeCompany(ctx: BotContext): Promise<void> {
+  await ctx.answerCallbackQuery();
+  if (!ctx.session.draft) {
+    await ctx.reply(ctx.t("intake.draftExpired"));
+    return;
+  }
+  ctx.session.step = "company_search";
+  await ctx.reply(ctx.t("company.type"));
+}
+
+export async function onPickCompany(ctx: BotContext, slug: string): Promise<void> {
+  await ctx.answerCallbackQuery();
+  const draft = ctx.session.draft;
+  const catalog = await getCatalog();
+  if (!draft?.text || !catalog.companies.some((c) => c.slug === slug)) {
+    await ctx.reply(ctx.t("intake.draftExpired"));
+    return;
+  }
+  const aiSlug = draft.classification?.companySlug ?? null;
+  draft.companySlug = slug;
+  draft.companyPickedByUser = true;
+  await track({
+    name: "complaint_company_corrected",
+    userId: ctx.user?.id,
+    source: "bot",
+    // Метрика качества классификации: как часто AI ошибается или не уверен.
+    props: { ai_company: aiSlug, chosen_company: slug, ai_was_right: aiSlug === slug },
+  });
+  await ctx.editMessageReplyMarkup().catch(() => undefined);
+  await showCard(ctx, catalog);
+}
+
+export async function onCancel(ctx: BotContext): Promise<void> {
+  await ctx.answerCallbackQuery();
+  await ctx.editMessageReplyMarkup().catch(() => undefined);
+  if (ctx.session.draft?.text) {
+    await track({ name: "complaint_draft_cancelled", userId: ctx.user?.id, source: "bot" });
+  }
+  ctx.session.draft = undefined;
+  ctx.session.step = "idle";
+  await ctx.reply(ctx.t("intake.cancelled"), { reply_markup: mainMenu(ctx.t) });
+}
+
+export async function onPublish(ctx: BotContext): Promise<void> {
+  if (!(await requireUser(ctx))) {
+    await ctx.answerCallbackQuery();
+    return;
+  }
+  const draft = ctx.session.draft;
+  if (!draft?.text || !draft.classification || Date.now() - draft.createdAt > DRAFT_TTL_MS) {
+    await ctx.answerCallbackQuery();
+    await ctx.reply(ctx.t("intake.draftExpired"));
+    return;
+  }
+  const catalog = await getCatalog();
+  const company = catalog.companies.find((c) => c.slug === draft.companySlug);
+  if (!company) {
+    await ctx.answerCallbackQuery();
+    await showCompanyChooser(ctx, catalog);
+    return;
+  }
+
+  // Снимаем кнопки сразу, чтобы двойное нажатие не создало две жалобы.
+  ctx.session.draft = undefined;
+  ctx.session.step = "idle";
+  await ctx.answerCallbackQuery();
+  await ctx.editMessageReplyMarkup().catch(() => undefined);
+
+  const topic = catalog.topics.find((t) => t.slug === draft.classification!.topicSlug);
+  const created = await createComplaint({
+    authorId: ctx.user!.id,
+    companyId: company.id,
+    topicId: topic?.id ?? null,
+    lang: ctx.lang,
+    source: "bot",
+    rawText: draft.text,
+    transcript: draft.transcript,
+    voice: draft.voice,
+    photos: draft.photos,
+    classification: draft.classification,
+  });
+
+  await ctx.reply(
+    ctx.t("intake.published", { number: created.number, url: complaintUrl(created.number) }),
+    { reply_markup: mainMenu(ctx.t), link_preview_options: { is_disabled: true } },
+  );
+}

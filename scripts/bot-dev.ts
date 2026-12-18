@@ -1,0 +1,32 @@
+/**
+ * Локальный запуск бота в режиме long polling — тот же код и та же БД, что у webhook.
+ *   npm run bot:dev
+ * Внимание: снимает webhook. После проверки верните его: npm run bot:webhook -- <url>.
+ */
+import { config } from "dotenv";
+
+config({ path: ".env.local" });
+
+async function main() {
+  const { getBot } = await import("../src/server/bot/index");
+  const bot = getBot();
+
+  await bot.api.deleteWebhook();
+  const me = await bot.api.getMe();
+  console.log(`@${me.username} — long polling. Ctrl+C для остановки.`);
+  console.log("Webhook снят; после проверки: npm run bot:webhook -- https://<deploy>.vercel.app");
+
+  const stop = () => bot.stop();
+  process.once("SIGINT", stop);
+  process.once("SIGTERM", stop);
+
+  await bot.start({
+    allowed_updates: ["message", "callback_query", "my_chat_member"],
+    drop_pending_updates: false,
+  });
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

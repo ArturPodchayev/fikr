@@ -2,6 +2,9 @@ import { webhookCallback } from "grammy";
 import { serverEnv } from "@/env";
 import { getBot } from "@/server/bot";
 
+// Распознавание голоса + классификация + запись в БД укладываются в ~15–30 с.
+export const maxDuration = 60;
+
 let handler: ((req: Request) => Promise<Response>) | undefined;
 
 export async function POST(req: Request) {
@@ -13,6 +16,9 @@ export async function POST(req: Request) {
   // secretToken: grammY отклонит запросы без верного X-Telegram-Bot-Api-Secret-Token.
   handler ??= webhookCallback(getBot(), "std/http", {
     secretToken: env.TELEGRAM_WEBHOOK_SECRET,
+    // По умолчанию grammY обрывает обработку через 10 с — голосовым этого мало.
+    timeoutMilliseconds: 55_000,
+    onTimeout: "return",
   });
   return handler(req);
 }

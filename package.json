@@ -15,7 +15,8 @@
     "test": "vitest run",
     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
     "storage:setup": "tsx --conditions=react-server scripts/setup-storage.ts",
-    "stt:check": "tsx --conditions=react-server scripts/stt-check.ts"
+    "stt:check": "tsx --conditions=react-server scripts/stt-check.ts",
+    "bot:dev": "tsx --conditions=react-server scripts/bot-dev.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

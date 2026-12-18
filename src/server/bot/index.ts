@@ -1,62 +1,139 @@
 import "server-only";
-import { Bot } from "grammy";
+import { Bot, session } from "grammy";
 import { requireEnv } from "@/env";
-import { track } from "@/server/analytics";
+import { findUserByTelegramId } from "@/server/identity";
+import { decodeCallback } from "./callbacks";
+import { initialSession, type BotContext } from "./context";
+import { askContact, askLanguage, onboarding, onLanguageChosen, showMenu } from "./handlers/onboarding";
+import { offerOverdueAppeals, showMyComplaints } from "./handlers/my";
+import { onMeToo, showNow } from "./handlers/now";
+import {
+  askProblem,
+  handlePhoto,
+  handleText,
+  handleVoice,
+  onCancel,
+  onChangeCompany,
+  onPickCompany,
+  onPublish,
+  requireUser,
+} from "./handlers/intake";
+import { onAppeal, onAppealLater, onAppealSent, onRate, onResolve } from "./handlers/followup";
+import { botT, guessLang, isBotLang, menuLabels } from "./i18n";
+import { PostgresSessionStorage } from "./session-storage";
+import type { SessionData } from "./context";
 
 /**
- * Telegram-бот fikr.uz. Работает через webhook (POST /api/telegram),
- * экземпляр создаётся лениво — без токена сборка и сайт продолжают работать.
+ * Telegram-бот fikr.uz. Состояние — только в Postgres (сессии grammY),
+ * поэтому один и тот же код работает и через webhook на Vercel, и через
+ * long polling на ВМ (npm run bot:dev).
  */
+function createBot(): Bot<BotContext> {
+  const bot = new Bot<BotContext>(requireEnv("TELEGRAM_BOT_TOKEN"));
 
-const GREETING = [
-  "Assalomu alaykum! 👋 Bu — fikr.uz.",
-  "Bank, to'lov tizimi yoki operator bilan muammo bo'ldimi? Yozing yoki ovozli xabar yuboring — shikoyatingizni ochiq e'lon qilamiz va kompaniya javob berishini kuzatamiz.",
-  "",
-  "Здравствуйте! Это fikr.uz — независимая площадка жалоб на компании Узбекистана. Опишите проблему текстом или голосом.",
-].join("\n");
+  // Пользовательские сценарии — только в личке. Группы позже используем для алертов компаниям.
+  bot.drop((ctx) => ctx.chat?.type !== undefined && ctx.chat.type !== "private");
 
-const COMING_SOON =
-  "Rahmat! Shikoyatlarni qabul qilish tez orada ishga tushadi. / Спасибо! Приём жалоб скоро заработает.";
+  bot.use(
+    session<SessionData, BotContext>({
+      initial: initialSession,
+      storage: new PostgresSessionStorage<SessionData>(),
+      getSessionKey: (ctx) => (ctx.from ? `tg:${ctx.from.id}` : undefined),
+    }),
+  );
 
-function telegramAnonId(id: number): string {
-  return `tg:${id}`;
-}
+  // Пользователь и язык: язык сессии → язык профиля → язык Telegram.
+  bot.use(async (ctx, next) => {
+    ctx.user = ctx.from ? ((await findUserByTelegramId(ctx.from.id)) ?? null) : null;
+    const lang = ctx.session.lang ?? (isBotLang(ctx.user?.lang) ? ctx.user.lang : undefined);
+    ctx.lang = lang ?? guessLang(ctx.from?.language_code);
+    ctx.t = botT(ctx.lang);
+    await next();
+    // «Молчит 3 дня» — при любом взаимодействии подтверждённого пользователя.
+    await offerOverdueAppeals(ctx).catch((error) =>
+      console.error("[bot] overdue check failed", error),
+    );
+  });
 
-function createBot(): Bot {
-  const bot = new Bot(requireEnv("TELEGRAM_BOT_TOKEN"));
+  bot.use(onboarding);
 
-  bot.command("start", async (ctx) => {
-    await ctx.reply(GREETING);
-    if (ctx.from) {
-      await track({
-        name: "bot_started",
-        anonId: telegramAnonId(ctx.from.id),
-        source: "bot",
-        props: { start_payload: ctx.match || null, lang: ctx.from.language_code },
-      });
+  bot.command("new", async (ctx) => {
+    if (await requireUser(ctx)) await askProblem(ctx);
+  });
+  bot.command("my", showMyComplaints);
+  bot.command("now", showNow);
+  bot.command("help", showMenu);
+
+  bot.on("message:voice", handleVoice);
+  bot.on("message:photo", handlePhoto);
+
+  // Кнопки меню понимаем на обоих языках — пользователь мог сменить язык.
+  const menu = {
+    new: new Set(menuLabels("new")),
+    my: new Set(menuLabels("my")),
+    now: new Set(menuLabels("now")),
+    language: new Set(menuLabels("language")),
+  };
+  bot.on("message:text", async (ctx) => {
+    const text = ctx.message.text.trim();
+    if (text.startsWith("/")) return ctx.user ? showMenu(ctx) : askLanguage(ctx);
+    if (menu.new.has(text)) return (await requireUser(ctx)) ? askProblem(ctx) : undefined;
+    if (menu.my.has(text)) return showMyComplaints(ctx);
+    if (menu.now.has(text)) return showNow(ctx);
+    if (menu.language.has(text)) return askLanguage(ctx);
+    if (ctx.session.step === "contact" && !ctx.user) {
+      // Ждём именно контакт кнопкой: набранный вручную номер не подтверждает владение.
+      return askContact(ctx);
+    }
+    return handleText(ctx, text);
+  });
+
+  bot.on("callback_query:data", async (ctx) => {
+    const cb = decodeCallback(ctx.callbackQuery.data);
+    if (!cb) return void (await ctx.answerCallbackQuery());
+    switch (cb.kind) {
+      case "lang":
+        return onLanguageChosen(ctx, cb.lang);
+      case "newComplaint":
+        await ctx.answerCallbackQuery();
+        return (await requireUser(ctx)) ? askProblem(ctx) : undefined;
+      case "publish":
+        return onPublish(ctx);
+      case "changeCompany":
+        return onChangeCompany(ctx);
+      case "pickCompany":
+        return onPickCompany(ctx, cb.slug);
+      case "cancel":
+        return onCancel(ctx);
+      case "resolve":
+        return onResolve(ctx, cb.complaintId, cb.resolved);
+      case "rate":
+        return onRate(ctx, cb.complaintId, cb.rating);
+      case "appeal":
+        return onAppeal(ctx, cb.complaintId);
+      case "appealLater":
+        return onAppealLater(ctx);
+      case "appealSent":
+        return onAppealSent(ctx, cb.appealId);
+      case "meToo":
+        return onMeToo(ctx, cb.incidentId);
     }
   });
 
-  bot.on(["message:text", "message:voice"], async (ctx) => {
-    await ctx.reply(COMING_SOON);
-    await track({
-      name: "bot_message_received",
-      anonId: telegramAnonId(ctx.from.id),
-      source: "bot",
-      props: { kind: ctx.message.voice ? "voice" : "text" },
-    });
-  });
-
-  bot.catch((err) => {
+  bot.catch(async (err) => {
     console.error("[bot] update failed", err.error);
+    const ctx = err.ctx;
+    const t = ctx.t ?? botT(guessLang(ctx.from?.language_code));
+    if (ctx.callbackQuery) await ctx.answerCallbackQuery().catch(() => undefined);
+    await ctx.reply(t("error.generic")).catch(() => undefined);
   });
 
   return bot;
 }
 
-let bot: Bot | undefined;
+let bot: Bot<BotContext> | undefined;
 
-export function getBot(): Bot {
+export function getBot(): Bot<BotContext> {
   bot ??= createBot();
   return bot;
 }
