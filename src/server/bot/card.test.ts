@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Catalog } from "@/server/companies/match";
 import { formatIncidentDate, formatUzs, renderDraftCard } from "./card";
 import { decodeCallback } from "./callbacks";
-import { companyPicker, confirmKeyboard } from "./keyboards";
+import { companyPicker, confirmKeyboard, publishedKeyboard } from "./keyboards";
 import { emptyDraft } from "./context";
 import { botT } from "./i18n";
 
@@ -89,5 +89,9 @@ describe("keyboards", () => {
     expect(kinds(companyPicker(companies, botT("ru")))).toEqual([
       ["pickCompany"], ["pickCompany"], ["pickCompany"], ["otherCompany"],
     ]);
+  });
+
+  it("after publishing: only «my complaints» and «new complaint»", () => {
+    expect(kinds(publishedKeyboard(botT("uz")))).toEqual([["myComplaints", "newComplaint"]]);
   });
 });

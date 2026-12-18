@@ -113,6 +113,9 @@ function createBot(): Bot<BotContext> {
         return onLanguageChosen(ctx, cb.lang);
       case "retry":
         return onRetry(ctx);
+      case "myComplaints":
+        await ctx.answerCallbackQuery();
+        return showMyComplaints(ctx);
       case "changeTopic":
         return onChangeTopic(ctx);
       case "pickTopic":

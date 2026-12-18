@@ -61,7 +61,7 @@
       "tooShort": "Biroz batafsilroq yozing: nima bo'ldi, qachon va qaysi kompaniya bilan.",
       "cancelled": "Bekor qilindi.",
       "draftExpired": "Bu qoralama eskirgan. Yangi shikoyat boshlang.",
-      "published": "✅ Tayyor! {number} shikoyat saytda.\n\nTaymer ishga tushdi ⏱ {company} javob berishi bilan yozaman.",
+      "published": "✅ {number} shikoyat e'lon qilindi\n{url}\n\nTaymer ishga tushdi ⏱ {company} javob berishi bilan yozaman.",
       "photoFailed": "📎 Rasm biriktirilmadi, lekin shikoyatni usiz ham qabul qilamiz.",
       "editText": "To'g'rilangan matnni to'liq yuboring, eskisini almashtiraman.",
       "readingScreenshot": "🔎 Skrinshotni o'qiyapman…"
@@ -109,7 +109,9 @@
       "changeBank": "🏦 Bankni o'zgartirish",
       "changeTopic": "📌 Mavzuni o'zgartirish",
       "editText": "✏️ Matnni o'zgartirish",
-      "otherCompany": "🔎 Boshqasi"
+      "otherCompany": "🔎 Boshqasi",
+      "myComplaints": "📋 Shikoyatlarim",
+      "newComplaint": "📝 Yangi shikoyat"
     },
     "status": {
       "new": "🆕 yangi",

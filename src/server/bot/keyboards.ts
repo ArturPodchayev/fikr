@@ -60,6 +60,13 @@ export function topicPicker(topics: { slug: string; name: string }[]): InlineKey
   return kb;
 }
 
+/** После публикации: дальше — свои жалобы или новая. */
+export function publishedKeyboard(t: BotT): InlineKeyboard {
+  return new InlineKeyboard()
+    .text(t("btn.myComplaints"), encodeCallback({ kind: "myComplaints" }))
+    .text(t("btn.newComplaint"), encodeCallback({ kind: "newComplaint" }));
+}
+
 export function ratingKeyboard(complaintId: string): InlineKeyboard {
   const kb = new InlineKeyboard();
   for (let rating = 1; rating <= 5; rating++) {

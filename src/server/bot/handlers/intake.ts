@@ -1,7 +1,5 @@
 import "server-only";
 import { botLog } from "../errors";
-import { InlineKeyboard } from "grammy";
-import { regulatorFor } from "@/server/ai/appeal";
 import { track } from "@/server/analytics";
 import { classifyComplaint } from "@/server/ai/classify";
 import { COMPANY_CONFIDENCE_THRESHOLD } from "@/server/ai/types";
@@ -9,17 +7,15 @@ import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/ca
 import { createComplaint } from "@/server/complaints/create";
 import { getSpeechToText } from "@/server/stt";
 import { canReadScreenshots, extractScreenshotText } from "@/server/ai/screenshot";
-import { banksUrl, companyUrl, complaintUrl } from "@/lib/urls";
+import { complaintUrl } from "@/lib/urls";
 import { escapeHtml, renderDraftCard } from "../card";
 import { DRAFT_TTL_MS, emptyDraft, type BotContext, type Draft } from "../context";
 import { runInBackground } from "../background";
-import { encodeCallback } from "../callbacks";
 import { downloadTelegramFile, storeComplaintFile } from "../files";
-import { companyPicker, confirmKeyboard, mainMenu, topicPicker } from "../keyboards";
+import { companyPicker, confirmKeyboard, mainMenu, publishedKeyboard, topicPicker } from "../keyboards";
 import { showTyping, Status } from "../status";
 import { adoptTextLang } from "./auto-lang";
 import { holdForVerification } from "./pending";
-import { shareButton } from "./share";
 
 type VoiceRef = { file_id: string; file_unique_id: string; duration: number; mime_type?: string };
 type PhotoRef = { file_id: string; file_unique_id: string };
@@ -472,32 +468,17 @@ export async function onPublish(ctx: BotContext): Promise<void> {
   });
 
 
-  // Карточка превращается в «опубликовано»: ссылка, «Поделиться», рейтинг.
-  const url = complaintUrl(created.number, ctx.lang);
-  const kb = new InlineKeyboard().url(ctx.t("btn.openComplaint"), url);
-  shareButton(ctx, kb, { number: created.number, company: company.name }).row();
-  if (company.category === "bank") kb.url(ctx.t("btn.banksRating"), banksUrl(ctx.lang));
-  else kb.url(ctx.t("btn.companyPage"), companyUrl(company.slug, ctx.lang));
-  const published = ctx.t("intake.published", { number: `<b>#${created.number}</b>`, company: escapeHtml(company.name) });
+  // Одно сообщение на месте карточки: ссылка и два следующих шага.
+  // Эскалация (ЦБ) отсюда убрана — она будет в лестнице эскалации.
+  const published = ctx.t("intake.published", {
+    number: `<b>#${created.number}</b>`,
+    company: escapeHtml(company.name),
+    url: complaintUrl(created.number, ctx.lang),
+  });
+  const extra = { reply_markup: publishedKeyboard(ctx.t), parse_mode: "HTML" as const };
   const status = Status.fromCallback(ctx);
-  if (status) await status.update(published, { reply_markup: kb, parse_mode: "HTML" });
-  else await ctx.reply(published, { reply_markup: kb, parse_mode: "HTML" });
-
-  // Банки и платёжки регулирует ЦБ: сразу предлагаем обращение «по таймеру».
-  if (regulatorFor(company.category) === "cbu") {
-    await ctx.reply(ctx.t("appeal.scheduleOffer", { company: company.name }), {
-      reply_markup: new InlineKeyboard()
-        .text(ctx.t("btn.appealSchedule"), encodeCallback({ kind: "appealSchedule", complaintId: created.id }))
-        .row()
-        .text(ctx.t("btn.appealScheduleNo"), encodeCallback({ kind: "appealScheduleNo", complaintId: created.id })),
-    });
-    await track({
-      name: "appeal_schedule_offered",
-      userId: ctx.user!.id,
-      source: "bot",
-      props: { complaint_id: created.id, company: company.slug },
-    });
-  }
+  if (status) await status.update(published, extra);
+  else await ctx.reply(published, { ...extra, link_preview_options: { is_disabled: true } });
 }
 
 /** «Попробовать ещё раз»: продолжаем с того места, где сломалось, по черновику в сессии. */
