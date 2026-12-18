@@ -43,6 +43,11 @@ const serverSchema = z.object({
   /** «Войти через Telegram» (OIDC): Client ID / Secret из @BotFather → бот → Login Widget. */
   TELEGRAM_LOGIN_CLIENT_ID: optionalString,
   TELEGRAM_LOGIN_CLIENT_SECRET: optionalString,
+  /** MyID: off | demo | live; пусто — demo (явно помечен «демо»), live — после договора. */
+  MYID_MODE: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.enum(["off", "demo", "live"]).optional(),
+  ),
   /** Подпись cookie сессии кабинета и токенов привязки Telegram (>= 32 символа). */
   SESSION_SECRET: optionalString,
 });

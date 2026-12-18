@@ -343,7 +343,10 @@
       "notResolved": "Siz belgiladingiz: yordam bermadi",
       "answerInBot": "Kompaniya javob berdi. «Yordam berdimi» ni botda belgilash mumkin.",
       "waiting": "Kompaniya javobini kutyapmiz",
-      "trustTelegramOnly": "Telegram orqali kirgan, +998 raqami tasdiqlanmagan"
+      "trustTelegramOnly": "Telegram orqali kirgan, +998 raqami tasdiqlanmagan",
+      "myidButton": "MyID orqali tasdiqlash",
+      "demo": "demo",
+      "myidDone": "Tayyor: shaxs tasdiqlandi (MyID demo rejimi)."
     },
     "tma": {
       "loading": "Telegram orqali kiryapmiz…",
@@ -355,6 +358,19 @@
       "demo": "demo",
       "phoneHint": "Muallif +998 raqamini Telegram orqali tasdiqlagan",
       "myidHint": "Muallif shaxsini MyID orqali tasdiqlagan"
+    },
+    "myid": {
+      "title": "MyID orqali shaxsni tasdiqlash",
+      "demoBadge": "demo",
+      "demoNote": "Bu namoyish: haqiqiy tekshiruv o'tkazilmaydi, pasport va yuz so'ralmaydi. Haqiqiy MyID shartnomadan keyin ulanadi.",
+      "already": "Shaxs allaqachon tasdiqlangan ✅",
+      "soon": "MyID orqali tasdiqlash tez orada paydo bo'ladi.",
+      "step1": "MyID ilovasi ochiladi.",
+      "step2": "Selfi qilasiz va pasport yoki ID-kartani ko'rsatasiz.",
+      "step3": "MyID fikr.uz'ga faqat tasdiqlanganini xabar qiladi. Pasport ma'lumotlarini saqlamaymiz va ko'rsatmaymiz.",
+      "confirmDemo": "Demo-tekshiruvdan o'tish",
+      "failed": "Tasdiqlab bo'lmadi. Keyinroq urinib ko'ring.",
+      "back": "Profilga"
     }
   },
   "cabinet": {

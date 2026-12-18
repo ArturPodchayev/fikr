@@ -7,6 +7,7 @@ export * from "./types";
 export { trustLevelFor, type TrustLevel } from "./trust";
 import { trustLevelFor } from "./trust";
 export { oneIdProvider } from "./oneid";
+export { myIdProvider, type MyIdMode } from "./myid";
 export { normalizePhone, telegramPhoneProvider } from "./telegram-phone";
 
 export type User = typeof schema.users.$inferSelect;
@@ -142,6 +143,22 @@ export async function refreshTrustLevel(tx: Tx, userId: string): Promise<void> {
     .where(eq(schema.identityVerifications.userId, userId));
   const { level, demo } = trustLevelFor(records);
   await tx.update(schema.users).set({ trustLevel: level, trustDemo: demo }).where(eq(schema.users.id, userId));
+}
+
+/** Дополнительная верификация уже известного пользователя (MyID): запись + новый уровень доверия. */
+export async function addVerification(userId: string, identity: VerifiedIdentity): Promise<void> {
+  await getDb().transaction(async (tx) => {
+    const now = new Date();
+    await tx
+      .insert(schema.identityVerifications)
+      .values({ userId, provider: identity.provider, subject: identity.subject, payload: identity.payload, verifiedAt: now })
+      .onConflictDoUpdate({
+        target: [schema.identityVerifications.provider, schema.identityVerifications.subject],
+        set: { userId, verifiedAt: now, payload: identity.payload },
+      });
+    await tx.update(schema.users).set({ verifiedAt: now }).where(eq(schema.users.id, userId));
+    await refreshTrustLevel(tx, userId);
+  });
 }
 
 export async function getUserById(id: string): Promise<User | undefined> {

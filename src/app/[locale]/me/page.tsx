@@ -7,6 +7,7 @@ import { TrustBadge } from "@/components/site/trust-badge";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/server/users/auth";
 import { listMyComplaints } from "@/server/users/me";
+import { currentMyId } from "@/server/users/myid";
 import { telegramLoginClient } from "@/server/users/telegram-login";
 import { toLocale } from "../cabinet/guard";
 
@@ -58,6 +59,7 @@ async function Me({ params, searchParams }: Props) {
   }
 
   const complaints = await listMyComplaints(user.id);
+  const myidDone = (await searchParams).myid === "done";
   const format = await getFormatter();
   const dateTime = (d: Date) => format.dateTime(d, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
   const name = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.telegramUsername || t("anonymous");
@@ -73,6 +75,15 @@ async function Me({ params, searchParams }: Props) {
             {user.trustLevel === "telegram" ? <span>{t("trustTelegramOnly")}</span> : null}
           </div>
         </div>
+        {user.trustLevel !== "myid" && currentMyId().available ? (
+          <Link
+            href="/me/myid"
+            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90"
+          >
+            {t("myidButton")}
+            {currentMyId().mode === "demo" ? ` · ${t("demo")}` : ""}
+          </Link>
+        ) : null}
         <form action="/api/auth/logout" method="post">
           <input type="hidden" name="locale" value={locale} />
           <button className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50">
@@ -81,6 +92,9 @@ async function Me({ params, searchParams }: Props) {
         </form>
       </section>
 
+      {myidDone ? (
+        <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{t("myidDone")}</p>
+      ) : null}
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t("complaintsTitle", { count: complaints.length })}</h2>
         {complaints.length === 0 ? (
