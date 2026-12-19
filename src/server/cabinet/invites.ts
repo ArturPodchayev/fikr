@@ -142,29 +142,35 @@ async function accept(
     if (taken) return { ok: false, error: "emailTaken" };
   }
 
-  // Гасим приглашение первым: проиграв гонку, нового сотрудника не заводим.
-  const claimed = await db
-    .update(schema.cabinetInvites)
-    .set({ acceptedAt: new Date() })
-    .where(and(eq(schema.cabinetInvites.id, invite.id), isNull(schema.cabinetInvites.acceptedAt)))
-    .returning({ id: schema.cabinetInvites.id });
-  if (!claimed.length) return { ok: false, error: "invite" };
+  // Гасим приглашение и заводим сотрудника одной транзакцией. Гасим первым:
+  // проиграв гонку, нового сотрудника не заводим. Упадёт вставка — откатится и
+  // гашение: иначе человек остаётся и без аккаунта, и без живой ссылки.
+  const created = await db.transaction(async (tx) => {
+    const claimed = await tx
+      .update(schema.cabinetInvites)
+      .set({ acceptedAt: new Date() })
+      .where(and(eq(schema.cabinetInvites.id, invite.id), isNull(schema.cabinetInvites.acceptedAt)))
+      .returning({ id: schema.cabinetInvites.id });
+    if (!claimed.length) return null;
 
-  const [created] = await db
-    .insert(schema.businessMembers)
-    .values({
-      companyId: invite.companyId,
-      email: member.email ?? null,
-      name: member.name ?? null,
-      telegramUserId: member.telegramUserId ?? null,
-      role: invite.role,
-    })
-    .returning({ id: schema.businessMembers.id });
+    const [row] = await tx
+      .insert(schema.businessMembers)
+      .values({
+        companyId: invite.companyId,
+        email: member.email ?? null,
+        name: member.name ?? null,
+        telegramUserId: member.telegramUserId ?? null,
+        role: invite.role,
+      })
+      .returning({ id: schema.businessMembers.id });
 
-  await db
-    .update(schema.cabinetInvites)
-    .set({ memberId: created.id })
-    .where(eq(schema.cabinetInvites.id, invite.id));
+    await tx
+      .update(schema.cabinetInvites)
+      .set({ memberId: row.id })
+      .where(eq(schema.cabinetInvites.id, invite.id));
+    return row;
+  });
+  if (!created) return { ok: false, error: "invite" };
 
   await track({
     name: "cabinet_invite_accepted",
