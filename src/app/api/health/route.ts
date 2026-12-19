@@ -39,6 +39,9 @@ export async function GET() {
         session: Boolean(env.SESSION_SECRET),
         appUrlHttps: clientEnv.NEXT_PUBLIC_APP_URL?.startsWith("https://") ?? false,
         backend: able?.env ?? null,
+        // Исходящий прокси (обход блокировки Able по IP Vercel): только факт настройки.
+        proxy: Boolean(able?.proxyToken),
+        host: able ? new URL(able.baseUrl).host : null,
       },
       commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local",
     },

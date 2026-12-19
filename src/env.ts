@@ -54,6 +54,9 @@ const serverSchema = z.object({
   ABLEID_BASE_URL: optionalString,
   ABLEID_PROJECT_ID: optionalString,
   ABLEID_SECRET: optionalString,
+  /** Токен нашего исходящего прокси к Able (Vercel режется по IP): уходит заголовком
+   * x-able-proxy-token. Пусто — ходим напрямую, без прокси. */
+  ABLE_PROXY_TOKEN: optionalString,
   /** Подпись cookie сессии кабинета и токенов привязки Telegram (>= 32 символа). */
   SESSION_SECRET: optionalString,
 });

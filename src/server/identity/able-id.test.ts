@@ -8,6 +8,8 @@ import {
   isAbleAttemptExpired,
   isValidBirthDate,
   isValidPinfl,
+  ableRequestHeaders,
+  ABLE_PROXY_HEADER,
   mapAbleError,
   verifyAbleHash,
 } from "./able-id";
@@ -94,7 +96,21 @@ const config: AbleConfig = {
   secret: "sec",
   appUrl: "https://fikr-mu.vercel.app",
   env: "dev",
+  proxyToken: null,
 };
+
+describe("ableRequestHeaders", () => {
+  it("sends only content-type without a proxy", () => {
+    expect(ableRequestHeaders(config)).toEqual({ "content-type": "application/json" });
+  });
+
+  it("adds the proxy token header when configured", () => {
+    expect(ableRequestHeaders({ ...config, proxyToken: "tok" })).toEqual({
+      "content-type": "application/json",
+      [ABLE_PROXY_HEADER]: "tok",
+    });
+  });
+});
 
 const webhookBody = (over: Partial<Record<string, unknown>> = {}) => ({
   statusCode: 200,

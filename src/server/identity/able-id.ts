@@ -27,6 +27,17 @@ export interface AbleConfig {
   secret: string;
   appUrl: string;
   env: "dev" | "prod";
+  /** Токен нашего прокси; null — ходим на Able напрямую. */
+  proxyToken: string | null;
+}
+
+/** Заголовок прокси: только он отличает наши запросы от чужих на том хосте. */
+export const ABLE_PROXY_HEADER = "x-able-proxy-token";
+
+export function ableRequestHeaders(config: AbleConfig): Record<string, string> {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (config.proxyToken) headers[ABLE_PROXY_HEADER] = config.proxyToken;
+  return headers;
 }
 
 /** null — Able ID выключен (нет режима live или ключей): кнопок нет, ничего не падает. */
@@ -45,6 +56,7 @@ export function ableConfig(): AbleConfig | null {
     secret: env.ABLEID_SECRET,
     appUrl: appUrl.replace(/\/$/, ""),
     env: baseUrl === ABLE_DEV_BASE_URL ? "dev" : "prod",
+    proxyToken: env.ABLE_PROXY_TOKEN ?? null,
   };
 }
 
@@ -208,7 +220,7 @@ export async function startAbleCheck(input: AbleStartInput): Promise<AbleStartRe
   try {
     const res = await fetch(`${config.baseUrl}/check/start/second`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: ableRequestHeaders(config),
       body: JSON.stringify({
         projectId: config.projectId,
         secret: config.secret,
