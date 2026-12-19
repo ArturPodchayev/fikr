@@ -467,7 +467,12 @@
       "myidButton": "MyID orqali tasdiqlash",
       "demo": "demo",
       "myidDone": "Tayyor: shaxs tasdiqlandi (MyID demo rejimi).",
-      "ableButton": "Shaxsni tasdiqlash · Able ID"
+      "ableButton": "Shaxsni tasdiqlash · Able ID",
+      "statComplaints": "fikr",
+      "statResolved": "hal bo'ldi",
+      "statAnswered": "javob bor",
+      "trackConfirm": "Javob berildi · tasdiqlash qoldi",
+      "trackDone": "Yakunlandi"
     },
     "tma": {
       "loading": "Telegram orqali kiryapmiz…",

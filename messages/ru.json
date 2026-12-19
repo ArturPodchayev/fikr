@@ -467,7 +467,12 @@
       "myidButton": "Подтвердить через MyID",
       "demo": "демо",
       "myidDone": "Готово: личность подтверждена (демо-режим MyID).",
-      "ableButton": "Подтвердить личность · Able ID"
+      "ableButton": "Подтвердить личность · Able ID",
+      "statComplaints": "отзывов",
+      "statResolved": "решено",
+      "statAnswered": "с ответом",
+      "trackConfirm": "Ответили · осталось подтвердить",
+      "trackDone": "Завершено"
     },
     "tma": {
       "loading": "Входим через Telegram…",
