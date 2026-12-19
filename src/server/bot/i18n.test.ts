@@ -57,6 +57,7 @@ const VALUES = {
   version: "2.46.1",
   weeks: 8,
   theme: "выпуск карты",
+  silent: 9,
 };
 
 describe("bot dictionaries", () => {

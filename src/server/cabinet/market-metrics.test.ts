@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  answeredMarket,
   answeredNegativeShare,
   appVersion,
   comparable,
@@ -49,6 +50,29 @@ describe("доли", () => {
   it("ответы на негатив: нет негатива в Google Play — нет и доли", () => {
     expect(answeredNegativeShare(bank("A", 100, 20, { negativesGp: 10, answeredNegativesGp: 7 }))).toBeCloseTo(0.7, 5);
     expect(answeredNegativeShare(bank("A", 100, 20, { negativesGp: 0 }))).toBeNull();
+  });
+
+  it("ответы по рынку считаются по сумме отзывов, а не медианой", () => {
+    // Трое молчат вовсе, один ответил на все: медиана дала бы 0 %.
+    const market = answeredMarket([
+      bank("A", 100, 20, { negativesGp: 10, answeredNegativesGp: 10 }),
+      bank("B", 100, 20, { negativesGp: 10, answeredNegativesGp: 0 }),
+      bank("C", 100, 20, { negativesGp: 10, answeredNegativesGp: 0 }),
+      bank("D", 100, 20, { negativesGp: 10, answeredNegativesGp: 0 }),
+    ]);
+    expect(market.share).toBeCloseTo(0.25, 5);
+    expect(market.silent).toBe(3);
+    expect(market.total).toBe(4);
+  });
+
+  it("банк без негатива в Google Play в счёт молчунов не идёт", () => {
+    const market = answeredMarket([
+      bank("A", 100, 20, { negativesGp: 4, answeredNegativesGp: 2 }),
+      bank("B", 100, 0, { negativesGp: 0, answeredNegativesGp: 0 }),
+    ]);
+    expect(market.share).toBeCloseTo(0.5, 5);
+    expect(market.silent).toBe(0);
+    expect(market.total).toBe(1);
   });
 
   it("в сравнение идут только компании с достаточным числом отзывов", () => {

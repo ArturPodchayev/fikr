@@ -124,6 +124,31 @@ export function answeredNegativeShare(bank: BankStats): number | null {
   return bank.negativesGp ? bank.answeredNegativesGp / bank.negativesGp : null;
 }
 
+export interface AnsweredMarket {
+  /** Ответов на все негативные отзывы конкурентов, вместе взятые. */
+  share: number | null;
+  /** Сколько конкурентов не ответили ни на один негативный отзыв. */
+  silent: number;
+  /** Среди скольких конкурентов считали: у кого негатив в Google Play вообще есть. */
+  total: number;
+}
+
+/**
+ * Ответы на негатив по рынку целиком, а не медиана. Медиана здесь обманывает:
+ * большинство банков не отвечает вовсе, и она схлопывается в ноль, хотя по
+ * сумме отзывов рынок отвечает заметно чаще.
+ */
+export function answeredMarket(banks: BankStats[]): AnsweredMarket {
+  const rated = banks.filter((b) => b.negativesGp > 0);
+  const negatives = rated.reduce((sum, b) => sum + b.negativesGp, 0);
+  const answered = rated.reduce((sum, b) => sum + b.answeredNegativesGp, 0);
+  return {
+    share: negatives ? answered / negatives : null,
+    silent: rated.filter((b) => b.answeredNegativesGp === 0).length,
+    total: rated.length,
+  };
+}
+
 /** Доля голоса: сколько отзывов сегмента приходится на компанию. */
 export function shareOfVoice(bank: BankStats, all: BankStats[]): number {
   const total = all.reduce((sum, b) => sum + b.reviews, 0);

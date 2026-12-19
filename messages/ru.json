@@ -1085,7 +1085,8 @@
         "fees": "комиссии и тарифы",
         "abroad": "оплата за рубежом и онлайн"
       },
-      "sameAs": "как у {bank} ({value})"
+      "sameAs": "как у {bank} ({value})",
+      "marketAnswered": "рынок: {value} · {silent, plural, one {# из {total} банков не отвечает} few {# из {total} банков не отвечают} many {# из {total} банков не отвечают} other {# из {total} банков не отвечают}}"
     }
   }
 }

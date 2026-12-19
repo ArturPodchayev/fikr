@@ -1085,7 +1085,8 @@
         "fees": "komissiya va tariflar",
         "abroad": "chet elda va onlayn to'lov"
       },
-      "sameAs": "{bank} dagidek ({value})"
+      "sameAs": "{bank} dagidek ({value})",
+      "marketAnswered": "bozorda: {value} · {total} tadan {silent} tasi umuman javob bermaydi"
     }
   }
 }

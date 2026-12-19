@@ -6,6 +6,7 @@ import {
   ANSWERS_SOURCE,
   CARD_QUOTES,
   CARD_SYSTEMS,
+  answeredMarket,
   answeredNegativeShare,
   appVersion,
   comparable,
@@ -26,6 +27,7 @@ import {
   SHORT_TEXT,
   SOURCE_NAMES,
   weeklyAlerts,
+  type AnsweredMarket,
   type BankStats,
   type CardSystemStats,
   type HeatInsight,
@@ -124,6 +126,8 @@ export interface MarketView {
   rating: MarketTile;
   negative: MarketTile;
   answered: MarketTile;
+  /** Ответы на негатив по рынку целиком: медиана тут схлопывается в ноль. */
+  answeredMarket: AnsweredMarket;
   voice: MarketTile;
   heat: HeatRow[];
   insight: HeatInsight;
@@ -317,6 +321,7 @@ export async function getMarketView(companySlug: string, f: MarketFilters): Prom
     rating: { own: null, marketMedian: null, rivals: [] },
     negative: { own: null, marketMedian: null, rivals: [] },
     answered: { own: null, marketMedian: null, rivals: [] },
+    answeredMarket: { share: null, silent: 0, total: 0 },
     voice: { own: null, marketMedian: null, rivals: [] },
     heat: [],
     insight: { worst: null, best: null },
@@ -351,6 +356,7 @@ export async function getMarketView(companySlug: string, f: MarketFilters): Prom
     rating: tile(self, others, (b) => b.avgRating),
     negative: tile(self, others, negativeShare),
     answered: tile(self, others, answeredNegativeShare),
+    answeredMarket: answeredMarket(others),
     voice: tile(self, others, (b) => shareOfVoice(b, field)),
     heat,
     insight,

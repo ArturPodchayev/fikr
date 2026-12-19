@@ -19,6 +19,7 @@ import {
 } from "@/server/cabinet/market";
 import {
   DEFAULT_PERIOD,
+  DIRECT_COMPARE_MAX,
   isCategory,
   MIN_WEEKS,
   SEGMENT_PERIODS,
@@ -249,6 +250,20 @@ async function Market({ params, searchParams }: Props) {
     return t("marketMedian", { value: tile.marketMedian === null ? "—" : show(tile.marketMedian) });
   };
 
+  /**
+   * Ответы на негатив сравниваем с рынком целиком: половина банков не отвечает
+   * вовсе, и медиана схлопывается в ноль, хотя по сумме отзывов рынок отвечает
+   * заметно чаще. При одном-двух соседях честнее прямое сравнение.
+   */
+  const answeredCompare: ReactNode =
+    view.rivals.length > DIRECT_COMPARE_MAX && view.answeredMarket.share !== null
+      ? t("marketAnswered", {
+          value: percent(view.answeredMarket.share),
+          silent: view.answeredMarket.silent,
+          total: view.answeredMarket.total,
+        })
+      : compare(view.answered, percent);
+
   const alertTitle = (alert: MarketAlert) =>
     alert.kind === "negative_spike"
       ? t("alertSpike", { value: percent(alert.value) })
@@ -298,7 +313,7 @@ async function Market({ params, searchParams }: Props) {
             label={t("answeredNegative")}
             value={view.answered.own === null ? null : percent(view.answered.own)}
             count={view.answered.own}
-            compare={view.answered.own === null ? t("answeredNone") : compare(view.answered, percent)}
+            compare={view.answered.own === null ? t("answeredNone") : answeredCompare}
           />
           <MarketTileCard
             index={3}
