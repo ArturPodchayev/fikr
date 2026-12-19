@@ -1,9 +1,22 @@
 import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { AlertList, ChipRow, HeatMap, MarketTileCard, QuoteList } from "@/components/cabinet/market-blocks";
+import {
+  AlertList,
+  CardSystemList,
+  ChipRow,
+  HeatMap,
+  MarketTileCard,
+  QuoteList,
+} from "@/components/cabinet/market-blocks";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
-import { getMarketQuotes, getMarketView, type MarketFilters, type MarketTile } from "@/server/cabinet/market";
+import {
+  getCardMentions,
+  getMarketQuotes,
+  getMarketView,
+  type MarketFilters,
+  type MarketTile,
+} from "@/server/cabinet/market";
 import {
   DEFAULT_PERIOD,
   isCategory,
@@ -11,6 +24,8 @@ import {
   SEGMENT_PERIODS,
   SEGMENTS,
   SOURCES,
+  type CardSystem,
+  type CardTheme,
   type MarketAlert,
   type MarketCategory,
   type Period,
@@ -68,10 +83,14 @@ async function Market({ params, searchParams }: Props) {
   const filters: MarketFilters = { segment, period, source, hidden };
 
   const view = await getMarketView(member.companySlug, filters);
+  // Упоминания карт не зависят от сегмента и периода: у них своя выгрузка.
+  const cards = await getCardMentions(member.companySlug);
   const { cell, quotes } = await getMarketQuotes(filters, view, parseCell(query.cell));
 
   const t = await getTranslations("cabinet.market");
   const tc = await getTranslations("cabinet.market.cat");
+  const tsys = await getTranslations("cabinet.market.cardSystem");
+  const tth = await getTranslations("cabinet.market.cardTheme");
   const format = await getFormatter();
   const percent = (v: number) => format.number(v, { style: "percent", maximumFractionDigits: 0 });
   const rating = (v: number) => format.number(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -151,6 +170,33 @@ async function Market({ params, searchParams }: Props) {
     </div>
   );
 
+  const cardsBlock = cards.mentions ? (
+    <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("block5")}</h2>
+        <p className="text-xs text-ink-faint">{t("block5Hint")}</p>
+      </div>
+      <CardSystemList
+        systems={cards.systems}
+        nameOf={(system) => tsys(system as CardSystem)}
+        themeOf={(theme) => tth(theme as CardTheme)}
+        countLabel={(n) => t("cardCount", { n })}
+        negativeLabel={(n) => t("cardNegative", { n })}
+        themeLabel={(theme) => t("cardTopTheme", { theme })}
+        marketLabel={(value) => t("cardMarket", { value })}
+        shareOf={percent}
+      />
+      <QuoteList quotes={cards.quotes} empty={t("quotesEmpty")} openLabel={t("openInStore")} dateOf={day} />
+      <p className="text-xs leading-relaxed text-ink-faint">
+        {t("cardSource", {
+          n: cards.mentions,
+          period:
+            cards.dateFrom && cards.dateTo ? `${fullDay(cards.dateFrom)} — ${fullDay(cards.dateTo)}` : "—",
+        })}
+      </p>
+    </section>
+  ) : null;
+
   const source_ = (
     <section className="rv flex flex-col gap-2 rounded-3xl bg-surface-soft p-5">
       <p className="text-xs leading-relaxed text-ink-soft">
@@ -177,6 +223,7 @@ async function Market({ params, searchParams }: Props) {
             {view.found ? t("fewReviews", { n: view.reviews, min: view.min }) : t(`notInData.${segment}`)}
           </p>
         </section>
+        {cardsBlock}
         {source_}
       </CabinetShell>
     );
@@ -327,6 +374,7 @@ async function Market({ params, searchParams }: Props) {
         </section>
       </div>
 
+      {cardsBlock}
       {source_}
     </CabinetShell>
   );

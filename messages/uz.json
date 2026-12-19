@@ -1063,7 +1063,28 @@
         "charges": "Yechib olish va pullik xizmatlar"
       },
       "onlyUs": "tanlanmada segmentning boshqa kompaniyalari hozircha yo'q",
-      "alertsShort": "Alertlar uchun kamida {weeks} hafta tarix kerak, bu segment tanlanmasi esa faqat so'nggi oyni qamraydi."
+      "alertsShort": "Alertlar uchun kamida {weeks} hafta tarix kerak, bu segment tanlanmasi esa faqat so'nggi oyni qamraydi.",
+      "block5": "Fikrlardagi kartalar",
+      "block5Hint": "Ilovangiz haqidagi fikrlarda Uzcard, Humo va Visa",
+      "cardCount": "{n, plural, other {# ta eslatma}}",
+      "cardNegative": "shundan salbiy: {n}",
+      "cardTopTheme": "ko'pincha — {theme}",
+      "cardMarket": "bozorda salbiy ulush {value}",
+      "cardSource": "Manba: banklar va xizmatlar ilovalari haqidagi ochiq fikrlarda to'lov tizimlarining eslatilishi. Davr: {period}, sizda {n, plural, other {# ta eslatma}}. Kompaniyaning o'z eslatmalari sanoqli, shuning uchun donada ko'rsatamiz, foizni esa — faqat bozor bo'yicha. Matnlar faqat kabinetda ko'rinadi.",
+      "cardSystem": {
+        "uzcard": "Uzcard",
+        "humo": "Humo",
+        "visa": "Visa"
+      },
+      "cardTheme": {
+        "general": "tafsilotsiz eslatma",
+        "issue": "karta chiqarish va ochish",
+        "link": "kartani ilovaga ulash",
+        "failures": "uzilish, balans va bloklash",
+        "transfers": "o'tkazma va to'ldirish",
+        "fees": "komissiya va tariflar",
+        "abroad": "chet elda va onlayn to'lov"
+      }
     }
   }
 }

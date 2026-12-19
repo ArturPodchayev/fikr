@@ -4,6 +4,8 @@ import { getDb } from "@/server/db";
 import { maskPii } from "@/server/moderation/pii";
 import {
   ANSWERS_SOURCE,
+  CARD_QUOTES,
+  CARD_SYSTEMS,
   answeredNegativeShare,
   appVersion,
   comparable,
@@ -11,6 +13,8 @@ import {
   heatInsight,
   heatmap,
   HEAT_BANKS,
+  isCardTheme,
+  MIN_CARD_MARKET,
   median,
   MIN_REVIEWS,
   negativeShare,
@@ -23,6 +27,7 @@ import {
   SOURCE_NAMES,
   weeklyAlerts,
   type BankStats,
+  type CardSystemStats,
   type HeatInsight,
   type HeatRow,
   type MarketAlert,
@@ -432,4 +437,101 @@ export async function defaultSegment(companySlug: string): Promise<Segment> {
     if ((counts.get(segment) ?? 0) > (counts.get(best) ?? 0)) best = segment;
   }
   return best;
+}
+
+// --- Платёжные системы в отзывах -----------------------------------------
+
+export interface CardMentionsView {
+  /** Упоминаний у компании всего: 0 — блок не показываем. */
+  mentions: number;
+  dateFrom: string | null;
+  dateTo: string | null;
+  systems: CardSystemStats[];
+  quotes: MarketQuote[];
+}
+
+/**
+ * Упоминания Uzcard, Humo и Visa в отзывах о приложении компании. Свои цифры
+ * показываем штуками (их единицы), долю негатива — только по рынку.
+ */
+export async function getCardMentions(companySlug: string): Promise<CardMentionsView> {
+  const [own, market, span] = await Promise.all([
+    rows<{ system: string; mentions: string; negatives: string; top_theme: string | null }>(sql`
+      select m.system as system,
+             count(*)::text as mentions,
+             count(*) filter (where m.sentiment = 'negative')::text as negatives,
+             mode() within group (order by m.theme) filter (where m.sentiment = 'negative') as top_theme
+      from market_card_mentions m
+      join companies c on c.id = m.company_id
+      where c.slug = ${companySlug}
+      group by m.system`),
+    rows<{ system: string; mentions: string; negatives: string }>(sql`
+      select system, count(*)::text as mentions,
+             count(*) filter (where sentiment = 'negative')::text as negatives
+      from market_card_mentions
+      group by system`),
+    rows<{ from: string | null; to: string | null }>(sql`
+      select to_char(min(m.reviewed_on), 'YYYY-MM-DD') as from,
+             to_char(max(m.reviewed_on), 'YYYY-MM-DD') as to
+      from market_card_mentions m
+      join companies c on c.id = m.company_id
+      where c.slug = ${companySlug}`),
+  ]);
+
+  const mentions = own.reduce((sum, r) => sum + Number(r.mentions), 0);
+  if (!mentions) return { mentions: 0, dateFrom: null, dateTo: null, systems: [], quotes: [] };
+
+  const systems = CARD_SYSTEMS.flatMap<CardSystemStats>((system) => {
+    const row = own.find((r) => r.system === system);
+    if (!row) return [];
+    const all = market.find((r) => r.system === system);
+    const total = Number(all?.mentions ?? 0);
+    return [
+      {
+        system,
+        mentions: Number(row.mentions),
+        negatives: Number(row.negatives),
+        topTheme: row.top_theme && isCardTheme(row.top_theme) ? row.top_theme : null,
+        marketNegativeShare:
+          total >= MIN_CARD_MARKET ? Number(all?.negatives ?? 0) / total : null,
+      },
+    ];
+  }).sort((a, b) => b.mentions - a.mentions);
+
+  return {
+    mentions,
+    dateFrom: span[0]?.from ?? null,
+    dateTo: span[0]?.to ?? null,
+    systems,
+    quotes: await cardQuotes(companySlug),
+  };
+}
+
+/** Свежие негативные упоминания с текстом. Только для кабинета, с маской ПДн. */
+async function cardQuotes(companySlug: string): Promise<MarketQuote[]> {
+  const result = await rows<{
+    text: string;
+    rating: number | null;
+    app_name: string;
+    reviewed_on: string;
+    url: string | null;
+    source: string;
+  }>(sql`
+    select m.text as text, m.rating as rating, m.app_name as app_name,
+           to_char(m.reviewed_on, 'YYYY-MM-DD') as reviewed_on, m.url as url, m.source as source
+    from market_card_mentions m
+    join companies c on c.id = m.company_id
+    where c.slug = ${companySlug}
+      and m.sentiment = 'negative'
+      and length(coalesce(m.text, '')) >= ${SHORT_TEXT}
+    order by m.reviewed_on desc
+    limit ${CARD_QUOTES}`);
+  return result.map((r) => ({
+    text: shorten(maskPii(r.text).text),
+    rating: r.rating,
+    bankName: r.app_name,
+    reviewedOn: r.reviewed_on,
+    url: r.url,
+    source: r.source,
+  }));
 }

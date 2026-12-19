@@ -267,3 +267,59 @@ export function QuoteList({
     </ul>
   );
 }
+
+/**
+ * Упоминания платёжных систем: своих упоминаний единицы, поэтому показываем
+ * штуки, а процент — только рыночный, где база большая.
+ */
+export function CardSystemList({
+  systems,
+  nameOf,
+  themeOf,
+  countLabel,
+  negativeLabel,
+  themeLabel,
+  marketLabel,
+  shareOf,
+}: {
+  systems: {
+    system: string;
+    mentions: number;
+    negatives: number;
+    topTheme: string | null;
+    marketNegativeShare: number | null;
+  }[];
+  nameOf: (system: string) => string;
+  themeOf: (theme: string) => string;
+  countLabel: (n: number) => string;
+  negativeLabel: (n: number) => string;
+  themeLabel: (theme: string) => string;
+  marketLabel: (value: string) => string;
+  shareOf: (share: number) => string;
+}) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-3">
+      {systems.map((row, i) => (
+        <li
+          key={row.system}
+          style={{ "--i": i } as CSSProperties}
+          className="rv st flex flex-col gap-1 rounded-2xl bg-surface-soft p-4"
+        >
+          <p className="text-sm font-extrabold tracking-[-0.02em]">{nameOf(row.system)}</p>
+          <p className="text-2xl font-extrabold tabular-nums tracking-[-0.03em]">
+            {countLabel(row.mentions)}
+          </p>
+          <p className="text-xs text-ink-soft">{negativeLabel(row.negatives)}</p>
+          {row.topTheme ? (
+            <p className="text-xs text-ink-soft">{themeLabel(themeOf(row.topTheme))}</p>
+          ) : null}
+          {row.marketNegativeShare !== null ? (
+            <p className="mt-auto pt-1 text-xs text-ink-faint">
+              {marketLabel(shareOf(row.marketNegativeShare))}
+            </p>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}

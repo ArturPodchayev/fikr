@@ -364,3 +364,44 @@ export function shorten(text: string, limit = QUOTE_LENGTH): string {
 export function appVersion(product: string | null): string | null {
   return product?.match(/\(v([\d.]+)\)/)?.[1] ?? null;
 }
+
+// --- Платёжные системы в отзывах -----------------------------------------
+
+/** Системы, упоминания которых разбираем отдельно. */
+export const CARD_SYSTEMS = ["uzcard", "humo", "visa"] as const;
+export type CardSystem = (typeof CARD_SYSTEMS)[number];
+
+/** О чём упоминание: слаг хранится в БД, названия — в словарях i18n. */
+export const CARD_THEMES = [
+  "general",
+  "issue",
+  "link",
+  "failures",
+  "transfers",
+  "fees",
+  "abroad",
+] as const;
+export type CardTheme = (typeof CARD_THEMES)[number];
+
+export function isCardTheme(value: string): value is CardTheme {
+  return (CARD_THEMES as readonly string[]).includes(value);
+}
+
+export interface CardSystemStats {
+  system: CardSystem;
+  mentions: number;
+  negatives: number;
+  /** Самая частая тема негативных упоминаний. */
+  topTheme: CardTheme | null;
+  /** Доля негатива по этой системе на всём рынке — для контекста. */
+  marketNegativeShare: number | null;
+}
+
+/**
+ * Упоминаний мало (у банка это единицы за квартал), поэтому свою долю негатива
+ * не считаем: показываем штуки, а проценты — только по рынку, где база большая.
+ */
+export const MIN_CARD_MARKET = 20;
+
+/** Сколько цитат по картам показываем. */
+export const CARD_QUOTES = 3;

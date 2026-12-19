@@ -27,6 +27,7 @@
     "demo:clear": "tsx --conditions=react-server scripts/demo.ts clear",
     "companies:import": "tsx --conditions=react-server scripts/import-companies.ts",
     "market:import": "tsx --conditions=react-server scripts/import-market.ts",
+    "cards:import": "tsx --conditions=react-server scripts/import-cards.ts",
     "companies:aliases": "tsx --conditions=react-server scripts/company-aliases.ts",
     "companies:translate": "tsx --conditions=react-server scripts/translate-descriptions.ts",
     "replies:check": "tsx --conditions=react-server scripts/check-replies.ts",

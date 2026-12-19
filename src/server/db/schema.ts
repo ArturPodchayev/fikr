@@ -641,3 +641,39 @@ export const marketReviews = pgTable(
     index("market_reviews_segment_idx").on(t.segment, t.reviewedOn),
   ],
 );
+
+/**
+ * Упоминания платёжных систем в отзывах о приложениях. Одна строка — одна
+ * система в одном отзыве: отзыв про Humo и Visa считается в обеих.
+ */
+export const marketCardMentions = pgTable(
+  "market_card_mentions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Ключ строки исходной таблицы: вместе с системой делает импорт идемпотентным. */
+    externalId: text("external_id").notNull(),
+    /** Слаг системы, см. CARD_SYSTEMS. */
+    system: text("system").notNull(),
+    /** Приложение или точка как в источнике — на случай, если компания не сопоставилась. */
+    appName: text("app_name").notNull(),
+    companyId: uuid("company_id").references(() => companies.id, { onDelete: "set null" }),
+    source: text("source").notNull(),
+    /** Слаг темы упоминания, см. CARD_THEMES. */
+    theme: text("theme").notNull(),
+    reviewedOn: date("reviewed_on", { mode: "string" }).notNull(),
+    rating: integer("rating"),
+    lang: text("lang"),
+    /** positive | negative | neutral */
+    sentiment: text("sentiment").notNull(),
+    answered: boolean("answered").notNull().default(false),
+    /** Текст и ссылка — только для кабинета, через maskPii. */
+    text: text("text"),
+    url: text("url"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("market_card_mentions_key_idx").on(t.externalId, t.system),
+    index("market_card_mentions_company_idx").on(t.companyId, t.reviewedOn),
+    index("market_card_mentions_system_idx").on(t.system, t.reviewedOn),
+  ],
+);
