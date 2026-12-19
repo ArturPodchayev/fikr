@@ -48,8 +48,8 @@ async function FeedList({ searchParams }: { searchParams: PageProps<"/[locale]/f
 
   return (
     <div className="flex flex-col gap-3">
-      {items.map((c) => (
-        <ComplaintCard key={c.number} complaint={c} now={now} />
+      {items.map((c, i) => (
+        <ComplaintCard key={c.number} complaint={c} now={now} index={i} />
       ))}
       <nav className="mt-2 flex items-center justify-between text-sm font-medium">
         {page > 1 ? (

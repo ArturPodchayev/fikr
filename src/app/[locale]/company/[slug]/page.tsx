@@ -6,6 +6,7 @@ import { requestNow } from "@/server/public/time";
 import type { Locale } from "next-intl";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { ComplaintCard } from "@/components/site/complaint-card";
+import { CountUp } from "@/components/motion";
 import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
@@ -183,7 +184,12 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
             </svg>
             <span className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-[44px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
-                {format.number(ranked.score, { maximumFractionDigits: 0 })}
+                <CountUp
+                  value={ranked.score}
+                  text={format.number(ranked.score, { maximumFractionDigits: 0 })}
+                  locale={locale}
+                  options={{ maximumFractionDigits: 0 }}
+                />
               </span>
               <span className="text-xs font-bold text-ink-faint">{t("indexCaption")}</span>
             </span>
@@ -201,8 +207,12 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
       {description ? <p className="max-w-3xl text-pretty text-ink-soft">{description}</p> : null}
 
       <dl className="in in-d2 grid grid-cols-3 gap-2">
-        {primary.map((tile) => (
-          <div key={tile.label} className="glass flex flex-col-reverse rounded-[20px] p-3 sm:p-4">
+        {primary.map((tile, i) => (
+          <div
+            key={tile.label}
+            style={{ "--i": i } as CSSProperties}
+            className="rz st lift glass flex flex-col-reverse rounded-[20px] p-3 sm:p-4"
+          >
             <dt className="mt-1.5 text-xs text-ink-soft">{tile.label}</dt>
             <dd className="text-xl font-extrabold leading-none tabular-nums tracking-[-0.03em] sm:text-2xl">
               {tile.low ? (
@@ -217,8 +227,12 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
         ))}
       </dl>
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {secondary.map((tile) => (
-          <div key={tile.label} className="flex flex-col-reverse rounded-[20px] bg-surface p-3.5">
+        {secondary.map((tile, i) => (
+          <div
+            key={tile.label}
+            style={{ "--i": i } as CSSProperties}
+            className="rz st lift flex flex-col-reverse rounded-[20px] bg-surface p-3.5"
+          >
             <dt className="mt-0.5 text-xs text-ink-soft">{tile.label}</dt>
             <dd className="text-lg font-bold tabular-nums tracking-[-0.02em]">{tile.value}</dd>
           </div>
@@ -228,8 +242,12 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
       <section className="flex flex-col gap-3">
         <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">{t("last30")}</h2>
         <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {recent.map((tile) => (
-            <div key={tile.label} className="flex flex-col-reverse rounded-[20px] bg-surface p-4">
+          {recent.map((tile, i) => (
+            <div
+              key={tile.label}
+              style={{ "--i": i } as CSSProperties}
+              className="rv st lift flex flex-col-reverse rounded-[20px] bg-surface p-4"
+            >
               <dt className="mt-1 text-xs text-ink-soft">{tile.label}</dt>
               <dd className="text-2xl font-extrabold leading-none tabular-nums tracking-[-0.03em]">
                 {tile.value === null ? (
@@ -248,12 +266,13 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
             {topics.map((tp) => (
               <li
                 key={tp.key}
-                className="flex items-center gap-3 rounded-[20px] bg-surface px-4 py-3"
+                style={{ "--i": tp.count } as CSSProperties}
+                className="rv st flex items-center gap-3 rounded-[20px] bg-surface px-4 py-3"
               >
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">{tp.name}</span>
                 <span
                   aria-hidden
-                  className="h-2 rounded-full bg-brand-strong"
+                  className="grow h-2 rounded-full bg-brand-strong"
                   style={{ width: `${Math.round((tp.count / topicMax) * 40) + 8}%` }}
                 />
                 <span className="w-8 text-right text-sm font-extrabold tabular-nums">{tp.count}</span>
@@ -267,7 +286,9 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
       <section className="flex flex-col gap-3">
         <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">{t("recent")}</h2>
         {items.length ? (
-          items.map((c) => <ComplaintCard key={c.number} complaint={c} now={now} showCompany={false} />)
+          items.map((c, i) => (
+            <ComplaintCard key={c.number} complaint={c} now={now} showCompany={false} index={i} />
+          ))
         ) : (
           <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-stone-300 p-8 text-center">
             <p className="text-ink-soft">{t("emptyFirst")}</p>

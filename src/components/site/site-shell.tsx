@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { RevealWatcher } from "@/components/motion";
 import { MobileTabs } from "@/components/site/mobile-tabs";
 import { TmaBridge } from "@/components/site/tma-bridge";
 import { clientEnv } from "@/env";
@@ -62,7 +63,8 @@ export function SiteShell({ children, hideComplain }: { children: ReactNode; hid
           </div>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-6 pb-28 sm:gap-14 sm:py-12 md:pb-12">
+      <RevealWatcher />
+      <main className="page mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-6 pb-28 sm:gap-14 sm:py-12 md:pb-12">
         {children}
       </main>
       <MobileTabs
@@ -84,9 +86,9 @@ export function SiteShell({ children, hideComplain }: { children: ReactNode; hid
 /** Нейтральный скелет для Suspense: без текстов и времени (детерминированный). */
 export function BlockSkeleton({ lines = 3 }: { lines?: number }) {
   return (
-    <div className="flex animate-pulse flex-col gap-3" aria-hidden>
+    <div className="flex flex-col gap-3" aria-hidden>
       {Array.from({ length: lines }, (_, i) => (
-        <div key={i} className="h-16 rounded-2xl bg-stone-200/60" />
+        <div key={i} className="sk h-16 rounded-2xl" style={{ animationDelay: `${i * 120}ms` }} />
       ))}
     </div>
   );

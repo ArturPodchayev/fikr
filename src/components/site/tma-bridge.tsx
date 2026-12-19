@@ -23,6 +23,10 @@ type MainButton = {
   hideProgress?(): void;
 };
 type BackButton = { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void };
+type Haptic = {
+  impactOccurred?(style: "light" | "medium" | "heavy" | "rigid" | "soft"): void;
+  notificationOccurred?(type: "error" | "success" | "warning"): void;
+};
 export type TelegramWebApp = {
   initData: string;
   ready(): void;
@@ -33,6 +37,7 @@ export type TelegramWebApp = {
   openLink?(url: string): void;
   MainButton?: MainButton;
   BackButton?: BackButton;
+  HapticFeedback?: Haptic;
 };
 
 export function getWebApp(): TelegramWebApp | undefined {
@@ -99,7 +104,10 @@ export function TmaBridge({ newHref, mainLabel }: { newHref: string; mainLabel: 
       }
 
       // По умолчанию кнопка ведёт в форму отзыва; на самих формах она их отправляет.
-      const onMain = () => (screen ? screen.onClick() : router.push(newHref));
+      const onMain = () => {
+        tg.HapticFeedback?.impactOccurred?.("medium");
+        return screen ? screen.onClick() : router.push(newHref);
+      };
       if (tg.MainButton) {
         tg.MainButton.setParams({
           text: screen?.label ?? mainLabel,
@@ -113,7 +121,16 @@ export function TmaBridge({ newHref, mainLabel }: { newHref: string; mainLabel: 
         tg.MainButton.show();
       }
 
+      // Тактильный отклик на нажатия внутри приложения: один слушатель на документ.
+      const onTap = (event: Event) => {
+        const target = event.target as HTMLElement | null;
+        if (!target?.closest?.("button, a, [role='button'], label, summary")) return;
+        tg.HapticFeedback?.impactOccurred?.("light");
+      };
+      document.addEventListener("pointerdown", onTap, { passive: true, capture: true });
+
       cleanup = () => {
+        document.removeEventListener("pointerdown", onTap, { capture: true });
         tg.BackButton?.offClick(onBack);
         tg.MainButton?.offClick(onMain);
       };

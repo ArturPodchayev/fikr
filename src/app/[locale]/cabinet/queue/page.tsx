@@ -1,10 +1,11 @@
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { connection } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { RiskBadges, StatusPill } from "@/components/cabinet/badges";
 import { LiveTimer } from "@/components/cabinet/live-timer";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { Link } from "@/i18n/navigation";
+import { EAGER_ITEMS, stepIndex } from "@/lib/motion";
 import { requestNow } from "@/server/public/time";
 import {
   getQueue,
@@ -62,8 +63,12 @@ async function Queue({ params, searchParams }: Props) {
     return s ? `/cabinet/queue?${s}` : "/cabinet/queue";
   };
 
-  const row = (c: QueueItem) => (
-    <li key={c.id}>
+  const row = (c: QueueItem, i = 0) => (
+    <li
+      key={c.id}
+      className={`${i < EAGER_ITEMS ? "rz" : "rv rv-d"} st`}
+      style={{ "--i": stepIndex(i) } as CSSProperties}
+    >
       <Link
         href={`/cabinet/c/${c.number}`}
         className="flex flex-col gap-1.5 px-4 py-3 transition-colors hover:bg-surface-soft sm:flex-row sm:items-start sm:gap-4"
@@ -92,7 +97,7 @@ async function Queue({ params, searchParams }: Props) {
 
   // Спокойно, пока пусто: заголовок нейтральный, цвет несёт только счётчик при n > 0.
   const block = (title: string, items: QueueItem[], empty: string, accent: string) => (
-    <section className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+    <section className="rz flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
       <h2 className="flex items-center justify-between border-b border-line px-4 py-2.5 text-sm font-semibold">
         {title}
         <span
@@ -136,7 +141,7 @@ async function Queue({ params, searchParams }: Props) {
         {block(t("queue.riskTitle"), queue.highRisk, t("queue.riskEmpty"), "bg-danger-soft text-danger")}
       </div>
 
-      <section className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+      <section className="rv flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
         <div className="flex flex-col gap-3 border-b border-line px-4 py-3">
           <h2 className="flex items-center justify-between text-sm font-bold">
             {t("queue.allTitle")}

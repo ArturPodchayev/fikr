@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import type { ComplaintStatus } from "@/server/public/complaints";
 
@@ -52,10 +53,33 @@ export function EvidenceBadge() {
 
 export function StatusBadge({ status }: { status: ComplaintStatus }) {
   const t = useTranslations("web.status");
+  const resolved = status === "resolved";
   return (
-    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STYLES[status]}`}>
+    <span
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${STYLES[status]} ${
+        resolved ? "fl" : ""
+      }`}
+    >
+      {resolved ? <DrawnCheck /> : null}
       {t(status)}
     </span>
+  );
+}
+
+/** Галочка «решено»: рисуется по контуру один раз при появлении. */
+export function DrawnCheck({ className = "size-3.5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden className={className}>
+      <path
+        className="dr"
+        d="M3.5 8.4 6.6 11.5 12.5 5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={{ "--len": 16 } as CSSProperties}
+      />
+    </svg>
   );
 }
 

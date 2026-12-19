@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { enterClass, stepIndex } from "@/lib/motion";
 import type { PublicComplaintCard } from "@/server/public/complaints";
 import { ComplaintTimer } from "./complaint-timer";
 import { DemoBadge, EvidenceBadge, SourceBadge, StatusBadge, ThanksBadge } from "./status-badge";
@@ -14,17 +16,23 @@ export function ComplaintCard({
   complaint,
   now,
   showCompany = true,
+  index = 0,
 }: {
   complaint: PublicComplaintCard;
   now: number;
   showCompany?: boolean;
+  /** Место в ленте: задаёт задержку каскада. */
+  index?: number;
 }) {
   const locale = useLocale();
   const t = useTranslations("web.card");
   const topic = locale === "ru" ? complaint.topicRu : complaint.topicUz;
 
   return (
-    <article className="relative rounded-3xl bg-surface p-4 transition duration-150 hover:bg-surface-soft">
+    <article
+      style={{ "--i": stepIndex(index) } as CSSProperties}
+      className={`${enterClass(index)} lift relative rounded-3xl bg-surface p-4 hover:bg-surface-soft`}
+    >
       <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         {showCompany ? (
           <Link

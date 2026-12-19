@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { HowCounted, KpiCard, RankDonut, TrendBadge } from "@/components/cabinet/dashboard-cards";
+import { CountUp } from "@/components/motion";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { getCompanyDashboard, WINDOW_DAYS } from "@/server/cabinet/dashboard";
@@ -40,17 +41,23 @@ async function Rating({ params }: Props) {
       subtitle={t("windowHint", { days: WINDOW_DAYS })}
     >
       <div className="grid gap-4 lg:grid-cols-[1fr_1.6fr]">
-        <section className="flex flex-col items-center gap-3 rounded-3xl bg-surface p-6 text-center shadow-card">
+        <section className="rv flex flex-col items-center gap-3 rounded-3xl bg-surface p-6 text-center shadow-card">
           {data.rank ? (
             <>
               <RankDonut
                 place={data.rank.place}
                 total={data.rank.total}
                 label={t("rankOfShort", { total: data.rank.total })}
+                locale={locale}
               />
               <p className="text-sm font-semibold text-ink-soft">{t("rankOf", { total: data.rank.total })}</p>
               <p className="text-3xl font-extrabold tabular-nums tracking-[-0.03em]">
-                {format.number(data.rank.index, { maximumFractionDigits: 1 })}
+                <CountUp
+                  value={data.rank.index}
+                  text={format.number(data.rank.index, { maximumFractionDigits: 1 })}
+                  locale={locale}
+                  options={{ maximumFractionDigits: 1 }}
+                />
               </p>
               <p className="text-sm text-ink-soft">{t("indexLabel")}</p>
               <p className="text-sm font-bold">
@@ -68,6 +75,7 @@ async function Rating({ params }: Props) {
         <div className="grid gap-4 sm:grid-cols-3">
           <KpiCard
             label={t("answeredShare")}
+            index={0}
             dim={data.answeredShare.value === null}
             value={data.answeredShare.value === null ? t("noData") : percent(data.answeredShare.value)}
             badge={
@@ -79,6 +87,7 @@ async function Rating({ params }: Props) {
           />
           <KpiCard
             label={t("resolvedShare")}
+            index={1}
             dim={data.resolvedShare.value === null}
             value={data.resolvedShare.value === null ? t("noData") : percent(data.resolvedShare.value)}
             badge={
@@ -90,6 +99,7 @@ async function Rating({ params }: Props) {
           />
           <KpiCard
             label={t("firstResponse")}
+            index={2}
             dim={data.firstResponse.value === null}
             value={
               data.firstResponse.value === null

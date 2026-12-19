@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { AchievementBadge, LevelShield, ProgressBar } from "@/components/cabinet/dashboard-cards";
@@ -35,7 +35,7 @@ async function Achievements({ params }: Props) {
       title={t("achievementsTitle")}
       subtitle={t("achievementsOf", { earned, total: data.achievements.length })}
     >
-      <section className="flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:gap-6">
+      <section className="rv flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:gap-6">
         <LevelShield step={data.level.step} className="h-16 w-auto shrink-0" />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <p className="text-[22px] font-extrabold leading-tight tracking-[-0.02em]">
@@ -62,11 +62,12 @@ async function Achievements({ params }: Props) {
       </section>
 
       <ul className="grid gap-4 sm:grid-cols-2">
-        {data.achievements.map((a) => (
+        {data.achievements.map((a, i) => (
           <li
             key={a.key}
-            className={`flex flex-col gap-3 rounded-3xl p-5 ${
-              a.earned ? "bg-brand-soft" : "bg-surface shadow-card"
+            style={{ "--i": i } as CSSProperties}
+            className={`rv st flex flex-col gap-3 rounded-3xl p-5 ${
+              a.earned ? "fl bg-brand-soft" : "lift bg-surface shadow-card"
             }`}
           >
             <div className="flex items-center gap-3">
@@ -96,7 +97,7 @@ async function Achievements({ params }: Props) {
         ))}
       </ul>
 
-      <section className="rounded-3xl bg-surface-soft p-5">
+      <section className="rv rounded-3xl bg-surface-soft p-5">
         <h2 className="text-sm font-extrabold">{t("levelsTitle")}</h2>
         <ul className="mt-2 flex flex-col gap-1 text-sm text-ink-soft">
           {LEVELS.map((l) => (

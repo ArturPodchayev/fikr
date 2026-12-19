@@ -4,8 +4,9 @@ import { logoutAction } from "@/app/[locale]/cabinet/actions";
 import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Link } from "@/i18n/navigation";
+import { RevealWatcher } from "@/components/motion";
 import type { CabinetMember } from "@/server/cabinet/auth";
-import { NavIcon } from "./nav-icon";
+import { CabinetNav } from "./cabinet-nav";
 
 export type CabinetSection =
   | "dashboard"
@@ -51,24 +52,11 @@ export function CabinetShell({
         <Link href="/cabinet" className="hidden items-baseline gap-2 px-2 lg:flex">
           <BrandLogo className="text-xl" />
         </Link>
-        <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:gap-1.5 lg:overflow-visible">
-          {SECTIONS.map((s) => (
-            <li key={s.key} className="shrink-0">
-              <Link
-                href={s.href}
-                aria-current={s.key === active ? "page" : undefined}
-                className={`flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-bold transition-colors lg:px-3.5 ${
-                  s.key === active
-                    ? "bg-brand-soft text-brand"
-                    : "text-ink-soft hover:bg-surface-soft hover:text-foreground"
-                }`}
-              >
-                <NavIcon section={s.key} className="size-[18px] shrink-0" />
-                <span className="whitespace-nowrap">{t(`nav.${s.key}`)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <CabinetNav
+          sections={SECTIONS}
+          active={active}
+          labels={Object.fromEntries(SECTIONS.map((s) => [s.key, t(`nav.${s.key}`)]))}
+        />
       </nav>
 
       <div className="flex min-w-0 flex-1 flex-col gap-4 lg:gap-5">
@@ -107,8 +95,9 @@ export function CabinetShell({
             </form>
           </div>
         </header>
-        <main className="flex flex-1 flex-col gap-4 lg:gap-5">{children}</main>
+        <main className="page flex flex-1 flex-col gap-4 lg:gap-5">{children}</main>
       </div>
+      <RevealWatcher />
     </div>
   );
 }
@@ -116,11 +105,11 @@ export function CabinetShell({
 export function CabinetSkeleton() {
   return (
     <div className="light flex flex-1 gap-5 bg-background p-5" aria-hidden>
-      <div className="hidden h-96 w-60 animate-pulse rounded-3xl bg-surface-soft lg:block" />
-      <div className="flex flex-1 animate-pulse flex-col gap-5">
-        <div className="h-10 w-56 rounded-2xl bg-surface-soft" />
-        <div className="h-32 rounded-3xl bg-surface-soft" />
-        <div className="h-64 rounded-3xl bg-surface-soft" />
+      <div className="sk hidden h-96 w-60 rounded-3xl lg:block" />
+      <div className="flex flex-1 flex-col gap-5">
+        <div className="sk h-10 w-56 rounded-2xl" />
+        <div className="sk h-32 rounded-3xl" />
+        <div className="sk h-64 rounded-3xl" />
       </div>
     </div>
   );

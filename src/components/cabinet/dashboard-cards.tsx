@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { CountUp } from "@/components/motion";
 import type { AchievementKey, Trend } from "@/server/cabinet/metrics";
 
 /**
@@ -39,18 +40,22 @@ export function KpiCard({
   badge,
   accent = false,
   dim = false,
+  index = 0,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   hint?: string;
   badge?: ReactNode;
   accent?: boolean;
   /** Значения нет (мало данных): пишем спокойно, не крупной цифрой. */
   dim?: boolean;
+  /** Место в ряду — задаёт задержку каскада. */
+  index?: number;
 }) {
   return (
     <section
-      className={`flex min-w-0 flex-col gap-2 rounded-3xl p-5 ${
+      style={{ "--i": index } as CSSProperties}
+      className={`rz st lift flex min-w-0 flex-col gap-2 rounded-3xl p-5 ${
         accent ? "bg-brand text-white" : "bg-surface text-foreground shadow-card"
       }`}
     >
@@ -109,8 +114,11 @@ export function TopicBars({ topics, empty }: { topics: TopicBarView[]; empty: st
         <li key={t.key} className="flex min-w-0 flex-1 flex-col items-center gap-2">
           <span className="text-lg font-extrabold tabular-nums">{t.count}</span>
           <span
-            className={`w-full rounded-t-xl ${i === 1 ? "bg-brand-strong" : "bg-brand"}`}
-            style={{ height: `${44 + Math.round((t.count / max) * 76)}px` }}
+            className={`gy w-full rounded-t-xl ${i === 1 ? "bg-brand-strong" : "bg-brand"}`}
+            style={{
+              height: `${44 + Math.round((t.count / max) * 76)}px`,
+              animationDelay: `${i * 80}ms`,
+            }}
           />
           <span className="w-full border-t border-line pt-2 text-center text-xs font-semibold leading-snug">
             {t.name}
@@ -131,7 +139,17 @@ export function TopicBars({ topics, empty }: { topics: TopicBarView[]; empty: st
 }
 
 /** Кольцо места в отрасли: заполнено тем сильнее, чем выше место. */
-export function RankDonut({ place, total, label }: { place: number; total: number; label: string }) {
+export function RankDonut({
+  place,
+  total,
+  label,
+  locale,
+}: {
+  place: number;
+  total: number;
+  label: string;
+  locale: string;
+}) {
   const share = total > 1 ? (total - place) / (total - 1) : 1;
   const r = 52;
   const circumference = 2 * Math.PI * r;
@@ -139,6 +157,7 @@ export function RankDonut({ place, total, label }: { place: number; total: numbe
     <svg viewBox="0 0 128 128" className="size-[150px]" role="img" aria-label={`${place} / ${total}`}>
       <circle cx="64" cy="64" r={r} fill="none" stroke="var(--brand-soft)" strokeWidth="16" />
       <circle
+        className="ring"
         cx="64"
         cy="64"
         r={r}
@@ -146,8 +165,13 @@ export function RankDonut({ place, total, label }: { place: number; total: numbe
         stroke="var(--brand)"
         strokeWidth="16"
         strokeLinecap="round"
-        strokeDasharray={`${circumference * share} ${circumference}`}
         transform="rotate(-90 64 64)"
+        style={
+          {
+            "--len": circumference,
+            "--off": circumference * (1 - share),
+          } as CSSProperties
+        }
       />
       <text
         x="64"
@@ -156,7 +180,8 @@ export function RankDonut({ place, total, label }: { place: number; total: numbe
         className="fill-foreground text-[30px] font-extrabold"
         style={{ fontVariantNumeric: "tabular-nums" }}
       >
-        #{place}
+        #
+        <CountUp as="tspan" value={place} text={String(place)} locale={locale} />
       </text>
       <text x="64" y="82" textAnchor="middle" className="fill-ink-faint text-[12px] font-semibold">
         {label}
@@ -187,7 +212,7 @@ export function ProgressBar({ value }: { value: number }) {
   return (
     <div className="h-2.5 w-full overflow-hidden rounded-full bg-brand-soft">
       <div
-        className="h-full rounded-full bg-brand"
+        className="grow h-full rounded-full bg-brand"
         style={{ width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%` }}
       />
     </div>

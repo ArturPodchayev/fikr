@@ -221,7 +221,7 @@ td[data-num] {
     opacity 0.18s ease;
 }
 .pr:active {
-  transform: scale(0.95);
+  transform: scale(0.98);
   opacity: 0.9;
 }
 
@@ -358,13 +358,133 @@ td[data-num] {
   display: none; /* в Mini App снизу нативный MainButton Telegram */
 }
 
+/* --- Движение v4.1: появление по месту на экране, каскад 40мс --- */
+
+/* Карточки, плитки, отзывы: 8px снизу. */
+@keyframes rise8 {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+/* Новое сверху: лента и очередь. */
+@keyframes drop8 {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+/* Запасной путь: если JS не дошёл, через 1.2с показываем всё как есть. */
+@keyframes rvfail {
+  to { opacity: 1; }
+}
+
+/* Появление сразу при отрисовке: первый экран не ждёт JS. */
+.rz {
+  animation: rise8 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/*
+ * .rv — элемент ждёт появления в экране; RevealWatcher ставит data-in="1".
+ * Скрыт только до этого момента и не дольше 1.2с, чтобы сломанный JS
+ * не оставил страницу пустой.
+ */
+.rv {
+  opacity: 0;
+  animation: rvfail 0s linear 1.2s forwards;
+}
+.rv[data-in="1"] {
+  animation: rise8 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.rv-d[data-in="1"] {
+  animation-name: drop8;
+}
+/* Каскад: элемент задаёт --i (порядковый номер, до 8). */
+.st {
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+.rv.st[data-in="1"] {
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+/* Подъём карточки под курсором. На тач-экранах не применяется. */
+.lift {
+  transition:
+    transform 0.18s ease-out,
+    box-shadow 0.18s ease-out;
+}
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-raised);
+  }
+}
+
+/* Столбик растёт снизу — бары тем. */
+.gy {
+  transform-origin: bottom;
+  animation: podup 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/* Галочка рисуется по контуру. */
+@keyframes drawline {
+  from { stroke-dashoffset: var(--len, 40); }
+  to { stroke-dashoffset: 0; }
+}
+.dr {
+  stroke-dasharray: var(--len, 40);
+  animation: drawline 0.45s ease-out 0.15s both;
+}
+
+/* Короткая вспышка орхидеей: решено, ачивка получена. */
+@keyframes flash {
+  0% { box-shadow: 0 0 0 0 var(--brand-soft); }
+  45% { box-shadow: 0 0 0 7px var(--brand-soft); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+}
+.fl {
+  animation: flash 0.85s ease-out 0.2s both;
+}
+
+/* Скелетоны: бегущий блик вместо пульсации всей карточки. */
+@keyframes shimmer {
+  from { background-position: -150% 0; }
+  to { background-position: 250% 0; }
+}
+.sk {
+  background-color: var(--surface-soft);
+  background-image: linear-gradient(90deg, transparent 0%, var(--glass) 45%, transparent 90%);
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* Переход между страницами: короткое проявление. */
+@keyframes pagein {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.page {
+  animation: pagein 0.15s ease-out both;
+}
+
+/* Подложка активного пункта сайдбара скользит к новому разделу. */
+.slider {
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Ничего не ждём и не двигаем: содержимое просто на месте. */
+  .rv {
+    opacity: 1 !important;
+  }
+  .lift:hover {
+    transform: none !important;
   }
 }

@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import {
@@ -14,6 +14,7 @@ import {
   type TopicBarView,
 } from "@/components/cabinet/dashboard-cards";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
+import { CountUp } from "@/components/motion";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { getCompanyDashboard, type Metric } from "@/server/cabinet/dashboard";
@@ -50,12 +51,24 @@ async function Dashboard({ params }: Props) {
     `${v > 0 ? "+" : "−"}${format.number(Math.abs(v), { style: "percent", maximumFractionDigits: 0 })}`;
 
   /** Плитка доли: мало данных — честное «мало данных» вместо 0% и 100%. */
-  const shareCard = (label: string, m: Metric, goodWhen: GoodWhen = "up", accent = false) => (
+  const shareCard = (label: string, m: Metric, index: number, goodWhen: GoodWhen = "up", accent = false) => (
     <KpiCard
       label={label}
       accent={accent}
+      index={index}
       dim={m.value === null}
-      value={m.value === null ? t("noData") : percent(m.value)}
+      value={
+        m.value === null ? (
+          t("noData")
+        ) : (
+          <CountUp
+            value={m.value}
+            text={percent(m.value)}
+            locale={locale}
+            options={{ style: "percent", maximumFractionDigits: 0 }}
+          />
+        )
+      }
       hint={m.value === null ? t("noDataHint", { n: m.cases }) : undefined}
       badge={
         m.value === null ? null : (
@@ -82,7 +95,8 @@ async function Dashboard({ params }: Props) {
         <KpiCard
           accent
           label={t("open")}
-          value={format.number(data.open.total)}
+          index={0}
+          value={<CountUp value={data.open.total} text={format.number(data.open.total)} locale={locale} />}
           hint={t("openOld", { days: OLD_CASE_DAYS, n: data.open.old })}
           badge={
             data.open.newThisWeek > 0 ? (
@@ -94,6 +108,7 @@ async function Dashboard({ params }: Props) {
         />
         <KpiCard
           label={t("firstResponse")}
+          index={1}
           dim={data.firstResponse.value === null}
           value={
             data.firstResponse.value === null
@@ -109,18 +124,18 @@ async function Dashboard({ params }: Props) {
             />
           }
         />
-        {shareCard(t("answeredShare"), data.answeredShare)}
-        {shareCard(t("resolvedShare"), data.resolvedShare)}
-        {shareCard(t("repeatShare"), data.repeatShare, "down")}
+        {shareCard(t("answeredShare"), data.answeredShare, 2)}
+        {shareCard(t("resolvedShare"), data.resolvedShare, 3)}
+        {shareCard(t("repeatShare"), data.repeatShare, 4, "down")}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr_1fr]">
-        <section className="flex flex-col rounded-3xl bg-surface p-5 shadow-card">
+        <section className="rz flex flex-col rounded-3xl bg-surface p-5 shadow-card">
           <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("topTopics")}</h2>
           <TopicBars topics={topics} empty={t("topicsEmpty")} />
         </section>
 
-        <section className="flex flex-col items-center gap-3 rounded-3xl bg-surface p-5 text-center shadow-card">
+        <section className="rz st flex flex-col items-center gap-3 rounded-3xl bg-surface p-5 text-center shadow-card" style={{ "--i": 1 } as CSSProperties}>
           <h2 className="self-start text-lg font-extrabold tracking-[-0.02em]">{t("rank")}</h2>
           {data.rank ? (
             <>
@@ -128,6 +143,7 @@ async function Dashboard({ params }: Props) {
                 place={data.rank.place}
                 total={data.rank.total}
                 label={t("rankOfShort", { total: data.rank.total })}
+                locale={locale}
               />
               <p className="text-sm font-semibold text-ink-soft">
                 {t("rankOf", { total: data.rank.total })}
@@ -144,7 +160,7 @@ async function Dashboard({ params }: Props) {
           )}
         </section>
 
-        <section className="flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card">
+        <section className="rz st flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card" style={{ "--i": 2 } as CSSProperties}>
           <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("level")}</h2>
           <div className="flex items-center gap-3">
             <LevelShield step={data.level.step} className="h-11 w-auto shrink-0" />
@@ -174,14 +190,15 @@ async function Dashboard({ params }: Props) {
         </section>
       </div>
 
-      <section className="flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card">
+      <section className="rv flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card">
         <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("achievementsTitle")}</h2>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {data.achievements.map((a) => (
+          {data.achievements.map((a, i) => (
             <li
               key={a.key}
-              className={`flex items-center gap-3 rounded-2xl p-3.5 ${
-                a.earned ? "bg-brand-soft text-brand" : "bg-surface-soft text-ink-faint"
+              style={{ "--i": i } as CSSProperties}
+              className={`rv st flex items-center gap-3 rounded-2xl p-3.5 ${
+                a.earned ? "fl bg-brand-soft text-brand" : "bg-surface-soft text-ink-faint"
               }`}
             >
               <AchievementBadge achievement={a.key} className="size-6 shrink-0" />
