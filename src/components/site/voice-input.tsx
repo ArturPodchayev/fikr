@@ -11,6 +11,7 @@ import {
   recordingSupported,
 } from "@/lib/voice-recorder";
 import { concatFloat32, downsample, encodeWav, WAV_SAMPLE_RATE } from "@/lib/wav";
+import { getWebApp } from "@/components/site/tma-bridge";
 
 type Phase = "idle" | "recording" | "sending" | "denied" | "failed";
 
@@ -148,6 +149,9 @@ export function VoiceInput({
       form.append("audio", new Blob([wav as BlobPart], { type: RECORD_CONTENT_TYPE }), RECORD_FILE_NAME);
       form.append("seconds", String(Math.round(seconds)));
       if (lang) form.append("lang", lang);
+      // В Mini App cookie может не дойти — тогда вход по подписанному initData.
+      const initData = getWebApp()?.initData;
+      if (initData) form.append("initData", initData);
       try {
         const res = await fetch("/api/stt", { method: "POST", body: form });
         const data = (await res.json().catch(() => ({}))) as { text?: string };
