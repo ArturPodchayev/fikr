@@ -39,6 +39,7 @@ const VALUES = {
   excerpt: "...",
   date: "18.12.2026",
   pct: "84 %",
+  rating: 5,
   regulator: "ЦБ",
   total: 5,
   resolved: 3,

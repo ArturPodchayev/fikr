@@ -398,7 +398,17 @@
     },
     "demo": {
       "badge": "Demo",
-      "note": "Namoyish uchun namuna, haqiqiy shikoyat emas."
+      "note": "Namoyish uchun namuna, haqiqiy shikoyat emas.",
+      "title": "Bu qanday ishlaydi",
+      "lead": "Jonli shikoyat №{number} — Telegramdagi xabardan «hal qilindi»gacha. Hech narsa to'qilmagan: barcha qadamlar bazadan.",
+      "s1": "Shikoyat Telegramdan keldi",
+      "s2": "AI bank va mavzuni aniqladi",
+      "s3": "Bank ochiq javob berdi — {time} ichida",
+      "s4": "AI-arbitr javobni tekshirdi",
+      "s5": "Muallif tasdiqladi: hal qilindi",
+      "ratingLine": "Javob bahosi: 5 dan {rating}",
+      "open": "Shikoyatni jonli ochish",
+      "bot": "Telegramda sinab ko'rish"
     },
     "banks": {
       "title": "Banklar reytingi",
