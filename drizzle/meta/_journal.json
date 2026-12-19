@@ -141,6 +141,13 @@
       "when": 1797701997916,
       "tag": "0019_market_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797701997917,
+      "tag": "0020_market_segment",
+      "breakpoints": true
     }
   ]
 }

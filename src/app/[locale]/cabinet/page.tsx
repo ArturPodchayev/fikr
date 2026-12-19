@@ -18,7 +18,7 @@ import { CountUp } from "@/components/motion";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { getCompanyDashboard, type Metric } from "@/server/cabinet/dashboard";
-import { getMarketPlaque } from "@/server/cabinet/market";
+import { defaultSegment, getMarketPlaque } from "@/server/cabinet/market";
 import { OLD_CASE_DAYS } from "@/server/cabinet/metrics";
 import { requireMember, toLocale } from "./guard";
 
@@ -38,9 +38,11 @@ async function Dashboard({ params }: Props) {
   await connection();
   const member = await requireMember(locale);
   const now = new Date();
+  // Плашка — по сегменту, где у банка больше данных: его и откроет «Подробнее».
+  const segment = await defaultSegment(member.companySlug);
   const [data, plaque] = await Promise.all([
     getCompanyDashboard(member.companyId, member.categoryId, now),
-    getMarketPlaque(member.companySlug),
+    getMarketPlaque(member.companySlug, segment),
   ]);
 
   const t = await getTranslations("cabinet.dash");
@@ -136,7 +138,7 @@ async function Dashboard({ params }: Props) {
       {plaque ? (
         <section className="rz flex flex-wrap items-center gap-x-5 gap-y-3 rounded-3xl bg-surface p-5 shadow-card">
           <p className="min-w-0 flex-1 text-sm font-semibold leading-snug">
-            {t("market.plaque", {
+            {t(`market.plaque.${plaque.segment}`, {
               place: plaque.ratingPlace,
               banks: plaque.banks,
               own: percent(plaque.negative),
@@ -144,7 +146,7 @@ async function Dashboard({ params }: Props) {
             })}
           </p>
           <Link
-            href="/cabinet/market"
+            href={`/cabinet/market?seg=${plaque.segment}&period=${plaque.period}`}
             className="pr shrink-0 rounded-2xl bg-brand-soft px-4 py-2 text-sm font-bold text-brand"
           >
             {t("market.more")}

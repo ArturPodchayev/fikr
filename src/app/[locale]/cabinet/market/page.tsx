@@ -3,10 +3,11 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { HowCounted, KpiCard } from "@/components/cabinet/dashboard-cards";
 import { AnsweredBars, MonthLines, PairedBars, RatingScatter } from "@/components/cabinet/market-charts";
+import { MarketSwitch } from "@/components/cabinet/market-switch";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { CountUp } from "@/components/motion";
-import { getMarketView } from "@/server/cabinet/market";
-import { MIN_MARKET_REVIEWS } from "@/server/cabinet/market-metrics";
+import { defaultSegment, getMarketView } from "@/server/cabinet/market";
+import { PERIODS, SEGMENTS, type Period, type Segment } from "@/server/cabinet/market-metrics";
 import { requireMember, toLocale } from "../guard";
 
 type Props = PageProps<"/[locale]/cabinet/market">;
@@ -19,16 +20,25 @@ export default function MarketPage(props: Props) {
   );
 }
 
+function pick<T extends string>(value: string | string[] | undefined, allowed: readonly T[]): T | null {
+  const one = Array.isArray(value) ? value[0] : value;
+  return one && (allowed as readonly string[]).includes(one) ? (one as T) : null;
+}
+
 /**
  * «Конкуренты»: агрегаты публичных отзывов о банках. Это не отзывы fikrhaq —
- * источник и период подписаны под блоком, тексты чужих отзывов не показываем.
+ * источник, сегмент и период подписаны под блоком, чужих текстов не показываем.
  */
-async function Market({ params }: Props) {
+async function Market({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   await connection();
   const member = await requireMember(locale);
-  const data = await getMarketView(member.companySlug);
+
+  const query = await searchParams;
+  const segment: Segment = pick(query.seg, SEGMENTS) ?? (await defaultSegment(member.companySlug));
+  const period: Period = pick(query.period, PERIODS) ?? "recent";
+  const data = await getMarketView(member.companySlug, segment, period);
 
   const t = await getTranslations("cabinet.market");
   const tc = await getTranslations("cabinet.market.cat");
@@ -37,16 +47,36 @@ async function Market({ params }: Props) {
   const monthLabel = (month: string) =>
     format.dateTime(new Date(`${month}-01T00:00:00Z`), { month: "short", timeZone: "UTC" });
 
+  const href = (next: { seg?: Segment; period?: Period }) =>
+    `/cabinet/market?seg=${next.seg ?? segment}&period=${next.period ?? period}`;
+
+  const switches = (
+    <div className="rz flex flex-wrap items-end gap-x-5 gap-y-3">
+      <MarketSwitch
+        label={t("segmentLabel")}
+        active={segment}
+        hrefOf={(value) => href({ seg: value })}
+        options={SEGMENTS.map((value) => ({ value, label: t(`segments.${value}`) }))}
+      />
+      <MarketSwitch
+        label={t("periodLabel")}
+        active={period}
+        hrefOf={(value) => href({ period: value })}
+        options={PERIODS.map((value) => ({ value, label: t(`periods.${value}`) }))}
+      />
+    </div>
+  );
+
   const source = (
     <section className="rv flex flex-col gap-2 rounded-3xl bg-surface-soft p-5">
       <p className="text-xs leading-relaxed text-ink-soft">
-        {t("source", { n: data.totalReviews })}
+        {t(`source.${segment}`, { n: data.totalReviews, period: t(`periodRange.${period}`) })}
       </p>
       <details className="text-xs text-ink-soft">
         <summary className="pr cursor-pointer font-bold text-brand">{t("methodTitle")}</summary>
         <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-4 leading-relaxed">
           {(["m1", "m2", "m3", "m4", "m5", "m6"] as const).map((key) => (
-            <li key={key}>{t(`method.${key}`)}</li>
+            <li key={key}>{t(`method.${segment}.${key}`)}</li>
           ))}
         </ul>
       </details>
@@ -56,12 +86,11 @@ async function Market({ params }: Props) {
   if (!data.enough) {
     return (
       <CabinetShell member={member} active="market" title={t("title")} subtitle={t("subtitle")}>
+        {switches}
         <section className="rz flex flex-col gap-2 rounded-3xl bg-surface p-6 shadow-card">
           <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("noData")}</h2>
           <p className="text-sm leading-relaxed text-ink-soft">
-            {data.found
-              ? t("fewReviews", { n: data.reviews, min: MIN_MARKET_REVIEWS })
-              : t("notInData")}
+            {data.found ? t("fewReviews", { n: data.reviews, min: data.min }) : t(`notInData.${segment}`)}
           </p>
         </section>
         {source}
@@ -73,6 +102,8 @@ async function Market({ params }: Props) {
 
   return (
     <CabinetShell member={member} active="market" title={t("title")} subtitle={t("subtitle")}>
+      {switches}
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           accent

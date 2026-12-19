@@ -624,11 +624,14 @@ export const marketReviews = pgTable(
     categoryExtra: text("category_extra"),
     /** Банк ответил на отзыв в сторе. */
     answered: boolean("answered").notNull().default(false),
+    /** business — бизнес-приложения банков, retail — отзывы физлиц. */
+    segment: text("segment").notNull().default("business"),
     createdAt: createdAt(),
   },
   (t) => [
     uniqueIndex("market_reviews_external_idx").on(t.externalId),
     index("market_reviews_company_idx").on(t.companyId, t.reviewedOn),
     index("market_reviews_bank_idx").on(t.bankName),
+    index("market_reviews_segment_idx").on(t.segment, t.reviewedOn),
   ],
 );

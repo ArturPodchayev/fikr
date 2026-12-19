@@ -1,8 +1,8 @@
 /**
- * Импорт отзывов о банках из открытых источников (market-reviews-2026.xlsx)
- * в таблицу market_reviews. Идемпотентен: ключ строки — лист + номер.
+ * Импорт отзывов о банках из открытых источников (market-*.xlsx)
+ * в таблицу market_reviews. Идемпотентен: ключ строки — сегмент + номер.
  *
- *   npm run market:import -- [путь.xlsx] [--dry]
+ *   npm run market:import -- [путь.xlsx] [--segment=business|retail] [--dry]
  *
  * Тексты отзывов не переносим: в кабинете показываем только агрегаты.
  * Банки сопоставляются с нашими компаниями по названию, слагу и алиасам;
@@ -12,15 +12,25 @@ import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import { config } from "dotenv";
 import * as XLSX from "xlsx";
-import { MARKET_CATEGORIES, type MarketCategory, type Sentiment } from "@/server/cabinet/market-metrics";
+import {
+  MARKET_CATEGORIES,
+  SEGMENTS,
+  type MarketCategory,
+  type Segment,
+  type Sentiment,
+} from "@/server/cabinet/market-metrics";
 
 config({ path: ".env.local" });
 
 const SHEET = "Все отзывы";
-const DEFAULT_FILE = "data/market-reviews-2026.xlsx";
+const DEFAULT_FILE: Record<Segment, string> = {
+  business: "data/market-reviews-2026.xlsx",
+  retail: "data/market-retail-2026.xlsx",
+};
 
-/** Темы из таблицы → слаги. Новое название попадёт в other и будет в логе. */
+/** Темы из таблиц → слаги. Новое название попадёт в other и будет в логе. */
 const CATEGORY_BY_LABEL: Record<string, MarketCategory> = {
+  // Бизнес-выгрузка.
   "Общая похвала без деталей": "praise",
   "Стабильность, сбои и скорость": "stability",
   "Поддержка и обслуживание": "support",
@@ -36,6 +46,15 @@ const CATEGORY_BY_LABEL: Record<string, MarketCategory> = {
   "Выписки, документы и интеграции (1С, налоги)": "documents",
   "Блокировки счетов и ограничения": "blocks",
   "Валютные операции и ВЭД": "fx",
+  // Розничная выгрузка.
+  "Вход, регистрация и идентификация": "login",
+  "Кредиты, рассрочка и взыскание": "credit",
+  Карты: "cards",
+  "Переводы и платежи": "payments",
+  "Вклады, кешбэк и бонусы": "savings",
+  "Блокировки, безопасность и мошенничество": "blocks",
+  "Валюта и международные переводы": "fx",
+  "Отделения, банкоматы и наличные": "branches",
 };
 
 const SENTIMENT_BY_LABEL: Record<string, Sentiment> = {
@@ -60,6 +79,12 @@ interface Row {
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9а-яё]+/gi, "");
 
+/** Названия в выгрузках гуляют: «Ipak Yuli» и «Ipak Yuli Bank» — один банк. */
+function matchKeys(name: string): string[] {
+  const base = norm(name);
+  return [base, base.replace(/(bank|банк|банки)$/, ""), `${base}bank`];
+}
+
 function cell(value: unknown): string {
   return value === null || value === undefined ? "" : String(value).trim();
 }
@@ -81,10 +106,35 @@ function parseDate(value: unknown): string | null {
   return null;
 }
 
+interface Prepared {
+  externalId: string;
+  source: string;
+  bankName: string;
+  companyId: string | null;
+  product: string | null;
+  reviewedOn: string;
+  rating: number | null;
+  lang: string | null;
+  sentiment: Sentiment;
+  category: MarketCategory;
+  categoryExtra: MarketCategory | null;
+  answered: boolean;
+  segment: Segment;
+}
+
+const COLUMNS = 13;
+/** Строк в одном INSERT: 500 × 13 параметров — заметно ниже лимита Postgres. */
+const CHUNK = 500;
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const dry = args.includes("--dry");
-  const file = args.find((a) => !a.startsWith("--")) ?? DEFAULT_FILE;
+  const segmentArg = args.find((a) => a.startsWith("--segment="))?.split("=")[1] ?? "business";
+  if (!(SEGMENTS as readonly string[]).includes(segmentArg)) {
+    throw new Error(`сегмент может быть ${SEGMENTS.join(" или ")}, а не «${segmentArg}»`);
+  }
+  const segment = segmentArg as Segment;
+  const file = args.find((a) => !a.startsWith("--")) ?? DEFAULT_FILE[segment];
 
   const book = XLSX.read(await readFile(file));
   const sheet = book.Sheets[SHEET];
@@ -103,24 +153,18 @@ async function main(): Promise<void> {
     const entry = { id: c.id, slug: c.slug };
     for (const key of [c.name, c.slug, ...c.aliases]) byKey.set(norm(key), entry);
   }
+  const findCompany = (name: string) => {
+    for (const key of matchKeys(name)) {
+      const hit = byKey.get(key);
+      if (hit) return hit;
+    }
+    return undefined;
+  };
 
   const unmatched = new Map<string, number>();
   const unknownCategories = new Map<string, number>();
   const skipped: string[] = [];
-  const prepared: {
-    externalId: string;
-    source: string;
-    bankName: string;
-    companyId: string | null;
-    product: string | null;
-    reviewedOn: string;
-    rating: number | null;
-    lang: string | null;
-    sentiment: Sentiment;
-    category: MarketCategory;
-    categoryExtra: MarketCategory | null;
-    answered: boolean;
-  }[] = [];
+  const prepared: Prepared[] = [];
 
   for (const row of rows) {
     const number = cell(row["№"]);
@@ -139,11 +183,11 @@ async function main(): Promise<void> {
     const categoryExtra = extraLabel ? (CATEGORY_BY_LABEL[extraLabel] ?? null) : null;
     if (!categoryExtra && extraLabel) unknownCategories.set(extraLabel, (unknownCategories.get(extraLabel) ?? 0) + 1);
 
-    const company = byKey.get(norm(bankName));
+    const company = findCompany(bankName);
     if (!company) unmatched.set(bankName, (unmatched.get(bankName) ?? 0) + 1);
 
     prepared.push({
-      externalId: `${SHEET}:${number}`,
+      externalId: `${segment}:${number}`,
       source: cell(row["Источник"]) || "неизвестно",
       bankName,
       companyId: company?.id ?? null,
@@ -155,19 +199,21 @@ async function main(): Promise<void> {
       category: category ?? "other",
       categoryExtra,
       answered: cell(row["Ответ банка"]).toLowerCase() === "да",
+      segment,
     });
   }
 
   const banks = new Map<string, number>();
   for (const p of prepared) banks.set(p.bankName, (banks.get(p.bankName) ?? 0) + 1);
 
-  console.log(`${dry ? "СУХОЙ ПРОГОН" : "ИМПОРТ"}: строк в листе ${rows.length}, к записи ${prepared.length}`);
+  console.log(
+    `${dry ? "СУХОЙ ПРОГОН" : "ИМПОРТ"} (${segment}, ${file}): строк в листе ${rows.length}, к записи ${prepared.length}`,
+  );
   console.log(`банков ${banks.size}, из них не сопоставлено ${unmatched.size}`);
   console.log("\nбанк                      отзывов  компания");
   console.log("-".repeat(62));
   for (const [name, n] of [...banks.entries()].sort((a, b) => b[1] - a[1])) {
-    const slug = byKey.get(norm(name))?.slug;
-    console.log(`${name.padEnd(26)}${String(n).padStart(6)}  ${slug ?? "— НЕ СОПОСТАВЛЕН"}`);
+    console.log(`${name.padEnd(26)}${String(n).padStart(6)}  ${findCompany(name)?.slug ?? "— НЕ СОПОСТАВЛЕН"}`);
   }
   if (unknownCategories.size) {
     console.log("\nнеизвестные темы (ушли в other):");
@@ -185,25 +231,33 @@ async function main(): Promise<void> {
   }
 
   let written = 0;
-  for (const p of prepared) {
+  for (let start = 0; start < prepared.length; start += CHUNK) {
+    const chunk = prepared.slice(start, start + CHUNK);
+    const values = chunk
+      .map((_, i) => `(${Array.from({ length: COLUMNS }, (__, k) => `$${i * COLUMNS + k + 1}`).join(",")})`)
+      .join(",");
+    const params = chunk.flatMap((p) => [
+      p.externalId, p.source, p.bankName, p.companyId, p.product, p.reviewedOn,
+      p.rating, p.lang, p.sentiment, p.category, p.categoryExtra, p.answered, p.segment,
+    ]);
     const res = await pool.query(
       `insert into market_reviews
-         (external_id, source, bank_name, company_id, product, reviewed_on, rating, lang, sentiment, category, category_extra, answered)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+         (external_id, source, bank_name, company_id, product, reviewed_on, rating, lang, sentiment, category, category_extra, answered, segment)
+       values ${values}
        on conflict (external_id) do update set
          source = excluded.source, bank_name = excluded.bank_name, company_id = excluded.company_id,
          product = excluded.product, reviewed_on = excluded.reviewed_on, rating = excluded.rating,
          lang = excluded.lang, sentiment = excluded.sentiment, category = excluded.category,
-         category_extra = excluded.category_extra, answered = excluded.answered`,
-      [
-        p.externalId, p.source, p.bankName, p.companyId, p.product, p.reviewedOn,
-        p.rating, p.lang, p.sentiment, p.category, p.categoryExtra, p.answered,
-      ],
+         category_extra = excluded.category_extra, answered = excluded.answered, segment = excluded.segment`,
+      params,
     );
     written += res.rowCount ?? 0;
+    process.stdout.write(`\rзаписано ${written} / ${prepared.length}`);
   }
-  const total = await pool.query<{ n: string }>("select count(*)::text as n from market_reviews");
-  console.log(`\nзаписано строк: ${written}, всего в таблице: ${total.rows[0].n}`);
+  const total = await pool.query<{ segment: string; n: string }>(
+    "select segment, count(*)::text as n from market_reviews group by segment order by 1",
+  );
+  console.log(`\nвсего в таблице: ${total.rows.map((r) => `${r.segment} ${r.n}`).join(", ")}`);
   await pool.end();
 }
 

@@ -51,6 +51,7 @@ const VALUES = {
   market: "9 %",
   place: 3,
   banks: 14,
+  period: "01.11.2026 — 20.12.2026",
 };
 
 describe("bot dictionaries", () => {

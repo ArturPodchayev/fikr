@@ -3,8 +3,25 @@
  * и инсайты видно целиком и они покрыты тестами. Запросы — в market.ts.
  */
 
-/** Меньше этого числа отзывов — банк в сравнение не идёт, пишем «мало данных». */
-export const MIN_MARKET_REVIEWS = 20;
+/** Сегмент отзывов: бизнес-приложения банков или розница (физлица). */
+export const SEGMENTS = ["business", "retail"] as const;
+export type Segment = (typeof SEGMENTS)[number];
+
+/** Период сравнения: последние недели или весь год данных. */
+export const PERIODS = ["recent", "year"] as const;
+export type Period = (typeof PERIODS)[number];
+
+/** Границы периодов (включительно), по данным выгрузок. */
+export const PERIOD_RANGE: Record<Period, { from: string; to: string }> = {
+  recent: { from: "2026-11-01", to: "2026-12-20" },
+  year: { from: "2025-12-19", to: "2026-12-20" },
+};
+
+/** Меньше этого числа отзывов за период — банк в сравнение не идёт, пишем «мало данных». */
+export const MIN_REVIEWS: Record<Period, number> = { recent: 10, year: 20 };
+
+/** Порог по умолчанию: год данных. */
+export const MIN_MARKET_REVIEWS = MIN_REVIEWS.year;
 
 /** Темы отзывов. Слаг хранится в БД, названия — в словарях i18n. */
 export const MARKET_CATEGORIES = [
@@ -23,6 +40,9 @@ export const MARKET_CATEGORIES = [
   "documents",
   "blocks",
   "fx",
+  "cards",
+  "savings",
+  "branches",
   "other",
 ] as const;
 
@@ -52,9 +72,9 @@ export function answeredShare(bank: BankStats): number {
   return bank.reviews ? bank.answered / bank.reviews : 0;
 }
 
-/** В сравнение идут только банки, у которых отзывов достаточно. */
-export function comparable(rows: BankStats[]): BankStats[] {
-  return rows.filter((r) => r.reviews >= MIN_MARKET_REVIEWS);
+/** В сравнение идут только банки, у которых отзывов за период достаточно. */
+export function comparable(rows: BankStats[], min = MIN_MARKET_REVIEWS): BankStats[] {
+  return rows.filter((r) => r.reviews >= min);
 }
 
 export interface Place {

@@ -918,19 +918,39 @@
       },
       "rankOfShort": "{total} tadan",
       "market": {
-        "plaque": "Biznes ilova bahosi bo'yicha {banks} bankdan #{place}-o'rindasiz · salbiy {own} (bozorda {market})",
+        "plaque": {
+          "business": "Biznes ilova bahosi bo'yicha {banks} bankdan #{place}-o'rindasiz · salbiy {own} (bozorda {market})",
+          "retail": "Chakana ilova bahosi bo'yicha {banks} bankdan #{place}-o'rindasiz · salbiy {own} (bozorda {market})"
+        },
         "more": "Batafsil"
       }
     },
     "market": {
       "title": "Raqobatchilar",
       "subtitle": "Banklar haqidagi ochiq fikrlar: ilova do'konlari, xaritalar va ma'lumotnomalar",
+      "segmentLabel": "Segment",
+      "segments": {
+        "business": "Biznes",
+        "retail": "Chakana"
+      },
+      "periodLabel": "Davr",
+      "periods": {
+        "recent": "01.11 — 20.12",
+        "year": "12 oy"
+      },
+      "periodRange": {
+        "recent": "01.11.2026 — 20.12.2026",
+        "year": "19.12.2025 — 19.12.2026"
+      },
       "you": "Siz",
       "market": "Bozor",
       "noValue": "—",
       "noData": "Hozircha taqqoslashga narsa yo'q",
-      "fewReviews": "Bankingizda {n, plural, other {# ta fikr}} bor, taqqoslash uchun esa kamida {min} ta kerak. Ma'lumot kam — xulosa qilmaymiz.",
-      "notInData": "Bankingiz bu tanlanmada yo'q: unga biznes ilovasi va Toshkentdagi bo'limlari bor banklar kirgan.",
+      "fewReviews": "Bankingizda shu davr uchun {n, plural, other {# ta fikr}} bor, taqqoslash uchun esa kamida {min} ta kerak. Ma'lumot kam — xulosa qilmaymiz.",
+      "notInData": {
+        "business": "Bankingiz biznes ilovalar tanlanmasida yo'q: unga biznes ilovasi va Toshkentdagi bo'limlari bor banklar kirgan.",
+        "retail": "Bankingiz chakana tanlanmada yo'q: unga Uzum Bank, Ipak Yuli va Alif kirgan."
+      },
       "ratingPlace": "O'rtacha baho bo'yicha o'rin",
       "negativePlace": "Salbiy fikrlar ulushi bo'yicha o'rin",
       "ofBanks": "taqqoslashdagi {total} bankdan",
@@ -956,20 +976,33 @@
       "insightBetter": "Bozordan yaxshiroq: «{topic}» — shikoyatlaringizning {own} qismi, bozorda {market}.",
       "insightsEmpty": "Bozordan sezilarli farq yo'q: shikoyat tasviri bir xil.",
       "monthly": "Oylar bo'yicha salbiy fikrlar",
-      "monthlyHint": "Oydagi salbiy fikrlar ulushi. Sizda fikr bo'lmagan oylar chiziqda tashlab ketilgan.",
+      "monthlyHint": "Oydagi salbiy fikrlar ulushi, doim so'nggi 12 oy uchun: yuqoridagi davr ko'rsatkichlarni filtrlaydi, trendni esa butunligicha ko'ramiz. Uchtadan kam fikringiz bo'lgan oylar chiziqda tashlab ketilgan.",
       "rivals": "Eng yaqin raqobatchilar",
       "rivalsHint": "Ochiq fikrlar soni o'xshash banklar.",
       "rivalTopic": "Ko'pincha «{topic}» haqida shikoyat qilishadi",
       "rivalNoTopic": "Aniq mavzuli shikoyatlar yo'q",
-      "source": "Manba: Google Play, App Store, 2GIS, Google va Yandex xaritalaridagi ochiq fikrlar, 19.12.2025 — 19.12.2026, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi.",
+      "source": {
+        "business": "Manba: banklarning biznes ilovalari haqidagi ochiq fikrlar — Google Play, App Store, 2GIS, Google va Yandex xaritalari. Davr: {period}, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi.",
+        "retail": "Manba: Uzum Bank, Ipak Yuli va Alif ilovalari haqida jismoniy shaxslar qoldirgan ochiq fikrlar — Google Play, App Store, 2GIS, Google va Yandex xaritalari. Davr: {period}, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi."
+      },
       "methodTitle": "metodika",
       "method": {
-        "m1": "Davr 19.12.2025 — 19.12.2026, rus va o'zbek tilidagi fikrlar. Inglizcha, o'qib bo'lmaydigan va biznes-bankingga aloqasi yo'q fikrlar chiqarib tashlangan.",
-        "m2": "Google Play: O'zbekiston banklarining 30 ta biznes ilovasi, O'zbekiston do'konidagi ru va uz fikrlarning hammasi. App Store: 29 ta ilova, uz va ru vitrinalari, Apple'ning rasmiy fikrlar lentasi.",
-        "m3": "2GIS: Toshkentdagi 199 ta bank nuqtasi, faqat biznes mijozlarning fikrlari qoldirilgan. Google Xaritalar: 81 nuqta, 27 bank, 1430 fikrdan biznes mijozlarning 12 tasi tanlangan. Yandex Xaritalar: taxminan 40 nuqta.",
-        "m4": "Google Xaritalarda faqat nisbiy sana ko'rinadi («3 oy oldin»), shuning uchun sana taxminiy.",
-        "m5": "Mavzular fikr matni bo'yicha til modeli tomonidan qo'yilgan; yakka xatolar bo'lishi mumkin.",
-        "m6": "Do'kondagi baho bankni emas, ilovani aks ettiradi. Uzum Business (Kapitalbank) fikrlari boshqalardan bir necha barobar ko'p — bu umumiy ulushlarni siljitadi."
+        "business": {
+          "m1": "Banklarning biznes ilovalari haqidagi fikrlar, 19.12.2025 — 19.12.2026, rus va o'zbek tilida. Inglizcha, o'qib bo'lmaydigan va biznes-bankingga aloqasi yo'qlari chiqarib tashlangan.",
+          "m2": "Google Play: O'zbekiston banklarining 30 ta biznes ilovasi, O'zbekiston do'konidagi ru va uz fikrlarning hammasi. App Store: 29 ta ilova, uz va ru vitrinalari, Apple'ning rasmiy fikrlar lentasi.",
+          "m3": "2GIS: Toshkentdagi 199 ta bank nuqtasi, faqat biznes mijozlarning fikrlari qoldirilgan. Google Xaritalar: 81 nuqta, 27 bank, 1430 fikrdan biznes mijozlarning 12 tasi tanlangan. Yandex Xaritalar: taxminan 40 nuqta.",
+          "m4": "Google Xaritalarda faqat nisbiy sana ko'rinadi («3 oy oldin»), shuning uchun sana taxminiy.",
+          "m5": "Mavzular fikr matni bo'yicha til modeli tomonidan qo'yilgan; yakka xatolar bo'lishi mumkin.",
+          "m6": "Do'kondagi baho bankni emas, ilovani aks ettiradi. Uzum Business (Kapitalbank) fikrlari boshqalardan bir necha barobar ko'p — bu umumiy ulushlarni siljitadi."
+        },
+        "retail": {
+          "m1": "Uzum Bank, Ipak Yuli (Ipak Yuli Mobile va MONIX) hamda Alif ning chakana mahsulotlari haqida jismoniy shaxslar qoldirgan fikrlar, 19.12.2025 — 19.12.2026. Uzum Market, Uzum Nasiya va Alif Shop kiritilmagan.",
+          "m2": "Google Play: «yangilar» tartibida barcha fikrlar, uz mamlakati, ru va uz interfeyslari, to'liq sahifalash. App Store: Apple'ning ochiq RSS lentasi, uz va ru vitrinalari — har vitrinaga ~500 tadan ko'p emas, shuning uchun App Store qamrovi to'liq emas.",
+          "m3": "2GIS: Toshkentda topilgan barcha filiallar bo'yicha fikrlar. Yandex Xaritalar: Toshkentdagi tashkilotlar fikrlari. Google Xaritalar: Ipak Yuli bo'limlari va Alif ofisi; Uzum Bank nuqtalarida fikr yo'q.",
+          "m4": "Google Xaritalarda faqat nisbiy sana ko'rinadi («2 oy oldin»), shuning uchun sana taxminiy.",
+          "m5": "Mavzu va kayfiyat til modelisiz, kalit so'zlar bo'yicha qo'yilgan: kayfiyat bahodan olingan (4–5 ijobiy, 3 neytral, 1–2 salbiy). Xatolar bo'lishi mumkin, ayniqsa transliteratsiyada.",
+          "m6": "Rus, o'zbek (lotin va kirill) hamda aralash tildagi fikrlar qoldirilgan; inglizcha (777) va faqat emodjidan iborat (1452) fikrlar chiqarib tashlangan. App Store RSS «bank javobi» ni bermaydi."
+        }
       },
       "cat": {
         "praise": "Tafsilotsiz maqtov",
@@ -987,6 +1020,9 @@
         "documents": "Ko'chirma va hujjatlar",
         "blocks": "Hisob bloklanishi",
         "fx": "Valyuta va TIF",
+        "branches": "Bo'limlar va bankomatlar",
+        "savings": "Omonat va keshbek",
+        "cards": "Kartalar",
         "other": "Boshqa"
       }
     }
