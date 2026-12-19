@@ -1,245 +1,199 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { RiskBadges, StatusPill } from "@/components/cabinet/badges";
-import { LiveTimer } from "@/components/cabinet/live-timer";
+import {
+  AchievementBadge,
+  HowCounted,
+  KpiCard,
+  LevelShield,
+  ProgressBar,
+  RankDonut,
+  TopicBars,
+  TrendBadge,
+  type GoodWhen,
+  type TopicBarView,
+} from "@/components/cabinet/dashboard-cards";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
-import { requestNow } from "@/server/public/time";
-import {
-  getQueue,
-  STATUSES,
-  topicsForCompany,
-  URGENCIES,
-  type QueueFilters,
-  type QueueItem,
-} from "@/server/cabinet/queue";
-import { getCompanyStats } from "@/server/public/stats";
-import { hasEnoughCases } from "@/server/ratings/score";
+import { getCompanyDashboard, type Metric } from "@/server/cabinet/dashboard";
+import { OLD_CASE_DAYS } from "@/server/cabinet/metrics";
 import { requireMember, toLocale } from "./guard";
 
 type Props = PageProps<"/[locale]/cabinet">;
 
-export default function QueuePage(props: Props) {
+export default function DashboardPage(props: Props) {
   return (
     <Suspense fallback={<CabinetSkeleton />}>
-      <Queue {...props} />
+      <Dashboard {...props} />
     </Suspense>
   );
 }
 
-function pick<T extends string>(value: string | string[] | undefined, allowed: readonly T[]): T | undefined {
-  return typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : undefined;
-}
-
-const TOP_BLOCK_SIZE = 8;
-
-async function Queue({ params, searchParams }: Props) {
+async function Dashboard({ params }: Props) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   await connection();
   const member = await requireMember(locale);
+  const now = new Date();
+  const data = await getCompanyDashboard(member.companyId, member.categoryId, now);
 
-  const sp = await searchParams;
-  const topics = await topicsForCompany(member.companyId);
-  const filters: QueueFilters = {
-    status: pick(sp.status, STATUSES),
-    urgency: pick(sp.urgency, URGENCIES),
-    topic: pick(sp.topic, topics.map((tp) => tp.slug)),
-    page: Math.max(1, Number(sp.page) || 1),
-  };
-  const [queue, stats] = await Promise.all([
-    getQueue(member.companyId, filters),
-    getCompanyStats(member.companySlug),
-  ]);
-
-  const t = await getTranslations("cabinet");
+  const t = await getTranslations("cabinet.dash");
   const tu = await getTranslations("web.units");
   const format = await getFormatter();
-  const now = await requestNow();
   const ru = locale === "ru";
-  const enough = stats ? hasEnoughCases(stats.complaints) : false;
-  const kpis: { label: string; value: string; accent?: boolean }[] = stats
-    ? [
-        {
-          label: t("kpi.answered"),
-          value:
-            stats.complaints && enough
-              ? format.number((stats.complaints - stats.unanswered) / stats.complaints, { style: "percent" })
-              : "—",
-        },
-        {
-          label: t("kpi.median"),
-          value:
-            stats.medianResponseHours === null
-              ? "—"
-              : formatDurationWith(tu, stats.medianResponseHours * HOUR_MS),
-        },
-        {
-          label: t("kpi.resolved"),
-          value:
-            stats.complaints && enough
-              ? format.number(stats.resolved / stats.complaints, { style: "percent" })
-              : "—",
-          accent: true,
-        },
-        { label: t("kpi.karma"), value: format.number(stats.karma) },
-      ]
-    : [];
-  const hrefWith = (page: number) => {
-    const q = new URLSearchParams();
-    if (filters.status) q.set("status", filters.status);
-    if (filters.urgency) q.set("urgency", filters.urgency);
-    if (filters.topic) q.set("topic", filters.topic);
-    if (page > 1) q.set("page", String(page));
-    const s = q.toString();
-    return s ? `/cabinet?${s}` : "/cabinet";
-  };
 
-  const row = (c: QueueItem) => (
-    <li key={c.id}>
-      <Link
-        href={`/cabinet/c/${c.number}`}
-        className="flex flex-col gap-1.5 px-4 py-3 transition-colors hover:bg-surface-soft sm:flex-row sm:items-start sm:gap-4"
-      >
-        <span className="w-14 shrink-0 pt-0.5 text-sm tabular-nums text-ink-faint">#{c.number}</span>
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-semibold text-stone-900">
-              {(ru ? c.topicRu : c.topicUz) ?? t("queue.noTopic")}
-            </span>
-            <StatusPill status={c.status} />
-            <RiskBadges complaint={c} />
-          </span>
-          <span className="line-clamp-2 text-sm text-ink-soft">{c.title ? `${c.title}. ${c.excerpt}` : c.excerpt}</span>
-        </span>
-        <span className="shrink-0">
-          <LiveTimer
-            createdAt={c.createdAt.toISOString()}
-            firstResponseAt={c.firstResponseAt?.toISOString() ?? null}
-            now={now}
-          />
-        </span>
-      </Link>
-    </li>
+  const percent = (v: number) => format.number(v, { style: "percent", maximumFractionDigits: 0 });
+  const points = (v: number) =>
+    `${v > 0 ? "+" : "−"}${format.number(Math.abs(v), { style: "percent", maximumFractionDigits: 0 })}`;
+  const relative = (v: number) =>
+    `${v > 0 ? "+" : "−"}${format.number(Math.abs(v), { style: "percent", maximumFractionDigits: 0 })}`;
+
+  /** Плитка доли: мало данных — честное «мало данных» вместо 0% и 100%. */
+  const shareCard = (label: string, m: Metric, goodWhen: GoodWhen = "up", accent = false) => (
+    <KpiCard
+      label={label}
+      accent={accent}
+      dim={m.value === null}
+      value={m.value === null ? t("noData") : percent(m.value)}
+      hint={m.value === null ? t("noDataHint", { n: m.cases }) : undefined}
+      badge={
+        m.value === null ? null : (
+          <TrendBadge trend={m.trend} goodWhen={goodWhen} onBrand={accent} text={m.trend ? points(m.trend.delta) : ""} />
+        )
+      }
+    />
   );
 
-  // Спокойно, пока пусто: заголовок нейтральный, цвет несёт только счётчик при n > 0.
-  const block = (title: string, items: QueueItem[], empty: string, accent: string) => (
-    <section className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-      <h2 className="flex items-center justify-between border-b border-line px-4 py-2.5 text-sm font-semibold">
-        {title}
-        <span
-          className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
-            items.length ? accent : "bg-surface-soft text-ink-faint"
-          }`}
-        >
-          {t("queue.count", { count: items.length })}
-        </span>
-      </h2>
-      {items.length ? (
-        <ul className="divide-y divide-stone-100">{items.slice(0, TOP_BLOCK_SIZE).map(row)}</ul>
-      ) : (
-        <p className="px-4 py-6 text-sm text-stone-500">{empty}</p>
-      )}
-    </section>
-  );
+  const topics: TopicBarView[] = data.topics.map((tp) => ({
+    key: tp.slug ?? "none",
+    name: (ru ? tp.nameRu : tp.nameUz) || t("noTopic"),
+    count: tp.count,
+    trend: tp.trend,
+    trendText: tp.trend ? relative(tp.trend.delta) : null,
+  }));
 
-  const select = (name: string, label: string, value: string | undefined, options: { value: string; label: string }[]) => (
-    <label className="flex flex-col gap-1 text-xs font-medium text-stone-600">
-      {label}
-      <select
-        name={name}
-        defaultValue={value ?? ""}
-        className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-sm text-stone-900 transition-colors hover:border-stone-400"
-      >
-        <option value="">{t("queue.any")}</option>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+  const written = format.dateTime(now, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const date = written.charAt(0).toUpperCase() + written.slice(1);
 
   return (
-    <CabinetShell member={member} active="queue">
-      {kpis.length ? (
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {kpis.map((k) => (
-            <div key={k.label} className="flex flex-col-reverse rounded-[20px] border border-line bg-surface p-4 shadow-card">
-              <dt className="mt-1 text-xs text-ink-soft">{k.label}</dt>
-              <dd
-                className={`text-[26px] font-extrabold leading-none tabular-nums tracking-[-0.03em] ${k.accent ? "text-brand" : ""}`}
-              >
-                {k.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      <div className="grid gap-4 lg:grid-cols-2">
-        {block(t("queue.burningTitle"), queue.burning, t("queue.burningEmpty"), "bg-warn-soft text-warn")}
-        {block(t("queue.riskTitle"), queue.highRisk, t("queue.riskEmpty"), "bg-danger-soft text-danger")}
+    <CabinetShell member={member} active="dashboard" title={t("title")} subtitle={date}>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <KpiCard
+          accent
+          label={t("open")}
+          value={format.number(data.open.total)}
+          hint={t("openOld", { days: OLD_CASE_DAYS, n: data.open.old })}
+          badge={
+            data.open.newThisWeek > 0 ? (
+              <span className="rounded-full bg-white/15 px-2 py-1 text-xs font-bold tabular-nums text-white">
+                +{data.open.newThisWeek}
+              </span>
+            ) : null
+          }
+        />
+        <KpiCard
+          label={t("firstResponse")}
+          dim={data.firstResponse.value === null}
+          value={
+            data.firstResponse.value === null
+              ? t("noData")
+              : formatDurationWith(tu, data.firstResponse.value * HOUR_MS)
+          }
+          hint={data.firstResponse.value === null ? t("noDataHint", { n: data.firstResponse.cases }) : t("firstResponseHint")}
+          badge={
+            <TrendBadge
+              trend={data.firstResponse.trend}
+              goodWhen="down"
+              text={data.firstResponse.trend ? relative(data.firstResponse.trend.delta) : ""}
+            />
+          }
+        />
+        {shareCard(t("answeredShare"), data.answeredShare)}
+        {shareCard(t("resolvedShare"), data.resolvedShare)}
+        {shareCard(t("repeatShare"), data.repeatShare, "down")}
       </div>
 
-      <section className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-        <div className="flex flex-col gap-3 border-b border-line px-4 py-3">
-          <h2 className="flex items-center justify-between text-sm font-bold">
-            {t("queue.allTitle")}
-            <span className="text-xs font-medium text-stone-500">{t("queue.count", { count: queue.total })}</span>
-          </h2>
-          {/* GET-форма: фильтры живут в URL, ссылкой можно поделиться */}
-          <form className="flex flex-wrap items-end gap-3">
-            {select(
-              "status",
-              t("queue.filterStatus"),
-              filters.status,
-              STATUSES.map((s) => ({ value: s, label: t(`status.${s}`) })),
-            )}
-            {select(
-              "urgency",
-              t("queue.filterUrgency"),
-              filters.urgency,
-              URGENCIES.map((u) => ({ value: u, label: t(`urgency.${u}`) })),
-            )}
-            {select(
-              "topic",
-              t("queue.filterTopic"),
-              filters.topic,
-              topics.map((tp) => ({ value: tp.slug, label: ru ? tp.nameRu : tp.nameUz })),
-            )}
-            <button type="submit" className="pr rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-white">
-              {t("queue.apply")}
-            </button>
-            <Link href="/cabinet" className="py-1.5 text-sm text-ink-soft hover:text-stone-900">
-              {t("queue.reset")}
-            </Link>
-          </form>
-        </div>
-        {queue.items.length ? (
-          <ul className="divide-y divide-stone-100">{queue.items.map(row)}</ul>
-        ) : (
-          <p className="px-4 py-8 text-center text-sm text-ink-soft">{t("queue.empty")}</p>
-        )}
-        {filters.page > 1 || queue.hasNext ? (
-          <nav className="flex justify-between border-t border-line px-4 py-2.5 text-sm font-medium">
-            {filters.page > 1 ? (
-              <Link href={hrefWith(filters.page - 1)} className="text-brand">
-                {t("queue.prev")}
-              </Link>
+      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr_1fr]">
+        <section className="flex flex-col rounded-3xl bg-surface p-5 shadow-card">
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("topTopics")}</h2>
+          <TopicBars topics={topics} empty={t("topicsEmpty")} />
+        </section>
+
+        <section className="flex flex-col items-center gap-3 rounded-3xl bg-surface p-5 text-center shadow-card">
+          <h2 className="self-start text-lg font-extrabold tracking-[-0.02em]">{t("rank")}</h2>
+          {data.rank ? (
+            <>
+              <RankDonut
+                place={data.rank.place}
+                total={data.rank.total}
+                label={t("rankOfShort", { total: data.rank.total })}
+              />
+              <p className="text-sm font-semibold text-ink-soft">
+                {t("rankOf", { total: data.rank.total })}
+              </p>
+              <p className="text-sm font-bold">
+                {data.rank.shift === null || data.rank.shift === 0
+                  ? t("rankSame")
+                  : t("rankShift", { n: Math.abs(data.rank.shift), dir: data.rank.shift > 0 ? "↑" : "↓" })}
+              </p>
+              <HowCounted label={t("howCounted")} text={t("rankFormula")} />
+            </>
+          ) : (
+            <p className="py-10 text-sm text-ink-faint">{t("rankEmpty")}</p>
+          )}
+        </section>
+
+        <section className="flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card">
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("level")}</h2>
+          <div className="flex items-center gap-3">
+            <LevelShield step={data.level.step} className="h-11 w-auto shrink-0" />
+            <p className="text-[19px] font-extrabold leading-tight tracking-[-0.02em]">
+              {t(`levels.${data.level.key}`)}
+              <span className="block text-xs font-bold text-ink-faint">
+                {t("levelStep", { n: data.level.step })}
+              </span>
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <ProgressBar value={data.level.progress} />
+            <span className="text-sm font-bold tabular-nums">{percent(data.level.progress)}</span>
+          </div>
+          <div className="mt-auto border-t border-line pt-3">
+            {data.next ? (
+              <p className="text-sm leading-snug text-ink-soft">
+                {t("nextAchievement", { name: t(`achievements.${data.next.key}`), n: data.next.left })}
+              </p>
             ) : (
-              <span />
+              <p className="text-sm font-semibold text-brand">{t("allAchievements")}</p>
             )}
-            {queue.hasNext ? (
-              <Link href={hrefWith(filters.page + 1)} className="text-brand">
-                {t("queue.next")}
-              </Link>
-            ) : null}
-          </nav>
-        ) : null}
+            <Link href="/cabinet/achievements" className="mt-2 inline-block text-sm font-bold text-brand hover:underline">
+              {t("allAchievementsLink")}
+            </Link>
+          </div>
+        </section>
+      </div>
+
+      <section className="flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card">
+        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("achievementsTitle")}</h2>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {data.achievements.map((a) => (
+            <li
+              key={a.key}
+              className={`flex items-center gap-3 rounded-2xl p-3.5 ${
+                a.earned ? "bg-brand-soft text-brand" : "bg-surface-soft text-ink-faint"
+              }`}
+            >
+              <AchievementBadge achievement={a.key} className="size-6 shrink-0" />
+              <span className="flex min-w-0 flex-col leading-tight">
+                <span className="text-sm font-bold text-foreground">{t(`achievements.${a.key}`)}</span>
+                <span className="text-xs">
+                  {a.earned ? t("earned") : t(`achievementsLeft.${a.key}`, { n: a.left })}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
     </CabinetShell>
   );

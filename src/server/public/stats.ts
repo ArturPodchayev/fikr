@@ -19,6 +19,7 @@ export interface CompanyStats {
   descriptionUz: string | null;
   descriptionRu: string | null;
   flags: string[];
+  categoryId: number;
   categorySlug: string;
   categoryUz: string;
   categoryRu: string;
@@ -63,6 +64,7 @@ async function statsRows(slug?: string, category?: string): Promise<CompanyStats
       descriptionUz: schema.companies.descriptionUz,
       descriptionRu: schema.companies.descriptionRu,
       flags: schema.companies.flags,
+      categoryId: schema.categories.id,
       categorySlug: schema.categories.slug,
       categoryUz: schema.categories.nameUz,
       categoryRu: schema.categories.nameRu,

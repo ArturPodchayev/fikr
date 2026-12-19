@@ -416,7 +416,13 @@
       "lowData": "ma'lumot kam",
       "rankIn": "Reytingda {n}-o'rin",
       "indexLabel": "Haq indeksi",
-      "indexCaption": "Haq · 100"
+      "indexCaption": "Haq · 100",
+      "last30": "30 kun ichida",
+      "answeredShare": "Javob berilgan fikrlar ulushi",
+      "resolvedByClients": "Mijoz hal bo'ldi degan",
+      "firstResponse": "Birinchi javob vaqti",
+      "noTopic": "Mavzusiz",
+      "weekTopics": "Hafta mavzulari"
     },
     "complaint": {
       "heading": "Fikr №{number}",
@@ -668,11 +674,14 @@
   "cabinet": {
     "title": "Kompaniya kabineti",
     "nav": {
-      "queue": "Navbat",
-      "analytics": "Analitika",
+      "queue": "Fikrlar",
+      "analytics": "Tahlil",
       "settings": "Sozlamalar",
       "logout": "Chiqish",
-      "publicPage": "Ochiq sahifa"
+      "publicPage": "Ochiq sahifa",
+      "dashboard": "Boshqaruv",
+      "rating": "Reyting",
+      "achievements": "Yutuqlar"
     },
     "login": {
       "title": "Kompaniya kabinetiga kirish",
@@ -842,6 +851,71 @@
       "median": "javob medianasi",
       "resolved": "mijozlar fikricha hal bo'ldi",
       "karma": "kompaniya karmasi"
+    },
+    "role": {
+      "owner": "Administrator",
+      "agent": "Xodim"
+    },
+    "dash": {
+      "title": "Kompaniya boshqaruvi",
+      "windowHint": "Oxirgi {days} kun",
+      "noData": "ma'lumot kam",
+      "noDataHint": "Davr ichida ish: {n}. Beshtadan boshlab hisoblaymiz.",
+      "noTopic": "Mavzusiz",
+      "open": "Ochiq fikrlar",
+      "openOld": "shundan {days} kundan eski: {n}",
+      "firstResponse": "Birinchi javob vaqti",
+      "firstResponseHint": "mediana, e'londan kompaniyaning birinchi javobigacha",
+      "answeredShare": "Javob berilgan fikrlar ulushi",
+      "resolvedShare": "Mijoz hal bo'ldi degan",
+      "repeatShare": "Takroriy shikoyatlar",
+      "topTopics": "Hafta mavzulari, eng ko'p uchtasi",
+      "topicsEmpty": "Hafta davomida yangi fikr bo'lmadi.",
+      "rank": "Kompaniyalar orasida o'rin",
+      "rankTitle": "Sohadagi o'rin",
+      "rankOf": "sohadagi {total} tadan",
+      "rankSame": "Hafta davomida o'rin o'zgarmadi",
+      "rankShift": "{dir} {n} hafta ichida",
+      "rankEmpty": "Reytingdagi o'rin uchun hali fikrlar yetarli emas.",
+      "howCounted": "qanday hisoblaymiz",
+      "rankFormula": "Indeks = javob berilgan fikrlar ulushi × mijoz hal bo'ldi degan ulush × javob tezligi (24 soat 0,5 beradi). Uchala ulush soha o'rtachasiga tortilgan, shuning uchun ikkita fikri bor kompaniya na boshida, na oxirida turadi.",
+      "indexLabel": "Kompaniya indeksi, 0–100",
+      "level": "Daraja",
+      "levelStep": "{n}-daraja",
+      "levelToNext": "«{name}» darajasiga {n} indeks punkti yetmayapti",
+      "levelTop": "Bundan yuqori daraja yo'q — shu darajani saqlang.",
+      "levelsTitle": "Darajalar qanday hisoblanadi",
+      "levelFrom": "indeks {n} dan",
+      "levels": {
+        "bronze": "Bronza",
+        "silver": "Kumush",
+        "gold": "Oltin"
+      },
+      "nextAchievement": "«{name}» yutug'iga {n} ta yetmayapti",
+      "allAchievements": "Barcha yutuqlar yig'ildi",
+      "allAchievementsLink": "Barcha yutuqlar",
+      "achievementsTitle": "Yutuqlar",
+      "achievementsOf": "{total} tadan {earned} tasi yig'ildi",
+      "earned": "Olindi",
+      "achievements": {
+        "first_reply": "Birinchi javob",
+        "hour_hero": "Bir soatda javob",
+        "keeps_word": "So'zida turadi",
+        "zero_old": "Eskisi yo'q"
+      },
+      "achievementsWhat": {
+        "first_reply": "Mijozga birinchi ochiq javob",
+        "hour_hero": "Bir soatdan tez javob berilgan 10 ta fikr",
+        "keeps_word": "Mijoz tasdiqlagan 5 ta va'da",
+        "zero_old": "Uch kundan eski ochiq fikr yo'q"
+      },
+      "achievementsLeft": {
+        "first_reply": "Javoblar qoldi: {n}",
+        "hour_hero": "Tez javoblar qoldi: {n}",
+        "keeps_word": "Va'dalar qoldi: {n}",
+        "zero_old": "Uch kundan eski ochiqlari: {n}"
+      },
+      "rankOfShort": "{total} tadan"
     }
   }
 }

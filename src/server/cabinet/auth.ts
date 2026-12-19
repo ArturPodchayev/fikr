@@ -26,6 +26,8 @@ export interface CabinetMember {
   companyName: string;
   companySlug: string;
   companyKarma: number;
+  /** Отрасль компании: по ней считается место в рейтинге и средние рынка. */
+  categoryId: number;
 }
 
 async function loadMember(
@@ -44,6 +46,7 @@ async function loadMember(
       companyName: schema.companies.name,
       companySlug: schema.companies.slug,
       companyKarma: schema.companies.karma,
+      categoryId: schema.companies.categoryId,
     })
     .from(m)
     .innerJoin(schema.companies, eq(m.companyId, schema.companies.id))

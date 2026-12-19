@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { listPublicComplaints } from "@/server/public/complaints";
 import { getCompanyStats, getRatings } from "@/server/public/stats";
+import { getPublicCompanyMetrics } from "@/server/cabinet/dashboard";
 
 export default function CompanyPage({ params }: PageProps<"/[locale]/company/[slug]">) {
   return (
@@ -27,10 +28,12 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
 
   const stats = await getCompanyStats(decodeURIComponent(slug));
   if (!stats) notFound();
-  const [{ items }, { best }] = await Promise.all([
+  const [{ items }, { best }, metrics] = await Promise.all([
     listPublicComplaints({ companyId: stats.id, perPage: 20 }),
     // Тот же рейтинг, что на /banks: кольцо Haq и место в категории.
     getRatings(999, { category: stats.categorySlug }),
+    // Свежие показатели за 30 дней — те же формулы, что в кабинете компании.
+    getPublicCompanyMetrics(stats.id, stats.categoryId),
   ]);
   const rankIdx = best.findIndex((b) => b.id === stats.id);
   const ranked = rankIdx >= 0 ? { place: rankIdx + 1, score: best[rankIdx].score } : null;
@@ -72,6 +75,31 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
     },
     { label: t("karma"), value: format.number(stats.karma) },
   ];
+
+  // Облегчённый набор кабинета: доли и скорость за 30 дней и темы недели.
+  const recent: { label: string; value: string | null }[] = [
+    {
+      label: t("answeredShare"),
+      value: metrics.answeredShare.value === null ? null : format.number(metrics.answeredShare.value, { style: "percent" }),
+    },
+    {
+      label: t("resolvedByClients"),
+      value: metrics.resolvedShare.value === null ? null : format.number(metrics.resolvedShare.value, { style: "percent" }),
+    },
+    {
+      label: t("firstResponse"),
+      value:
+        metrics.firstResponse.value === null
+          ? null
+          : formatDurationWith(tu, metrics.firstResponse.value * HOUR_MS),
+    },
+  ];
+  const topics = metrics.topics.map((tp) => ({
+    key: tp.slug ?? "none",
+    name: (locale === "ru" ? tp.nameRu : tp.nameUz) || t("noTopic"),
+    count: tp.count,
+  }));
+  const topicMax = Math.max(...topics.map((tp) => tp.count), 1);
 
   return (
     <SiteShell>
@@ -196,6 +224,45 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
           </div>
         ))}
       </dl>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">{t("last30")}</h2>
+        <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {recent.map((tile) => (
+            <div key={tile.label} className="flex flex-col-reverse rounded-[20px] bg-surface p-4">
+              <dt className="mt-1 text-xs text-ink-soft">{tile.label}</dt>
+              <dd className="text-2xl font-extrabold leading-none tabular-nums tracking-[-0.03em]">
+                {tile.value === null ? (
+                  <span className="text-sm font-semibold text-ink-faint">{t("lowData")}</span>
+                ) : (
+                  tile.value
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {topics.length ? (
+          <>
+            <h3 className="mt-2 text-sm font-bold text-ink-soft">{t("weekTopics")}</h3>
+            <ul className="flex flex-col gap-2">
+            {topics.map((tp) => (
+              <li
+                key={tp.key}
+                className="flex items-center gap-3 rounded-[20px] bg-surface px-4 py-3"
+              >
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold">{tp.name}</span>
+                <span
+                  aria-hidden
+                  className="h-2 rounded-full bg-brand-strong"
+                  style={{ width: `${Math.round((tp.count / topicMax) * 40) + 8}%` }}
+                />
+                <span className="w-8 text-right text-sm font-extrabold tabular-nums">{tp.count}</span>
+              </li>
+            ))}
+            </ul>
+          </>
+        ) : null}
+      </section>
 
       <section className="flex flex-col gap-3">
         <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">{t("recent")}</h2>

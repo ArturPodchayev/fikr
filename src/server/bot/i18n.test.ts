@@ -18,7 +18,6 @@ function leafPaths(tree: Tree, prefix = ""): string[] {
 const VALUES = {
   name: "Artur",
   count: 3,
-  days: 3,
   max: 3,
   n: 2,
   number: 42,
@@ -43,6 +42,9 @@ const VALUES = {
   regulator: "ЦБ",
   total: 5,
   resolved: 3,
+  dir: "↑",
+  earned: 2,
+  days: 3,
 };
 
 describe("bot dictionaries", () => {

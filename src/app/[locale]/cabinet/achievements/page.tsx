@@ -1,0 +1,111 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { AchievementBadge, LevelShield, ProgressBar } from "@/components/cabinet/dashboard-cards";
+import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
+import { getCompanyDashboard } from "@/server/cabinet/dashboard";
+import { LEVELS } from "@/server/cabinet/metrics";
+import { requireMember, toLocale } from "../guard";
+
+type Props = PageProps<"/[locale]/cabinet/achievements">;
+
+export default function AchievementsPage(props: Props) {
+  return (
+    <Suspense fallback={<CabinetSkeleton />}>
+      <Achievements {...props} />
+    </Suspense>
+  );
+}
+
+async function Achievements({ params }: Props) {
+  const locale = toLocale((await params).locale);
+  setRequestLocale(locale);
+  await connection();
+  const member = await requireMember(locale);
+  const data = await getCompanyDashboard(member.companyId, member.categoryId);
+
+  const t = await getTranslations("cabinet.dash");
+  const format = await getFormatter();
+  const earned = data.achievements.filter((a) => a.earned).length;
+
+  return (
+    <CabinetShell
+      member={member}
+      active="achievements"
+      title={t("achievementsTitle")}
+      subtitle={t("achievementsOf", { earned, total: data.achievements.length })}
+    >
+      <section className="flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:gap-6">
+        <LevelShield step={data.level.step} className="h-16 w-auto shrink-0" />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <p className="text-[22px] font-extrabold leading-tight tracking-[-0.02em]">
+            {t(`levels.${data.level.key}`)}
+            <span className="ml-2 text-sm font-bold text-ink-faint">
+              {t("levelStep", { n: data.level.step })}
+            </span>
+          </p>
+          <div className="flex items-center gap-3">
+            <ProgressBar value={data.level.progress} />
+            <span className="text-sm font-bold tabular-nums">
+              {format.number(data.level.progress, { style: "percent", maximumFractionDigits: 0 })}
+            </span>
+          </div>
+          <p className="text-sm text-ink-soft">
+            {data.level.next && data.level.toNext !== null
+              ? t("levelToNext", {
+                  name: t(`levels.${data.level.next}`),
+                  n: format.number(Math.max(0, data.level.toNext), { maximumFractionDigits: 1 }),
+                })
+              : t("levelTop")}
+          </p>
+        </div>
+      </section>
+
+      <ul className="grid gap-4 sm:grid-cols-2">
+        {data.achievements.map((a) => (
+          <li
+            key={a.key}
+            className={`flex flex-col gap-3 rounded-3xl p-5 ${
+              a.earned ? "bg-brand-soft" : "bg-surface shadow-card"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <span
+                className={`grid size-11 shrink-0 place-items-center rounded-2xl ${
+                  a.earned ? "bg-brand text-white" : "bg-surface-soft text-ink-faint"
+                }`}
+              >
+                <AchievementBadge achievement={a.key} className="size-6" />
+              </span>
+              <span className="flex min-w-0 flex-col leading-tight">
+                <span className="text-base font-extrabold">{t(`achievements.${a.key}`)}</span>
+                <span className="text-xs text-ink-soft">{t(`achievementsWhat.${a.key}`)}</span>
+              </span>
+            </div>
+            <p className="text-sm font-semibold">
+              {a.earned ? (
+                <span className="text-brand">{t("earned")}</span>
+              ) : (
+                <span className="text-ink-soft">{t(`achievementsLeft.${a.key}`, { n: a.left })}</span>
+              )}
+            </p>
+            {a.earned || a.target === 0 ? null : (
+              <ProgressBar value={a.target ? a.value / a.target : 0} />
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <section className="rounded-3xl bg-surface-soft p-5">
+        <h2 className="text-sm font-extrabold">{t("levelsTitle")}</h2>
+        <ul className="mt-2 flex flex-col gap-1 text-sm text-ink-soft">
+          {LEVELS.map((l) => (
+            <li key={l.key}>
+              <span className="font-bold text-foreground">{t(`levels.${l.key}`)}</span> — {t("levelFrom", { n: l.from })}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </CabinetShell>
+  );
+}

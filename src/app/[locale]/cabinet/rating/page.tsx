@@ -1,0 +1,107 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { HowCounted, KpiCard, RankDonut, TrendBadge } from "@/components/cabinet/dashboard-cards";
+import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
+import { formatDurationWith, HOUR_MS } from "@/lib/duration";
+import { getCompanyDashboard, WINDOW_DAYS } from "@/server/cabinet/dashboard";
+import { requireMember, toLocale } from "../guard";
+
+type Props = PageProps<"/[locale]/cabinet/rating">;
+
+export default function RatingPage(props: Props) {
+  return (
+    <Suspense fallback={<CabinetSkeleton />}>
+      <Rating {...props} />
+    </Suspense>
+  );
+}
+
+/** Место в отрасли и три множителя индекса — чтобы было видно, что тянет вниз. */
+async function Rating({ params }: Props) {
+  const locale = toLocale((await params).locale);
+  setRequestLocale(locale);
+  await connection();
+  const member = await requireMember(locale);
+  const data = await getCompanyDashboard(member.companyId, member.categoryId);
+
+  const t = await getTranslations("cabinet.dash");
+  const tu = await getTranslations("web.units");
+  const format = await getFormatter();
+  const percent = (v: number) => format.number(v, { style: "percent", maximumFractionDigits: 0 });
+  const points = (v: number) =>
+    `${v > 0 ? "+" : "−"}${format.number(Math.abs(v), { style: "percent", maximumFractionDigits: 0 })}`;
+
+  return (
+    <CabinetShell
+      member={member}
+      active="rating"
+      title={t("rankTitle")}
+      subtitle={t("windowHint", { days: WINDOW_DAYS })}
+    >
+      <div className="grid gap-4 lg:grid-cols-[1fr_1.6fr]">
+        <section className="flex flex-col items-center gap-3 rounded-3xl bg-surface p-6 text-center shadow-card">
+          {data.rank ? (
+            <>
+              <RankDonut
+                place={data.rank.place}
+                total={data.rank.total}
+                label={t("rankOfShort", { total: data.rank.total })}
+              />
+              <p className="text-sm font-semibold text-ink-soft">{t("rankOf", { total: data.rank.total })}</p>
+              <p className="text-3xl font-extrabold tabular-nums tracking-[-0.03em]">
+                {format.number(data.rank.index, { maximumFractionDigits: 1 })}
+              </p>
+              <p className="text-sm text-ink-soft">{t("indexLabel")}</p>
+              <p className="text-sm font-bold">
+                {data.rank.shift === null || data.rank.shift === 0
+                  ? t("rankSame")
+                  : t("rankShift", { n: Math.abs(data.rank.shift), dir: data.rank.shift > 0 ? "↑" : "↓" })}
+              </p>
+              <HowCounted label={t("howCounted")} text={t("rankFormula")} />
+            </>
+          ) : (
+            <p className="py-16 text-sm text-ink-faint">{t("rankEmpty")}</p>
+          )}
+        </section>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <KpiCard
+            label={t("answeredShare")}
+            dim={data.answeredShare.value === null}
+            value={data.answeredShare.value === null ? t("noData") : percent(data.answeredShare.value)}
+            badge={
+              <TrendBadge
+                trend={data.answeredShare.trend}
+                text={data.answeredShare.trend ? points(data.answeredShare.trend.delta) : ""}
+              />
+            }
+          />
+          <KpiCard
+            label={t("resolvedShare")}
+            dim={data.resolvedShare.value === null}
+            value={data.resolvedShare.value === null ? t("noData") : percent(data.resolvedShare.value)}
+            badge={
+              <TrendBadge
+                trend={data.resolvedShare.trend}
+                text={data.resolvedShare.trend ? points(data.resolvedShare.trend.delta) : ""}
+              />
+            }
+          />
+          <KpiCard
+            label={t("firstResponse")}
+            dim={data.firstResponse.value === null}
+            value={
+              data.firstResponse.value === null
+                ? t("noData")
+                : formatDurationWith(tu, data.firstResponse.value * HOUR_MS)
+            }
+          />
+          <p className="rounded-3xl bg-surface-soft p-5 text-sm leading-relaxed text-ink-soft sm:col-span-3">
+            {t("rankFormula")}
+          </p>
+        </div>
+      </div>
+    </CabinetShell>
+  );
+}

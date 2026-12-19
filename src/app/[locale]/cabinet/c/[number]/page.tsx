@@ -53,7 +53,7 @@ async function ComplaintDetail({ params }: Props) {
 
   return (
     <CabinetShell member={member} active="queue">
-      <Link href="/cabinet" className="text-sm font-medium text-ink-soft hover:text-stone-900">
+      <Link href="/cabinet/queue" className="text-sm font-medium text-ink-soft hover:text-stone-900">
         {t("detail.back")}
       </Link>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
