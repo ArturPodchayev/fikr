@@ -352,6 +352,11 @@ export async function startVoice(ctx: BotContext, voice: VoiceRef): Promise<void
     await ctx.reply(ctx.t("intake.voiceUnavailable"));
     return;
   }
+  // Распознавание — платный вызов: считаем его в том же бюджете, что LLM и vision.
+  if (!takeLlmBudget(ctx.session, Date.now())) {
+    await ctx.reply(ctx.t("intake.voiceBudget"));
+    return;
+  }
 
   // Сразу отвечаем «распознаю…», распознавание и классификация — в фоне:
   // цепочка STT + LLM может не уложиться в ответ webhook.

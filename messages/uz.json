@@ -83,7 +83,8 @@
       "publishedThanks": "🙏 Rahmat chop etildi: {number} — {company}.\n{url}\n\nKompaniyaga yetkazamiz. Tasdiqlangan hisobdan kelgan minnatdorchilik kompaniya karmasiga qo'shiladi (haftasiga bitta).",
       "recognized": "🎙 Mana nimani eshitdim: {text}",
       "recognizedOk": "Yaxshi!",
-      "voiceTooBig": "Fayl juda katta. Iltimos, qisqaroq yozing — 5 daqiqagacha."
+      "voiceTooBig": "Fayl juda katta. Iltimos, qisqaroq yozing — 5 daqiqagacha.",
+      "voiceBudget": "Bugun ovozli xabarlar ko'p bo'ldi — iltimos, matn bilan yozing, shunisi ham yaxshi."
     },
     "card": {
       "companyUnknown": "Kompaniya aniqlanmadi",
