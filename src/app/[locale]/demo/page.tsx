@@ -16,7 +16,7 @@ const SHOWCASE_NUMBER = 21;
 export async function generateMetadata({ params }: PageProps<"/[locale]/demo">) {
   const { locale } = await params;
   const t = await getTranslations({ locale: locale as Locale, namespace: "web.demo" });
-  return { title: `${t("title")} — fikr.uz`, robots: { index: false } };
+  return { title: `${t("title")} — fikrhaq`, robots: { index: false } };
 }
 
 export default async function DemoPage({ params }: PageProps<"/[locale]/demo">) {

@@ -75,9 +75,9 @@ describe("bot dictionaries", () => {
 
   it("uses Russian plurals", () => {
     const t = botT("ru");
-    expect(t("now.item", { company: "Click", count: 1 })).toBe("Click: 1 жалоба");
-    expect(t("now.item", { company: "Click", count: 3 })).toBe("Click: 3 жалобы");
-    expect(t("now.item", { company: "Click", count: 11 })).toBe("Click: 11 жалоб");
+    expect(t("now.item", { company: "Click", count: 1 })).toBe("Click: 1 отзыв");
+    expect(t("now.item", { company: "Click", count: 3 })).toBe("Click: 3 отзыва");
+    expect(t("now.item", { company: "Click", count: 11 })).toBe("Click: 11 отзывов");
   });
 });
 

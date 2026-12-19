@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
+import { BrandLogo } from "@/components/brand-logo";
 import { ableAttemptView, latestAbleAttempt } from "@/server/identity/able-id";
 import { getCurrentUser } from "@/server/users/auth";
 import { AblePoll } from "./poll";
@@ -55,8 +56,8 @@ export async function AbleResult({ kind }: { kind: "done" | "error" }) {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-start justify-center gap-4 p-6">
-      <p className="text-lg font-bold tracking-tight">
-        fikr<span className="text-brand">.uz</span>
+      <p className="text-lg">
+        <BrandLogo />
       </p>
       {body}
     </main>

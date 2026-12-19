@@ -19,8 +19,8 @@ import { getPublicComplaint } from "@/server/public/complaints";
 export async function generateMetadata({ params }: PageProps<"/[locale]/c/[number]">) {
   const { locale, number } = await params;
   const t = await getTranslations({ locale: locale as Locale, namespace: "web.complaint" });
-  const title = `${t("heading", { number })} — fikr.uz`;
-  return { title, openGraph: { siteName: "fikr.uz", title, type: "article" } };
+  const title = `${t("heading", { number })} — fikrhaq`;
+  return { title, openGraph: { siteName: "fikrhaq", title, type: "article" } };
 }
 
 export default function ComplaintPage({ params }: PageProps<"/[locale]/c/[number]">) {

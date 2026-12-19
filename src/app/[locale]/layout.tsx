@@ -28,7 +28,7 @@ export async function generateMetadata({
     metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://fikr-mu.vercel.app"),
     title,
     description,
-    openGraph: { siteName: "fikr.uz", title, description, type: "website" },
+    openGraph: { siteName: "fikrhaq", title, description, type: "website" },
   };
 }
 

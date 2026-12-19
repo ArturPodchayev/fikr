@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { BrandLogo } from "@/components/brand-logo";
 import { getWebApp, TMA_FLAG } from "@/components/site/tma-bridge";
 
 /** initData: из window.Telegram.WebApp или из #tgWebAppData (Telegram кладёт его в hash). */
@@ -49,8 +50,8 @@ export function TmaLogin() {
       className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background p-6 text-center"
       style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <p className="text-2xl font-bold tracking-tight">
-        fikr<span className="text-brand">.uz</span>
+      <p className="text-2xl">
+        <BrandLogo />
       </p>
       {failed ? (
         <p className="max-w-xs text-pretty text-sm text-ink-soft">{t("failed")}</p>

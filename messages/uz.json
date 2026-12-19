@@ -1,82 +1,82 @@
 {
   "meta": {
-    "title": "fikr.uz — kompaniyalar muammoni hal qiladimi?",
-    "description": "O'zbekiston kompaniyalari haqida ochiq shikoyatlar va reyting: kim tez javob beradi va muammoni hal qiladi."
+    "title": "fikrhaq — kompaniyalar muammoni hal qiladimi?",
+    "description": "O'zbekiston kompaniyalari haqida ochiq fikrlar va reyting: kim tez javob beradi va muammoni hal qiladi."
   },
   "common": {
     "beta": "beta",
     "switchLanguage": "Русский",
-    "footer": "Mustaqil platforma. Shikoyat va fikrlar uchun."
+    "footer": "O'zbekiston kompaniyalari haqida mustaqil fikrlar maydoni."
   },
   "landing": {
     "title": "Kompaniya muammoingizni hal qildimi?",
-    "lead": "Bank, to'lov tizimi yoki operator haqida shikoyat qoldiring — matn yoki ovoz bilan. Biz kompaniya javob berishini va muammoni hal qilishini ochiq kuzatamiz.",
-    "cta": "Telegram orqali shikoyat qoldirish",
+    "lead": "Bank, to'lov tizimi yoki operator haqida fikr qoldiring — matn yoki ovoz bilan. Biz kompaniya javob berishini va muammoni hal qilishini ochiq kuzatamiz.",
+    "cta": "Telegram orqali fikr qoldirish",
     "points": {
       "public": {
-        "title": "Ochiq shikoyat",
-        "text": "Shikoyatingiz darhol e'lon qilinadi — kompaniya uni e'tiborsiz qoldira olmaydi."
+        "title": "Ochiq fikr",
+        "text": "Fikringiz darhol e'lon qilinadi — kompaniya uni e'tiborsiz qoldira olmaydi."
       },
       "timer": {
         "title": "Javob taymeri",
-        "text": "Har bir shikoyat ostida: qancha vaqt o'tdi va kompaniya javob berdimi."
+        "text": "Har bir fikr ostida: qancha vaqt o'tdi va kompaniya javob berdimi."
       },
       "rating": {
         "title": "Halol reyting",
-        "text": "Reyting shikoyatlar soniga emas, hal qilinganlar ulushi va javob tezligiga qarab hisoblanadi."
+        "text": "Reyting fikrlar soniga emas, hal qilinganlar ulushi va javob tezligiga qarab hisoblanadi."
       }
     }
   },
   "bot": {
     "chooseLanguage": "Tilni tanlang / Выберите язык",
     "languageSet": "Til: o'zbekcha ✅",
-    "askContact": "Shikoyatlar haqiqiy odamlardan bo'lishi uchun telefon raqamingizni tasdiqlang. Raqam hech qayerda e'lon qilinmaydi.",
+    "askContact": "Fikrlar haqiqiy odamlardan bo'lishi uchun telefon raqamingizni tasdiqlang. Raqam hech qayerda e'lon qilinmaydi.",
     "shareContact": "📱 Raqamni yuborish",
     "contactNotOwn": "Iltimos, o'zingizning kontaktingizni pastdagi tugma orqali yuboring.",
     "verified": "Rahmat, {name}! Raqam tasdiqlandi ✅",
     "oneidSoon": "OneID orqali tasdiqlash — tez orada.",
     "bind": {
-      "ok": "Tayyor ✅ «{company}» haqidagi shikoyatlar ko'payishi bo'yicha ogohlantirishlar shu chatga keladi.",
+      "ok": "Tayyor ✅ «{company}» haqidagi fikrlar ko'payishi bo'yicha ogohlantirishlar shu chatga keladi.",
       "invalid": "Bog'lash havolasi yaroqsiz. Uni kabinet sozlamalaridan qaytadan oching."
     },
     "notVerified": "Avval /start orqali raqamingizni tasdiqlang.",
     "menuHint": "Quyidagi menyudan tanlang.",
-    "help": "Nima bo'lganini matn yoki ovozli xabar bilan yozing, rasm ham qo'shsa bo'ladi. Qaysi kompaniya va muammo nimadaligini o'zim tushunaman, e'lon qilishdan oldin ko'rsataman.\n\n/new — yangi shikoyat\n/my — shikoyatlarim va kompaniyalar javobi\n/now — hozir nima buzildi\n/lang — tilni o'zgartirish",
+    "help": "Nima bo'lganini matn yoki ovozli xabar bilan yozing, rasm ham qo'shsa bo'ladi. Qaysi kompaniya va muammo nimadaligini o'zim tushunaman, e'lon qilishdan oldin ko'rsataman.\n\n/new — yangi fikr\n/my — fikrlarim va kompaniyalar javobi\n/now — hozir nima buzildi\n/lang — tilni o'zgartirish",
     "menu": {
-      "new": "📝 Yangi shikoyat",
-      "my": "📋 Mening shikoyatlarim",
+      "new": "📝 Yangi fikr",
+      "my": "📋 Mening fikrlarim",
       "now": "🔥 Hozir nima buzildi",
       "language": "🌐 Til"
     },
     "intake": {
       "ask": "Nima bo'ldi? Matn yozing yoki ovozli xabar yuboring. Chek yoki skrinshot rasmini ham qo'shishingiz mumkin.",
       "photoAdded": "Rasm qo'shildi ({count}). Endi muammoni matn yoki ovoz bilan tasvirlab bering.",
-      "photoAttached": "Rasm shikoyatga qo'shildi ({count}).",
+      "photoAttached": "Rasm fikrga qo'shildi ({count}).",
       "transcribing": "🎧 Ovozli xabarni tanib olyapman…",
       "voiceUnavailable": "Ovozli xabarlar vaqtincha qabul qilinmayapti. Iltimos, matn bilan yozing.",
       "voiceFailed": "Ovozni tanib bo'lmadi. Matn bilan yozing yoki qayta yuboring.",
       "voiceTooLong": "Ovozli xabar {max} daqiqadan oshmasin.",
       "transcript": "Siz aytdingiz:\n«{text}»",
-      "analyzing": "🔎 Shikoyatni tahlil qilyapman…",
+      "analyzing": "🔎 Fikrni tahlil qilyapman…",
       "tooShort": "Biroz batafsilroq yozing: nima bo'ldi, qachon va qaysi kompaniya bilan.",
       "cancelled": "Bekor qilindi.",
-      "draftExpired": "Bu qoralama eskirgan. Yangi shikoyat boshlang.",
-      "published": "✅ {number} shikoyat e'lon qilindi\n{url}\n\nTaymer ishga tushdi ⏱ {company} javob berishi bilan yozaman.",
-      "photoFailed": "📎 Rasm biriktirilmadi, lekin shikoyatni usiz ham qabul qilamiz.",
+      "draftExpired": "Bu qoralama eskirgan. Yangi fikr boshlang.",
+      "published": "✅ {number} fikr e'lon qilindi\n{url}\n\nTaymer ishga tushdi ⏱ {company} javob berishi bilan yozaman.",
+      "photoFailed": "📎 Rasm biriktirilmadi, lekin fikrni usiz ham qabul qilamiz.",
       "editText": "To'g'rilangan matnni to'liq yuboring, eskisini almashtiraman.",
       "readingScreenshot": "🔎 Skrinshotni o'qiyapman…",
-      "resumeOffer": "Sizda tugallanmagan shikoyat bor:\n«{excerpt}»\n\nDavom ettiramizmi yoki yangisini boshlaymizmi?",
+      "resumeOffer": "Sizda tugallanmagan fikr bor:\n«{excerpt}»\n\nDavom ettiramizmi yoki yangisini boshlaymizmi?",
       "need": {
         "event": "Aniq nima bo'ldi? Bir-ikki gap bilan yozing: nima qildingiz va nima noto'g'ri ketdi. Masalan: «500 000 o'tkazdim, pul yechildi, lekin yetib bormadi».",
         "when_or_ask": "Kompaniya tushunishi uchun bitta gap qo'shing: bu qachon bo'ldi va nimani xohlaysiz — pulni qaytarish, kartani ochish yoki tushuntirish?"
       },
-      "publishedSignal": "📡 {number} nosozlik signali qabul qilindi: {company}\n{url}\n\nU «Hozir nima buzildi» bo'limida. Belgilaganlar: {count}. Agar bu shaxsiy holatingiz bo'lsa (pul yechilgan, karta bloklangan) — tafsilotlar bilan alohida shikoyat yozing.",
+      "publishedSignal": "📡 {number} nosozlik signali qabul qilindi: {company}\n{url}\n\nU «Hozir nima buzildi» bo'limida. Belgilaganlar: {count}. Agar bu shaxsiy holatingiz bo'lsa (pul yechilgan, karta bloklangan) — tafsilotlar bilan alohida fikr yozing.",
       "refuse": {
         "event": "Hozircha e'lon qila olmayman: aniq nima bo'lgani ko'rinmayapti. Nima qildingiz va nima noto'g'ri ketganini yozing — qoralama saqlangan.",
         "company": "Kompaniyasiz e'lon qila olmayman. Uning nomini yozing — qoralama saqlangan.",
         "insult": "E'lon qila olmayman: matnda haqorat bor. Xotirjam, faktlar bilan yozing — yangi matn qoralamani almashtiradi.",
-        "private_person": "Alohida shaxslar ustidan shikoyatlarni e'lon qilmaymiz. Agar bu kompaniya xodimi bo'lsa — qaysi kompaniya ekanini yozing.",
-        "ad": "Reklamaga o'xshaydi — bunday matnlarni e'lon qilmaymiz. Kompaniya ustidan shikoyatingiz bo'lsa, matnini yuboring — u qoralamani almashtiradi."
+        "private_person": "Alohida shaxslar ustidan fikrlarni e'lon qilmaymiz. Agar bu kompaniya xodimi bo'lsa — qaysi kompaniya ekanini yozing.",
+        "ad": "Reklamaga o'xshaydi — bunday matnlarni e'lon qilmaymiz. Kompaniya ustidan fikringiz bo'lsa, matnini yuboring — u qoralamani almashtiradi."
       },
       "photoRejected": "📎 Rasm chek yoki skrinshotga o'xshamaydi, uni biriktirmadik."
     },
@@ -96,13 +96,13 @@
       "confirm": "Tekshirib, e'lon qiling ⏱ Javob taymeri darhol ishga tushadi.",
       "date": "📅 Qachon: {date}",
       "kind": {
-        "case": "📌 Aniq shikoyat",
+        "case": "📌 Aniq fikr",
         "signal": "📡 Nosozlik signali: «Hozir nima buzildi» bo'limiga tushadi, boshqalar «Menda ham» bosishi mumkin"
       },
       "ask": "🎯 Nima istaydi: {text}"
     },
     "company": {
-      "choose": "Shikoyat qaysi kompaniya ustidan?",
+      "choose": "Fikr qaysi kompaniya ustidan?",
       "type": "Kompaniya nomini yozing.",
       "notFound": "«{query}» topilmadi. Boshqacha yozib ko'ring.",
       "results": "Topilganlar:"
@@ -117,10 +117,10 @@
       "appealLater": "Keyinroq",
       "appealSent": "✅ Yubordim",
       "meToo": "Menda ham — {company}",
-      "writeComplaint": "📝 Shikoyat yozish",
+      "writeComplaint": "📝 Fikr yozish",
       "appealSchedule": "✅ Ha, 3 kundan keyin MBga",
       "appealScheduleNo": "Kerak emas",
-      "openComplaint": "🔗 Shikoyatni ochish",
+      "openComplaint": "🔗 Fikrni ochish",
       "share": "📣 Ulashish",
       "banksRating": "🏦 Banklar reytingi",
       "companyPage": "🏢 Kompaniya sahifasi",
@@ -129,8 +129,8 @@
       "changeTopic": "📌 Mavzuni o'zgartirish",
       "editText": "✏️ Matnni o'zgartirish",
       "otherCompany": "🔎 Boshqasi",
-      "myComplaints": "📋 Shikoyatlarim",
-      "newComplaint": "📝 Yangi shikoyat",
+      "myComplaints": "📋 Fikrlarim",
+      "newComplaint": "📝 Yangi fikr",
       "resumeDraft": "▶️ Davom ettirish",
       "restartDraft": "🔄 Qaytadan boshlash",
       "openApp": "📱 Ilovada ochish",
@@ -155,71 +155,71 @@
       "lessThanMinute": "1 daqiqadan kam"
     },
     "my": {
-      "empty": "Sizda hali shikoyatlar yo'q.",
-      "title": "Sizning shikoyatlaringiz:",
+      "empty": "Sizda hali fikrlar yo'q.",
+      "title": "Sizning fikrlaringiz:",
       "item": "#{number} · {company} · {status}\n{timer}",
       "waiting": "⏱ javobsiz: {time}",
       "answeredIn": "⏱ javob {time} ichida berildi"
     },
     "appeal": {
-      "offer": "⏰ {company} #{number} shikoyatingizga {days} kundan beri javob bermayapti. {regulator} uchun tayyor murojaat tayyorlaymi?",
+      "offer": "⏰ {company} #{number} fikringizga {days} kundan beri javob bermayapti. {regulator} uchun tayyor murojaat tayyorlaymi?",
       "generating": "📝 Murojaat tayyorlanmoqda…",
       "ready": "Murojaat tayyor. Nusxalab, {regulator} rasmiy sayti orqali yuboring. Yuborganingizdan so'ng tugmani bosing.",
-      "sentThanks": "Rahmat! Shikoyat holati yangilandi: regulyatorga yuborildi.",
+      "sentThanks": "Rahmat! Fikr holati yangilandi: regulyatorga yuborildi.",
       "regulator": {
         "cbu": "O'zbekiston Respublikasi Markaziy banki",
         "consumer": "iste'molchilar huquqlarini himoya qilish organi"
       },
       "scheduleOffer": "Agar {company} 3 kun ichida javob bermasa, Markaziy bankka tayyor murojaat tayyorlab yuboramiz. Yoqamizmi?",
       "scheduled": "Kelishdik. Agar {company} {date}gacha javob bermasa, Markaziy bankka tayyor murojaat yuboramiz.",
-      "autoReady": "⏰ {company} #{number} shikoyatga javob bermadi. Kelishganimizdek, tayyor murojaat: {regulator}. Nusxa olib, rasmiy sayt orqali yuboring, so'ng tugmani bosing."
+      "autoReady": "⏰ {company} #{number} fikrga javob bermadi. Kelishganimizdek, tayyor murojaat: {regulator}. Nusxa olib, rasmiy sayt orqali yuboring, so'ng tugmani bosing."
     },
     "response": {
-      "notify": "💬 {company} #{number} shikoyatga javob berdi:\n\n{text}\n\nYordam berdimi?",
+      "notify": "💬 {company} #{number} fikrga javob berdi:\n\n{text}\n\nYordam berdimi?",
       "privateNote": "(shaxsiy xabar, ommaga ko'rinmaydi)",
       "rateAsk": "Javobni 1 dan 5 gacha baholang:",
       "rateThanks": "{stars} Rahmat, baho reytingga qo'shildi.",
-      "notResolvedAck": "Tushunarli. Shikoyat ochiq qoladi, kompaniyaga xabar beramiz.",
-      "notAuthor": "Bu amalni faqat shikoyat muallifi bajara oladi.",
+      "notResolvedAck": "Tushunarli. Fikr ochiq qoladi, kompaniyaga xabar beramiz.",
+      "notAuthor": "Bu amalni faqat fikr muallifi bajara oladi.",
       "whatsWrong": "Nima noto'g'ri? Bir jumla bilan yozing, bankka yetkazaman.",
-      "clarificationSent": "{company}ga yetkazdim va shikoyat sahifasida ko'rsatdim. Shikoyat ochiq qoladi, holati: «hal qilinmadi».",
+      "clarificationSent": "{company}ga yetkazdim va fikr sahifasida ko'rsatdim. Fikr ochiq qoladi, holati: «hal qilinmadi».",
       "meaning": "💡 Siz uchun bu nimani anglatadi: {text}",
       "promised": "⏳ {date} gacha va'da qilingan"
     },
     "now": {
       "title": "🔥 Hozir nima buzildi (oxirgi soat):",
-      "item": "{company}: {count} ta shikoyat",
-      "empty": "Hozircha hammasi joyida 👌 Oxirgi soatda shikoyatlar to'lqini yo'q.",
+      "item": "{company}: {count} ta fikr",
+      "empty": "Hozircha hammasi joyida 👌 Oxirgi soatda fikrlar to'lqini yo'q.",
       "meTooThanks": "Qabul qilindi. Siz bilan birga: {count} kishi.",
       "meTooAlready": "Siz allaqachon belgilagansiz.",
-      "offerComplaint": "Batafsil shikoyat qoldirmoqchimisiz?"
+      "offerComplaint": "Batafsil fikr qoldirmoqchimisiz?"
     },
     "alert": {
-      "newComplaint": "🆕 Yangi shikoyat #{number}\n{topic} · {urgency}\n\n{excerpt}\n\n{url}",
-      "spike": "🔥 Shikoyatlar to'lqini: oxirgi soatda {count} ta shikoyat.",
+      "newComplaint": "🆕 Yangi fikr #{number}\n{topic} · {urgency}\n\n{excerpt}\n\n{url}",
+      "spike": "🔥 Fikrlar to'lqini: oxirgi soatda {count} ta fikr.",
       "urgency": {
         "low": "past",
         "normal": "oddiy",
         "high": "yuqori",
         "critical": "kritik"
       },
-      "clarification": "💬 #{number} shikoyat muallifi yordam bermaganini yozmoqda:\n\n{text}\n\n{url}"
+      "clarification": "💬 #{number} fikr muallifi yordam bermaganini yozmoqda:\n\n{text}\n\n{url}"
     },
     "error": {
       "generic": "Nimadir xato ketdi. Birozdan keyin qayta urinib ko'ring.",
       "retry": "Bizda nimadir buzildi 😔 Yana bir bor urinib ko'ring, odatda ikkinchi marta o'xshaydi.\nXato kodi: {code}"
     },
-    "welcome": "Salom! Men fikr.uz botiman 👋\nBank yoki xizmat ustidan shikoyat qilishga yordam beraman: shikoyat ochiq bo'ladi, kompaniya qancha jim turganini esa hisoblab boramiz.",
-    "pendingSaved": "Shikoyatingizni saqlab qo'ydim ✍️ Bitta qadam qoldi: raqamingizni tasdiqlang, darhol davom etaman.",
+    "welcome": "Salom! Men fikrhaq botiman 👋\nBank yoki xizmat ustidan fikr qoldirishga yordam beraman: fikr ochiq bo'ladi, kompaniya qancha jim turganini esa hisoblab boramiz.",
+    "pendingSaved": "Fikringizni saqlab qo'ydim ✍️ Bitta qadam qoldi: raqamingizni tasdiqlang, darhol davom etaman.",
     "share": {
-      "text": "fikr.uz'da {company} ustidan shikoyat qildim, #{number}. Javob berisharmikan, ko'ramiz 👀",
-      "title": "Shikoyat #{number}: {company}"
+      "text": "fikrhaq'da {company} ustidan fikr qoldirdim, #{number}. Javob berisharmikan, ko'ramiz 👀",
+      "title": "Fikr #{number}: {company}"
     },
     "commands": {
-      "new": "Yangi shikoyat",
-      "my": "Mening shikoyatlarim",
+      "new": "Yangi fikr",
+      "my": "Mening fikrlarim",
       "now": "Hozir nima buzildi",
-      "app": "fikr.uz ilovasini ochish",
+      "app": "fikrhaq ilovasini ochish",
       "help": "Bot nima qila oladi",
       "lang": "Tilni o'zgartirish / Сменить язык"
     },
@@ -227,14 +227,14 @@
       "choose": "Mavzuni tanlang:"
     },
     "promise": {
-      "ask": "⏳ {company} #{number} shikoyatni {date} gacha hal qilishni va'da qilgan edi. Muddat o'tdi — bajarildimi?",
+      "ask": "⏳ {company} #{number} fikrni {date} gacha hal qilishni va'da qilgan edi. Muddat o'tdi — bajarildimi?",
       "thanksKept": "Rahmat! Belgiladik: {company} so'zida turdi.",
-      "thanksBroken": "Tushunarli. Va'da bajarilmaganini belgiladik — bu shikoyat sahifasida va {company} reytingida ko'rinadi.",
-      "notAllowed": "Faqat shikoyat muallifi javob bera oladi."
+      "thanksBroken": "Tushunarli. Va'da bajarilmaganini belgiladik — bu fikr sahifasida va {company} reytingida ko'rinadi.",
+      "notAllowed": "Faqat fikr muallifi javob bera oladi."
     },
     "staff": {
-      "draftAi": "✍️ #{number} shikoyatga AI javob qoralamasi:",
-      "draftOwn": "✍️ #{number} shikoyatga sizning javobingiz:",
+      "draftAi": "✍️ #{number} fikrga AI javob qoralamasi:",
+      "draftOwn": "✍️ #{number} fikrga sizning javobingiz:",
       "noCheck": "Tekshiruv hozircha yo'q.",
       "verdict": {
         "substantive": "✅ Mazmunli — mijoz «Mazmunli javob» belgisini ko'radi",
@@ -260,32 +260,32 @@
     },
     "similar": {
       "title": "👥 Boshqalarda ham shunday bo'lgan",
-      "counts": "{company} ustidan «{topic}» mavzusida o'xshash shikoyatlar: {total}, hal qilingan: {resolved}.",
+      "counts": "{company} ustidan «{topic}» mavzusida o'xshash fikrlar: {total}, hal qilingan: {resolved}.",
       "avg": "O'rtacha {time} ichida hal qilingan.",
       "helped": "Nima yordam bergan:"
     },
     "app": {
-      "open": "📱 fikr.uz to'g'ridan-to'g'ri Telegramda: shikoyatlaringiz, banklar javoblari va reyting — parolsiz.",
+      "open": "📱 fikrhaq to'g'ridan-to'g'ri Telegramda: fikrlaringiz, banklar javoblari va reyting — parolsiz.",
       "site": "Saytni oching: {url}"
     },
     "limits": {
-      "complaintsHour": "So'nggi bir soatda 5 ta shikoyat yubordingiz — lenta halol bo'lishi uchun shunday cheklov bor. Birozdan keyin urinib ko'ring, qoralama saqlanib qoladi.",
-      "complaintsDay": "Bugun 15 ta shikoyat yubordingiz — bu kunlik cheklov. Ertaga davom etamiz, qoralama saqlanib qoladi.",
+      "complaintsHour": "So'nggi bir soatda 5 ta fikr yubordingiz — lenta halol bo'lishi uchun shunday cheklov bor. Birozdan keyin urinib ko'ring, qoralama saqlanib qoladi.",
+      "complaintsDay": "Bugun 15 ta fikr yubordingiz — bu kunlik cheklov. Ertaga davom etamiz, qoralama saqlanib qoladi.",
       "flood": "Juda ko'p xabar ketma-ket keldi 🙂 Bir daqiqa kuting — hammasini o'qib chiqaman."
     },
     "able": {
-      "verified": "Shaxsingiz tasdiqlandi ✓ Endi shikoyatlaringiz eng yuqori ishonch darajasiga ega."
+      "verified": "Shaxsingiz tasdiqlandi ✓ Endi fikrlaringiz eng yuqori ishonch darajasiga ega."
     }
   },
   "web": {
     "nav": {
       "feed": "Lenta",
       "search": "Kompaniyalarni qidirish",
-      "complain": "Shikoyat qilish",
+      "complain": "Fikr qoldirish",
       "banks": "Banklar",
       "me": "Profil"
     },
-    "footer": "fikr.uz — mustaqil shikoyatlar maydoni. Shikoyatlardagi shaxsiy ma'lumotlar avtomatik yashiriladi.",
+    "footer": "fikrhaq — mustaqil fikrlar maydoni. Fikrlardagi shaxsiy ma'lumotlar avtomatik yashiriladi.",
     "loading": "Yuklanmoqda…",
     "status": {
       "new": "Yangi",
@@ -307,40 +307,40 @@
     },
     "home": {
       "title": "Bank so'zida turadimi — tekshiramiz",
-      "lead": "Shikoyat ochiq e'lon qilinadi, yonida javob taymeri yuradi: bank qachon javob bergani, nima va'da bergani va bajarganmi — hammasi ko'rinadi. 3 kun jim tursa — Markaziy bankka murojaat yozishga yordam beramiz.",
-      "cta": "Bank ustidan shikoyat qilish",
+      "lead": "Fikr ochiq e'lon qilinadi, yonida javob taymeri yuradi: bank qachon javob bergani, nima va'da bergani va bajarganmi — hammasi ko'rinadi. 3 kun jim tursa — Markaziy bankka murojaat yozishga yordam beramiz.",
+      "cta": "Bank ustidan fikr qoldirish",
       "ctaHint": "Telegramda matn yoki ovoz bilan — bir daqiqa kifoya",
-      "resolvedToday": "ta shikoyat bugun hal qilindi",
+      "resolvedToday": "ta fikr bugun hal qilindi",
       "incidentsTitle": "Hozir nima buzildi",
-      "incidentsEmpty": "Hammasi joyida — shikoyatlar to'lqini yo'q.",
-      "incidentCount": "bir soatda {count} ta shikoyat",
+      "incidentsEmpty": "Hammasi joyida — fikrlar to'lqini yo'q.",
+      "incidentCount": "bir soatda {count} ta fikr",
       "incidentMeToo": "menda ham: {n}",
       "searchPlaceholder": "Bank, operator, xizmat…",
       "searchButton": "Qidirish",
       "bestTitle": "Kim yaxshiroq hal qiladi",
-      "bestHint": "Hal qilingan shikoyatlar ulushi va javob tezligi. Shikoyati kam banklar reytingi ehtiyotkorlik bilan hisoblanadi.",
-      "bestEmpty": "Reyting birinchi shikoyatlardan keyin paydo bo'ladi.",
+      "bestHint": "Hal qilingan fikrlar ulushi va javob tezligi. Fikri kam banklar reytingi ehtiyotkorlik bilan hisoblanadi.",
+      "bestEmpty": "Reyting birinchi fikrlardan keyin paydo bo'ladi.",
       "silentTitle": "Kim jim",
-      "silentHint": "Javobsiz shikoyatlar eng ko'p.",
-      "silentEmpty": "Barcha banklar shikoyatlarga javob berdi.",
+      "silentHint": "Javobsiz fikrlar eng ko'p.",
+      "silentEmpty": "Barcha banklar fikrlarga javob berdi.",
       "unanswered": "{count} ta javobsiz",
       "score": "ball",
       "feedTitle": "Jonli lenta",
       "feedAll": "Butun lenta",
       "trendsTitle": "Hafta mavzulari",
-      "trendsEmpty": "Bu hafta hali shikoyatlar yo'q.",
+      "trendsEmpty": "Bu hafta hali fikrlar yo'q.",
       "banksTitle": "Banklar reytingi",
       "banksAll": "Barcha banklar",
       "resolvedShare": "{pct} hal qilindi",
       "lowData": "ma'lumot kam"
     },
     "card": {
-      "open": "{number}-shikoyatni ochish"
+      "open": "{number}-fikrni ochish"
     },
     "feed": {
-      "title": "Shikoyatlar lentasi",
-      "lead": "Barcha ochiq shikoyatlar — yangilari yuqorida.",
-      "empty": "Hali shikoyatlar yo'q. Birinchi bo'ling — nima bo'lganini aytib bering.",
+      "title": "Fikrlar lentasi",
+      "lead": "Barcha ochiq fikrlar — yangilari yuqorida.",
+      "empty": "Hali fikrlar yo'q. Birinchi bo'ling — nima bo'lganini aytib bering.",
       "prev": "Yangiroq",
       "next": "Eskiroq",
       "page": "{n}-sahifa"
@@ -350,17 +350,17 @@
       "empty": "«{query}» bo'yicha hech narsa topilmadi.",
       "hint": "Kompaniya nomidan kamida ikki harf kiriting.",
       "emptyCta": "Topilmadimi? Botga yozing — bank nomini tavsifdan o'zi aniqlaydi",
-      "emptyCtaButton": "Telegramda shikoyat qilish"
+      "emptyCtaButton": "Telegramda fikr qoldirish"
     },
     "company": {
-      "complaints": "Shikoyatlar",
+      "complaints": "Fikrlar",
       "resolvedShare": "Hal qilingan",
       "medianResponse": "Javob medianasi",
       "avgRating": "Javoblar bahosi",
       "karma": "Karma",
       "noData": "—",
-      "recent": "So'nggi shikoyatlar",
-      "empty": "Bu kompaniya haqida hali shikoyatlar yo'q.",
+      "recent": "So'nggi fikrlar",
+      "empty": "Bu kompaniya haqida hali fikrlar yo'q.",
       "flags": {
         "state": "Davlat ulushi",
         "systemic": "Tizimli ahamiyatli",
@@ -368,14 +368,14 @@
         "foreign": "Xorijiy kapital",
         "islamic": "Islomiy bank xizmatlari"
       },
-      "emptyFirst": "Hozircha shikoyatlar yo'q — birinchi bo'ling.",
+      "emptyFirst": "Hozircha fikrlar yo'q — birinchi bo'ling.",
       "emptyCta": "Telegramda yozish",
       "substantiveShare": "Mazmunli javoblar",
       "keptShare": "So'zida turadi",
       "lowData": "ma'lumot kam"
     },
     "complaint": {
-      "heading": "Shikoyat №{number}",
+      "heading": "Fikr №{number}",
       "published": "{date} e'lon qilingan",
       "piiNote": "Shaxsiy ma'lumotlar avtomatik yashirilgan.",
       "repliesTitle": "Kompaniya javobi",
@@ -391,7 +391,7 @@
       "signal": {
         "badge": "Nosozlik signali",
         "title": "Nosozlik signali",
-        "hint": "Bu shaxsiy shikoyat emas, ko'pchilikdagi nosozlik haqida xabar. Sizda ham shunday bo'lsa — belgilang, shunda kompaniya va boshqalar ko'lamini ko'radi.",
+        "hint": "Bu shaxsiy fikr emas, ko'pchilikdagi nosozlik haqida xabar. Sizda ham shunday bo'lsa — belgilang, shunda kompaniya va boshqalar ko'lamini ko'radi.",
         "meToo": "Menda ham: {n}",
         "meTooButton": "Menda ham — botda belgilash",
         "nowLink": "Hozir nima buzildi →",
@@ -399,50 +399,50 @@
       },
       "when": "Qachon: {date}",
       "ask": "Nima istaydi: {text}",
-      "threadComplaint": "Shikoyat"
+      "threadComplaint": "Fikr"
     },
     "demo": {
       "badge": "Demo",
-      "note": "Namoyish uchun namuna, haqiqiy shikoyat emas.",
+      "note": "Namoyish uchun namuna, haqiqiy fikr emas.",
       "title": "Bu qanday ishlaydi",
-      "lead": "Jonli shikoyat №{number} — Telegramdagi xabardan «hal qilindi»gacha. Hech narsa to'qilmagan: barcha qadamlar bazadan.",
-      "s1": "Shikoyat Telegramdan keldi",
+      "lead": "Jonli fikr №{number} — Telegramdagi xabardan «hal qilindi»gacha. Hech narsa to'qilmagan: barcha qadamlar bazadan.",
+      "s1": "Fikr Telegramdan keldi",
       "s2": "AI bank va mavzuni aniqladi",
       "s3": "Bank ochiq javob berdi — {time} ichida",
       "s4": "AI-arbitr javobni tekshirdi",
       "s5": "Muallif tasdiqladi: hal qilindi",
       "ratingLine": "Javob bahosi: 5 dan {rating}",
-      "open": "Shikoyatni jonli ochish",
+      "open": "Fikrni jonli ochish",
       "bot": "Telegramda sinab ko'rish"
     },
     "banks": {
       "title": "Banklar reytingi",
-      "lead": "Qaysi banklar mijozlar muammosini hal qiladi, qaysilari jim turadi. Shikoyatlar sonini emas, hal qilinganlar ulushi va javob tezligini hisoblaymiz.",
-      "complain": "Bank ustidan shikoyat qilish",
+      "lead": "Qaysi banklar mijozlar muammosini hal qiladi, qaysilari jim turadi. Fikrlar sonini emas, hal qilinganlar ulushi va javob tezligini hisoblaymiz.",
+      "complain": "Bank ustidan fikr qoldirish",
       "filterLabel": "Bank turi bo'yicha filtr",
       "all": "Barcha banklar",
       "bestTitle": "Kim yaxshiroq hal qiladi",
-      "bestHint": "Hal qilingan shikoyatlar ulushi va javob tezligi. Shikoyati kam banklar reytingi ehtiyotkorlik bilan hisoblanadi.",
+      "bestHint": "Hal qilingan fikrlar ulushi va javob tezligi. Fikri kam banklar reytingi ehtiyotkorlik bilan hisoblanadi.",
       "silentTitle": "Kim jim",
-      "silentHint": "Javobsiz shikoyatlar eng ko'p.",
-      "ratingEmpty": "Reyting birinchi shikoyatlardan keyin paydo bo'ladi.",
-      "silentEmpty": "Barcha banklar shikoyatlarga javob berdi.",
+      "silentHint": "Javobsiz fikrlar eng ko'p.",
+      "ratingEmpty": "Reyting birinchi fikrlardan keyin paydo bo'ladi.",
+      "silentEmpty": "Barcha banklar fikrlarga javob berdi.",
       "unanswered": "{count} ta javobsiz",
       "directory": "Barcha banklar ({count})",
-      "complaints": "{count, plural, =0 {shikoyat yo'q} other {# ta shikoyat}}",
+      "complaints": "{count, plural, =0 {fikr yo'q} other {# ta fikr}}",
       "lowData": "ma'lumot kam"
     },
     "me": {
       "title": "Mening profilim",
-      "loginLead": "Telegram orqali kiring: bu botdagi akkauntning o'zi, shikoyatlar ham o'sha.",
+      "loginLead": "Telegram orqali kiring: bu botdagi akkauntning o'zi, fikrlar ham o'sha.",
       "loginTelegram": "Telegram orqali kirish",
-      "loginSoon": "Saytga kirish tez orada ishlaydi. Hozircha barcha shikoyatlar botda.",
+      "loginSoon": "Saytga kirish tez orada ishlaydi. Hozircha barcha fikrlar botda.",
       "loginFailed": "Kirib bo'lmadi. Yana urinib ko'ring.",
       "openBot": "Botni ochish",
       "anonymous": "Telegram foydalanuvchisi",
       "logout": "Chiqish",
-      "complaintsTitle": "Shikoyatlarim ({count})",
-      "empty": "Hozircha shikoyat yo'q. Botga nima bo'lganini yozing.",
+      "complaintsTitle": "Fikrlarim ({count})",
+      "empty": "Hozircha fikr yo'q. Botga nima bo'lganini yozing.",
       "you": "Siz",
       "private": "faqat sizga",
       "resolved": "Siz belgiladingiz: hal qilindi",
@@ -476,18 +476,18 @@
       "soon": "MyID orqali tasdiqlash tez orada paydo bo'ladi.",
       "step1": "MyID ilovasi ochiladi.",
       "step2": "Selfi qilasiz va pasport yoki ID-kartani ko'rsatasiz.",
-      "step3": "MyID fikr.uz'ga faqat tasdiqlanganini xabar qiladi. Pasport ma'lumotlarini saqlamaymiz va ko'rsatmaymiz.",
+      "step3": "MyID fikrhaq'ga faqat tasdiqlanganini xabar qiladi. Pasport ma'lumotlarini saqlamaymiz va ko'rsatmaymiz.",
       "confirmDemo": "Demo-tekshiruvdan o'tish",
       "failed": "Tasdiqlab bo'lmadi. Keyinroq urinib ko'ring.",
       "back": "Profilga"
     },
     "stats": {
-      "title": "fikr.uz statistikasi",
-      "lead": "Haqiqiy foydalanuvchilar va shikoyatlar bo'yicha jonli raqamlar, demo-ma'lumotlarsiz.",
+      "title": "fikrhaq statistikasi",
+      "lead": "Haqiqiy foydalanuvchilar va fikrlar bo'yicha jonli raqamlar, demo-ma'lumotlarsiz.",
       "users": "Foydalanuvchilar",
       "phoneVerifiedUz": "+998 raqami tasdiqlangan foydalanuvchilar",
       "myidVerified": "Shaxsi MyID orqali tasdiqlangan",
-      "complaints": "Shikoyatlar",
+      "complaints": "Fikrlar",
       "answered": "Kompaniya javob bergan",
       "resolved": "Mijoz fikricha hal qilingan",
       "ableVerified": "Shaxs tasdiqlangan (Able ID)"
@@ -535,17 +535,17 @@
         "oneid_blocked": "Ma'lumot uzatish OneIDda bloklangan. OneID sozlamalarida ruxsat bering va qayta urining.",
         "unavailable": "Tekshiruv xizmati hozir ishlamayapti. Keyinroq urinib ko'ring.",
         "rate_limited": "Urinishlar juda ko'p. Bir soat kutib, qayta urining.",
-        "duplicate": "Bu pasport allaqachon boshqa fikr.uz akkauntini tasdiqlagan.",
+        "duplicate": "Bu pasport allaqachon boshqa fikrhaq akkauntini tasdiqlagan.",
         "consent": "Tekshiruvga rozilik kerak.",
         "anonymous": "Avval Telegram orqali kiring."
       },
       "result": {
         "doneTitle": "Shaxs tasdiqlandi",
-        "doneText": "Tekshiruvdan o'tdingiz. Endi shikoyatlaringiz eng yuqori ishonch darajasiga ega.",
+        "doneText": "Tekshiruvdan o'tdingiz. Endi fikrlaringiz eng yuqori ishonch darajasiga ega.",
         "failTitle": "Tekshiruvdan o'tilmadi",
         "waiting": "Tekshiryapmiz…",
         "waitingLong": "Natija hali kelmadi. Bir daqiqadan so'ng sahifani yangilang.",
-        "anonymous": "Tayyor. fikr.uz yoki Telegramga qayting — natija o'sha yerda.",
+        "anonymous": "Tayyor. fikrhaq yoki Telegramga qayting — natija o'sha yerda.",
         "retry": "Qayta urinib ko'rish",
         "toProfile": "Profilga"
       }
@@ -562,12 +562,12 @@
     },
     "login": {
       "title": "Kompaniya kabinetiga kirish",
-      "lead": "Taymer qizarib ketmasidan mijozlar shikoyatlariga javob bering.",
+      "lead": "Taymer qizarib ketmasidan mijozlar fikrlariga javob bering.",
       "email": "Email",
       "password": "Parol",
       "submit": "Kirish",
       "invalid": "Email yoki parol noto'g'ri.",
-      "hint": "Kirish huquqini fikr.uz jamoasi beradi. Huquq bo'lmasa — bizga yozing."
+      "hint": "Kirish huquqini fikrhaq jamoasi beradi. Huquq bo'lmasa — bizga yozing."
     },
     "status": {
       "new": "Yangi",
@@ -602,12 +602,12 @@
     },
     "queue": {
       "burningTitle": "Yonayotganlar — javobsiz",
-      "burningEmpty": "Barcha shikoyatlarga javob berilgan. Barakalla!",
+      "burningEmpty": "Barcha fikrlarga javob berilgan. Barakalla!",
       "riskTitle": "Yuqori xavf",
-      "riskEmpty": "Yuqori xavfli ochiq shikoyatlar yo'q.",
-      "allTitle": "Barcha shikoyatlar",
-      "empty": "Bu filtrlar bo'yicha shikoyatlar yo'q.",
-      "count": "{count, plural, other {# ta shikoyat}}",
+      "riskEmpty": "Yuqori xavfli ochiq fikrlar yo'q.",
+      "allTitle": "Barcha fikrlar",
+      "empty": "Bu filtrlar bo'yicha fikrlar yo'q.",
+      "count": "{count, plural, other {# ta fikr}}",
       "filterStatus": "Holat",
       "filterUrgency": "Shoshilinchlik",
       "filterTopic": "Mavzu",
@@ -620,7 +620,7 @@
     },
     "detail": {
       "back": "← Navbat",
-      "heading": "Shikoyat №{number}",
+      "heading": "Fikr №{number}",
       "created": "{date} yaratilgan",
       "author": "Muallif: {name}",
       "anonymous": "mijoz",
@@ -668,35 +668,35 @@
       "voiceTitle": "Ohang va ogohlantirishlar",
       "tone": "Tone of voice",
       "toneHint": "Kompaniya mijozlar bilan qanday gaplashadi. AI qoralamalarda ishlatiladi. Masalan: «siz deb, samimiy, rasmiyatchiliksiz, doim uzr so'raymiz va muddatni aytamiz».",
-      "threshold": "Ko'payish chegarasi (soatiga shikoyatlar)",
-      "thresholdHint": "Soatiga nechta shikoyat ko'payish hisoblanib, Telegramga ogohlantirish yuboriladi.",
+      "threshold": "Ko'payish chegarasi (soatiga fikrlar)",
+      "thresholdHint": "Soatiga nechta fikr ko'payish hisoblanib, Telegramga ogohlantirish yuboriladi.",
       "save": "Saqlash",
       "saved": "Saqlandi.",
       "templatesTitle": "Javob shablonlari",
       "templateTitle": "Nomi",
       "templateBody": "Matn",
-      "templateHint": "{number} — shikoyat raqami va {company} — kompaniya nomidan foydalanish mumkin.",
+      "templateHint": "{number} — fikr raqami va {company} — kompaniya nomidan foydalanish mumkin.",
       "add": "Shablon qo'shish",
       "update": "Yangilash",
       "delete": "O'chirish",
       "noTemplates": "Hozircha shablonlar yo'q.",
       "telegramTitle": "Telegramdagi ogohlantirishlar",
       "telegramBound": "Ko'payish haqidagi ogohlantirishlar Telegramingizga keladi. Chatni almashtirish uchun havolani qayta oching.",
-      "telegramNotBound": "Havolani Telegramda oching va «Start»ni bosing — bot shikoyatlar ko'payishi haqida xabar beradi.",
+      "telegramNotBound": "Havolani Telegramda oching va «Start»ni bosing — bot fikrlar ko'payishi haqida xabar beradi.",
       "telegramLink": "Telegramni ulash",
       "botMissing": "Bot nomi sozlanmagan (NEXT_PUBLIC_TELEGRAM_BOT_USERNAME)."
     },
     "analytics": {
       "title": "Analitika",
-      "weeklyTitle": "Mavzular bo'yicha shikoyatlar, 8 hafta",
+      "weeklyTitle": "Mavzular bo'yicha fikrlar, 8 hafta",
       "weekOf": "{date} haftasi",
       "events": "Kompaniya voqealari",
-      "kpiTotal": "Jami shikoyatlar",
+      "kpiTotal": "Jami fikrlar",
       "kpiResolved": "Mijoz hal qildi",
       "kpiFirstResponse": "Birinchi javobgacha mediana",
       "kpiResolution": "Hal qilishgacha mediana",
       "marketTitle": "Bozor bilan solishtirish",
-      "marketHint": "Bozor — sohangizdagi barcha kompaniyalar bo'yicha umumiy ko'rsatkichlar. Boshqalarning shikoyatlari ko'rsatilmaydi.",
+      "marketHint": "Bozor — sohangizdagi barcha kompaniyalar bo'yicha umumiy ko'rsatkichlar. Boshqalarning fikrlari ko'rsatilmaydi.",
       "you": "Siz",
       "market": "Bozor",
       "metric": "Ko'rsatkich",

@@ -34,3 +34,6 @@ data/cabinet-credentials.local.csv
 /NIGHT_REPORT.md
 /.impeccable/
 /screenshots/
+
+.vercel
+.env*
