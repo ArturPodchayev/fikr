@@ -13,8 +13,15 @@ import {
   takeInWork,
   type DraftCheck,
 } from "@/server/cabinet/complaint";
+import { isAudience } from "@/server/ai/audience";
 import { saveFeedback } from "@/server/cabinet/feedback";
-import { createInvites, revokeInvite, revokeMember, type MemberRole } from "@/server/cabinet/invites";
+import {
+  createInvites,
+  revokeInvite,
+  revokeMember,
+  setMemberAudience,
+  type MemberRole,
+} from "@/server/cabinet/invites";
 import { createTemplate, deleteTemplate, saveCompanySettings, updateTemplate } from "@/server/cabinet/settings";
 import { memberForAction, toLocale } from "./guard";
 
@@ -163,6 +170,15 @@ export async function createInviteAction(_prev: InviteState, form: FormData): Pr
   const created = await createInvites(member.companyId, { count: 1, role, createdBy: member.id });
   refresh();
   return { links: created.map((invite) => invite.url) };
+}
+
+/** Блок сотрудника в «Команде»: физлица, бизнес или все отзывы. */
+export async function setMemberAudienceAction(form: FormData): Promise<void> {
+  const member = await memberForAction();
+  const id = String(form.get("id") ?? "");
+  const value = String(form.get("audience") ?? "");
+  const audience = isAudience(value) ? value : null;
+  if (UUID.test(id) && (await setMemberAudience(member, id, audience))) refresh();
 }
 
 export async function revokeMemberAction(form: FormData): Promise<void> {

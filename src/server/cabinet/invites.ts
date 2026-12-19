@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import type { Audience } from "@/server/ai/audience";
 import { track } from "@/server/analytics";
 import { appUrl } from "@/lib/urls";
 import { getDb, schema } from "@/server/db";
@@ -225,6 +226,8 @@ export interface TeamMember {
   lastLoginAt: Date | null;
   claimedAt: Date | null;
   createdAt: Date;
+  /** Сегмент сотрудника: с ним открывается кабинет и по нему приходят алерты. */
+  defaultAudience: Audience | null;
   /** Сам себя сотрудник отозвать не может. */
   isSelf: boolean;
 }
@@ -242,6 +245,7 @@ export async function listTeam(member: CabinetMember): Promise<TeamMember[]> {
       lastLoginAt: m.lastLoginAt,
       claimedAt: m.claimedAt,
       createdAt: m.createdAt,
+      defaultAudience: m.defaultAudience,
     })
     .from(m)
     .where(and(eq(m.companyId, member.companyId), isNull(m.revokedAt)))
@@ -256,6 +260,7 @@ export async function listTeam(member: CabinetMember): Promise<TeamMember[]> {
     lastLoginAt: row.lastLoginAt,
     claimedAt: row.claimedAt,
     createdAt: row.createdAt,
+    defaultAudience: row.defaultAudience,
     isSelf: row.id === member.id,
   }));
 }
@@ -285,6 +290,32 @@ export async function listInvites(companyId: string): Promise<PendingInvite[]> {
 }
 
 /** Отзыв доступа сотрудника: сессия перестаёт действовать при следующем запросе. */
+/**
+ * Блок сотрудника: отзывы какого сегмента он разбирает. Свой блок меняет сам,
+ * чужой — только администратор. null — сотрудник работает со всеми отзывами.
+ */
+export async function setMemberAudience(
+  member: CabinetMember,
+  memberId: string,
+  audience: Audience | null,
+): Promise<boolean> {
+  if (memberId !== member.id && member.role !== "owner") return false;
+  const m = schema.businessMembers;
+  const saved = await getDb()
+    .update(m)
+    .set({ defaultAudience: audience })
+    .where(and(eq(m.id, memberId), eq(m.companyId, member.companyId), isNull(m.revokedAt)))
+    .returning({ id: m.id });
+  if (!saved.length) return false;
+  await track({
+    name: "cabinet_member_audience_set",
+    anonId: `member:${member.id}`,
+    source: "web",
+    props: { company_id: member.companyId, member_id: memberId, audience: audience ?? "all" },
+  });
+  return true;
+}
+
 export async function revokeMember(member: CabinetMember, memberId: string): Promise<boolean> {
   if (member.role !== "owner" || memberId === member.id) return false;
   const m = schema.businessMembers;

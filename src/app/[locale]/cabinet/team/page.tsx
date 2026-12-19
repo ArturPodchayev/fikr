@@ -3,8 +3,9 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { InvitePanel } from "@/components/cabinet/team-panel";
-import { revokeInviteAction, revokeMemberAction } from "../actions";
+import { revokeInviteAction, revokeMemberAction, setMemberAudienceAction } from "../actions";
 import { INVITE_TTL_HOURS, listInvites, listTeam } from "@/server/cabinet/invites";
+import { audienceFromQuery } from "@/server/ai/audience";
 import { requireMember, toLocale } from "../guard";
 
 type Props = PageProps<"/[locale]/cabinet/team">;
@@ -21,11 +22,12 @@ export default function TeamPage(props: Props) {
  * Команда компании: у каждого сотрудника свой вход (Telegram или почта),
  * выданный одноразовым приглашением. Приглашать и отзывать может администратор.
  */
-async function Team({ params }: Props) {
+async function Team({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   await connection();
   const member = await requireMember(locale);
+  const audience = audienceFromQuery((await searchParams).aud, member.defaultAudience);
 
   const [team, invites] = await Promise.all([
     listTeam(member),
@@ -34,11 +36,12 @@ async function Team({ params }: Props) {
 
   const t = await getTranslations("cabinet.team");
   const tr = await getTranslations("cabinet.role");
+  const ta = await getTranslations("cabinet.audience");
   const format = await getFormatter();
   const when = (date: Date) => format.dateTime(date, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
   return (
-    <CabinetShell member={member} active="team" title={t("title")} subtitle={t("subtitle")}>
+    <CabinetShell member={member} active="team" title={t("title")} subtitle={t("subtitle")} audience={audience}>
       <div data-tour="team">
         {member.role === "owner" ? (
           <InvitePanel hours={INVITE_TTL_HOURS} />
@@ -64,6 +67,29 @@ async function Team({ params }: Props) {
                   <span>{row.lastLoginAt ? t("lastLogin", { date: when(row.lastLoginAt) }) : t("never")}</span>
                 </span>
               </span>
+              {member.role === "owner" || row.isSelf ? (
+                <form action={setMemberAudienceAction} className="flex items-center gap-1">
+                  <input type="hidden" name="id" value={row.id} />
+                  <span className="mr-1 text-xs font-bold text-ink-faint">{t("audience")}</span>
+                  {(["retail", "business", "all"] as const).map((value) => {
+                    const on = (row.defaultAudience ?? "all") === value;
+                    return (
+                      <button
+                        key={value}
+                        type="submit"
+                        name="audience"
+                        value={value}
+                        aria-pressed={on}
+                        className={`pr rounded-xl px-2.5 py-1 text-xs font-bold transition-colors ${
+                          on ? "bg-brand-soft text-brand" : "text-ink-soft hover:bg-surface-soft"
+                        }`}
+                      >
+                        {ta(value)}
+                      </button>
+                    );
+                  })}
+                </form>
+              ) : null}
               {member.role === "owner" && !row.isSelf ? (
                 <form action={revokeMemberAction}>
                   <input type="hidden" name="id" value={row.id} />
