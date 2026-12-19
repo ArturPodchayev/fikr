@@ -43,12 +43,8 @@ const serverSchema = z.object({
   /** «Войти через Telegram» (OIDC): Client ID / Secret из @BotFather → бот → Login Widget. */
   TELEGRAM_LOGIN_CLIENT_ID: optionalString,
   TELEGRAM_LOGIN_CLIENT_SECRET: optionalString,
-  /** MyID: off | demo | live; пусто — demo (явно помечен «демо»), live — после договора. */
-  MYID_MODE: z.preprocess(
-    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
-    z.enum(["off", "demo", "live"]).optional(),
-  ),
-  /** Able ID (биометрия, theable.tech): off | live; пусто — off. Только сервер. */
+  /** Able ID (биометрия, theable.tech): off | live; пусто — off. Только сервер.
+   * live требует ABLEID_BASE_URL, ABLEID_PROJECT_ID, ABLEID_SECRET — демо-режима нет. */
   ABLEID_MODE: z.preprocess(
     (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
     z.enum(["off", "live"]).optional(),

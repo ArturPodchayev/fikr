@@ -1,16 +1,11 @@
 /**
  * Верификация личности за интерфейсом провайдера.
- * Сейчас — telegram_phone; OneID / MyID подключаются новой реализацией
- * IdentityProvider без изменений в боте и сайте.
+ * Сейчас — telegram_phone, telegram_oidc и able_id (биометрия).
+ * Новый провайдер подключается реализацией IdentityProvider, без правок в боте и сайте.
  */
 
 /** telegram_oidc — номер из «Войти через Telegram» (scope phone) на сайте. */
-export type IdentityProviderId =
-  | "telegram_phone"
-  | "telegram_oidc"
-  | "oneid"
-  | "myid"
-  | "able_id";
+export type IdentityProviderId = "telegram_phone" | "telegram_oidc" | "able_id";
 
 /** Результат успешной проверки: кто подтвердил и что именно. */
 export interface VerifiedIdentity {

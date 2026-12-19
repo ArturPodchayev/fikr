@@ -17,7 +17,7 @@ async function main() {
 
   const { ableConfig, startAbleCheck } = await import("@/server/identity/able-id");
   if (!ableConfig()) {
-    console.error("Able ID выключен: нужны ABLEID_MODE=live, ABLEID_PROJECT_ID, ABLEID_SECRET, SESSION_SECRET и https NEXT_PUBLIC_APP_URL");
+    console.error("Able ID выключен: нужны ABLEID_MODE=live, ABLEID_BASE_URL, ABLEID_PROJECT_ID, ABLEID_SECRET, SESSION_SECRET и https NEXT_PUBLIC_APP_URL");
     process.exit(1);
   }
 

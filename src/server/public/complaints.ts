@@ -72,7 +72,6 @@ const weightSql = sql<number>`(
   + case when ${c.ask} is not null then ${WEIGHT.ask} else 0 end
   + case ${schema.users.trustLevel}
       when 'able' then ${WEIGHT.trust.able}
-      when 'myid' then ${WEIGHT.trust.myid}
       when 'phone' then ${WEIGHT.trust.phone}
       else 0 end
   + case when ${c.source} = 'web' then 0 else ${WEIGHT.source.bot} end
@@ -135,7 +134,7 @@ export interface PublicComplaint extends PublicComplaintCard {
   /** Чего хочет автор (ответ на уточняющий вопрос бота). */
   ask: string | null;
   /** Насколько подтверждён автор (бейдж у жалобы), без его личных данных. */
-  authorTrust: { level: TrustLevel; demo: boolean };
+  authorTrust: TrustLevel;
   resolution: { resolved: boolean; rating: number | null; comment: string | null } | null;
   messages: PublicReply[];
   kind: ComplaintKind;
@@ -162,7 +161,6 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
       companyId: c.companyId,
       incidentDate: c.incidentDate,
       authorTrustLevel: schema.users.trustLevel,
-      authorTrustDemo: schema.users.trustDemo,
       companyCategoryUz: schema.categories.nameUz,
       companyCategoryRu: schema.categories.nameRu,
       resolved: schema.resolutions.resolved,
@@ -229,7 +227,7 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
     companyCategoryUz: row.companyCategoryUz,
     companyCategoryRu: row.companyCategoryRu,
     incidentDate: row.incidentDate,
-    authorTrust: { level: row.authorTrustLevel, demo: row.authorTrustDemo },
+    authorTrust: row.authorTrustLevel,
     resolution: resolved === null ? null : { resolved, rating, comment },
     messages,
     kind: row.kind,

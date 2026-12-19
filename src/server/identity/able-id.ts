@@ -11,6 +11,7 @@ import { getDb, schema } from "@/server/db";
  * ни ПИНФЛ, ни дату рождения, ни фото. Тела запросов не логируем (там secret и ПИНФЛ).
  */
 
+/** Dev-стенд Able ID: допустим только явным ABLEID_BASE_URL, по умолчанию не подставляется. */
 export const ABLE_DEV_BASE_URL = "https://ableid-dev-back.theable.tech";
 /** Сессия проверки живёт 10 минут; по истечении вебхук не приходит. */
 export const ABLE_SESSION_TTL_MS = 10 * 60 * 1000;
@@ -33,8 +34,10 @@ export function ableConfig(): AbleConfig | null {
   if (env.ABLEID_MODE !== "live") return null;
   const appUrl = clientEnv.NEXT_PUBLIC_APP_URL;
   if (!env.ABLEID_PROJECT_ID || !env.ABLEID_SECRET || !env.SESSION_SECRET) return null;
+  // Адрес стенда задаётся явно: молчаливого фолбэка на dev нет.
+  if (!env.ABLEID_BASE_URL?.startsWith("https://")) return null;
   if (!appUrl?.startsWith("https://")) return null; // hooks принимают только HTTPS
-  const baseUrl = (env.ABLEID_BASE_URL ?? ABLE_DEV_BASE_URL).replace(/\/$/, "");
+  const baseUrl = env.ABLEID_BASE_URL.replace(/\/$/, "");
   return {
     baseUrl,
     projectId: env.ABLEID_PROJECT_ID,

@@ -8,7 +8,6 @@ import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/server/users/auth";
 import { listMyComplaints } from "@/server/users/me";
 import { ableConfig } from "@/server/identity/able-id";
-import { currentMyId } from "@/server/users/myid";
 import { telegramLoginClient } from "@/server/users/telegram-login";
 import { toLocale } from "../cabinet/guard";
 
@@ -60,7 +59,6 @@ async function Me({ params, searchParams }: Props) {
   }
 
   const complaints = await listMyComplaints(user.id);
-  const myidDone = (await searchParams).myid === "done";
   const format = await getFormatter();
   const dateTime = (d: Date) => format.dateTime(d, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
   const name = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.telegramUsername || t("anonymous");
@@ -81,20 +79,13 @@ async function Me({ params, searchParams }: Props) {
           <h1 className="truncate text-xl font-extrabold tracking-[-0.02em] sm:text-2xl">{name}</h1>
           <div className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
             {user.telegramUsername ? <span>@{user.telegramUsername}</span> : null}
-            <TrustBadge level={user.trustLevel} demo={user.trustDemo} />
+            <TrustBadge level={user.trustLevel} />
             {user.trustLevel === "telegram" ? <span>{t("trustTelegramOnly")}</span> : null}
           </div>
         </div>
-        {ableConfig() ? (
-          user.trustLevel !== "able" ? (
-            <Link href="/me/able" className="pr rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-ink">
-              {t("ableButton")}
-            </Link>
-          ) : null
-        ) : user.trustLevel !== "myid" && currentMyId().available ? (
-          <Link href="/me/myid" className="pr rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-ink">
-            {t("myidButton")}
-            {currentMyId().mode === "demo" ? ` · ${t("demo")}` : ""}
+        {ableConfig() && user.trustLevel !== "able" ? (
+          <Link href="/me/able" className="pr rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-ink">
+            {t("ableButton")}
           </Link>
         ) : null}
         <form action="/api/auth/logout" method="post">
@@ -104,10 +95,6 @@ async function Me({ params, searchParams }: Props) {
           </button>
         </form>
       </section>
-
-      {myidDone ? (
-        <p className="rounded-2xl bg-brand-soft p-3 text-sm text-accent">{t("myidDone")}</p>
-      ) : null}
 
       <dl className="in in-d1 grid grid-cols-3 gap-2">
         {[

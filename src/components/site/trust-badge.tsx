@@ -2,14 +2,14 @@ import { useTranslations } from "next-intl";
 import type { TrustLevel } from "@/server/identity/trust";
 import { Check } from "./icons";
 
-/** «Номер подтверждён» / «Личность подтверждена» (MyID, Able ID); у telegram бейджа нет. */
-export function TrustBadge({ level, demo = false }: { level: TrustLevel; demo?: boolean }) {
+/** «Номер подтверждён» / «Личность подтверждена» (Able ID); у telegram бейджа нет. */
+export function TrustBadge({ level }: { level: TrustLevel }) {
   const t = useTranslations("web.trust");
   if (level === "telegram") return null;
-  const strong = level === "myid" || level === "able";
+  const strong = level === "able";
   return (
     <span
-      title={level === "able" ? t("ableHint") : level === "myid" ? t("myidHint") : t("phoneHint")}
+      title={level === "able" ? t("ableHint") : t("phoneHint")}
       className={
         strong
           ? "inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand-strong"
@@ -17,10 +17,7 @@ export function TrustBadge({ level, demo = false }: { level: TrustLevel; demo?: 
       }
     >
       <Check className="size-3" />
-      {level === "able" ? t("able") : level === "myid" ? t("myid") : t("phone")}
-      {level === "myid" && demo ? (
-        <span className="rounded bg-amber-100 px-1 text-[10px] uppercase text-amber-800">{t("demo")}</span>
-      ) : null}
+      {level === "able" ? t("able") : t("phone")}
     </span>
   );
 }

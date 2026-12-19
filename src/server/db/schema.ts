@@ -37,8 +37,11 @@ export const complaintStatus = pgEnum("complaint_status", [
 /** case — конкретный личный случай; signal — сигнал о сбое (только инциденты и «у меня тоже»). */
 export const complaintKind = pgEnum("complaint_kind", ["case", "signal", "thanks"]);
 export const urgency = pgEnum("urgency", ["low", "normal", "high", "critical"]);
-/** Уровень доверия: только Telegram → номер +998 подтверждён → личность (MyID). */
-export const trustLevel = pgEnum("trust_level", ["telegram", "phone", "myid", "able"]);
+/**
+ * Уровень доверия: только Telegram → номер +998 подтверждён → биометрия Able ID.
+ * Значение 'myid' осталось в типе Postgres (значения enum не удаляются), код его не выдаёт.
+ */
+export const trustLevel = pgEnum("trust_level", ["telegram", "phone", "able"]);
 export const contentSource = pgEnum("content_source", ["web", "bot", "tma"]);
 export const messageAuthor = pgEnum("message_author", [
   "user",
@@ -70,8 +73,6 @@ export const users = pgTable("users", {
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
   /** Пересчитывается по identity_verifications при каждой верификации (refreshTrustLevel). */
   trustLevel: trustLevel("trust_level").notNull().default("telegram"),
-  /** Уровень myid получен в демо-режиме MyID (MYID_MODE=demo) — на сайте помечается «демо». */
-  trustDemo: boolean("trust_demo").notNull().default(false),
   isAdmin: boolean("is_admin").notNull().default(false),
   /** Демо-данные (npm run demo:seed); удаляются npm run demo:clear. */
   isDemo: boolean("is_demo").notNull().default(false),
@@ -79,7 +80,7 @@ export const users = pgTable("users", {
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
 });
 
-/** История верификаций: telegram_phone сейчас, oneid / myid позже. */
+/** История верификаций: telegram_phone, telegram_oidc, able_id. */
 export const identityVerifications = pgTable(
   "identity_verifications",
   {

@@ -6,7 +6,6 @@ export interface PlatformStats {
   users: number;
   /** Пользователи с номером +998, подтверждённым Telegram (контакт в боте или OIDC). */
   phoneVerifiedUz: number;
-  myidVerified: number;
   ableVerified: number;
   complaints: number;
   answered: number;
@@ -23,7 +22,6 @@ export async function getPlatformStats(): Promise<PlatformStats> {
         where not u.is_demo
           and v.provider in ('telegram_phone', 'telegram_oidc')
           and v.subject like '+998%') as "phoneVerifiedUz",
-      (select count(*)::int from users where not is_demo and trust_level = 'myid') as "myidVerified",
       (select count(*)::int from users where not is_demo and trust_level = 'able') as "ableVerified",
       (select count(*)::int from complaints where not is_demo and hidden_at is null) as "complaints",
       (select count(*)::int from complaints where not is_demo and hidden_at is null and first_response_at is not null) as "answered",

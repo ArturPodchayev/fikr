@@ -18,7 +18,7 @@ export interface CaseFacts {
   hasEvidence?: boolean;
   /** Автор сказал, чего хочет от компании. */
   hasAsk?: boolean;
-  /** Уровень доверия автора: telegram → phone → myid → able. */
+  /** Уровень доверия автора: telegram → phone → able. */
   trustLevel?: TrustLevel;
   source?: CaseSource;
   /** Сколько людей отметили «у меня так же». */
@@ -30,7 +30,7 @@ export const WEIGHT = {
   amount: 30,
   evidence: 20,
   meToo: 15,
-  trust: { telegram: 0, phone: 8, myid: 14, able: 18 },
+  trust: { telegram: 0, phone: 8, able: 18 },
   incidentDate: 8,
   ask: 6,
   source: { web: 0, bot: 3, tma: 3 },

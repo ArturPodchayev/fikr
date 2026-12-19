@@ -140,7 +140,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                 {tp("overdueBadge")}
               </span>
             ) : null}
-            <TrustBadge level={complaint.authorTrust.level} demo={complaint.authorTrust.demo} />
+            <TrustBadge level={complaint.authorTrust} />
             {signal ? null : (
               <ComplaintTimer
                 createdAt={complaint.createdAt.toISOString()}

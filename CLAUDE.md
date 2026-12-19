@@ -16,6 +16,7 @@
 - Коммиты **мелкие и частые**, с осмысленными сообщениями (conventional style: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`). После каждого логического шага: commit + push.
 - **НИКОГДА не переписывать историю**: никаких `push --force`, `rebase`, `commit --amend` уже запушенного, `squash`, `reset` опубликованных коммитов. Ошибка исправляется новым коммитом (`git revert` при необходимости).
 - **Секреты только в `.env.local` и env Vercel.** `.env*` в `.gitignore` (кроме `.env.example` без значений). Перед коммитом проверять `git diff --cached` на ключи.
+- **Только продакшен.** Никаких демо- и dev-режимов у внешних интеграций и никаких молчаливых фолбэков: интеграция либо настроена боевыми ключами и работает, либо выключена и её кнопок нет. Нет ключа — фича не показывается, а не изображается. Единственное исключение — демо-жалобы `npm run demo:seed`: они помечены `is_demo` и плашкой «Демо» на сайте, в рейтинг и статистику не попадают.
 
 ## Команда
 
@@ -64,7 +65,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 ### Архитектурные правила
 
 - Внешние сервисы — **за интерфейсами** в `src/server/providers/*`, реализация выбирается конфигом:
-  - `IdentityProvider` — `telegram_phone` (контакт в боте), `telegram_oidc` (номер из «Войти через Telegram»), `myid` (`MYID_MODE=demo|live|off`, демо явно помечено), `able_id` (биометрия Able ID, `ABLEID_MODE=off|live`; храним только HMAC от ПИНФЛ и факт проверки), `oneid` (позже). Уровень доверия `users.trust_level`: telegram → phone (+998) → myid → able, пересчёт `refreshTrustLevel`.
+  - `IdentityProvider` — `telegram_phone` (контакт в боте), `telegram_oidc` (номер из «Войти через Telegram»), `able_id` (биометрия Able ID, `ABLEID_MODE=off|live` + `ABLEID_BASE_URL`, `ABLEID_PROJECT_ID`, `ABLEID_SECRET`; храним только HMAC от ПИНФЛ и факт проверки). Уровень доверия `users.trust_level`: telegram → phone (+998) → able, пересчёт `refreshTrustLevel`.
   - Единый аккаунт по `telegram_id`: бот, сайт (OIDC, cookie `fikr_user`, `/me`) и Mini App (`/tma`, initData) — один пользователь.
   - `SpeechToText` — Speko.
   - `VisionProvider` (`getVision()`, `src/server/vision`) — только чтение скриншотов/фото: Gemini (`GEMINI_API_KEY`, модель `gemini-3.5-flash-lite`: 2.5-flash закрыт для новых ключей). Упал — фото просто прикладывается.
@@ -118,7 +119,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 - Бизнес-логика в сервисах (`src/server/complaints`, `incidents`, `identity`, `ai`, `stt`), бот — тонкий слой. Права «только автор» проверяются в сервисах, не в боте.
 - callback_data — только через `bot/callbacks.ts` (кодек + валидация, ≤ 64 байт).
 - Скрипты вне Next запускать с `tsx --conditions=react-server` (иначе падает `server-only`); в vitest `server-only` подменён заглушкой.
-- События аналитики: `bot_started`, `signup`, `user_reverified`, `complaint_classified`, `complaint_company_corrected`, `complaint_topic_corrected`, `complaint_screenshot_read`, `voice_transcribed`, `voice_transcription_failed`, `complaint_photo_attached`, `complaint_created`, `complaint_signal_created`, `thanks_created`, `complaint_draft_cancelled`, `my_complaints_opened`, `now_opened`, `me_too_clicked`, `incident_opened`, `response_posted`, `reply_checked`, `reply_label_disputed`, `promise_set`, `promise_kept`, `promise_broken`, `complaint_resolved`, `complaint_not_resolved`, `complaint_rated`, `complaint_clarified`, `complaint_shared`, `appeal_offered`, `appeal_generated`, `appeal_sent`, `user_logged_in`, `myid_verified`, `able_id_started`, `able_id_verified`, `able_id_failed`.
+- События аналитики: `bot_started`, `signup`, `user_reverified`, `complaint_classified`, `complaint_company_corrected`, `complaint_topic_corrected`, `complaint_screenshot_read`, `voice_transcribed`, `voice_transcription_failed`, `complaint_photo_attached`, `complaint_created`, `complaint_signal_created`, `thanks_created`, `complaint_draft_cancelled`, `my_complaints_opened`, `now_opened`, `me_too_clicked`, `incident_opened`, `response_posted`, `reply_checked`, `reply_label_disputed`, `promise_set`, `promise_kept`, `promise_broken`, `complaint_resolved`, `complaint_not_resolved`, `complaint_rated`, `complaint_clarified`, `complaint_shared`, `appeal_offered`, `appeal_generated`, `appeal_sent`, `user_logged_in`, `able_id_started`, `able_id_verified`, `able_id_failed`.
 
 ## Команды
 
