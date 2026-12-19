@@ -60,6 +60,9 @@ const VALUES = {
   silent: 9,
   email: "tbc-bank@cabinet.fikr.uz",
   telegram: "@aziz",
+  // Таймер в уведомлении сотруднику и состояние /notify.
+  waiting: "2 ч 15 мин",
+  state: "включены",
   minutes: 15,
   hours: 24,
   role: "agent",
