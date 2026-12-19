@@ -441,7 +441,10 @@
       "unanswered": "{count} ta javobsiz",
       "directory": "Barcha banklar ({count})",
       "complaints": "{count, plural, =0 {fikr yo'q} other {# ta fikr}}",
-      "lowData": "ma'lumot kam"
+      "lowData": "ma'lumot kam",
+      "methodTitle": "Reyting qanday hisoblanadi",
+      "methodSub": "Formula ochiq, o'rinni sotib bo'lmaydi",
+      "scoreUnit": "Haq"
     },
     "me": {
       "title": "Mening profilim",
