@@ -272,6 +272,9 @@
       "complaintsHour": "So'nggi bir soatda 5 ta shikoyat yubordingiz — lenta halol bo'lishi uchun shunday cheklov bor. Birozdan keyin urinib ko'ring, qoralama saqlanib qoladi.",
       "complaintsDay": "Bugun 15 ta shikoyat yubordingiz — bu kunlik cheklov. Ertaga davom etamiz, qoralama saqlanib qoladi.",
       "flood": "Juda ko'p xabar ketma-ket keldi 🙂 Bir daqiqa kuting — hammasini o'qib chiqaman."
+    },
+    "able": {
+      "verified": "Shaxsingiz tasdiqlandi ✓ Endi shikoyatlaringiz eng yuqori ishonch darajasiga ega."
     }
   },
   "web": {
