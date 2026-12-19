@@ -31,15 +31,14 @@
     "chooseLanguage": "Tilni tanlang / Выберите язык",
     "languageSet": "Til: o'zbekcha ✅",
     "askContact": "Fikrlar haqiqiy odamlardan bo'lishi uchun telefon raqamingizni tasdiqlang. Raqam hech qayerda e'lon qilinmaydi.",
+    "contactWhy": "Raqamni hech kim ko'rmaydi — bu soxta fikrlardan himoya.",
     "shareContact": "📱 Raqamni yuborish",
     "contactNotOwn": "Iltimos, o'zingizning kontaktingizni pastdagi tugma orqali yuboring.",
     "verified": "Rahmat, {name}! Raqam tasdiqlandi ✅",
-    "oneidSoon": "OneID orqali tasdiqlash — tez orada.",
     "bind": {
       "ok": "Tayyor ✅ «{company}» haqidagi fikrlar ko'payishi bo'yicha ogohlantirishlar shu chatga keladi.",
       "invalid": "Bog'lash havolasi yaroqsiz. Uni kabinet sozlamalaridan qaytadan oching."
     },
-    "notVerified": "Avval /start orqali raqamingizni tasdiqlang.",
     "menuHint": "Quyidagi menyudan tanlang.",
     "help": "Nima bo'lganini matn yoki ovozli xabar bilan yozing, rasm ham qo'shsa bo'ladi. Qaysi kompaniya va muammo nimadaligini o'zim tushunaman, e'lon qilishdan oldin ko'rsataman.\n\n/new — yangi fikr\n/my — fikrlarim va kompaniyalar javobi\n/now — hozir nima buzildi\n/lang — tilni o'zgartirish",
     "menu": {

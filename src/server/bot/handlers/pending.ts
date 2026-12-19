@@ -1,5 +1,6 @@
 import "server-only";
 import { emptyDraft, type BotContext, type Pending } from "../context";
+import { menuLabels } from "../i18n";
 import { adoptTextLang } from "./auto-lang";
 import { askContact } from "./contact";
 import { attachPhoto, processComplaintText, startVoice } from "./intake";
@@ -35,11 +36,20 @@ export async function holdForVerification(ctx: BotContext): Promise<void> {
   await askContact(ctx, saved);
 }
 
+/**
+ * Текст, который стоит сохранить черновиком до подтверждения номера.
+ * Не сохраняем команды, кнопки меню и набранный номер — всё остальное, даже короткое.
+ */
 export function isComplaintText(text: string): boolean {
   const t = text.trim();
-  if (t.startsWith("/") || t.length < 15) return false;
+  if (!t || t.startsWith("/")) return false;
+  if (MENU_LABELS.has(t)) return false;
   return !/^[+\d\s()-]+$/.test(t);
 }
+
+const MENU_LABELS = new Set(
+  (["new", "my", "now", "language"] as const).flatMap((key) => menuLabels(key)),
+);
 
 /** После подтверждения номера: продолжаем с присланного. false — продолжать нечего. */
 export async function resumePending(ctx: BotContext): Promise<boolean> {

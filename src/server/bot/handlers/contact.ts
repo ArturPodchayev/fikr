@@ -6,5 +6,5 @@ import { contactKeyboard } from "../keyboards";
 export async function askContact(ctx: BotContext, saved = false): Promise<void> {
   ctx.session.step = "contact";
   const lead = saved ? ctx.t("pendingSaved") : ctx.t("askContact");
-  await ctx.reply(`${lead}\n\n${ctx.t("oneidSoon")}`, { reply_markup: contactKeyboard(ctx.t) });
+  await ctx.reply(`${lead}\n\n${ctx.t("contactWhy")}`, { reply_markup: contactKeyboard(ctx.t) });
 }

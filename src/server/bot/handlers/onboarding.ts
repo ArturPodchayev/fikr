@@ -21,8 +21,9 @@ import { askProblem, offerResume, unfinishedDraft } from "./intake";
 
 export const onboarding = new Composer<BotContext>();
 
-/** Показывает главное меню подтверждённому пользователю. */
+/** Показывает главное меню подтверждённому пользователю; остальным — кнопку контакта. */
 export async function showMenu(ctx: BotContext): Promise<void> {
+  if (!ctx.user?.verifiedAt) return askContact(ctx, Boolean(ctx.session.pending));
   ctx.session.step = "idle";
   await ctx.reply(`${ctx.t("menuHint")}\n\n${ctx.t("help")}`, {
     reply_markup: mainMenu(ctx.t),
@@ -97,16 +98,19 @@ export async function onLanguageChosen(ctx: BotContext, lang: BotLang): Promise<
   await askContact(ctx, Boolean(ctx.session.pending));
 }
 
-onboarding.on("message:contact", async (ctx) => {
-  const contact = ctx.message.contact;
+/** Контакт кнопкой: засчитываем только свой (contact.user_id === from.id) и пишем в БД. */
+export async function handleContact(
+  ctx: BotContext,
+  contact: { user_id?: number; phone_number: string },
+): Promise<void> {
   try {
-    const identity = await telegramPhoneProvider.verify({ fromId: ctx.from.id, contact });
+    const identity = await telegramPhoneProvider.verify({ fromId: ctx.from!.id, contact });
     const { user, isNew } = await registerVerifiedTelegramUser(
       {
-        telegramId: ctx.from.id,
-        username: ctx.from.username,
-        firstName: ctx.from.first_name,
-        lastName: ctx.from.last_name,
+        telegramId: ctx.from!.id,
+        username: ctx.from!.username,
+        firstName: ctx.from!.first_name,
+        lastName: ctx.from!.last_name,
         lang: ctx.lang,
       },
       identity,
@@ -116,12 +120,12 @@ onboarding.on("message:contact", async (ctx) => {
     await track({
       name: isNew ? "signup" : "user_reverified",
       userId: user.id,
-      anonId: `tg:${ctx.from.id}`,
+      anonId: `tg:${ctx.from!.id}`,
       source: "bot",
       props: { method: identity.provider, lang: ctx.lang },
     });
 
-    await ctx.reply(ctx.t("verified", { name: ctx.from.first_name }), {
+    await ctx.reply(ctx.t("verified", { name: ctx.from!.first_name }), {
       reply_markup: mainMenu(ctx.t),
     });
     // Жалоба, присланная до подтверждения, продолжается сама — без повторного ввода.
@@ -133,4 +137,6 @@ onboarding.on("message:contact", async (ctx) => {
     }
     throw error;
   }
-});
+}
+
+onboarding.on("message:contact", (ctx) => handleContact(ctx, ctx.message.contact));

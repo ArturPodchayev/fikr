@@ -37,10 +37,13 @@ export function looksLikeComplaint(text: string): boolean {
 const MIN_TEXT_LENGTH = 15;
 const MAX_VOICE_SECONDS = 180;
 
-/** Требует подтверждённого пользователя; иначе отправляет на /start. */
+/**
+ * Требует подтверждённого пользователя. Неподтверждённому не отвечаем «через /start»:
+ * сохраняем присланное черновиком и сразу шлём кнопку «Поделиться номером».
+ */
 export async function requireUser(ctx: BotContext): Promise<boolean> {
   if (ctx.user?.verifiedAt) return true;
-  await ctx.reply(ctx.t("notVerified"));
+  await holdForVerification(ctx);
   return false;
 }
 

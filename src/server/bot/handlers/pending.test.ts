@@ -30,12 +30,21 @@ describe("pending complaint before verification", () => {
     expect(ctx.session.pending).toBeUndefined();
   });
 
-  it("does not save greetings or a typed phone number", async () => {
+  it("does not save a typed phone number, a command or a menu button", async () => {
     const ctx = ctxWith({ text: "+998 90 123 45 67" });
     await holdForVerification(ctx as never);
     expect(contact.askContact).toHaveBeenCalledWith(ctx, false);
     expect(ctx.session.pending).toBeUndefined();
-    expect(isComplaintText("Салам")).toBe(false);
+    expect(isComplaintText("/my")).toBe(false);
+    expect(isComplaintText("📋 Мои отзывы")).toBe(false);
+    expect(isComplaintText("📋 Mening fikrlarim")).toBe(false);
+  });
+
+  it("keeps even a short message — nothing a person wrote is lost", async () => {
+    const ctx = ctxWith({ text: "Карта не работает" });
+    await holdForVerification(ctx as never);
+    expect(contact.askContact).toHaveBeenCalledWith(ctx, true);
+    expect(ctx.session.pending).toEqual({ text: "Карта не работает" });
   });
 
   it("keeps a voice message and a photo with its caption", async () => {
