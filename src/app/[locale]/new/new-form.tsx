@@ -5,13 +5,11 @@ import { VoiceInput, type VoiceInputLabels } from "@/components/site/voice-input
 import { getWebApp } from "@/components/site/tma-bridge";
 import { useIsTma, useTmaMainButton } from "@/components/site/tma-main";
 import { submitReviewAction } from "./actions";
+import { matchCompanies, type CompanyOption } from "./match-companies";
 import { MAX_TEXT_LENGTH, type NewComplaintState } from "./fields";
 import { PHOTO_ACCEPT } from "./photo";
 
-export interface CompanyOption {
-  slug: string;
-  name: string;
-}
+export type { CompanyOption };
 
 export interface NewFormLabels {
   company: string;
@@ -35,22 +33,6 @@ export interface NewFormLabels {
   needs: Record<string, string>;
   blocked: Record<string, string>;
   voice: VoiceInputLabels;
-}
-
-/** Поиск по названию и алиасам — тот же принцип, что в боте: начало слова важнее вхождения. */
-function matchCompanies(query: string, companies: CompanyOption[]): CompanyOption[] {
-  const q = query.trim().toLowerCase();
-  if (q.length < 2) return [];
-  const scored: { company: CompanyOption; score: number }[] = [];
-  for (const company of companies) {
-    const name = company.name.toLowerCase();
-    const score = name === q ? 100 : name.startsWith(q) ? 60 : name.includes(q) ? 20 : 0;
-    if (score > 0) scored.push({ company, score });
-  }
-  return scored
-    .sort((a, b) => b.score - a.score || a.company.name.localeCompare(b.company.name))
-    .slice(0, 6)
-    .map((s) => s.company);
 }
 
 /**

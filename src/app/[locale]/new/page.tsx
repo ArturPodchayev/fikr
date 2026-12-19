@@ -116,7 +116,7 @@ async function New({ params, searchParams }: Props) {
                   required: to("required"),
                 }
           }
-          companies={catalog.companies.map((c) => ({ slug: c.slug, name: c.name }))}
+          companies={catalog.companies.map((c) => ({ slug: c.slug, name: c.name, aliases: c.aliases }))}
           preset={preset ? { slug: preset.slug, name: preset.name } : null}
           botUrl={bot ?? "https://t.me/"}
           labels={{

@@ -61,9 +61,19 @@ export function LoginButtons({
   return (
     <a
       href={`/api/auth/telegram/start?locale=${locale}${next ? `&next=${encodeURIComponent(next)}` : ""}`}
-      className="pr rounded-full bg-[#2AABEE] px-4 py-3 font-bold text-white"
+      className="pr inline-flex items-center justify-center gap-2 rounded-full bg-telegram px-4 py-3 font-bold text-telegram-ink"
     >
+      <TelegramMark />
       {labels.telegram}
     </a>
+  );
+}
+
+/** Самолётик Telegram: узнаваемость бренда держит иконка, а не цвет текста. */
+function TelegramMark() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="size-5 flex-none" fill="currentColor">
+      <path d="M21.8 4.3 18.9 19c-.2 1-.8 1.2-1.6.7l-4.4-3.2-2.1 2c-.2.2-.4.4-.9.4l.3-4.5 8.2-7.4c.4-.3-.1-.5-.6-.2L7.7 13 3.4 11.6c-.9-.3-.9-.9.2-1.3l17-6.6c.8-.3 1.4.2 1.2 1.1Z" />
+    </svg>
   );
 }
