@@ -5,6 +5,7 @@ import { AchievementBadge, LevelShield, ProgressBar } from "@/components/cabinet
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { getCompanyDashboard } from "@/server/cabinet/dashboard";
 import { LEVELS } from "@/server/cabinet/metrics";
+import { audienceFromQuery } from "@/server/ai/audience";
 import { requireMember, toLocale } from "../guard";
 
 type Props = PageProps<"/[locale]/cabinet/achievements">;
@@ -17,12 +18,13 @@ export default function AchievementsPage(props: Props) {
   );
 }
 
-async function Achievements({ params }: Props) {
+async function Achievements({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   await connection();
   const member = await requireMember(locale);
-  const data = await getCompanyDashboard(member.companyId, member.categoryId);
+  const audience = audienceFromQuery((await searchParams).aud, member.defaultAudience);
+  const data = await getCompanyDashboard(member.companyId, member.categoryId, new Date(), audience);
 
   const t = await getTranslations("cabinet.dash");
   const format = await getFormatter();
@@ -32,6 +34,7 @@ async function Achievements({ params }: Props) {
     <CabinetShell
       member={member}
       active="achievements"
+      audience={audience}
       title={t("achievementsTitle")}
       subtitle={t("achievementsOf", { earned, total: data.achievements.length })}
     >

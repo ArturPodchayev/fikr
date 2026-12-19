@@ -5,7 +5,9 @@ import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Link } from "@/i18n/navigation";
 import { RevealWatcher } from "@/components/motion";
+import type { AudienceFilter } from "@/server/ai/audience";
 import type { CabinetMember } from "@/server/cabinet/auth";
+import { AudienceSwitch } from "./audience-switch";
 import { CabinetNav } from "./cabinet-nav";
 import { FeedbackButton } from "./feedback-button";
 
@@ -52,12 +54,15 @@ export function CabinetShell({
   active,
   title,
   subtitle,
+  audience,
   children,
 }: {
   member: CabinetMember;
   active: CabinetSection;
   title?: string;
   subtitle?: string;
+  /** Текущий срез по сегменту клиента. Не передан — контрол не показываем. */
+  audience?: AudienceFilter;
   children: ReactNode;
 }) {
   const t = useTranslations("cabinet");
@@ -106,7 +111,7 @@ export function CabinetShell({
   );
 
   return (
-    <div className="light flex min-h-full flex-1 flex-col gap-4 bg-background p-3 text-foreground lg:flex-row lg:gap-5 lg:p-5">
+    <div className="light flex min-h-dvh flex-1 flex-col gap-4 bg-background p-3 text-foreground lg:flex-row lg:gap-5 lg:p-5">
       <nav className="flex shrink-0 flex-col gap-6 rounded-3xl bg-surface p-2 shadow-card lg:w-60 lg:p-5">
         <Link
           href="/cabinet"
@@ -133,6 +138,18 @@ export function CabinetShell({
               <p className="mt-0.5 text-sm text-ink-soft">{subtitle}</p>
             ) : null}
           </div>
+
+          {audience ? (
+            <AudienceSwitch
+              current={audience}
+              hint={t("audience.hint")}
+              labels={{
+                all: t("audience.all"),
+                retail: t("audience.retail"),
+                business: t("audience.business"),
+              }}
+            />
+          ) : null}
 
           {/* Телефон: компания видна, остальное — под кнопкой меню. */}
           <details className="relative shrink-0 lg:hidden">
@@ -175,7 +192,7 @@ export function CabinetShell({
 
 export function CabinetSkeleton() {
   return (
-    <div className="light flex flex-1 gap-5 bg-background p-5" aria-hidden>
+    <div className="light flex min-h-dvh flex-1 gap-5 bg-background p-5" aria-hidden>
       <div className="sk hidden h-96 w-60 rounded-3xl lg:block" />
       <div className="flex flex-1 flex-col gap-5">
         <div className="sk h-10 w-56 rounded-2xl" />

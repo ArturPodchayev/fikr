@@ -34,6 +34,7 @@ import {
   type Segment,
   type SourceKey,
 } from "@/server/cabinet/market-metrics";
+import { audienceFromQuery, segmentForAudience } from "@/server/ai/audience";
 import { defaultSegment } from "@/server/cabinet/market";
 import { requireMember, toLocale } from "../guard";
 
@@ -77,7 +78,12 @@ async function Market({ params, searchParams }: Props) {
   const member = await requireMember(locale);
 
   const query: Query = await searchParams;
-  const segment: Segment = pick(query.seg, SEGMENTS) ?? (await defaultSegment(member.companySlug));
+  const audience = audienceFromQuery(query.aud, member.defaultAudience);
+  // Срез кабинета главнее выпадашки: «Физлица» — это розница рынка, «Бизнес» —
+  // корпоративный сегмент. В режиме «Все» сегмент выбирает сам человек.
+  const audienceSegment = segmentForAudience(audience);
+  const segment: Segment =
+    audienceSegment ?? pick(query.seg, SEGMENTS) ?? (await defaultSegment(member.companySlug));
   const periods = SEGMENT_PERIODS[segment];
   const period: Period = pick(query.period, periods) ?? DEFAULT_PERIOD[segment];
   const source: SourceKey = pick(query.src, SOURCES) ?? "all";
@@ -117,6 +123,7 @@ async function Market({ params, searchParams }: Props) {
   ) => {
     const seg = next.seg ?? segment;
     const params = new URLSearchParams({
+      aud: audience,
       seg,
       period: next.seg ? DEFAULT_PERIOD[next.seg] : (next.period ?? period),
       src: next.src ?? source,
@@ -149,16 +156,18 @@ async function Market({ params, searchParams }: Props) {
           on: !rival.hidden,
         }))}
       />
-      <FilterMenu
-        label={t("filterSegment")}
-        value={t(`segments.${segment}`)}
-        options={SEGMENTS.map((value) => ({
-          key: value,
-          label: t(`segments.${value}`),
-          href: href({ seg: value }),
-          on: value === segment,
-        }))}
-      />
+      {audienceSegment ? null : (
+        <FilterMenu
+          label={t("filterSegment")}
+          value={t(`segments.${segment}`)}
+          options={SEGMENTS.map((value) => ({
+            key: value,
+            label: t(`segments.${value}`),
+            href: href({ seg: value }),
+            on: value === segment,
+          }))}
+        />
+      )}
       <FilterMenu
         label={t("filterPeriod")}
         value={t(`periods.${period}`)}
@@ -249,7 +258,7 @@ async function Market({ params, searchParams }: Props) {
 
   if (!view.enough) {
     return (
-      <CabinetShell member={member} active="market" title={t("title")} subtitle={t("subtitle")}>
+      <CabinetShell member={member} active="market" title={t("title")} subtitle={t("subtitle")} audience={audience}>
         {filters_}
         <section className="rz flex flex-col gap-2 rounded-3xl bg-surface p-6 shadow-card">
           <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("noData")}</h2>
@@ -333,7 +342,7 @@ async function Market({ params, searchParams }: Props) {
       : t("alertWaveHint", { n: Math.round(alert.usual) });
 
   return (
-    <CabinetShell member={member} active="market" title={t("title")} subtitle={t("subtitle")}>
+    <CabinetShell member={member} active="market" title={t("title")} subtitle={t("subtitle")} audience={audience}>
       {filters_}
 
       <section className="rz flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">

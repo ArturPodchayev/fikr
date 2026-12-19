@@ -25,6 +25,7 @@ import { getQueue } from "@/server/cabinet/queue";
 import { visit } from "@/server/cabinet/onboarding";
 import { OLD_CASE_DAYS } from "@/server/cabinet/metrics";
 import { requestNow } from "@/server/public/time";
+import { audienceFromQuery, segmentForAudience } from "@/server/ai/audience";
 import { requireMember, toLocale } from "./guard";
 
 type Props = PageProps<"/[locale]/cabinet">;
@@ -41,11 +42,12 @@ export default function DashboardPage(props: Props) {
  * Обзор отвечает на один вопрос: что требует ответа сейчас и как мы выглядим
  * против рынка. Рейтинг, аналитика и достижения — отдельными страницами по ссылкам.
  */
-async function Dashboard({ params }: Props) {
+async function Dashboard({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   await connection();
   const member = await requireMember(locale);
+  const audience = audienceFromQuery((await searchParams).aud, member.defaultAudience);
 
   // Платёжной системе дашборд компании не про что: своих отзывов у неё нет,
   // есть упоминания её карт в отзывах о чужих приложениях.
@@ -53,14 +55,15 @@ async function Dashboard({ params }: Props) {
   if (system) return <CardsDashboard member={member} system={system} />;
 
   const now = new Date();
-  // Плашка — по сегменту, где у банка больше данных: его и откроет «Подробнее».
-  const segment = await defaultSegment(member.companySlug);
+  // Плашка — по сегменту среза, а в режиме «Все» по тому, где у банка больше
+  // данных: его и откроет «Подробнее».
+  const segment = segmentForAudience(audience) ?? (await defaultSegment(member.companySlug));
   const [data, plaque, queue, nowIso, since] = await Promise.all([
-    getCompanyDashboard(member.companyId, member.categoryId, now),
+    getCompanyDashboard(member.companyId, member.categoryId, now, audience),
     getMarketPlaque(member.companySlug, segment),
-    getQueue(member.companyId, { page: 1 }),
+    getQueue(member.companyId, { page: 1, audience }),
     requestNow(),
-    visit(member.id, member.companyId),
+    visit(member.id, member.companyId, audience),
   ]);
 
   const t = await getTranslations("cabinet.dash");
@@ -125,7 +128,7 @@ async function Dashboard({ params }: Props) {
   );
 
   return (
-    <CabinetShell member={member} active="dashboard" title={t("title")} subtitle={date}>
+    <CabinetShell member={member} active="dashboard" title={t("title")} subtitle={date} audience={audience}>
       {since ? (
         <Card className="flex flex-col gap-3" index={0}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -157,7 +160,7 @@ async function Dashboard({ params }: Props) {
               </div>
             ))}
           </dl>
-          <Link href="/cabinet/queue" className="pr text-sm font-bold text-brand hover:underline">
+          <Link href={`/cabinet/queue?aud=${audience}`} className="pr text-sm font-bold text-brand hover:underline">
             {t("sinceVisit.open")}
           </Link>
         </Card>
@@ -165,7 +168,7 @@ async function Dashboard({ params }: Props) {
 
       {plaque ? (
         <Link
-          href={`/cabinet/market?seg=${plaque.segment}&period=${plaque.period}`}
+          href={`/cabinet/market?aud=${audience}&seg=${plaque.segment}&period=${plaque.period}`}
           className="rz lift flex flex-wrap items-center gap-x-5 gap-y-2 rounded-3xl bg-surface p-5 shadow-card"
         >
           <p className="min-w-0 flex-1 text-sm font-semibold leading-snug">
@@ -191,7 +194,7 @@ async function Dashboard({ params }: Props) {
           note={t("openOld", { days: OLD_CASE_DAYS, n: data.open.old })}
           href={
             <Link
-              href="/cabinet/queue"
+              href={`/cabinet/queue?aud=${audience}`}
               className="pr mt-1 text-sm font-bold text-white/90 underline underline-offset-4 hover:text-white"
             >
               {t("needsAnswerLink")}
@@ -233,7 +236,7 @@ async function Dashboard({ params }: Props) {
         <Card className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <SectionTitle>{t("needsAnswer")}</SectionTitle>
-            <Link href="/cabinet/queue" className="pr text-sm font-bold text-brand hover:underline">
+            <Link href={`/cabinet/queue?aud=${audience}`} className="pr text-sm font-bold text-brand hover:underline">
               {t("needsAnswerLink")}
             </Link>
           </div>
@@ -286,7 +289,7 @@ async function Dashboard({ params }: Props) {
                     ? t("rankSame")
                     : t("rankShift", { n: Math.abs(data.rank.shift), dir: data.rank.shift > 0 ? "↑" : "↓" })}
                 </p>
-                <Link href="/cabinet/rating" className="pr text-sm font-bold text-brand hover:underline">
+                <Link href={`/cabinet/rating?aud=${audience}`} className="pr text-sm font-bold text-brand hover:underline">
                   {t("rankLink")}
                 </Link>
               </>
@@ -308,7 +311,7 @@ async function Dashboard({ params }: Props) {
               <span className="ml-auto text-sm font-bold tabular-nums">{percent(data.level.progress)}</span>
             </div>
             <ProgressBar value={data.level.progress} />
-            <Link href="/cabinet/achievements" className="pr text-sm font-bold text-brand hover:underline">
+            <Link href={`/cabinet/achievements?aud=${audience}`} className="pr text-sm font-bold text-brand hover:underline">
               {t("levelLink")}
             </Link>
           </Card>
@@ -318,7 +321,7 @@ async function Dashboard({ params }: Props) {
       <Card className="flex flex-col gap-3" reveal="rv">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <SectionTitle hint={t("hints.topics")}>{t("topTopics")}</SectionTitle>
-          <Link href="/cabinet/analytics" className="pr text-sm font-bold text-brand hover:underline">
+          <Link href={`/cabinet/analytics?aud=${audience}`} className="pr text-sm font-bold text-brand hover:underline">
             {t("analyticsLink")}
           </Link>
         </div>

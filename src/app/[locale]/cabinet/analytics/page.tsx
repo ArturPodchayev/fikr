@@ -5,6 +5,7 @@ import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { getCabinetAnalytics, type Kpis } from "@/server/cabinet/analytics";
 import { weekOf } from "@/server/cabinet/weekly";
 import { requestNow } from "@/server/public/time";
+import { audienceFromQuery } from "@/server/ai/audience";
 import { requireMember, toLocale } from "../guard";
 
 type Props = PageProps<"/[locale]/cabinet/analytics">;
@@ -24,12 +25,13 @@ const OTHER_TONE = 12;
 const tone = (percent: number) => `color-mix(in oklab, var(--brand) ${percent}%, var(--surface-soft))`;
 const KARMA_REASONS = ["resolved", "resolution_revoked", "rating", "fast_first_response"] as const;
 
-async function Analytics({ params }: Props) {
+async function Analytics({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   await connection();
   const member = await requireMember(locale);
-  const data = await getCabinetAnalytics(member, new Date(await requestNow()));
+  const audience = audienceFromQuery((await searchParams).aud, member.defaultAudience);
+  const data = await getCabinetAnalytics(member, new Date(await requestNow()), audience);
 
   const t = await getTranslations("cabinet");
   const format = await getFormatter();
@@ -63,7 +65,7 @@ async function Analytics({ params }: Props) {
   const topMax = Math.max(1, ...data.topTopics.map((r) => r.n));
 
   return (
-    <CabinetShell member={member} active="analytics" title={t("analytics.title")}>
+    <CabinetShell member={member} active="analytics" title={t("analytics.title")} audience={audience}>
       <section className={card}>
         <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("analytics.weeklyTitle")}</h2>
         {weekly.max === 0 ? (

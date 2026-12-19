@@ -1,5 +1,6 @@
 import "server-only";
 import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
+import type { AudienceFilter } from "@/server/ai/audience";
 import { track } from "@/server/analytics";
 import { getDb, schema } from "@/server/db";
 
@@ -28,7 +29,12 @@ export interface SinceLastVisit {
  * Отмечает заход и возвращает сводку, если сотрудника не было дольше паузы.
  * Первый заход сводку не показывает: показывать нечего, там тур.
  */
-export async function visit(memberId: string, companyId: string): Promise<SinceLastVisit | null> {
+export async function visit(
+  memberId: string,
+  companyId: string,
+  /** Срез по сегменту клиента: сводка считается по тем же отзывам, что и обзор. */
+  audience: AudienceFilter = "all",
+): Promise<SinceLastVisit | null> {
   const db = getDb();
   const now = new Date();
   const [row] = await db
@@ -49,10 +55,12 @@ export async function visit(memberId: string, companyId: string): Promise<SinceL
   if (!previous || !isNewVisit) return null;
 
   const c = schema.complaints;
+  // Всплески негатива сегмента не знают: инцидент общий для компании.
+  const ofAudience = audience === "all" ? undefined : eq(c.audience, audience);
   const [created] = await db
     .select({ n: count() })
     .from(c)
-    .where(and(eq(c.companyId, companyId), eq(c.isDemo, false), gt(c.createdAt, previous)));
+    .where(and(eq(c.companyId, companyId), eq(c.isDemo, false), gt(c.createdAt, previous), ofAudience));
 
   const [open] = await db
     .select({
@@ -68,6 +76,7 @@ export async function visit(memberId: string, companyId: string): Promise<SinceL
         eq(c.isDemo, false),
         isNull(c.firstResponseAt),
         isNull(c.resolvedAt),
+        ofAudience,
       ),
     );
 

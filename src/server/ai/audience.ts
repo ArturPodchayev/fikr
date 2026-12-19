@@ -23,6 +23,18 @@ export function isAudienceFilter(value: unknown): value is AudienceFilter {
   return value === "all" || isAudience(value);
 }
 
+/**
+ * Срез по сегменту клиента для страниц кабинета: значение из ?aud=, а без него
+ * сегмент сотрудника (business_members.default_audience); null — все отзывы.
+ */
+export function audienceFromQuery(
+  value: string | string[] | undefined,
+  fallback: Audience | null,
+): AudienceFilter {
+  const first = Array.isArray(value) ? value[0] : value;
+  return isAudienceFilter(first) ? first : (fallback ?? "all");
+}
+
 /** Сегмент отзывов стора (market_reviews.segment) для этого сегмента клиента. */
 export function segmentForAudience(audience: AudienceFilter): Audience | null {
   return audience === "all" ? null : audience;

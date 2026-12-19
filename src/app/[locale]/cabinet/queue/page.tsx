@@ -15,6 +15,7 @@ import {
   type QueueFilters,
   type QueueItem,
 } from "@/server/cabinet/queue";
+import { audienceFromQuery } from "@/server/ai/audience";
 import { requireMember, toLocale } from "../guard";
 
 type Props = PageProps<"/[locale]/cabinet/queue">;
@@ -40,12 +41,14 @@ async function Queue({ params, searchParams }: Props) {
   const member = await requireMember(locale);
 
   const sp = await searchParams;
+  const audience = audienceFromQuery(sp.aud, member.defaultAudience);
   const topics = await topicsForCompany(member.companyId);
   const filters: QueueFilters = {
     status: pick(sp.status, STATUSES),
     urgency: pick(sp.urgency, URGENCIES),
     topic: pick(sp.topic, topics.map((tp) => tp.slug)),
     page: Math.max(1, Number(sp.page) || 1),
+    audience,
   };
   const queue = await getQueue(member.companyId, filters);
 
@@ -54,7 +57,7 @@ async function Queue({ params, searchParams }: Props) {
   const ru = locale === "ru";
 
   const hrefWith = (page: number) => {
-    const q = new URLSearchParams();
+    const q = new URLSearchParams({ aud: audience });
     if (filters.status) q.set("status", filters.status);
     if (filters.urgency) q.set("urgency", filters.urgency);
     if (filters.topic) q.set("topic", filters.topic);
@@ -135,7 +138,7 @@ async function Queue({ params, searchParams }: Props) {
   );
 
   return (
-    <CabinetShell member={member} active="queue">
+    <CabinetShell member={member} active="queue" audience={audience}>
       <div data-tour="queue" className={`grid gap-4 ${queue.highRisk.length ? "lg:grid-cols-2" : ""}`}>
         {block(t("queue.burningTitle"), queue.burning, t("queue.burningEmpty"), "bg-warn-soft text-warn")}
         {queue.highRisk.length
@@ -151,6 +154,8 @@ async function Queue({ params, searchParams }: Props) {
           </h2>
           {/* GET-форма: фильтры живут в URL, ссылкой можно поделиться */}
           <form className="flex flex-wrap items-end gap-3">
+            {/* Срез по сегменту задаёт шапка: форма фильтров его не теряет. */}
+            <input type="hidden" name="aud" value={audience} />
             {select(
               "status",
               t("queue.filterStatus"),
@@ -174,7 +179,7 @@ async function Queue({ params, searchParams }: Props) {
             </button>
             {filters.status || filters.urgency || filters.topic ? (
               <Link
-                href="/cabinet/queue"
+                href={`/cabinet/queue?aud=${audience}`}
                 className="pr flex h-10 items-center text-sm font-semibold text-ink-soft hover:text-foreground"
               >
                 {t("queue.reset")}

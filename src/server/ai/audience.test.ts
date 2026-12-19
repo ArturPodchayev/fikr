@@ -7,8 +7,14 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/llm", () => ({ getLlm: () => null }));
 
-const { businessSigns, classifyAudienceBatch, heuristicAudience, isAudience, segmentForAudience } =
-  await import("./audience");
+const {
+  audienceFromQuery,
+  businessSigns,
+  classifyAudienceBatch,
+  heuristicAudience,
+  isAudience,
+  segmentForAudience,
+} = await import("./audience");
 
 const BUSINESS: [string, string][] = [
   ["ru: МЧЖ и расчётный счёт", "Наша МЧЖ третий день не может провести платёж с расчётного счёта, деньги зависли."],
@@ -77,5 +83,23 @@ describe("segmentForAudience", () => {
     expect(isAudience("retail")).toBe(true);
     expect(isAudience("all")).toBe(false);
     expect(isAudience(null)).toBe(false);
+  });
+});
+
+describe("audienceFromQuery", () => {
+  it("выбор из URL важнее сегмента сотрудника", () => {
+    expect(audienceFromQuery("business", "retail")).toBe("business");
+    expect(audienceFromQuery("all", "retail")).toBe("all");
+  });
+
+  it("без ?aud= — сегмент сотрудника, а у него нет — все отзывы", () => {
+    expect(audienceFromQuery(undefined, "retail")).toBe("retail");
+    expect(audienceFromQuery(undefined, null)).toBe("all");
+  });
+
+  it("мусор в ?aud= не ломает кабинет", () => {
+    expect(audienceFromQuery("retail'; drop table", "business")).toBe("business");
+    expect(audienceFromQuery("", null)).toBe("all");
+    expect(audienceFromQuery(["business", "retail"], null)).toBe("business");
   });
 });

@@ -65,6 +65,7 @@ const VALUES = {
   waiting: "2 ч 15 мин",
   state: "включены",
   when: "вчера",
+  who: "Азиз",
   minutes: 15,
   hours: 24,
   role: "agent",

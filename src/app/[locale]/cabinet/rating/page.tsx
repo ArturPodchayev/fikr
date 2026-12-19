@@ -6,6 +6,7 @@ import { CountUp } from "@/components/motion";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { getCompanyDashboard, WINDOW_DAYS } from "@/server/cabinet/dashboard";
+import { audienceFromQuery } from "@/server/ai/audience";
 import { requireMember, toLocale } from "../guard";
 
 type Props = PageProps<"/[locale]/cabinet/rating">;
@@ -19,12 +20,13 @@ export default function RatingPage(props: Props) {
 }
 
 /** Место в отрасли и три множителя индекса — чтобы было видно, что тянет вниз. */
-async function Rating({ params }: Props) {
+async function Rating({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   await connection();
   const member = await requireMember(locale);
-  const data = await getCompanyDashboard(member.companyId, member.categoryId);
+  const audience = audienceFromQuery((await searchParams).aud, member.defaultAudience);
+  const data = await getCompanyDashboard(member.companyId, member.categoryId, new Date(), audience);
 
   const t = await getTranslations("cabinet.dash");
   const tu = await getTranslations("web.units");
@@ -39,6 +41,7 @@ async function Rating({ params }: Props) {
     <CabinetShell
       member={member}
       active="rating"
+      audience={audience}
       title={t("rankTitle")}
       subtitle={t("windowHint", { days: WINDOW_DAYS })}
     >

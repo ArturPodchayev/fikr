@@ -829,6 +829,12 @@
       "team": "Jamoa",
       "menu": "Kabinet menyusi"
     },
+    "audience": {
+      "hint": "Mijoz segmenti",
+      "all": "Hammasi",
+      "retail": "Jismoniy shaxslar",
+      "business": "Biznes"
+    },
     "login": {
       "title": "Kompaniya kabinetiga kirish",
       "lead": "Taymer qizarib ketmasidan mijozlar fikrlariga javob bering.",
@@ -896,6 +902,7 @@
       "viaTelegram": "Telegram",
       "viaPassword": "umumiy parol",
       "you": "bu siz",
+      "audience": "Blok",
       "ownerOnly": "Taklif qilish va bekor qilish kabinet administratori qo'lida.",
       "pendingEmpty": "Qabul qilinmagan takliflar yo'q."
     },
