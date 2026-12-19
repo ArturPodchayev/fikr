@@ -49,7 +49,7 @@ export function LoginButtons({
         </a>
         <a
           href={`https://t.me/${bot}?start=login`}
-          className="pr glass rounded-full px-4 py-3 font-semibold"
+          className="pr rounded-full border border-line bg-surface px-4 py-3 font-semibold"
         >
           {labels.loginLink}
         </a>

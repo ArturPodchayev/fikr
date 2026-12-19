@@ -42,7 +42,7 @@ async function Me({ params, searchParams }: Props) {
     const bot = botStartUrl();
     return (
       <SiteShell>
-        <section className="in mx-auto flex w-full max-w-md flex-col gap-4 rounded-3xl bg-surface p-6 text-center">
+        <section className="in mx-auto flex w-full max-w-md flex-col gap-4 rounded-2xl bg-surface p-6 text-center">
           <h1 className="text-2xl font-extrabold tracking-[-0.03em]">{t("title")}</h1>
           <p className="text-pretty text-ink-soft">{t("loginLead")}</p>
           {login === "failed" ? <p className="text-sm text-rose-700">{t("loginFailed")}</p> : null}
@@ -78,7 +78,7 @@ async function Me({ params, searchParams }: Props) {
 
   return (
     <SiteShell>
-      <section className="in flex flex-col gap-4 rounded-3xl bg-surface p-4 sm:p-5">
+      <section className="in flex flex-col gap-4 rounded-2xl bg-surface p-4 sm:p-5">
         <div className="flex items-center gap-3.5">
           <span
             aria-hidden
@@ -127,7 +127,7 @@ async function Me({ params, searchParams }: Props) {
       <section className="flex flex-col gap-3">
         <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">{t("complaintsTitle", { count: complaints.length })}</h2>
         {complaints.length === 0 ? (
-          <div className="flex flex-col items-start gap-4 rounded-3xl bg-surface p-5">
+          <div className="flex flex-col items-start gap-4 rounded-2xl bg-surface p-5">
             <p className="text-sm text-ink-soft">{t("empty")}</p>
             <Link
               href="/new"
@@ -138,7 +138,7 @@ async function Me({ params, searchParams }: Props) {
           </div>
         ) : (
           complaints.map((c) => (
-            <article key={c.id} className="flex flex-col gap-3 rounded-3xl bg-surface p-4 sm:p-5">
+            <article key={c.id} className="flex flex-col gap-3 rounded-2xl bg-surface p-4 sm:p-5">
               <div className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
                 <Link href={`/c/${c.number}`} className="font-semibold text-stone-900 hover:text-accent">
                   #{c.number}

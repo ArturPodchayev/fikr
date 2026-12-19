@@ -58,7 +58,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/[locale]/se
               href="/new"
               className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
             >
-              {t("emptyCtaButton")} →
+              {t("emptyCtaButton")}
             </Link>
           ) : null}
         </div>

@@ -14,7 +14,7 @@ export function BusinessForm({ botUrl }: { botUrl: string | null }) {
 
   if (state.status === "sent") {
     return (
-      <div className="flex flex-col items-start gap-3 rounded-3xl bg-brand-soft p-6">
+      <div className="flex flex-col items-start gap-3 rounded-2xl bg-brand-soft p-6">
         <p className="text-xl font-extrabold tracking-[-0.02em]">{t("formSent")}</p>
         <p className="text-pretty text-ink-soft">
           {t("formSentLead", { telegram: state.telegram ?? "" })}

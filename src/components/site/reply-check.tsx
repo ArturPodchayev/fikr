@@ -43,8 +43,17 @@ export function ReplyCheckView({ check }: { check: ReplyCheck }) {
       {check.plainSummary ? <p className="text-pretty">{t("meaning", { text: check.plainSummary })}</p> : null}
       {/* Главное предупреждение автору: ПДн в чат не отправляют, даже если просит «банк». */}
       {check.asksSensitiveData ? (
-        <p className="rounded-lg bg-danger-soft p-2.5 text-pretty font-semibold text-danger">
-          ⚠️ {t("sensitiveWarning")}
+        <p className="flex gap-2 rounded-lg bg-danger-soft p-2.5 text-pretty font-semibold text-danger">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden className="mt-0.5 size-4 flex-none">
+            <path
+              d="M8 2.2 14.2 13H1.8L8 2.2ZM8 6.4v3.2M8 11.3v.1"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          {t("sensitiveWarning")}
         </p>
       ) : null}
       {check.disputedAt ? <p className="text-xs opacity-70">{t("disputed")}</p> : null}

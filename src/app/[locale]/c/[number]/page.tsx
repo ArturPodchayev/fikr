@@ -68,8 +68,8 @@ function ThreadNode({
         className={`absolute -left-[7px] top-1 size-3.5 rounded-full ring-4 ring-background ${dotClass}`}
       />
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">{label}</h2>
-        {time ? <span className="text-xs tabular-nums text-ink-faint">{time}</span> : null}
+        <h2 className="text-[15px] font-bold text-ink-soft">{label}</h2>
+        {time ? <span className="text-[13px] text-ink-faint">{time}</span> : null}
       </div>
       {children}
     </li>
@@ -187,7 +187,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                 </div>
               ) : null}
               <Link href="/#now" className="text-sm font-medium text-accent hover:underline">
-                {t("signal.nowLink")} →
+                {t("signal.nowLink")}
               </Link>
             </section>
           </>

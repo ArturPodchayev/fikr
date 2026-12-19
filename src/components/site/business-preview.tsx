@@ -9,10 +9,10 @@ import type { CSSProperties } from "react";
 function Frame({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <figure className="flex flex-col gap-2">
-      <div className="rounded-[20px] border border-line bg-background/60 p-3.5" aria-hidden>
+      <div className="rounded-xl border border-line bg-surface p-3.5" aria-hidden>
         {children}
       </div>
-      <figcaption className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
+      <figcaption className="text-[13px] font-semibold text-ink-faint">
         {label}
       </figcaption>
     </figure>
@@ -63,7 +63,7 @@ export function MarketPreview({ label, you, market }: { label: string; you: stri
               <span className="w-10 flex-none text-[10px] font-bold text-accent">{you}</span>
               <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-stone-100">
                 <span
-                  className="block h-full rounded-full bg-gradient-to-r from-orchid to-accent"
+                  className="block h-full rounded-full bg-accent"
                   style={{ width: `${pair.mine}%` }}
                 />
               </span>

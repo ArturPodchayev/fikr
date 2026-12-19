@@ -226,7 +226,16 @@ export function NewForm({
             onClick={() => photoRef.current?.click()}
             className="pr inline-flex h-11 items-center gap-2 rounded-2xl bg-surface-soft px-4 text-sm font-bold"
           >
-            📎 {labels.photoPick}
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4">
+              <path
+                d="M10.8 5.1 6.3 9.6a1.6 1.6 0 0 0 2.3 2.3l4.5-4.5a3.2 3.2 0 0 0-4.6-4.6L4 7.3a4.8 4.8 0 0 0 6.8 6.8l3.6-3.6"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {labels.photoPick}
           </button>
           {photoName ? (
             <>

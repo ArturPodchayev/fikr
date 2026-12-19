@@ -100,7 +100,7 @@ async function Offer({ params, searchParams }: Props) {
           </div>
         </header>
 
-        <nav aria-label={t("contents")} className="rv rounded-3xl bg-surface-soft p-5">
+        <nav aria-label={t("contents")} className="rv rounded-2xl bg-surface-soft p-5">
           <h2 className="text-sm font-extrabold tracking-[-0.02em]">{t("contents")}</h2>
           <ol className="mt-1 flex flex-col text-sm">
             {doc.sections.map((section) => (

@@ -31,7 +31,7 @@ async function AbleFlow({ params }: Props) {
 
   return (
     <SiteShell hideComplain>
-      <section className="in mx-auto flex w-full max-w-md flex-col gap-5 rounded-3xl bg-surface p-5 sm:p-6">
+      <section className="in mx-auto flex w-full max-w-md flex-col gap-5 rounded-2xl bg-surface p-5 sm:p-6">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-extrabold tracking-[-0.03em]">{t("title")}</h1>

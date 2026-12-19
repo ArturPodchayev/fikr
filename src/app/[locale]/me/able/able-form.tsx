@@ -166,7 +166,7 @@ export function AbleForm({ locale }: { locale: string }) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="in flex w-full max-w-md flex-col gap-3 rounded-3xl bg-surface p-5"
+            className="in flex w-full max-w-md flex-col gap-3 rounded-2xl bg-surface p-5"
           >
             <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("policyTitle")}</h2>
             <ul className="flex flex-col gap-1.5 text-sm text-ink-soft">

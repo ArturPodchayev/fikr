@@ -105,7 +105,7 @@ async function startCapture(stream: MediaStream, onTick: (samples: number) => vo
 }
 
 /**
- * Кнопка 🎙 рядом с полем отзыва: запись → /api/stt (Kotib AI) → текст
+ * Кнопка микрофона рядом с полем отзыва: запись → /api/stt (Kotib AI) → текст
  * дописывается в поле, человек правит его сам. Аудио нигде не сохраняем.
  * Нет микрофона (Telegram на iPhone) — вместо кнопки ссылка на бота.
  */
@@ -216,7 +216,10 @@ export function VoiceInput({
         rel="noreferrer"
         className="pr inline-flex items-center gap-2 self-start rounded-full bg-surface-soft px-4 py-2 text-sm font-semibold"
       >
-        <span aria-hidden>🎙</span>
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4">
+          <rect x="5.6" y="1.8" width="4.8" height="8" rx="2.4" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M3.2 7.6a4.8 4.8 0 0 0 9.6 0M8 12.4v2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
         {labels.inBot}
       </a>
     );
@@ -247,7 +250,10 @@ export function VoiceInput({
           onClick={() => void start()}
           className="pr inline-flex items-center gap-2 rounded-full bg-surface-soft px-4 py-2 text-sm font-semibold"
         >
-          <span aria-hidden>🎙</span>
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4">
+          <rect x="5.6" y="1.8" width="4.8" height="8" rx="2.4" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M3.2 7.6a4.8 4.8 0 0 0 9.6 0M8 12.4v2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
           {labels.start}
         </button>
       )}

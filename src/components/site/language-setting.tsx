@@ -7,7 +7,7 @@ import { setLanguage } from "@/app/[locale]/me/lang-action";
  */
 export function LanguageSetting({ locale, label }: { locale: "uz" | "ru"; label: string }) {
   return (
-    <section className="flex items-center justify-between gap-3 rounded-3xl bg-surface p-4 sm:p-5">
+    <section className="flex items-center justify-between gap-3 rounded-2xl bg-surface p-4 sm:p-5">
       <h2 className="text-sm font-bold">{label}</h2>
       <div className="flex gap-1.5 rounded-full bg-surface-soft p-1">
         {(
