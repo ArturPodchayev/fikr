@@ -21,6 +21,7 @@
     "dev:respond": "tsx --conditions=react-server scripts/dev-respond.ts",
     "dev:age": "tsx --conditions=react-server scripts/dev-age.ts",
     "llm:check": "tsx --conditions=react-server scripts/llm-check.ts",
+    "able:check": "tsx --conditions=react-server scripts/able-check.ts",
     "vision:check": "tsx --conditions=react-server scripts/vision-check.ts",
     "demo:seed": "tsx --conditions=react-server scripts/demo.ts seed",
     "demo:clear": "tsx --conditions=react-server scripts/demo.ts clear",

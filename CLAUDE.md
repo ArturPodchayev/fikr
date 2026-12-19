@@ -64,7 +64,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 ### Архитектурные правила
 
 - Внешние сервисы — **за интерфейсами** в `src/server/providers/*`, реализация выбирается конфигом:
-  - `IdentityProvider` — `telegram_phone` (контакт в боте), `telegram_oidc` (номер из «Войти через Telegram»), `myid` (`MYID_MODE=demo|live|off`, демо явно помечено), `oneid` (позже). Уровень доверия `users.trust_level`: telegram → phone (+998) → myid, пересчёт `refreshTrustLevel`.
+  - `IdentityProvider` — `telegram_phone` (контакт в боте), `telegram_oidc` (номер из «Войти через Telegram»), `myid` (`MYID_MODE=demo|live|off`, демо явно помечено), `able_id` (биометрия Able ID, `ABLEID_MODE=off|live`; храним только HMAC от ПИНФЛ и факт проверки), `oneid` (позже). Уровень доверия `users.trust_level`: telegram → phone (+998) → myid → able, пересчёт `refreshTrustLevel`.
   - Единый аккаунт по `telegram_id`: бот, сайт (OIDC, cookie `fikr_user`, `/me`) и Mini App (`/tma`, initData) — один пользователь.
   - `SpeechToText` — Speko.
   - `VisionProvider` (`getVision()`, `src/server/vision`) — только чтение скриншотов/фото: Gemini (`GEMINI_API_KEY`, модель `gemini-3.5-flash-lite`: 2.5-flash закрыт для новых ключей). Упал — фото просто прикладывается.
@@ -118,7 +118,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 - Бизнес-логика в сервисах (`src/server/complaints`, `incidents`, `identity`, `ai`, `stt`), бот — тонкий слой. Права «только автор» проверяются в сервисах, не в боте.
 - callback_data — только через `bot/callbacks.ts` (кодек + валидация, ≤ 64 байт).
 - Скрипты вне Next запускать с `tsx --conditions=react-server` (иначе падает `server-only`); в vitest `server-only` подменён заглушкой.
-- События аналитики: `bot_started`, `signup`, `user_reverified`, `complaint_classified`, `complaint_company_corrected`, `complaint_topic_corrected`, `complaint_screenshot_read`, `voice_transcribed`, `voice_transcription_failed`, `complaint_photo_attached`, `complaint_created`, `complaint_signal_created`, `complaint_draft_cancelled`, `my_complaints_opened`, `now_opened`, `me_too_clicked`, `incident_opened`, `response_posted`, `reply_checked`, `reply_label_disputed`, `promise_set`, `promise_kept`, `promise_broken`, `complaint_resolved`, `complaint_not_resolved`, `complaint_rated`, `complaint_clarified`, `complaint_shared`, `appeal_offered`, `appeal_generated`, `appeal_sent`, `user_logged_in`, `myid_verified`.
+- События аналитики: `bot_started`, `signup`, `user_reverified`, `complaint_classified`, `complaint_company_corrected`, `complaint_topic_corrected`, `complaint_screenshot_read`, `voice_transcribed`, `voice_transcription_failed`, `complaint_photo_attached`, `complaint_created`, `complaint_signal_created`, `complaint_draft_cancelled`, `my_complaints_opened`, `now_opened`, `me_too_clicked`, `incident_opened`, `response_posted`, `reply_checked`, `reply_label_disputed`, `promise_set`, `promise_kept`, `promise_broken`, `complaint_resolved`, `complaint_not_resolved`, `complaint_rated`, `complaint_clarified`, `complaint_shared`, `appeal_offered`, `appeal_generated`, `appeal_sent`, `user_logged_in`, `myid_verified`, `able_id_started`, `able_id_verified`, `able_id_failed`.
 
 ## Команды
 
@@ -136,6 +136,7 @@ npm run bot:dev      # бот локально (long polling, снимает web
 npm run storage:setup                     # приватный бакет Supabase
 npm run stt:check -- sample.ogg uz        # сравнить STT-провайдеров на голосовом
 npm run llm:check -- "текст жалобы"       # классификация + обращение текущим LLM_PROVIDER
+npm run able:check -- <pinfl> <DD.MM.YYYY>  # Able ID: создать dev-сессию, напечатать fullUrl (ПИНФЛ не логируем)
 npm run vision:check -- a.jpg b.png       # скриншот → текст (Gemini) → жалоба (DeepSeek)
 npm run member:create -- <slug> <email> [chat-id]   # сотрудник компании + чат алертов
 npm run dev:respond -- <номер> "ответ" [--private]  # ответ компании (тест уведомлений)

@@ -1,12 +1,15 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { getWebApp, TMA_FLAG } from "@/components/site/tma-bridge";
 import type { AbleErrorCode } from "@/server/identity/able-id";
 import { startAble, type AbleFormState } from "./actions";
 
-type Phase = "form" | "waiting" | "passed" | "failed";
+type PollResult = { status: "passed" | "failed"; error: AbleErrorCode | null };
+
+const noopSubscribe = () => () => {};
+const readTmaFlag = () => sessionStorage.getItem(TMA_FLAG) === "1";
 
 /**
  * Форма Able ID. Сайт: переход на страницу проверки.
@@ -16,16 +19,11 @@ type Phase = "form" | "waiting" | "passed" | "failed";
 export function AbleForm({ locale }: { locale: string }) {
   const t = useTranslations("web.able");
   const [state, action, pending] = useActionState<AbleFormState, FormData>(startAble, {});
-  const [tma, setTma] = useState(false);
-  const [phase, setPhase] = useState<Phase>("form");
-  const [pollError, setPollError] = useState<AbleErrorCode | null>(null);
+  const tma = useSyncExternalStore(noopSubscribe, readTmaFlag, () => false);
+  const [result, setResult] = useState<PollResult | null>(null);
   const opened = useRef(false);
 
-  useEffect(() => {
-    setTma(sessionStorage.getItem(TMA_FLAG) === "1");
-  }, []);
-
-  // fullUrl получен: web — уходим на проверку; tma — внешний браузер + режим ожидания.
+  // Открываем проверку один раз: web — текущая вкладка, tma — внешний браузер.
   useEffect(() => {
     if (!state.fullUrl || opened.current) return;
     opened.current = true;
@@ -33,15 +31,16 @@ export function AbleForm({ locale }: { locale: string }) {
       const tg = getWebApp();
       if (tg?.openLink) tg.openLink(state.fullUrl);
       else window.open(state.fullUrl, "_blank");
-      setPhase("waiting");
     } else {
       window.location.assign(state.fullUrl);
     }
   }, [state.fullUrl, tma]);
 
+  const waiting = tma && Boolean(state.fullUrl) && result === null;
+
   // Mini App: опрос статуса, пока пользователь проходит проверку в браузере.
   useEffect(() => {
-    if (phase !== "waiting") return;
+    if (!waiting) return;
     const started = Date.now();
     const timer = setInterval(async () => {
       if (Date.now() - started > 11 * 60 * 1000) return clearInterval(timer);
@@ -50,28 +49,24 @@ export function AbleForm({ locale }: { locale: string }) {
       const body = (await res.json()) as { status: string; error?: AbleErrorCode | null };
       if (body.status === "passed") {
         clearInterval(timer);
-        setPhase("passed");
+        setResult({ status: "passed", error: null });
       } else if (body.status === "failed" || body.status === "expired") {
         clearInterval(timer);
-        setPollError(body.error ?? "unavailable");
-        setPhase("failed");
+        setResult({ status: "failed", error: body.error ?? "unavailable" });
       }
     }, 3000);
     return () => clearInterval(timer);
-  }, [phase]);
+  }, [waiting]);
 
-  if (phase === "passed") {
+  if (result?.status === "passed") {
     return <p className="font-medium text-brand-strong">{t("result.doneText")}</p>;
   }
-  if (phase === "failed") {
+  if (result?.status === "failed") {
     return (
       <div className="flex flex-col gap-3">
-        <p className="text-danger">{t(`errors.${pollError ?? "unavailable"}`)}</p>
+        <p className="text-danger">{t(`errors.${result.error ?? "unavailable"}`)}</p>
         <button
-          onClick={() => {
-            opened.current = false;
-            setPhase("form");
-          }}
+          onClick={() => window.location.reload()}
           className="self-start rounded-xl border border-line px-4 py-2 text-sm font-medium hover:bg-surface-soft"
         >
           {t("result.retry")}
@@ -79,7 +74,7 @@ export function AbleForm({ locale }: { locale: string }) {
       </div>
     );
   }
-  if (phase === "waiting") {
+  if (waiting) {
     return (
       <p className="flex items-center gap-2 text-ink-soft">
         <span className="inline-block size-2 animate-pulse rounded-full bg-brand" aria-hidden />
