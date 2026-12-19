@@ -18,6 +18,7 @@ import { CountUp } from "@/components/motion";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { getCompanyDashboard, type Metric } from "@/server/cabinet/dashboard";
+import { getMarketPlaque } from "@/server/cabinet/market";
 import { OLD_CASE_DAYS } from "@/server/cabinet/metrics";
 import { requireMember, toLocale } from "./guard";
 
@@ -37,7 +38,10 @@ async function Dashboard({ params }: Props) {
   await connection();
   const member = await requireMember(locale);
   const now = new Date();
-  const data = await getCompanyDashboard(member.companyId, member.categoryId, now);
+  const [data, plaque] = await Promise.all([
+    getCompanyDashboard(member.companyId, member.categoryId, now),
+    getMarketPlaque(member.companySlug),
+  ]);
 
   const t = await getTranslations("cabinet.dash");
   const tu = await getTranslations("web.units");
@@ -128,6 +132,25 @@ async function Dashboard({ params }: Props) {
         {shareCard(t("resolvedShare"), data.resolvedShare, 3)}
         {shareCard(t("repeatShare"), data.repeatShare, 4, "down")}
       </div>
+
+      {plaque ? (
+        <section className="rz flex flex-wrap items-center gap-x-5 gap-y-3 rounded-3xl bg-surface p-5 shadow-card">
+          <p className="min-w-0 flex-1 text-sm font-semibold leading-snug">
+            {t("market.plaque", {
+              place: plaque.ratingPlace,
+              banks: plaque.banks,
+              own: percent(plaque.negative),
+              market: percent(plaque.marketNegative),
+            })}
+          </p>
+          <Link
+            href="/cabinet/market"
+            className="pr shrink-0 rounded-2xl bg-brand-soft px-4 py-2 text-sm font-bold text-brand"
+          >
+            {t("market.more")}
+          </Link>
+        </section>
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr_1fr]">
         <section className="rz flex flex-col rounded-3xl bg-surface p-5 shadow-card">

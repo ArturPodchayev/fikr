@@ -595,3 +595,40 @@ export const analyticsEvents = pgTable(
     index("analytics_events_user_idx").on(t.userId),
   ],
 );
+
+/**
+ * Отзывы о бизнес-приложениях и отделениях банков из публичных источников
+ * (Google Play, App Store, карты). Нужны кабинету для сравнения с рынком.
+ * В ленту, рейтинг и статистику fikrhaq не попадают: это чужие площадки,
+ * компания через нас их не получала. Тексты отзывов не храним — только
+ * агрегируемые поля, показываем исключительно сводки.
+ */
+export const marketReviews = pgTable(
+  "market_reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Ключ строки исходной таблицы: по нему импорт идемпотентен. */
+    externalId: text("external_id").notNull(),
+    source: text("source").notNull(),
+    /** Название банка как в источнике — на случай, если компания не сопоставилась. */
+    bankName: text("bank_name").notNull(),
+    companyId: uuid("company_id").references(() => companies.id, { onDelete: "set null" }),
+    product: text("product"),
+    reviewedOn: date("reviewed_on", { mode: "string" }).notNull(),
+    rating: integer("rating"),
+    lang: text("lang"),
+    /** positive | negative | neutral */
+    sentiment: text("sentiment").notNull(),
+    /** Слаг темы, см. MARKET_CATEGORIES. */
+    category: text("category").notNull(),
+    categoryExtra: text("category_extra"),
+    /** Банк ответил на отзыв в сторе. */
+    answered: boolean("answered").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("market_reviews_external_idx").on(t.externalId),
+    index("market_reviews_company_idx").on(t.companyId, t.reviewedOn),
+    index("market_reviews_bank_idx").on(t.bankName),
+  ],
+);

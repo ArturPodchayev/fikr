@@ -46,3 +46,7 @@ data/cabinet-credentials.local.csv
 /.claude/skills/brand/
 /.claude/skills/banner-design/
 /.claude/skills/slides/
+
+# Исходные выгрузки отзывов из открытых источников: в репозиторий не кладём,
+# в БД попадают только агрегаты через npm run market:import.
+data/*.xlsx

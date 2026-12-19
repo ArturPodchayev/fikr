@@ -37,6 +37,13 @@ const PATHS: Record<CabinetSection, React.ReactNode> = {
     </>
   ),
   rating: <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z" />,
+  market: (
+    <>
+      <circle cx="7" cy="8" r="2.5" />
+      <circle cx="16.5" cy="15" r="3.5" />
+      <path d="M3 21 21 3" strokeDasharray="2 3" />
+    </>
+  ),
   achievements: (
     <>
       <path d="M12 3.5 5 6v5.2c0 4 2.8 7.6 7 9.3 4.2-1.7 7-5.3 7-9.3V6l-7-2.5Z" />

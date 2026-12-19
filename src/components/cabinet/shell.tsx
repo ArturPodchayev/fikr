@@ -13,6 +13,7 @@ export type CabinetSection =
   | "queue"
   | "analytics"
   | "rating"
+  | "market"
   | "achievements"
   | "settings";
 
@@ -21,6 +22,7 @@ const SECTIONS: { key: CabinetSection; href: string }[] = [
   { key: "queue", href: "/cabinet/queue" },
   { key: "analytics", href: "/cabinet/analytics" },
   { key: "rating", href: "/cabinet/rating" },
+  { key: "market", href: "/cabinet/market" },
   { key: "achievements", href: "/cabinet/achievements" },
   { key: "settings", href: "/cabinet/settings" },
 ];

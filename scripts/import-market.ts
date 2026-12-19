@@ -1,0 +1,220 @@
+/**
+ * Импорт отзывов о банках из открытых источников (market-reviews-2026.xlsx)
+ * в таблицу market_reviews. Идемпотентен: ключ строки — лист + номер.
+ *
+ *   npm run market:import -- [путь.xlsx] [--dry]
+ *
+ * Тексты отзывов не переносим: в кабинете показываем только агрегаты.
+ * Банки сопоставляются с нашими компаниями по названию, слагу и алиасам;
+ * несопоставленные печатаются списком и сохраняются без company_id.
+ */
+import { readFile } from "node:fs/promises";
+import { Pool } from "pg";
+import { config } from "dotenv";
+import * as XLSX from "xlsx";
+import { MARKET_CATEGORIES, type MarketCategory, type Sentiment } from "@/server/cabinet/market-metrics";
+
+config({ path: ".env.local" });
+
+const SHEET = "Все отзывы";
+const DEFAULT_FILE = "data/market-reviews-2026.xlsx";
+
+/** Темы из таблицы → слаги. Новое название попадёт в other и будет в логе. */
+const CATEGORY_BY_LABEL: Record<string, MarketCategory> = {
+  "Общая похвала без деталей": "praise",
+  "Стабильность, сбои и скорость": "stability",
+  "Поддержка и обслуживание": "support",
+  "Вход, регистрация и авторизация": "login",
+  "Интерфейс и функциональность": "ui",
+  "Общий негатив без деталей": "negative",
+  "Обновления приложения": "updates",
+  "Платежи и переводы": "payments",
+  "Кредиты, депозиты и онлайн-продукты": "credit",
+  "Открытие счёта и онбординг": "onboarding",
+  "Зарплатный проект и корпоративные карты": "payroll",
+  "Тарифы и комиссии": "fees",
+  "Выписки, документы и интеграции (1С, налоги)": "documents",
+  "Блокировки счетов и ограничения": "blocks",
+  "Валютные операции и ВЭД": "fx",
+};
+
+const SENTIMENT_BY_LABEL: Record<string, Sentiment> = {
+  позитив: "positive",
+  негатив: "negative",
+  "нейтрально/смешанно": "neutral",
+};
+
+interface Row {
+  "№": number | string;
+  Дата: string;
+  Источник: string;
+  Банк: string;
+  "Продукт / точка"?: string;
+  Оценка?: number | string;
+  Язык?: string;
+  Тональность: string;
+  Категория: string;
+  "Доп. категория"?: string;
+  "Ответ банка"?: string;
+}
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9а-яё]+/gi, "");
+
+function cell(value: unknown): string {
+  return value === null || value === undefined ? "" : String(value).trim();
+}
+
+function parseRating(value: unknown): number | null {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 1 && n <= 5 ? Math.round(n) : null;
+}
+
+/** Дата из таблицы: строка YYYY-MM-DD либо серийный номер Excel. */
+function parseDate(value: unknown): string | null {
+  const text = cell(value);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  const serial = Number(value);
+  if (Number.isFinite(serial) && serial > 20000) {
+    const ms = Math.round((serial - 25569) * 86400 * 1000);
+    return new Date(ms).toISOString().slice(0, 10);
+  }
+  return null;
+}
+
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  const dry = args.includes("--dry");
+  const file = args.find((a) => !a.startsWith("--")) ?? DEFAULT_FILE;
+
+  const book = XLSX.read(await readFile(file));
+  const sheet = book.Sheets[SHEET];
+  if (!sheet) throw new Error(`лист «${SHEET}» не найден: ${book.SheetNames.join(", ")}`);
+  const rows = XLSX.utils.sheet_to_json<Row>(sheet, { defval: null });
+
+  const pool = new Pool({ connectionString: process.env.DIRECT_URL ?? process.env.DATABASE_URL, max: 3 });
+  const companies = await pool.query<{ id: string; slug: string; name: string; aliases: string[] }>(`
+    select c.id, c.slug, c.name,
+           coalesce(array_agg(a.alias) filter (where a.alias is not null), '{}') as aliases
+    from companies c left join company_aliases a on a.company_id = c.id
+    group by c.id`);
+
+  const byKey = new Map<string, { id: string; slug: string }>();
+  for (const c of companies.rows) {
+    const entry = { id: c.id, slug: c.slug };
+    for (const key of [c.name, c.slug, ...c.aliases]) byKey.set(norm(key), entry);
+  }
+
+  const unmatched = new Map<string, number>();
+  const unknownCategories = new Map<string, number>();
+  const skipped: string[] = [];
+  const prepared: {
+    externalId: string;
+    source: string;
+    bankName: string;
+    companyId: string | null;
+    product: string | null;
+    reviewedOn: string;
+    rating: number | null;
+    lang: string | null;
+    sentiment: Sentiment;
+    category: MarketCategory;
+    categoryExtra: MarketCategory | null;
+    answered: boolean;
+  }[] = [];
+
+  for (const row of rows) {
+    const number = cell(row["№"]);
+    const bankName = cell(row["Банк"]);
+    const reviewedOn = parseDate(row["Дата"]);
+    const sentiment = SENTIMENT_BY_LABEL[cell(row["Тональность"])];
+    if (!number || !bankName || !reviewedOn || !sentiment) {
+      skipped.push(`${number || "?"} ${bankName || "?"}: нет даты, банка или тональности`);
+      continue;
+    }
+
+    const label = cell(row["Категория"]);
+    const category = CATEGORY_BY_LABEL[label];
+    if (!category && label) unknownCategories.set(label, (unknownCategories.get(label) ?? 0) + 1);
+    const extraLabel = cell(row["Доп. категория"]);
+    const categoryExtra = extraLabel ? (CATEGORY_BY_LABEL[extraLabel] ?? null) : null;
+    if (!categoryExtra && extraLabel) unknownCategories.set(extraLabel, (unknownCategories.get(extraLabel) ?? 0) + 1);
+
+    const company = byKey.get(norm(bankName));
+    if (!company) unmatched.set(bankName, (unmatched.get(bankName) ?? 0) + 1);
+
+    prepared.push({
+      externalId: `${SHEET}:${number}`,
+      source: cell(row["Источник"]) || "неизвестно",
+      bankName,
+      companyId: company?.id ?? null,
+      product: cell(row["Продукт / точка"]) || null,
+      reviewedOn,
+      rating: parseRating(row["Оценка"]),
+      lang: cell(row["Язык"]) || null,
+      sentiment,
+      category: category ?? "other",
+      categoryExtra,
+      answered: cell(row["Ответ банка"]).toLowerCase() === "да",
+    });
+  }
+
+  const banks = new Map<string, number>();
+  for (const p of prepared) banks.set(p.bankName, (banks.get(p.bankName) ?? 0) + 1);
+
+  console.log(`${dry ? "СУХОЙ ПРОГОН" : "ИМПОРТ"}: строк в листе ${rows.length}, к записи ${prepared.length}`);
+  console.log(`банков ${banks.size}, из них не сопоставлено ${unmatched.size}`);
+  console.log("\nбанк                      отзывов  компания");
+  console.log("-".repeat(62));
+  for (const [name, n] of [...banks.entries()].sort((a, b) => b[1] - a[1])) {
+    const slug = byKey.get(norm(name))?.slug;
+    console.log(`${name.padEnd(26)}${String(n).padStart(6)}  ${slug ?? "— НЕ СОПОСТАВЛЕН"}`);
+  }
+  if (unknownCategories.size) {
+    console.log("\nнеизвестные темы (ушли в other):");
+    for (const [label, n] of unknownCategories) console.log(`  ${label}: ${n}`);
+  }
+  if (skipped.length) {
+    console.log(`\nпропущено строк: ${skipped.length}`);
+    for (const s of skipped.slice(0, 10)) console.log(`  ${s}`);
+  }
+
+  if (dry) {
+    console.log("\nЗапуск без --dry запишет строки в market_reviews.");
+    await pool.end();
+    return;
+  }
+
+  let written = 0;
+  for (const p of prepared) {
+    const res = await pool.query(
+      `insert into market_reviews
+         (external_id, source, bank_name, company_id, product, reviewed_on, rating, lang, sentiment, category, category_extra, answered)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+       on conflict (external_id) do update set
+         source = excluded.source, bank_name = excluded.bank_name, company_id = excluded.company_id,
+         product = excluded.product, reviewed_on = excluded.reviewed_on, rating = excluded.rating,
+         lang = excluded.lang, sentiment = excluded.sentiment, category = excluded.category,
+         category_extra = excluded.category_extra, answered = excluded.answered`,
+      [
+        p.externalId, p.source, p.bankName, p.companyId, p.product, p.reviewedOn,
+        p.rating, p.lang, p.sentiment, p.category, p.categoryExtra, p.answered,
+      ],
+    );
+    written += res.rowCount ?? 0;
+  }
+  const total = await pool.query<{ n: string }>("select count(*)::text as n from market_reviews");
+  console.log(`\nзаписано строк: ${written}, всего в таблице: ${total.rows[0].n}`);
+  await pool.end();
+}
+
+// Слаги тем должны совпадать со списком в market-metrics.
+for (const slug of Object.values(CATEGORY_BY_LABEL)) {
+  if (!(MARKET_CATEGORIES as readonly string[]).includes(slug)) {
+    throw new Error(`неизвестный слаг темы: ${slug}`);
+  }
+}
+
+main().catch((error: unknown) => {
+  console.error(error);
+  process.exit(1);
+});

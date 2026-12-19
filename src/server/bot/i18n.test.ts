@@ -45,6 +45,12 @@ const VALUES = {
   dir: "↑",
   earned: 2,
   days: 3,
+  min: 20,
+  bank: "TBC Bank",
+  own: "12 %",
+  market: "9 %",
+  place: 3,
+  banks: 14,
 };
 
 describe("bot dictionaries", () => {

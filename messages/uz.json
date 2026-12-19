@@ -681,6 +681,7 @@
       "publicPage": "Ochiq sahifa",
       "dashboard": "Boshqaruv",
       "rating": "Reyting",
+      "market": "Raqobatchilar",
       "achievements": "Yutuqlar"
     },
     "login": {
@@ -915,7 +916,79 @@
         "keeps_word": "Va'dalar qoldi: {n}",
         "zero_old": "Uch kundan eski ochiqlari: {n}"
       },
-      "rankOfShort": "{total} tadan"
+      "rankOfShort": "{total} tadan",
+      "market": {
+        "plaque": "Biznes ilova bahosi bo'yicha {banks} bankdan #{place}-o'rindasiz · salbiy {own} (bozorda {market})",
+        "more": "Batafsil"
+      }
+    },
+    "market": {
+      "title": "Raqobatchilar",
+      "subtitle": "Banklar haqidagi ochiq fikrlar: ilova do'konlari, xaritalar va ma'lumotnomalar",
+      "you": "Siz",
+      "market": "Bozor",
+      "noValue": "—",
+      "noData": "Hozircha taqqoslashga narsa yo'q",
+      "fewReviews": "Bankingizda {n, plural, other {# ta fikr}} bor, taqqoslash uchun esa kamida {min} ta kerak. Ma'lumot kam — xulosa qilmaymiz.",
+      "notInData": "Bankingiz bu tanlanmada yo'q: unga biznes ilovasi va Toshkentdagi bo'limlari bor banklar kirgan.",
+      "ratingPlace": "O'rtacha baho bo'yicha o'rin",
+      "negativePlace": "Salbiy fikrlar ulushi bo'yicha o'rin",
+      "ofBanks": "taqqoslashdagi {total} bankdan",
+      "avgRating": "O'rtacha baho",
+      "avgRatingShort": "Baho",
+      "negativeShare": "Salbiy fikrlar ulushi",
+      "negativeShort": "Salbiy",
+      "negativeHint": "Davr davomidagi barcha fikrlardan salbiylari",
+      "reviewsCount": "{n, plural, other {# ta fikr}}",
+      "howCounted": "qanday hisoblaymiz",
+      "scatter": "Banklar bo'yicha baho va salbiy fikrlar",
+      "scatterHint": "Har bir doira — bank: gorizontal o'qda o'rtacha baho, vertikal o'qda salbiy fikrlar ulushi. Doira kattaligi — fikrlar soni. Nomini ko'rish uchun doira ustiga kursorni olib boring.",
+      "axisRating": "O'rtacha baho →",
+      "axisNegative": "↑ Salbiy fikrlar ulushi",
+      "answered": "Fikrlarga javoblar",
+      "answeredHint": "Do'kon va ma'lumotnomalarda bank javob bergan fikrlar ulushi.",
+      "marketMedian": "Bozor mediansi",
+      "best": "Eng yaxshi bank",
+      "bestBank": "Eng yaxshisi: {bank}",
+      "topics": "Shikoyat mavzulari",
+      "topicsEmpty": "Aniq mavzuli salbiy fikrlar hozircha yo'q.",
+      "insightWorse": "Bozordan yomonroq: «{topic}» — shikoyatlaringizning {own} qismi, bozorda {market}.",
+      "insightBetter": "Bozordan yaxshiroq: «{topic}» — shikoyatlaringizning {own} qismi, bozorda {market}.",
+      "insightsEmpty": "Bozordan sezilarli farq yo'q: shikoyat tasviri bir xil.",
+      "monthly": "Oylar bo'yicha salbiy fikrlar",
+      "monthlyHint": "Oydagi salbiy fikrlar ulushi. Sizda fikr bo'lmagan oylar chiziqda tashlab ketilgan.",
+      "rivals": "Eng yaqin raqobatchilar",
+      "rivalsHint": "Ochiq fikrlar soni o'xshash banklar.",
+      "rivalTopic": "Ko'pincha «{topic}» haqida shikoyat qilishadi",
+      "rivalNoTopic": "Aniq mavzuli shikoyatlar yo'q",
+      "source": "Manba: Google Play, App Store, 2GIS, Google va Yandex xaritalaridagi ochiq fikrlar, 19.12.2025 — 19.12.2026, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi.",
+      "methodTitle": "metodika",
+      "method": {
+        "m1": "Davr 19.12.2025 — 19.12.2026, rus va o'zbek tilidagi fikrlar. Inglizcha, o'qib bo'lmaydigan va biznes-bankingga aloqasi yo'q fikrlar chiqarib tashlangan.",
+        "m2": "Google Play: O'zbekiston banklarining 30 ta biznes ilovasi, O'zbekiston do'konidagi ru va uz fikrlarning hammasi. App Store: 29 ta ilova, uz va ru vitrinalari, Apple'ning rasmiy fikrlar lentasi.",
+        "m3": "2GIS: Toshkentdagi 199 ta bank nuqtasi, faqat biznes mijozlarning fikrlari qoldirilgan. Google Xaritalar: 81 nuqta, 27 bank, 1430 fikrdan biznes mijozlarning 12 tasi tanlangan. Yandex Xaritalar: taxminan 40 nuqta.",
+        "m4": "Google Xaritalarda faqat nisbiy sana ko'rinadi («3 oy oldin»), shuning uchun sana taxminiy.",
+        "m5": "Mavzular fikr matni bo'yicha til modeli tomonidan qo'yilgan; yakka xatolar bo'lishi mumkin.",
+        "m6": "Do'kondagi baho bankni emas, ilovani aks ettiradi. Uzum Business (Kapitalbank) fikrlari boshqalardan bir necha barobar ko'p — bu umumiy ulushlarni siljitadi."
+      },
+      "cat": {
+        "praise": "Tafsilotsiz maqtov",
+        "stability": "Uzilishlar va tezlik",
+        "support": "Qo'llab-quvvatlash",
+        "login": "Kirish va avtorizatsiya",
+        "ui": "Interfeys va funksiyalar",
+        "negative": "Tafsilotsiz salbiy fikr",
+        "updates": "Ilova yangilanishlari",
+        "payments": "To'lov va o'tkazmalar",
+        "credit": "Kredit va depozitlar",
+        "onboarding": "Hisob ochish",
+        "payroll": "Ish haqi loyihasi",
+        "fees": "Tariflar va komissiyalar",
+        "documents": "Ko'chirma va hujjatlar",
+        "blocks": "Hisob bloklanishi",
+        "fx": "Valyuta va TIF",
+        "other": "Boshqa"
+      }
     }
   }
 }
