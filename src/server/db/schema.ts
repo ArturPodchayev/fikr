@@ -35,7 +35,7 @@ export const complaintStatus = pgEnum("complaint_status", [
 ]);
 
 /** case — конкретный личный случай; signal — сигнал о сбое (только инциденты и «у меня тоже»). */
-export const complaintKind = pgEnum("complaint_kind", ["case", "signal"]);
+export const complaintKind = pgEnum("complaint_kind", ["case", "signal", "thanks"]);
 export const urgency = pgEnum("urgency", ["low", "normal", "high", "critical"]);
 /** Уровень доверия: только Telegram → номер +998 подтверждён → личность (MyID). */
 export const trustLevel = pgEnum("trust_level", ["telegram", "phone", "myid", "able"]);

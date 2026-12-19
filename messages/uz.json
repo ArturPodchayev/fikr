@@ -68,7 +68,9 @@
       "resumeOffer": "Sizda tugallanmagan fikr bor:\n«{excerpt}»\n\nDavom ettiramizmi yoki yangisini boshlaymizmi?",
       "need": {
         "event": "Aniq nima bo'ldi? Bir-ikki gap bilan yozing: nima qildingiz va nima noto'g'ri ketdi. Masalan: «500 000 o'tkazdim, pul yechildi, lekin yetib bormadi».",
-        "when_or_ask": "Kompaniya tushunishi uchun bitta gap qo'shing: bu qachon bo'ldi va nimani xohlaysiz — pulni qaytarish, kartani ochish yoki tushuntirish?"
+        "when_or_ask": "Kompaniya tushunishi uchun bitta gap qo'shing: bu qachon bo'ldi va nimani xohlaysiz — pulni qaytarish, kartani ochish yoki tushuntirish?",
+        "thanks_who": "Rahmat — bu muhim. Kim yordam berganini yozing: xodim, filial yoki qo'llab-quvvatlash xizmati va aynan nima qilgani. Shunda minnatdorchilik aniq odamlarga yetadi.",
+        "thanks_what": "Aynan nima qilishdi? Bir jumlada: nima bo'ldi va sizga qanday yordam berishdi."
       },
       "publishedSignal": "📡 {number} nosozlik signali qabul qilindi: {company}\n{url}\n\nU «Hozir nima buzildi» bo'limida. Belgilaganlar: {count}. Agar bu shaxsiy holatingiz bo'lsa (pul yechilgan, karta bloklangan) — tafsilotlar bilan alohida fikr yozing.",
       "refuse": {
@@ -78,7 +80,8 @@
         "private_person": "Alohida shaxslar ustidan fikrlarni e'lon qilmaymiz. Agar bu kompaniya xodimi bo'lsa — qaysi kompaniya ekanini yozing.",
         "ad": "Reklamaga o'xshaydi — bunday matnlarni e'lon qilmaymiz. Kompaniya ustidan fikringiz bo'lsa, matnini yuboring — u qoralamani almashtiradi."
       },
-      "photoRejected": "📎 Rasm chek yoki skrinshotga o'xshamaydi, uni biriktirmadik."
+      "photoRejected": "📎 Rasm chek yoki skrinshotga o'xshamaydi, uni biriktirmadik.",
+      "publishedThanks": "🙏 Rahmat chop etildi: {number} — {company}.\n{url}\n\nKompaniyaga yetkazamiz. Tasdiqlangan hisobdan kelgan minnatdorchilik kompaniya karmasiga qo'shiladi (haftasiga bitta)."
     },
     "card": {
       "companyUnknown": "Kompaniya aniqlanmadi",
@@ -97,7 +100,8 @@
       "date": "📅 Qachon: {date}",
       "kind": {
         "case": "📌 Aniq fikr",
-        "signal": "📡 Nosozlik signali: «Hozir nima buzildi» bo'limiga tushadi, boshqalar «Menda ham» bosishi mumkin"
+        "signal": "📡 Nosozlik signali: «Hozir nima buzildi» bo'limiga tushadi, boshqalar «Menda ham» bosishi mumkin",
+        "thanks": "🙏 Rahmat: kompaniyaga minnatdorchilik sifatida chop etamiz"
       },
       "ask": "🎯 Nima istaydi: {text}"
     },
@@ -343,7 +347,8 @@
       "unansweredLabel": "javobsiz"
     },
     "card": {
-      "open": "{number}-fikrni ochish"
+      "open": "{number}-fikrni ochish",
+      "thanks": "Rahmat"
     },
     "feed": {
       "title": "Fikrlar lentasi",

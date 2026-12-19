@@ -223,7 +223,9 @@ async function afterClassification(ctx: BotContext, draft: Draft, catalog: Catal
     // Ответ про событие — это и есть текст жалобы; «когда / чего хотите» — отдельные поля.
     draft.pendingQuestion = decision.missing === "when_or_ask" ? "when_or_ask" : undefined;
     ctx.session.step = "awaiting_problem";
-    await status.update(ctx.t(`intake.need.${decision.missing as "event" | "when_or_ask"}`));
+    await status.update(
+      ctx.t(`intake.need.${decision.missing as "event" | "when_or_ask" | "thanks_who" | "thanks_what"}`),
+    );
     return;
   }
   // Уже переспросили, а события так и нет — не публикуем, ждём дописанный текст.
@@ -676,7 +678,9 @@ export async function onPublish(ctx: BotContext): Promise<void> {
   const published =
     created.kind === "signal"
       ? ctx.t("intake.publishedSignal", { ...values, count: created.incident?.meToo ?? 1 })
-      : ctx.t("intake.published", values);
+      : created.kind === "thanks"
+        ? ctx.t("intake.publishedThanks", values)
+        : ctx.t("intake.published", values);
   const extra = { reply_markup: publishedKeyboard(ctx.t), parse_mode: "HTML" as const };
   const status = Status.fromCallback(ctx);
   if (status) await status.update(published, extra);

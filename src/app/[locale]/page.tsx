@@ -292,7 +292,9 @@ async function RatingBlocks() {
 async function LiveFeed() {
   const now = await requestNow();
   const [{ items }, t] = await Promise.all([
-    listPublicComplaints({ perPage: 10 }),
+    // Главная — по весу дела (сумма, чек, дата, доверие, «у меня так же») с затуханием;
+    // /feed остаётся хронологической.
+    listPublicComplaints({ perPage: 10, sort: "weight" }),
     getTranslations("web.feed"),
   ]);
   if (!items.length) {

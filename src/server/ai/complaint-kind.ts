@@ -1,11 +1,12 @@
 /**
- * Тип жалобы по признакам, которые извлекает классификатор.
+ * Тип отзыва по признакам, которые извлекает классификатор.
  * case — личный конкретный случай (лента, очередь кабинета, рейтинг);
  * signal — сбой «у всех не работает» (инциденты и «у меня тоже», без ленты и рейтинга);
+ * thanks — благодарность: публикуем, только если названо кто помог и что сделал;
  * incomplete — не публикуем, бот задаёт один уточняющий вопрос о недостающем пункте.
  */
 
-export type ComplaintKind = "case" | "signal";
+export type ComplaintKind = "case" | "signal" | "thanks";
 
 export interface ComplaintFeatures {
   /** Названа компания (или выбрана пользователем). */
@@ -18,6 +19,10 @@ export interface ComplaintFeatures {
   hasAsk: boolean;
   /** Личный случай автора (его карта, его перевод), а не общий сбой. */
   personal: boolean;
+  /** Благодарность, а не проблема: «спасибо, помогли». */
+  gratitude?: boolean;
+  /** Названо кто помог: сотрудник, отделение, служба поддержки. */
+  hasWho?: boolean;
   /** Не публикуется никогда: оскорбления, частное лицо вместо компании, реклама. */
   blocked?: BlockReason | null;
 }
@@ -26,7 +31,7 @@ export type BlockReason = "insult" | "private_person" | "ad";
 export type Refusal = "company" | "event" | BlockReason;
 export type PublishDecision = { kind: ComplaintKind } | { refuse: Refusal };
 
-export type MissingPart = "company" | "event" | "when_or_ask";
+export type MissingPart = "company" | "event" | "when_or_ask" | "thanks_who" | "thanks_what";
 
 export type KindDecision = { kind: ComplaintKind } | { missing: MissingPart };
 
@@ -45,17 +50,32 @@ export function publishDecision(
   const d = decideKind(f ? { ...f, hasCompany: f.hasCompany || companyChosen } : null);
   if ("kind" in d) return d;
   if (d.missing === "when_or_ask") return { kind: "case" };
+  // Благодарность без «кто» или «что» публикуем как обычный отзыв:
+  // в рейтинг такая не идёт, но и терять слова человека незачем.
+  if (d.missing === "thanks_who" || d.missing === "thanks_what") return { kind: "case" };
   return { refuse: d.missing };
 }
 
 export function decideKind(f: ComplaintFeatures | null | undefined): KindDecision {
-  // LLM не ответил — признаков нет: считаем конкретной жалобой, как раньше.
+  // LLM не ответил — признаков нет: считаем конкретным отзывом, как раньше.
   if (!f) return { kind: "case" };
   if (!f.hasCompany) return { missing: "company" };
+  if (f.gratitude) return decideThanks(f);
   if (!f.hasEvent) return { missing: "event" };
   if (!f.personal) return { kind: "signal" };
   if (f.hasWhen || f.hasAsk) return { kind: "case" };
   return { missing: "when_or_ask" };
+}
+
+/**
+ * Благодарность публикуется как «Спасибо», только когда проверяемо:
+ * названо кто помог (сотрудник, отделение, поддержка) и что именно сделал.
+ * Иначе бот переспрашивает один раз — «Спасибо» без фактов накрутить нельзя.
+ */
+export function decideThanks(f: ComplaintFeatures): KindDecision {
+  if (!f.hasWho) return { missing: "thanks_who" };
+  if (!f.hasEvent) return { missing: "thanks_what" };
+  return { kind: "thanks" };
 }
 
 /**

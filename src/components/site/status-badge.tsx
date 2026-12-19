@@ -32,3 +32,13 @@ export function StatusBadge({ status }: { status: ComplaintStatus }) {
     </span>
   );
 }
+
+/** Благодарность: в ленте стоит рядом с проблемами, но читается как другой тип. */
+export function ThanksBadge() {
+  const t = useTranslations("web.card");
+  return (
+    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+      🙏 {t("thanks")}
+    </span>
+  );
+}

@@ -51,6 +51,12 @@ const ClassificationSchema = z.object({
   personal: z
     .boolean()
     .describe("about the author's own case (their card, account, payment); false for a general outage like 'app is down for everyone'"),
+  gratitude: z
+    .boolean()
+    .describe("the whole message is a thank-you about good service, not a problem"),
+  has_who: z
+    .boolean()
+    .describe("names who helped: an employee, a branch, an office or the support team"),
 });
 
 const SYSTEM = `You classify customer complaints about companies in Uzbekistan for fikr.uz, a public complaint platform.
@@ -65,7 +71,9 @@ Rules:
 - incident_date: resolve "today/yesterday/bugun/kecha/в понедельник" against the current date given in the message. Never return a future date.
 - title: neutral and factual, no personal data, no insults.
 - has_event: "they are terrible" is an opinion (false); "my card was blocked" is an event (true).
-- personal: false when the text only reports a general outage ("app not working", "ATMs down") with no own transaction or account involved.`;
+- personal: false when the text only reports a general outage ("app not working", "ATMs down") with no own transaction or account involved.
+- gratitude: true only when the message as a whole thanks the company ("rahmat", "спасибо, помогли"); a complaint that ends politely is not gratitude.
+- has_who / has_event for gratitude: who helped (employee, branch, support) and what exactly they did. A bare "лучший банк!!!" has neither.`;
 
 function catalogPrompt(catalog: Catalog): string {
   const companies = catalog.companies
@@ -135,6 +143,8 @@ export async function classifyComplaint(
         hasWhen: out.has_when || Boolean(validIncidentDate(out.incident_date)),
         hasAsk: out.has_ask,
         personal: out.personal,
+        gratitude: out.gratitude,
+        hasWho: out.has_who,
         blocked: out.blocked === "none" ? null : out.blocked,
       },
       source: "llm",

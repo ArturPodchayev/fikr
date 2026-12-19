@@ -1,8 +1,16 @@
 import "server-only";
 import type { TrustLevel } from "@/server/identity/trust";
-import { and, asc, count, desc, eq, gte, isNull, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, isNull, ne, sql, type SQL } from "drizzle-orm";
 import { incidentForSignal, type SignalIncident } from "@/server/incidents";
+import type { ComplaintKind } from "@/server/ai/complaint-kind";
 import type { ReplyCheck } from "@/server/ai/reply-check";
+import {
+  AMOUNT_FLOOR_UZS,
+  AMOUNT_FULL_UZS,
+  FRESHNESS_POWER,
+  ME_TOO_FULL,
+  WEIGHT,
+} from "@/server/complaints/weight";
 import { getDb, schema } from "@/server/db";
 
 /**
@@ -27,6 +35,8 @@ export interface PublicComplaintCard {
   topicRu: string | null;
   /** Демо-жалоба: на сайте помечается плашкой. */
   isDemo: boolean;
+  /** case — проблема, thanks — благодарность (в ленте помечается отдельно). */
+  kind: ComplaintKind;
 }
 
 const cardFields = {
@@ -41,28 +51,64 @@ const cardFields = {
   topicUz: schema.topics.nameUz,
   topicRu: schema.topics.nameRu,
   isDemo: c.isDemo,
+  kind: c.kind,
 };
 
-function cardsQuery(where: SQL | undefined) {
+/**
+ * Вес дела в SQL — те же правила, что в caseWeight() (complaints/weight.ts):
+ * сумма, чек, дата, «чего хочу», доверие автора, канал, «у меня так же».
+ * Константы продублированы через шаблон, чтобы формула жила в одном месте.
+ */
+const meTooCount = sql<number>`(select count(*)::int from ${schema.meToo} where ${schema.meToo.complaintId} = ${c.id})`;
+const hasEvidence = sql`(${c.voiceUrl} is not null or exists (select 1 from ${schema.complaintAttachments} a where a.complaint_id = ${c.id}))`;
+
+const weightSql = sql<number>`(
+  ${WEIGHT.amount} * least(1, greatest(0,
+    ln(greatest(coalesce(${c.amount}::float8, 0), ${AMOUNT_FLOOR_UZS}) / ${AMOUNT_FLOOR_UZS}) /
+    ln(${AMOUNT_FULL_UZS}::float8 / ${AMOUNT_FLOOR_UZS})))
+  + ${WEIGHT.meToo} * least(1, ln(1 + ${meTooCount}) / ln(1 + ${ME_TOO_FULL}::float8))
+  + case when ${hasEvidence} then ${WEIGHT.evidence} else 0 end
+  + case when ${c.incidentDate} is not null then ${WEIGHT.incidentDate} else 0 end
+  + case when ${c.ask} is not null then ${WEIGHT.ask} else 0 end
+  + case ${schema.users.trustLevel}
+      when 'able' then ${WEIGHT.trust.able}
+      when 'myid' then ${WEIGHT.trust.myid}
+      when 'phone' then ${WEIGHT.trust.phone}
+      else 0 end
+  + case when ${c.source} = 'web' then 0 else ${WEIGHT.source.bot} end
+)`;
+
+/** Порядок «важное»: вес дела, затухающий со временем — та же формула, что feedRank(). */
+const rankSql = sql`(${weightSql} + 1) / power(extract(epoch from (now() - ${c.createdAt})) / 3600 + 1, ${FRESHNESS_POWER})`;
+
+function cardsQuery(where: SQL | undefined, sort: FeedSort) {
   return getDb()
     .select(cardFields)
     .from(c)
     .innerJoin(schema.companies, eq(c.companyId, schema.companies.id))
+    .innerJoin(schema.users, eq(c.authorId, schema.users.id))
     .leftJoin(schema.topics, eq(c.topicId, schema.topics.id))
     // Сигналы о сбое живут в инцидентах («у меня тоже»), не в ленте.
-    .where(and(isNull(c.hiddenAt), eq(c.kind, "case"), where))
-    .orderBy(desc(c.createdAt));
+    .where(and(isNull(c.hiddenAt), ne(c.kind, "signal"), where))
+    .orderBy(sort === "weight" ? desc(rankSql) : desc(c.createdAt));
 }
+
+/** fresh — хронология (вся лента), weight — по весу дела с затуханием (главная). */
+export type FeedSort = "fresh" | "weight";
 
 /** Лента: страница `page` (с 1). hasNext — есть ли следующая страница. */
 export async function listPublicComplaints(opts: {
   page?: number;
   perPage?: number;
   companyId?: string;
+  sort?: FeedSort;
 }): Promise<{ items: PublicComplaintCard[]; hasNext: boolean }> {
   const perPage = opts.perPage ?? 20;
   const page = Math.max(1, opts.page ?? 1);
-  const rows = await cardsQuery(opts.companyId ? eq(c.companyId, opts.companyId) : undefined)
+  const rows = await cardsQuery(
+    opts.companyId ? eq(c.companyId, opts.companyId) : undefined,
+    opts.sort ?? "fresh",
+  )
     .limit(perPage + 1)
     .offset((page - 1) * perPage);
   return { items: rows.slice(0, perPage), hasNext: rows.length > perPage };
@@ -92,7 +138,7 @@ export interface PublicComplaint extends PublicComplaintCard {
   authorTrust: { level: TrustLevel; demo: boolean };
   resolution: { resolved: boolean; rating: number | null; comment: string | null } | null;
   messages: PublicReply[];
-  kind: "case" | "signal";
+  kind: ComplaintKind;
   /** Для сигнала о сбое: инцидент и «у меня тоже». */
   signal: SignalIncident | null;
   /** «Не помогло»: последнее уточнение автора (с маской ПДн), только пока жалоба не решена. */

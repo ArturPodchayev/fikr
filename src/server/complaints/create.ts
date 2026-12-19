@@ -1,6 +1,6 @@
 import "server-only";
 import { validIncidentDate } from "@/server/ai/heuristics";
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { ComplaintKind } from "@/server/ai/complaint-kind";
 import type { Classification } from "@/server/ai/types";
 import { addMeToo } from "@/server/incidents";
@@ -8,6 +8,11 @@ import { track, type EventSource } from "@/server/analytics";
 import { getDb, schema } from "@/server/db";
 import { hasPii, maskPii } from "@/server/moderation/pii";
 import { onComplaintCreated } from "./after-create";
+import { addKarma } from "./resolution";
+import { KARMA_THANKS, thanksCounts } from "./thanks";
+
+/** Причина в karma_log для благодарностей — по ней считаем недельный лимит. */
+export const THANKS_REASON = "thanks";
 
 export interface StoredFile {
   path: string;
@@ -40,6 +45,8 @@ export interface CreatedComplaint {
   number: number;
   piiMasked: boolean;
   kind: ComplaintKind;
+  /** Для благодарности: засчитана ли она в карму компании. */
+  thanksCounted?: boolean;
   /** Для сигнала: инцидент, к которому он присоединён. */
   incident?: { id: string; meToo: number } | null;
 }
@@ -53,6 +60,7 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
   const maskedTranscript = input.transcript ? maskPii(input.transcript).text : null;
   const c = input.classification;
   const kind: ComplaintKind = input.kind ?? "case";
+  let thanksCounted = false;
 
   const created = await getDb().transaction(async (tx) => {
     const [row] = await tx
@@ -102,13 +110,46 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
         details: masked.found,
       });
     }
+    // Благодарность в карму — только проверяемая: подтверждённый автор, не чаще раза в неделю
+    // на компанию. Остальные видны людям, но цифры компании не двигают.
+    if (kind === "thanks") {
+      const [author] = await tx
+        .select({ trustLevel: schema.users.trustLevel })
+        .from(schema.users)
+        .where(eq(schema.users.id, input.authorId));
+      const [last] = await tx
+        .select({ createdAt: schema.karmaLog.createdAt })
+        .from(schema.karmaLog)
+        .innerJoin(schema.complaints, eq(schema.karmaLog.complaintId, schema.complaints.id))
+        .where(
+          and(
+            eq(schema.karmaLog.companyId, input.companyId),
+            eq(schema.karmaLog.reason, THANKS_REASON),
+            eq(schema.complaints.authorId, input.authorId),
+          ),
+        )
+        .orderBy(desc(schema.karmaLog.createdAt))
+        .limit(1);
+      thanksCounted = thanksCounts({
+        trustLevel: author?.trustLevel ?? "telegram",
+        lastThanksAt: last?.createdAt ?? null,
+      });
+      if (thanksCounted) {
+        await addKarma(tx, input.companyId, KARMA_THANKS, THANKS_REASON, row.id);
+      }
+    }
     return row;
   });
   const piiMasked = hasPii(masked);
-  if (input.isDemo) return { ...created, piiMasked, kind };
+  if (input.isDemo) return { ...created, piiMasked, kind, thanksCounted };
 
   await track({
-    name: kind === "signal" ? "complaint_signal_created" : "complaint_created",
+    name:
+      kind === "signal"
+        ? "complaint_signal_created"
+        : kind === "thanks"
+          ? "thanks_created"
+          : "complaint_created",
     userId: input.authorId,
     source: input.source,
     props: {
@@ -143,7 +184,7 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
     console.error("[complaints] post-create hooks failed", error);
   }
 
-  return { ...created, piiMasked, kind, incident };
+  return { ...created, piiMasked, kind, thanksCounted, incident };
 }
 
 export async function getComplaintById(id: string) {

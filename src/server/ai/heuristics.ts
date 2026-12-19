@@ -49,6 +49,24 @@ export function detectRiskFlags(text: string): Required<Omit<RiskFlags, "amountU
   return { fraud: FRAUD.test(t), regulator: REGULATOR.test(t), churn: CHURN.test(t) };
 }
 
+/** Благодарность: «спасибо», «rahmat». Жалоба со словом «спасибо» в конце сюда не попадает — есть PROBLEM. */
+const GRATITUDE = /(спасибо|благодар|молодц|выручил|rahmat|tashakkur|minnatdor|qoyil)/u;
+const PROBLEM =
+  /(не работает|не пришл|не вернул|не могу|ошибк|списал|обман|жалоб|проблем|ishlamayapti|kelmadi|qaytarmadi|muammo|xato|shikoyat)/u;
+
+/** Назван кто помог: имя сотрудника, отделение, служба поддержки, конкретный человек. */
+const WHO_HELPED =
+  /(сотрудни|оператор|менеджер|кассир|консультант|поддержк|специалист|девушк|парен|отделени|филиал|офис(?!\p{L})|команд|xodim|operator|menejer|kassir|mutaxassis|qo'llab|bo'lim|filial|ofis(?!\p{L})|jamoa)/u;
+
+export function looksLikeGratitude(text: string): boolean {
+  const t = normalize(text);
+  return GRATITUDE.test(t) && !PROBLEM.test(t);
+}
+
+export function mentionsWhoHelped(text: string): boolean {
+  return WHO_HELPED.test(normalize(text));
+}
+
 const DAY_MS = 24 * 60 * 60_000;
 
 /** Сегодняшняя дата в Ташкенте (UTC+5, без перехода на летнее время), YYYY-MM-DD. */
@@ -115,6 +133,19 @@ export function heuristicClassification(text: string, catalog: Catalog): Classif
     riskFlags: flags,
     incidentDate: parseIncidentDate(text),
     title: null,
+    // Без LLM признаки неизвестны, кроме благодарности: её ловим по словам,
+    // чтобы «спасибо» не уходило в ленту проблем и в очередь кабинета.
+    features: looksLikeGratitude(text)
+      ? {
+          hasCompany: Boolean(company),
+          hasEvent: mentionsWhoHelped(text),
+          hasWhen: false,
+          hasAsk: false,
+          personal: true,
+          gratitude: true,
+          hasWho: mentionsWhoHelped(text),
+        }
+      : null,
     source: "heuristic",
   };
 }

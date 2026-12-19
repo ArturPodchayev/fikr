@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { PublicComplaintCard } from "@/server/public/complaints";
 import { ComplaintTimer } from "./complaint-timer";
-import { DemoBadge, StatusBadge } from "./status-badge";
+import { DemoBadge, StatusBadge, ThanksBadge } from "./status-badge";
 
 function excerpt(text: string, max = 180): string {
   const flat = text.replace(/\s+/g, " ").trim();
@@ -43,7 +43,7 @@ export function ComplaintCard({
         {topic ? <span className="text-ink-faint">{topic}</span> : null}
         <span className="ml-auto flex items-center gap-2">
           {complaint.isDemo ? <DemoBadge /> : null}
-          <StatusBadge status={complaint.status} />
+          {complaint.kind === "thanks" ? <ThanksBadge /> : <StatusBadge status={complaint.status} />}
         </span>
       </div>
       <Link href={`/c/${complaint.number}`} className="block after:absolute after:inset-0">
@@ -54,11 +54,16 @@ export function ComplaintCard({
         <p className="line-clamp-2 text-sm leading-relaxed text-ink-soft">{excerpt(complaint.body)}</p>
       </Link>
       <div className="mt-3 flex items-center justify-between text-xs text-ink-faint">
-        <ComplaintTimer
-          createdAt={complaint.createdAt.toISOString()}
-          firstResponseAt={complaint.firstResponseAt?.toISOString() ?? null}
-          now={now}
-        />
+        {/* У благодарности таймера ответа нет: отвечать на «спасибо» компания не обязана. */}
+        {complaint.kind === "thanks" ? (
+          <span />
+        ) : (
+          <ComplaintTimer
+            createdAt={complaint.createdAt.toISOString()}
+            firstResponseAt={complaint.firstResponseAt?.toISOString() ?? null}
+            now={now}
+          />
+        )}
         <span>#{complaint.number}</span>
       </div>
     </article>
