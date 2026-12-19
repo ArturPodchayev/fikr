@@ -63,6 +63,7 @@ const VALUES = {
   // Таймер в уведомлении сотруднику и состояние /notify.
   waiting: "2 ч 15 мин",
   state: "включены",
+  when: "вчера",
   minutes: 15,
   hours: 24,
   role: "agent",

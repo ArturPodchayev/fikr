@@ -87,6 +87,7 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
         incidentDate: validIncidentDate(c.incidentDate),
         aiConfidence: c.companyConfidence,
         kind,
+        audience: c.audience,
         ask: input.ask ? maskPii(input.ask).text : null,
         isDemo: input.isDemo ?? false,
         sourceName: input.publicSource?.name ?? null,

@@ -1,5 +1,6 @@
 import "server-only";
 import { and, count, desc, eq, inArray, isNull, or, type SQL } from "drizzle-orm";
+import type { AudienceFilter } from "@/server/ai/audience";
 import { getDb, schema } from "@/server/db";
 import { splitQueue } from "./priority";
 
@@ -20,12 +21,15 @@ export interface QueueFilters {
   urgency?: Urgency;
   /** topics.slug */
   topic?: string;
+  /** Сегмент клиента: 'all' — вся очередь, иначе только физлица или юрлица. */
+  audience?: AudienceFilter;
   page: number;
 }
 
 export interface QueueItem {
   id: string;
   number: number;
+  audience: "retail" | "business" | null;
   title: string | null;
   excerpt: string;
   status: ComplaintStatus;
@@ -57,6 +61,7 @@ function select(where: SQL | undefined) {
       body: c.body,
       status: c.status,
       urgency: c.urgency,
+      audience: c.audience,
       riskFlags: c.riskFlags,
       amount: c.amount,
       createdAt: c.createdAt,
@@ -73,13 +78,22 @@ function toItem({ body, ...row }: Awaited<ReturnType<typeof select>>[number]): Q
   return { ...row, excerpt: excerpt(body) };
 }
 
-/** Скрытые модерацией жалобы и сигналы о сбое (они в инцидентах) в очередь не попадают. */
-function companyScope(companyId: string): SQL {
-  return and(eq(c.companyId, companyId), isNull(c.hiddenAt), eq(c.kind, "case"))!;
+/**
+ * Скрытые модерацией жалобы и сигналы о сбое (они в инцидентах) в очередь не
+ * попадают. Сегмент — часть области видимости: срез «юрлица» не должен
+ * показывать розничные дела ни в очереди, ни в горящих блоках сверху.
+ */
+function companyScope(companyId: string, audience: AudienceFilter = "all"): SQL {
+  return and(
+    eq(c.companyId, companyId),
+    isNull(c.hiddenAt),
+    eq(c.kind, "case"),
+    audience === "all" ? undefined : eq(c.audience, audience),
+  )!;
 }
 
 export async function getQueue(companyId: string, filters: QueueFilters) {
-  const scope = companyScope(companyId);
+  const scope = companyScope(companyId, filters.audience ?? "all");
   const filterWhere = and(
     scope,
     filters.status ? eq(c.status, filters.status) : undefined,

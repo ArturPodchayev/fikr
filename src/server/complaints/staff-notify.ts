@@ -82,12 +82,13 @@ export async function notifyStaffOfComplaint(complaintId: string): Promise<numbe
   const tg = getTelegramApi();
   if (!tg) return 0;
   const [complaint] = await getDb()
-    .select({ companyId: schema.complaints.companyId })
+    .select({ companyId: schema.complaints.companyId, audience: schema.complaints.audience })
     .from(schema.complaints)
     .where(eq(schema.complaints.id, complaintId));
   if (!complaint) return 0;
 
-  const members = await staffRecipients(complaint.companyId);
+  // Сотрудник с блоком получает только свой сегмент; без блока — все отзывы.
+  const members = await staffRecipients(complaint.companyId, complaint.audience ?? null);
   if (!members.length) return 0;
 
   // Карточка зависит только от языка: на двоих сотрудников — максимум два запроса.

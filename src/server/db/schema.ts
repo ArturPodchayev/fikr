@@ -238,6 +238,8 @@ export const businessMembers = pgTable(
     telegramUserId: bigint("telegram_user_id", { mode: "number" }).unique(),
     /** «/notify off» в боте: уведомления о новых отзывах включены по умолчанию. */
     notifyOff: boolean("notify_off").notNull().default(false),
+    /** Блок сотрудника: отзывы физлиц, юрлиц или (null) все. */
+    defaultAudience: text("default_audience").$type<"retail" | "business">(),
     isDemo: boolean("is_demo").notNull().default(false),
     /** Первый вход сотрудника: кабинет подтверждён компанией. null — ещё не заходили. */
     claimedAt: timestamp("claimed_at", { withTimezone: true }),
@@ -387,6 +389,12 @@ export const complaints = pgTable(
     ask: text("ask"),
     status: complaintStatus("status").notNull().default("new"),
     kind: complaintKind("kind").notNull().default("case"),
+    /**
+     * Сегмент клиента: физлицо или юрлицо, определяется классификатором по
+     * тексту. null — отзыв ещё не размечен (до бэкфилла). Текстом, а не enum:
+     * так же, как market_reviews.segment, с которым он сопоставляется.
+     */
+    audience: text("audience").$type<"retail" | "business">(),
     aiConfidence: real("ai_confidence"),
     /** Скрыта модерацией. */
     hiddenAt: timestamp("hidden_at", { withTimezone: true }),

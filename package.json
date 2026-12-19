@@ -35,7 +35,8 @@
     "funnel:stuck": "tsx --conditions=react-server scripts/funnel-stuck.ts",
     "db:backup": "tsx scripts/db-backup.ts",
     "reviews:import": "tsx --conditions=react-server scripts/import-public.ts",
-    "followup:stuck": "tsx --conditions=react-server scripts/followup-stuck.ts"
+    "followup:stuck": "tsx --conditions=react-server scripts/followup-stuck.ts",
+    "audience:backfill": "tsx --conditions=react-server scripts/backfill-audience.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

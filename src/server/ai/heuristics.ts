@@ -1,5 +1,6 @@
 import type { RiskFlags } from "@/server/db/schema";
 import { findCompanyMentions, normalize, type Catalog } from "@/server/companies/match";
+import { heuristicAudience } from "./audience";
 import type { Classification } from "./types";
 
 /**
@@ -133,6 +134,7 @@ export function heuristicClassification(text: string, catalog: Catalog): Classif
     riskFlags: flags,
     incidentDate: parseIncidentDate(text),
     title: null,
+    audience: heuristicAudience(text),
     // Без LLM признаки неизвестны, кроме благодарности: её ловим по словам,
     // чтобы «спасибо» не уходило в ленту проблем и в очередь кабинета.
     features: looksLikeGratitude(text)

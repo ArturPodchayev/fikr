@@ -26,6 +26,7 @@ vi.mock("@/server/ai/classify", () => ({
       title: "Карта",
       features: classified.features,
       incidentDate: null,
+      audience: "retail" as const,
       source: "llm",
     };
   },
@@ -167,6 +168,7 @@ describe("submitComplaint", () => {
       riskFlags: { fraud: false, regulator: false, churn: false },
       title: "Карта",
       features: full,
+      audience: "retail" as const,
       source: "llm" as const,
     },
   };

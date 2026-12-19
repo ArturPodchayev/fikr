@@ -1,5 +1,6 @@
 import "server-only";
 import { sql, type SQL } from "drizzle-orm";
+import type { AudienceFilter } from "@/server/ai/audience";
 import { getDb } from "@/server/db";
 import {
   achievementsOf,
@@ -36,13 +37,21 @@ export const TREND_DAYS = 7;
 /** «Ответил за час» и подпись «ответили в первый час». */
 export const FAST_REPLY_HOURS = 1;
 
+/**
+ * Фильтр сегмента клиента. 'all' — без условия; иначе только свой сегмент,
+ * неразмеченные отзывы (audience is null) в срез не попадают.
+ */
+function audienceSql(alias: string, audience: AudienceFilter): string {
+  return audience === "all" ? "" : ` and ${alias}.audience = '${audience}'`;
+}
+
 /** Общий фильтр живых дел. Алиас таблицы задаётся снаружи. */
-const liveCases = (alias: string) => sql.raw(
-  `${alias}.kind = 'case' and ${alias}.hidden_at is null and ${alias}.source_name is null and ${alias}.is_demo = false`,
+const liveCases = (alias: string, audience: AudienceFilter = "all") => sql.raw(
+  `${alias}.kind = 'case' and ${alias}.hidden_at is null and ${alias}.source_name is null and ${alias}.is_demo = false${audienceSql(alias, audience)}`,
 );
 
-const liveAny = (alias: string) => sql.raw(
-  `${alias}.hidden_at is null and ${alias}.source_name is null and ${alias}.is_demo = false`,
+const liveAny = (alias: string, audience: AudienceFilter = "all") => sql.raw(
+  `${alias}.hidden_at is null and ${alias}.source_name is null and ${alias}.is_demo = false${audienceSql(alias, audience)}`,
 );
 
 /** Дело открыто, пока компания не ответила или автор не отметил «решено». */
@@ -65,7 +74,12 @@ interface PeriodRow {
 }
 
 /** Агрегаты по делам компании за окно [from, to). */
-async function periodStats(companyId: string, from: Date, to: Date): Promise<PeriodStats> {
+async function periodStats(
+  companyId: string,
+  from: Date,
+  to: Date,
+  audience: AudienceFilter = "all",
+): Promise<PeriodStats> {
   const found = await rows<PeriodRow>(sql`
     select
       count(*)::int as cases,
@@ -74,7 +88,7 @@ async function periodStats(companyId: string, from: Date, to: Date): Promise<Per
       (count(*) filter (where exists (
         select 1 from complaints p
         where p.author_id = c.author_id and p.company_id = c.company_id and p.id <> c.id
-          and ${liveCases("p")}
+          and ${liveCases("p", audience)}
           and p.created_at < c.created_at
           and p.created_at >= c.created_at - make_interval(days => ${sql.raw(String(WINDOW_DAYS))})
       )))::int as repeats,
@@ -82,7 +96,7 @@ async function periodStats(companyId: string, from: Date, to: Date): Promise<Per
         order by extract(epoch from (c.first_response_at - c.created_at)) / 3600.0
       ) filter (where c.first_response_at is not null))::float8 as median_first
     from complaints c
-    where c.company_id = ${companyId} and ${liveCases("c")}
+    where c.company_id = ${companyId} and ${liveCases("c", audience)}
       and c.created_at >= ${from} and c.created_at < ${to}
   `);
   const row = found[0];
@@ -163,7 +177,12 @@ interface CategoryRow {
 }
 
 /** Агрегаты по всем компаниям отрасли за окно — для места в рейтинге. */
-async function categoryStats(categoryId: number, from: Date, to: Date): Promise<CategoryRow[]> {
+async function categoryStats(
+  categoryId: number,
+  from: Date,
+  to: Date,
+  audience: AudienceFilter = "all",
+): Promise<CategoryRow[]> {
   return rows<CategoryRow>(sql`
     select
       co.id as company_id,
@@ -174,7 +193,7 @@ async function categoryStats(categoryId: number, from: Date, to: Date): Promise<
         order by extract(epoch from (c.first_response_at - c.created_at)) / 3600.0
       ) filter (where c.first_response_at is not null))::float8 as median_first
     from companies co
-    left join complaints c on c.company_id = co.id and ${liveCases("c")}
+    left join complaints c on c.company_id = co.id and ${liveCases("c", audience)}
       and c.created_at >= ${from} and c.created_at < ${to}
     where co.category_id = ${categoryId}
     group by co.id
@@ -207,6 +226,8 @@ export async function getCompanyDashboard(
   companyId: string,
   categoryId: number,
   now = new Date(),
+  /** Срез по сегменту клиента: 'all' — весь кабинет, иначе только физлица или юрлица. */
+  audience: AudienceFilter = "all",
 ): Promise<CompanyDashboard> {
   const windowFrom = new Date(now.getTime() - WINDOW_DAYS * DAY_MS);
   const week = new Date(now.getTime() - TREND_DAYS * DAY_MS);
@@ -220,21 +241,21 @@ export async function getCompanyDashboard(
           (count(*) filter (where ${OPEN} and c.created_at < ${new Date(now.getTime() - OLD_CASE_DAYS * DAY_MS)}))::int as open_old,
           (count(*) filter (where c.created_at >= ${week}))::int as new_week
         from complaints c
-        where c.company_id = ${companyId} and ${liveCases("c")}
+        where c.company_id = ${companyId} and ${liveCases("c", audience)}
       `),
       rows<CountersRow>(sql`
         select
           (select count(*)::int from messages m
              join complaints c on c.id = m.complaint_id
-            where c.company_id = ${companyId} and ${liveCases("c")}
+            where c.company_id = ${companyId} and ${liveCases("c", audience)}
               and m.author_type = 'company' and m.visibility = 'public') as replies,
           (select count(*)::int from complaints c
-            where c.company_id = ${companyId} and ${liveCases("c")}
+            where c.company_id = ${companyId} and ${liveCases("c", audience)}
               and c.first_response_at is not null
               and c.first_response_at - c.created_at < make_interval(hours => ${sql.raw(String(FAST_REPLY_HOURS))})) as fast_replies,
           (select count(*)::int from messages m
              join complaints c on c.id = m.complaint_id
-            where c.company_id = ${companyId} and ${liveCases("c")}
+            where c.company_id = ${companyId} and ${liveCases("c", audience)}
               and m.author_type = 'company' and m.promise_kept = true) as promises_kept
       `),
       // Темы недели — вместе с сигналами: тема важна, даже если это сбой, а не дело.
@@ -245,17 +266,17 @@ export async function getCompanyDashboard(
           (count(*) filter (where c.created_at >= ${prevWeek} and c.created_at < ${week}))::int as prev_n
         from complaints c
         left join topics t on t.id = c.topic_id
-        where c.company_id = ${companyId} and ${liveAny("c")} and c.created_at >= ${prevWeek}
+        where c.company_id = ${companyId} and ${liveAny("c", audience)} and c.created_at >= ${prevWeek}
         group by t.slug, t.name_uz, t.name_ru
         having count(*) filter (where c.created_at >= ${week}) > 0
         order by count(*) filter (where c.created_at >= ${week}) desc, t.slug
         limit 3
       `),
-      periodStats(companyId, windowFrom, now),
-      periodStats(companyId, week, now),
-      periodStats(companyId, prevWeek, week),
-      categoryStats(categoryId, windowFrom, now),
-      categoryStats(categoryId, new Date(windowFrom.getTime() - TREND_DAYS * DAY_MS), week),
+      periodStats(companyId, windowFrom, now, audience),
+      periodStats(companyId, week, now, audience),
+      periodStats(companyId, prevWeek, week, audience),
+      categoryStats(categoryId, windowFrom, now, audience),
+      categoryStats(categoryId, new Date(windowFrom.getTime() - TREND_DAYS * DAY_MS), week, audience),
     ]);
 
   const open = openRows[0] ?? { open_total: 0, open_old: 0, new_week: 0 };
@@ -342,8 +363,9 @@ export async function getPublicCompanyMetrics(
   companyId: string,
   categoryId: number,
   now = new Date(),
+  audience: AudienceFilter = "all",
 ): Promise<PublicCompanyMetrics> {
-  const full = await getCompanyDashboard(companyId, categoryId, now);
+  const full = await getCompanyDashboard(companyId, categoryId, now, audience);
   return {
     firstResponse: full.firstResponse,
     answeredShare: full.answeredShare,

@@ -1,5 +1,6 @@
 import "server-only";
 import { and, desc, eq, gte, isNull, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import type { AudienceFilter } from "@/server/ai/audience";
 import { getDb, schema } from "@/server/db";
 import type { CabinetMember } from "./auth";
 import { buildWeeklySeries, weekStarts } from "./weekly";
@@ -26,7 +27,12 @@ export interface Kpis {
 const hours = (from: AnyColumn, to: AnyColumn) =>
   sql`extract(epoch from (${to} - ${from})) / 3600.0`;
 
-async function kpis(where: SQL): Promise<Kpis> {
+/** Условие сегмента клиента: 'all' — без условия, иначе только свой срез. */
+function audienceWhere(audience: AudienceFilter): SQL | undefined {
+  return audience === "all" ? undefined : eq(c.audience, audience);
+}
+
+async function kpis(where: SQL, audience: AudienceFilter = "all"): Promise<Kpis> {
   const [row] = await getDb()
     .select({
       total: sql<number>`count(*)::int`,
@@ -36,7 +42,7 @@ async function kpis(where: SQL): Promise<Kpis> {
     })
     .from(c)
     .innerJoin(schema.companies, eq(c.companyId, schema.companies.id))
-    .where(and(isNull(c.hiddenAt), eq(c.kind, "case"), where));
+    .where(and(isNull(c.hiddenAt), eq(c.kind, "case"), audienceWhere(audience), where));
   const total = row?.total ?? 0;
   return {
     total,
@@ -46,18 +52,23 @@ async function kpis(where: SQL): Promise<Kpis> {
   };
 }
 
-export async function getCabinetAnalytics(member: CabinetMember, now = new Date()) {
+export async function getCabinetAnalytics(
+  member: CabinetMember,
+  now = new Date(),
+  audience: AudienceFilter = "all",
+) {
   const db = getDb();
   const weeks = weekStarts(now, WEEKS);
   const since = new Date(`${weeks[0]}T00:00:00+05:00`);
   const own = eq(c.companyId, member.companyId);
+  const inAudience = audienceWhere(audience);
 
   const week = sql<string>`to_char(date_trunc('week', ${c.createdAt} at time zone ${TZ}), 'YYYY-MM-DD')`;
   const weeklyRows = await db
     .select({ week, topic: schema.topics.slug, n: sql<number>`count(*)::int` })
     .from(c)
     .leftJoin(schema.topics, eq(c.topicId, schema.topics.id))
-    .where(and(own, isNull(c.hiddenAt), eq(c.kind, "case"), gte(c.createdAt, since)))
+    .where(and(own, isNull(c.hiddenAt), eq(c.kind, "case"), inAudience, gte(c.createdAt, since)))
     .groupBy(week, schema.topics.slug);
 
   const topicNames = await db
@@ -75,14 +86,16 @@ export async function getCabinetAnalytics(member: CabinetMember, now = new Date(
     .from(schema.companies)
     .where(eq(schema.companies.id, member.companyId));
 
-  const ownKpis = await kpis(own);
-  const marketKpis = company ? await kpis(eq(schema.companies.categoryId, company.categoryId)) : null;
+  const ownKpis = await kpis(own, audience);
+  const marketKpis = company
+    ? await kpis(eq(schema.companies.categoryId, company.categoryId), audience)
+    : null;
 
   const topTopics = await db
     .select({ topic: schema.topics.slug, n: sql<number>`count(*)::int` })
     .from(c)
     .leftJoin(schema.topics, eq(c.topicId, schema.topics.id))
-    .where(and(own, isNull(c.hiddenAt), eq(c.kind, "case"), gte(c.createdAt, new Date(now.getTime() - 90 * 24 * 60 * 60_000))))
+    .where(and(own, isNull(c.hiddenAt), eq(c.kind, "case"), inAudience, gte(c.createdAt, new Date(now.getTime() - 90 * 24 * 60 * 60_000))))
     .groupBy(schema.topics.slug)
     .orderBy(desc(sql`count(*)`))
     .limit(8);

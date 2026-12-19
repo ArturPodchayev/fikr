@@ -35,6 +35,7 @@ describe("renderDraftCard", () => {
         riskFlags: { fraud: false, regulator: true, churn: false },
         incidentDate: "2026-12-17",
         title: null,
+        audience: "retail" as const,
         source: "llm" as const,
       },
     };

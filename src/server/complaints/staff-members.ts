@@ -1,5 +1,6 @@
 import "server-only";
 import { and, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import { isAudience, type Audience } from "@/server/ai/audience";
 import { DEFAULT_BOT_LANG, isBotLang, type BotLang } from "@/server/bot/i18n";
 import { getDb, schema } from "@/server/db";
 
@@ -18,6 +19,8 @@ export interface StaffMember {
   chatId: number;
   lang: BotLang;
   notifyOff: boolean;
+  /** Блок сотрудника: физлица, юрлица или (null) все отзывы компании. */
+  defaultAudience: Audience | null;
 }
 
 const m = schema.businessMembers;
@@ -42,6 +45,7 @@ function toMember(row: {
   chatId: number | string | null;
   lang: string | null;
   notifyOff: boolean;
+  defaultAudience: string | null;
 }): StaffMember {
   return {
     id: row.id,
@@ -50,6 +54,7 @@ function toMember(row: {
     chatId: Number(row.chatId),
     lang: isBotLang(row.lang) ? row.lang : DEFAULT_BOT_LANG,
     notifyOff: row.notifyOff,
+    defaultAudience: isAudience(row.defaultAudience) ? row.defaultAudience : null,
   };
 }
 
@@ -60,6 +65,7 @@ const SELECT = {
   chatId: chatIdExpr,
   lang: langExpr,
   notifyOff: m.notifyOff,
+  defaultAudience: m.defaultAudience,
 };
 
 /** Доступ не отозван и есть личный чат — только такому сотруднику бот отвечает. */
@@ -76,14 +82,35 @@ export async function staffMemberByTelegram(telegramId: number): Promise<StaffMe
   return row ? toMember(row) : null;
 }
 
-/** Кому слать уведомление о новом отзыве: уведомления включены по умолчанию. */
-export async function staffRecipients(companyId: string): Promise<StaffMember[]> {
+/**
+ * Кому слать уведомление о новом отзыве: уведомления включены по умолчанию.
+ * У сотрудника с блоком (default_audience) — только отзывы его сегмента;
+ * без блока он получает всё, в том числе ещё не размеченные отзывы.
+ */
+export async function staffRecipients(
+  companyId: string,
+  audience: Audience | null = null,
+): Promise<StaffMember[]> {
   const rows = await getDb()
     .select(SELECT)
     .from(m)
     .innerJoin(schema.companies, eq(m.companyId, schema.companies.id))
-    .where(and(ACTIVE, eq(m.companyId, companyId), eq(m.notifyOff, false)));
+    .where(
+      and(
+        ACTIVE,
+        eq(m.companyId, companyId),
+        eq(m.notifyOff, false),
+        audience
+          ? or(isNull(m.defaultAudience), eq(m.defaultAudience, audience))
+          : isNull(m.defaultAudience),
+      ),
+    );
   return rows.map(toMember);
+}
+
+/** Блок сотрудника в кабинете: его сегмент отзывов или все. */
+export async function setStaffAudience(memberId: string, audience: Audience | null): Promise<void> {
+  await getDb().update(m).set({ defaultAudience: audience }).where(eq(m.id, memberId));
 }
 
 /** «/notify off» и «/notify on». */

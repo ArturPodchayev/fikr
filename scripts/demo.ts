@@ -88,6 +88,7 @@ async function seed() {
         urgency: d.urgency,
         riskFlags: { fraud: Boolean(d.fraud), regulator: Boolean(d.regulator), churn: Boolean(d.churn) },
         title: d.title,
+        audience: "retail" as const,
         source: "heuristic",
       },
     });

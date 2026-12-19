@@ -1,4 +1,5 @@
 import type { RiskFlags } from "@/server/db/schema";
+import type { Audience } from "./audience";
 import type { ComplaintFeatures } from "./complaint-kind";
 
 export type Urgency = "low" | "normal" | "high" | "critical";
@@ -17,6 +18,8 @@ export interface Classification {
   incidentDate?: string | null;
   /** Короткий заголовок на языке жалобы */
   title: string | null;
+  /** Сегмент клиента: физлицо или юрлицо. Неуверенность — всегда retail. */
+  audience: Audience;
   /** Признаки конкретности (только от LLM); null/нет — считаем case. */
   features?: ComplaintFeatures | null;
   source: "llm" | "heuristic";

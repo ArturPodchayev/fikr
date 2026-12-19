@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Catalog } from "@/server/companies/match";
 import { getLlm } from "@/server/llm";
 import { maskPii } from "@/server/moderation/pii";
+import { AUDIENCE_RULES, heuristicAudience } from "./audience";
 import { heuristicClassification, tashkentToday, validIncidentDate } from "./heuristics";
 
 export { validIncidentDate };
@@ -57,6 +58,9 @@ const ClassificationSchema = z.object({
   has_who: z
     .boolean()
     .describe("names who helped: an employee, a branch, an office or the support team"),
+  audience: z
+    .enum(["retail", "business"])
+    .describe("retail = a private person, business = a legal entity or a business product"),
 });
 
 const SYSTEM = `You classify customer complaints about companies in Uzbekistan for fikr.uz, a public complaint platform.
@@ -73,7 +77,8 @@ Rules:
 - has_event: "they are terrible" is an opinion (false); "my card was blocked" is an event (true).
 - personal: false when the text only reports a general outage ("app not working", "ATMs down") with no own transaction or account involved.
 - gratitude: true only when the message as a whole thanks the company ("rahmat", "спасибо, помогли"); a complaint that ends politely is not gratitude.
-- has_who / has_event for gratitude: who helped (employee, branch, support) and what exactly they did. A bare "лучший банк!!!" has neither.`;
+- has_who / has_event for gratitude: who helped (employee, branch, support) and what exactly they did. A bare "лучший банк!!!" has neither.
+- ${AUDIENCE_RULES}`;
 
 function catalogPrompt(catalog: Catalog): string {
   const companies = catalog.companies
@@ -137,6 +142,8 @@ export async function classifyComplaint(
       },
       incidentDate: validIncidentDate(out.incident_date) ?? fallback.incidentDate ?? null,
       title: out.title.slice(0, 120) || null,
+      // Слова сильнее модели: явный «расчётный счёт» или «МЧЖ» не теряем.
+      audience: heuristicAudience(text) === "business" ? "business" : out.audience,
       features: {
         hasCompany: out.has_company || Boolean(company),
         hasEvent: out.has_event,
