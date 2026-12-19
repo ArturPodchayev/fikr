@@ -38,7 +38,7 @@ export const complaintStatus = pgEnum("complaint_status", [
 export const complaintKind = pgEnum("complaint_kind", ["case", "signal"]);
 export const urgency = pgEnum("urgency", ["low", "normal", "high", "critical"]);
 /** Уровень доверия: только Telegram → номер +998 подтверждён → личность (MyID). */
-export const trustLevel = pgEnum("trust_level", ["telegram", "phone", "myid"]);
+export const trustLevel = pgEnum("trust_level", ["telegram", "phone", "myid", "able"]);
 export const contentSource = pgEnum("content_source", ["web", "bot", "tma"]);
 export const messageAuthor = pgEnum("message_author", [
   "user",
@@ -101,6 +101,28 @@ export const identityVerifications = pgTable(
     ),
   ],
 );
+
+/** Статус попытки Able ID; «истекла» = pending старше 10 минут, считается при чтении. */
+export const ableAttemptStatus = pgEnum("able_attempt_status", ["pending", "passed", "failed"]);
+
+/**
+ * Попытки биометрической проверки Able ID.
+ * ПИНФЛ не храним: subject_hash = HMAC-SHA256(SESSION_SECRET, pinfl).
+ */
+export const ableAttempts = pgTable("able_attempts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  transactionId: text("transaction_id").notNull().unique(),
+  attemptId: text("attempt_id").unique(),
+  subjectHash: text("subject_hash").notNull(),
+  status: ableAttemptStatus("status").notNull().default("pending"),
+  errorCode: integer("error_code"),
+  channel: text("channel").$type<"web" | "tma">().notNull().default("web"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+});
 
 // ---------------------------------------------------------------- catalog
 

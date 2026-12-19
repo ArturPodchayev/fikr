@@ -27,6 +27,7 @@ async function Stats({ params }: Props) {
     [t("users"), String(s.users)],
     [t("phoneVerifiedUz"), `${s.phoneVerifiedUz} (${share(s.phoneVerifiedUz, s.users)}%)`],
     [t("myidVerified"), String(s.myidVerified)],
+    [t("ableVerified"), String(s.ableVerified)],
     [t("complaints"), String(s.complaints)],
     [t("answered"), `${s.answered} (${share(s.answered, s.complaints)}%)`],
     [t("resolved"), `${s.resolved} (${share(s.resolved, s.complaints)}%)`],

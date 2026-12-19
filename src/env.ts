@@ -48,6 +48,14 @@ const serverSchema = z.object({
     (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
     z.enum(["off", "demo", "live"]).optional(),
   ),
+  /** Able ID (биометрия, theable.tech): off | live; пусто — off. Только сервер. */
+  ABLEID_MODE: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.enum(["off", "live"]).optional(),
+  ),
+  ABLEID_BASE_URL: optionalString,
+  ABLEID_PROJECT_ID: optionalString,
+  ABLEID_SECRET: optionalString,
   /** Подпись cookie сессии кабинета и токенов привязки Telegram (>= 32 символа). */
   SESSION_SECRET: optionalString,
 });

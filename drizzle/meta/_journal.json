@@ -85,6 +85,13 @@
       "when": 1797626009497,
       "tag": "0011_complaint_ask",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797669506868,
+      "tag": "0012_curious_nomad",
+      "breakpoints": true
     }
   ]
 }

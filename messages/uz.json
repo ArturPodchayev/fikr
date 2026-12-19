@@ -460,7 +460,9 @@
       "myid": "Shaxs tasdiqlangan (MyID)",
       "demo": "demo",
       "phoneHint": "Muallif +998 raqamini Telegram orqali tasdiqlagan",
-      "myidHint": "Muallif shaxsini MyID orqali tasdiqlagan"
+      "myidHint": "Muallif shaxsini MyID orqali tasdiqlagan",
+      "able": "Shaxs tasdiqlangan · Able ID",
+      "ableHint": "Able ID biometrik tekshiruvi: yuz pasport bazasidagi surat bilan solishtirilgan. Biz faqat tekshiruv fakti va vaqtini saqlaymiz."
     },
     "myid": {
       "title": "MyID orqali shaxsni tasdiqlash",
@@ -483,7 +485,8 @@
       "myidVerified": "Shaxsi MyID orqali tasdiqlangan",
       "complaints": "Shikoyatlar",
       "answered": "Kompaniya javob bergan",
-      "resolved": "Mijoz fikricha hal qilingan"
+      "resolved": "Mijoz fikricha hal qilingan",
+      "ableVerified": "Shaxs tasdiqlangan (Able ID)"
     },
     "footerStats": "Statistika",
     "replyCheck": {

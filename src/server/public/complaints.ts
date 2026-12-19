@@ -1,4 +1,5 @@
 import "server-only";
+import type { TrustLevel } from "@/server/identity/trust";
 import { and, asc, count, desc, eq, gte, isNull, sql, type SQL } from "drizzle-orm";
 import { incidentForSignal, type SignalIncident } from "@/server/incidents";
 import type { ReplyCheck } from "@/server/ai/reply-check";
@@ -88,7 +89,7 @@ export interface PublicComplaint extends PublicComplaintCard {
   /** Чего хочет автор (ответ на уточняющий вопрос бота). */
   ask: string | null;
   /** Насколько подтверждён автор (бейдж у жалобы), без его личных данных. */
-  authorTrust: { level: "telegram" | "phone" | "myid"; demo: boolean };
+  authorTrust: { level: TrustLevel; demo: boolean };
   resolution: { resolved: boolean; rating: number | null; comment: string | null } | null;
   messages: PublicReply[];
   kind: "case" | "signal";

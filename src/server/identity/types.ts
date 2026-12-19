@@ -5,7 +5,12 @@
  */
 
 /** telegram_oidc — номер из «Войти через Telegram» (scope phone) на сайте. */
-export type IdentityProviderId = "telegram_phone" | "telegram_oidc" | "oneid" | "myid";
+export type IdentityProviderId =
+  | "telegram_phone"
+  | "telegram_oidc"
+  | "oneid"
+  | "myid"
+  | "able_id";
 
 /** Результат успешной проверки: кто подтвердил и что именно. */
 export interface VerifiedIdentity {
