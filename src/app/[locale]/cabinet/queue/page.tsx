@@ -136,7 +136,7 @@ async function Queue({ params, searchParams }: Props) {
 
   return (
     <CabinetShell member={member} active="queue">
-      <div className={`grid gap-4 ${queue.highRisk.length ? "lg:grid-cols-2" : ""}`}>
+      <div data-tour="queue" className={`grid gap-4 ${queue.highRisk.length ? "lg:grid-cols-2" : ""}`}>
         {block(t("queue.burningTitle"), queue.burning, t("queue.burningEmpty"), "bg-warn-soft text-warn")}
         {queue.highRisk.length
           ? block(t("queue.riskTitle"), queue.highRisk, t("queue.riskEmpty"), "bg-danger-soft text-danger")

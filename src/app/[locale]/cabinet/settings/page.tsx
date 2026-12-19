@@ -21,6 +21,7 @@ import {
 import { Link } from "@/i18n/navigation";
 import { memberOfferAcceptedAt } from "@/server/offer/consent";
 import { offerPdfPath, OFFER_VERSION, type OfferLang } from "@/server/offer/document";
+import { restartTourAction } from "../tour-actions";
 import { requireMember, toLocale } from "../guard";
 
 type Props = PageProps<"/[locale]/cabinet/settings">;
@@ -45,6 +46,7 @@ async function Settings({ params, searchParams }: Props) {
   const member = await requireMember(locale);
   const saved = (await searchParams).saved === "1";
   const to = await getTranslations("cabinet.offer");
+  const tt = await getTranslations("cabinet.tour");
   const format = await getFormatter();
   const acceptedAt = await memberOfferAcceptedAt(member.id);
 
@@ -116,7 +118,7 @@ async function Settings({ params, searchParams }: Props) {
             <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("telegramTitle")}</h2>
             {bindLink ? (
               <>
-                <p className="text-sm text-stone-600">
+                <p className="text-sm text-ink-soft">
                   {member.telegramChatId ? t("telegramBound") : t("telegramNotBound")}
                 </p>
                 <a href={bindLink} target="_blank" rel="noreferrer" className={`${primary} self-start`}>
@@ -170,8 +172,19 @@ async function Settings({ params, searchParams }: Props) {
         </section>
 
         <section className={card}>
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{tt("again")}</h2>
+          <p className="text-sm text-ink-soft">{tt("againHint")}</p>
+          <form action={restartTourAction}>
+            <input type="hidden" name="locale" value={locale} />
+            <button type="submit" className={`${primary} self-start`}>
+              {tt("again")}
+            </button>
+          </form>
+        </section>
+
+        <section className={card}>
           <h2 className="text-lg font-extrabold tracking-[-0.02em]">{to("settings")}</h2>
-          <p className="text-sm text-stone-600">
+          <p className="text-sm text-ink-soft">
             {acceptedAt
               ? to("settingsAccepted", {
                   date: format.dateTime(acceptedAt, { day: "numeric", month: "long", year: "numeric" }),
@@ -187,7 +200,7 @@ async function Settings({ params, searchParams }: Props) {
               href={offerPdfPath("companies", locale as OfferLang)}
               target="_blank"
               rel="noopener noreferrer"
-              className="pr font-semibold text-stone-600 hover:text-stone-900"
+              className="pr font-semibold text-ink-soft hover:text-stone-900"
             >
               {to("pdf")}
             </a>

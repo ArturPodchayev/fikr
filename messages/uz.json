@@ -1269,7 +1269,7 @@
       "voice": "Ovoz ulushi",
       "voiceHint": "davr davomidagi fikrlaringiz: {n, plural, other {# ta fikr}}",
       "social": "Ijtimoiy tarmoqlarda nima deyishyapti",
-      "socialHint": "salbiy {value} · shikoyat {complaints}, savol {questions}",
+      "socialHint": "salbiy {value} · savol {questions}",
       "marketMedian": "bozorda {value}",
       "betterThan": "{bank} dan yaxshiroq ({value})",
       "worseThan": "{bank} dan yomonroq ({value})",

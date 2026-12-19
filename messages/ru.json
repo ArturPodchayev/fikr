@@ -1269,7 +1269,7 @@
       "voice": "Доля голоса",
       "voiceHint": "ваших отзывов за период: {n, plural, one {# отзыв} few {# отзыва} many {# отзывов} other {# отзыва}}",
       "social": "Что говорят в соцсетях",
-      "socialHint": "негатив {value} · жалоб {complaints}, вопросов {questions}",
+      "socialHint": "негатив {value} · вопросов {questions}",
       "marketMedian": "рынок {value}",
       "betterThan": "лучше {bank} ({value})",
       "worseThan": "хуже {bank} ({value})",

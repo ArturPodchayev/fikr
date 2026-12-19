@@ -22,6 +22,7 @@ import { cardSystemOf } from "@/server/cabinet/cards";
 import { getCompanyDashboard, type Metric as MetricValue } from "@/server/cabinet/dashboard";
 import { defaultSegment, getMarketPlaque } from "@/server/cabinet/market";
 import { getQueue } from "@/server/cabinet/queue";
+import { visit } from "@/server/cabinet/onboarding";
 import { OLD_CASE_DAYS } from "@/server/cabinet/metrics";
 import { requestNow } from "@/server/public/time";
 import { requireMember, toLocale } from "./guard";
@@ -54,11 +55,12 @@ async function Dashboard({ params }: Props) {
   const now = new Date();
   // Плашка — по сегменту, где у банка больше данных: его и откроет «Подробнее».
   const segment = await defaultSegment(member.companySlug);
-  const [data, plaque, queue, nowIso] = await Promise.all([
+  const [data, plaque, queue, nowIso, since] = await Promise.all([
     getCompanyDashboard(member.companyId, member.categoryId, now),
     getMarketPlaque(member.companySlug, segment),
     getQueue(member.companyId, { page: 1 }),
     requestNow(),
+    visit(member.id, member.companyId),
   ]);
 
   const t = await getTranslations("cabinet.dash");
@@ -124,6 +126,43 @@ async function Dashboard({ params }: Props) {
 
   return (
     <CabinetShell member={member} active="dashboard" title={t("title")} subtitle={date}>
+      {since ? (
+        <Card className="flex flex-col gap-3" index={0}>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <SectionTitle>{t("sinceVisit.title")}</SectionTitle>
+            <p className="text-xs text-ink-soft">
+              {t("sinceVisit.when", {
+                when: format.relativeTime(since.since, now),
+              })}
+            </p>
+          </div>
+          <dl className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
+            {(
+              [
+                ["created", since.created],
+                ["unanswered", since.unanswered],
+                ["burning", since.burning],
+                ["alerts", since.alerts],
+              ] as const
+            ).map(([key, n]) => (
+              <div key={key} className="rounded-2xl bg-surface-soft px-3.5 py-2.5 sm:px-4 sm:py-3">
+                <dt className="text-xs font-bold text-ink-soft">{t(`sinceVisit.${key}`)}</dt>
+                <dd
+                  className={`text-2xl font-extrabold tabular-nums ${
+                    n ? (key === "burning" || key === "alerts" ? "text-danger" : "") : "text-ink-faint"
+                  }`}
+                >
+                  {format.number(n)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <Link href="/cabinet/queue" className="pr text-sm font-bold text-brand hover:underline">
+            {t("sinceVisit.open")}
+          </Link>
+        </Card>
+      ) : null}
+
       {plaque ? (
         <Link
           href={`/cabinet/market?seg=${plaque.segment}&period=${plaque.period}`}
@@ -143,7 +182,7 @@ async function Dashboard({ params }: Props) {
         </Link>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div data-tour="kpi" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Metric
           accent
           label={t("open")}

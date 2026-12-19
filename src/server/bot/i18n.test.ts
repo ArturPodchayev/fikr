@@ -53,6 +53,7 @@ const VALUES = {
   banks: 14,
   period: "01.11.2026 — 20.12.2026",
   value: "12 %",
+  questions: 4,
   rival: "9 %",
   version: "2.46.1",
   weeks: 8,

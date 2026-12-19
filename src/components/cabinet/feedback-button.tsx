@@ -4,8 +4,12 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { feedbackAction, type FeedbackState } from "@/app/[locale]/cabinet/actions";
 
-/** Кнопка «Фидбек» в шапке кабинета: что полезно, чего не хватает, оценка 1–5. */
-export function FeedbackButton() {
+/**
+ * Кнопка «Фидбек» в шапке кабинета: что полезно, чего не хватает, оценка 1–5.
+ * В шапке она стоит дважды — в меню телефона и в ряду на широком экране, —
+ * поэтому метку для тура несёт только видимая на этой ширине копия.
+ */
+export function FeedbackButton({ tour = false }: { tour?: boolean }) {
   const t = useTranslations("cabinet.feedback");
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -21,6 +25,7 @@ export function FeedbackButton() {
   return (
     <>
       <button
+        data-tour={tour ? "feedback" : undefined}
         type="button"
         onClick={() => setOpen(true)}
         className="pr rounded-2xl bg-surface px-3.5 py-2 text-sm font-semibold text-ink-soft shadow-card hover:text-foreground"

@@ -39,11 +39,13 @@ async function Team({ params }: Props) {
 
   return (
     <CabinetShell member={member} active="team" title={t("title")} subtitle={t("subtitle")}>
-      {member.role === "owner" ? (
-        <InvitePanel hours={INVITE_TTL_HOURS} />
-      ) : (
-        <p className="rounded-3xl bg-surface-soft p-5 text-sm text-ink-soft">{t("ownerOnly")}</p>
-      )}
+      <div data-tour="team">
+        {member.role === "owner" ? (
+          <InvitePanel hours={INVITE_TTL_HOURS} />
+        ) : (
+          <p className="rounded-3xl bg-surface-soft p-5 text-sm text-ink-soft">{t("ownerOnly")}</p>
+        )}
+      </div>
 
       <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
         <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("membersTitle")}</h2>

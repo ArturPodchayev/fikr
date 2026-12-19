@@ -242,7 +242,6 @@ async function Market({ params, searchParams }: Props) {
       count={view.social.posts}
       compare={t("socialHint", {
         value: percent(view.social.negatives / view.social.posts),
-        complaints: view.social.complaints,
         questions: view.social.questions,
       })}
     />

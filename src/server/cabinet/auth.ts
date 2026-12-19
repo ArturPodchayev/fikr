@@ -36,6 +36,8 @@ export interface CabinetMember {
   categoryId: number;
   /** Принятая сотрудником редакция оферты для компаний. null — ещё не принимал. */
   offerVersion: string | null;
+  /** Онбординг-тур показан. null — сотрудник его ещё не видел. */
+  tourSeenAt: Date | null;
 }
 
 /** Подпись сотрудника: имя, иначе почта, иначе Telegram. */
@@ -66,6 +68,7 @@ async function loadMember(
       companyKarma: schema.companies.karma,
       categoryId: schema.companies.categoryId,
       offerVersion: m.offerVersion,
+      tourSeenAt: m.tourSeenAt,
     })
     .from(m)
     .innerJoin(schema.companies, eq(m.companyId, schema.companies.id))

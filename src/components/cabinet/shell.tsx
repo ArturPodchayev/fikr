@@ -64,7 +64,6 @@ export function CabinetShell({
   const tc = useTranslations("common");
   const locale = useLocale();
   const nav = NAV_OF[active];
-
   const company = (
     <div className="flex items-center gap-2.5 rounded-2xl bg-surface px-3.5 py-2 shadow-card">
       <span
@@ -74,13 +73,17 @@ export function CabinetShell({
         {member.companyName.charAt(0)}
       </span>
       <span className="flex min-w-0 flex-col leading-tight">
-        <span className="truncate text-[13px] font-bold">{member.companyName}</span>
-        <span className="text-[11px] text-ink-soft">{t(`role.${member.role}`)}</span>
+        <span className="truncate text-[13px] font-bold">
+          {member.companyName}
+        </span>
+        <span className="text-[11px] text-ink-soft">
+          {t(`role.${member.role}`)}
+        </span>
       </span>
     </div>
   );
 
-  const actions = (
+  const actions = (tour: boolean) => (
     <>
       <Link
         href={`/company/${member.companySlug}`}
@@ -88,7 +91,7 @@ export function CabinetShell({
       >
         {t("nav.publicPage")}
       </Link>
-      <FeedbackButton />
+      <FeedbackButton tour={tour} />
       <LanguageSwitcher label={tc("switchLanguage")} />
       <form action={logoutAction}>
         <input type="hidden" name="locale" value={locale} />
@@ -105,13 +108,18 @@ export function CabinetShell({
   return (
     <div className="light flex min-h-full flex-1 flex-col gap-4 bg-background p-3 text-foreground lg:flex-row lg:gap-5 lg:p-5">
       <nav className="flex shrink-0 flex-col gap-6 rounded-3xl bg-surface p-2 shadow-card lg:w-60 lg:p-5">
-        <Link href="/cabinet" className="hidden items-baseline gap-2 px-2 lg:flex">
+        <Link
+          href="/cabinet"
+          className="hidden items-baseline gap-2 px-2 lg:flex"
+        >
           <BrandLogo className="text-xl" />
         </Link>
         <CabinetNav
           sections={SECTIONS}
           active={nav}
-          labels={Object.fromEntries(SECTIONS.map((s) => [s.key, t(`nav.${s.key}`)]))}
+          labels={Object.fromEntries(
+            SECTIONS.map((s) => [s.key, t(`nav.${s.key}`)]),
+          )}
         />
       </nav>
 
@@ -121,29 +129,44 @@ export function CabinetShell({
             <h1 className="text-[26px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[32px]">
               {title ?? t(`nav.${nav}`)}
             </h1>
-            {subtitle ? <p className="mt-0.5 text-sm text-ink-soft">{subtitle}</p> : null}
+            {subtitle ? (
+              <p className="mt-0.5 text-sm text-ink-soft">{subtitle}</p>
+            ) : null}
           </div>
 
           {/* Телефон: компания видна, остальное — под кнопкой меню. */}
           <details className="relative shrink-0 lg:hidden">
-            <summary className="pr grid size-11 cursor-pointer place-items-center rounded-2xl bg-surface shadow-card">
-              <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+            <summary
+              data-tour="menu"
+              className="pr grid size-11 cursor-pointer place-items-center rounded-2xl bg-surface shadow-card"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden
+                className="size-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+              >
                 <path d="M4 7h16M4 12h16M4 17h16" />
               </svg>
               <span className="sr-only">{t("nav.menu")}</span>
             </summary>
             <div className="absolute right-0 top-13 z-30 flex w-60 flex-col items-stretch gap-1 rounded-3xl bg-surface p-3 text-sm shadow-raised">
               {company}
-              {actions}
+              {actions(false)}
             </div>
           </details>
 
           <div className="ml-auto hidden flex-wrap items-center gap-3 text-sm lg:flex">
             {company}
-            {actions}
+            {actions(true)}
           </div>
         </header>
-        <main className="page flex flex-1 flex-col gap-4 lg:gap-5">{children}</main>
+        <main className="page flex flex-1 flex-col gap-4 lg:gap-5">
+          {children}
+        </main>
       </div>
       <RevealWatcher />
     </div>
