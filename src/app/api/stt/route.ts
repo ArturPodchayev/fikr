@@ -1,8 +1,10 @@
 import { connection } from "next/server";
 import { track } from "@/server/analytics";
 import { getCatalog } from "@/server/companies/catalog";
+import { companyPopularity } from "@/server/companies/popularity";
 import { getSpeechToText } from "@/server/stt";
 import { sttKeyterms } from "@/server/stt/keyterms";
+import { buildVoiceIndex, fixTranscript } from "@/server/stt/transcript";
 import { KOTIB_MAX_BYTES, KOTIB_MAX_SECONDS } from "@/server/stt/kotib";
 import { recentWebStt, sttLimitHit } from "@/server/stt/web-limits";
 import { currentWebUser } from "@/server/users/web-user";
@@ -50,20 +52,29 @@ export async function POST(request: Request) {
   const langField = form.get("lang");
   const languageHint = langField === "ru" || langField === "uz" ? langField : undefined;
 
+  const catalog = await getCatalog();
   try {
     const transcript = await stt.transcribe({
       audio: new Uint8Array(await file.arrayBuffer()),
       contentType: file.type || "audio/wav",
       languageHint,
-      keyterms: sttKeyterms((await getCatalog()).companies),
+      keyterms: sttKeyterms(catalog.companies, { popularity: await companyPopularity() }),
     });
+    // Пост-обработка: «хамкор банк» → «Hamkorbank», заодно подсказываем компанию форме.
+    const fixed = fixTranscript(transcript.text, buildVoiceIndex(catalog.companies));
     await track({
       name: "web_voice_transcribed",
       userId: user.id,
       source: "web",
-      props: { provider: transcript.provider, duration_s: Math.round(seconds), chars: transcript.text.length },
+      props: {
+        provider: transcript.provider,
+        duration_s: Math.round(seconds),
+        chars: fixed.text.length,
+        fixed: fixed.replacements.length,
+        company: fixed.companySlug,
+      },
     });
-    return Response.json({ text: transcript.text });
+    return Response.json({ text: fixed.text, companySlug: fixed.companySlug });
   } catch (error) {
     console.warn(`[stt:web] failed: ${String(error)}`);
     await track({ name: "web_voice_failed", userId: user.id, source: "web", props: { duration_s: Math.round(seconds) } });

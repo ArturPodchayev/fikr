@@ -5,6 +5,7 @@ import { track } from "@/server/analytics";
 import { extractWhenAsk } from "@/server/ai/clarify-answer";
 import { type Refusal } from "@/server/ai/complaint-kind";
 import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/catalog";
+import { companyPopularity } from "@/server/companies/popularity";
 import { analyzeComplaint, submitComplaint, type IntakeDecision } from "@/server/complaints/intake";
 import { countRecentComplaints } from "@/server/complaints/queries";
 import { complaintLimitHit, takeLlmBudget } from "../limits";
@@ -12,6 +13,7 @@ import { similarStats, worthShowing, type SimilarStats } from "@/server/complain
 import { getSpeechToText } from "@/server/stt";
 import { KOTIB_MAX_BYTES, KOTIB_MAX_SECONDS } from "@/server/stt/kotib";
 import { sttKeyterms } from "@/server/stt/keyterms";
+import { buildVoiceIndex, fixTranscript } from "@/server/stt/transcript";
 import { maskPii } from "@/server/moderation/pii";
 import { canReadScreenshots, readComplaintImage } from "@/server/ai/screenshot";
 import { complaintUrl } from "@/lib/urls";
@@ -382,7 +384,8 @@ async function transcribeVoice(
   }
 
   // Подсказки распознавателю: названия компаний (банки первыми) и платёжные системы.
-  const keyterms = sttKeyterms((await getCatalog()).companies);
+  const catalog = await getCatalog();
+  const keyterms = sttKeyterms(catalog.companies, { popularity: await companyPopularity() });
   let transcript;
   const started = Date.now();
   try {
@@ -429,15 +432,21 @@ async function transcribeVoice(
     botLog(ctx, "voice upload failed", error);
     return null;
   });
-  draft.transcript = draft.transcript ? `${draft.transcript}\n${transcript.text}` : transcript.text;
+  // Пост-обработка: «хамкор банк» → «Hamkorbank», заодно подсказывает компанию.
+  const fixed = fixTranscript(transcript.text, buildVoiceIndex(catalog.companies));
+  if (fixed.replacements.length) {
+    botLog(ctx, `transcript fixed: ${fixed.replacements.map((r) => `${r.from}→${r.to}`).join(", ")}`);
+  }
+  draft.transcript = draft.transcript ? `${draft.transcript}\n${fixed.text}` : fixed.text;
+  if (fixed.companySlug && !draft.companyPickedByUser) draft.companySlug = fixed.companySlug;
 
   // Отвечаем на языке распознанного текста (ручной выбор /lang не перебиваем).
-  await adoptTextLang(ctx, transcript.text);
+  await adoptTextLang(ctx, fixed.text);
   // Показываем, что услышали: «Верно» — просто подтверждение, «Исправить» — замена текста.
-  await ctx.reply(ctx.t("intake.recognized", { text: maskPii(transcript.text).text }), {
+  await ctx.reply(ctx.t("intake.recognized", { text: maskPii(fixed.text).text }), {
     reply_markup: transcriptKeyboard(ctx.t),
   });
-  await processComplaintText(ctx, transcript.text, status);
+  await processComplaintText(ctx, fixed.text, status);
 }
 
 /** «✅ Верно» под распознанным текстом: подтверждение без последствий. */

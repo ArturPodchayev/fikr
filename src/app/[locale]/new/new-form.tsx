@@ -162,6 +162,15 @@ export function NewForm({
           setText(next);
           textRef.current?.focus();
         }}
+        onCompany={(heard) => {
+          // Компанию из голосового подставляем, только если человек не выбрал свою.
+          if (picked) return;
+          const company = companies.find((c) => c.slug === heard);
+          if (!company) return;
+          setSlug(company.slug);
+          setQuery(company.name);
+          setPicked(true);
+        }}
         lang={locale === "ru" ? "ru" : undefined}
         labels={labels.voice}
         botUrl={botUrl}

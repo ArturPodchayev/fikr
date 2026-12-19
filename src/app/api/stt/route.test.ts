@@ -13,8 +13,14 @@ vi.mock("@/server/users/auth", () => ({ getCurrentUser: async () => state.user }
 vi.mock("@/env", () => ({ serverEnv: () => ({ TELEGRAM_BOT_TOKEN: "bot-token" }) }));
 vi.mock("@/server/identity", () => ({ findUserByTelegramId: async (id: number) => (id === 42 ? state.tmaUser : undefined) }));
 vi.mock("@/server/analytics", () => ({ track: vi.fn(async () => undefined) }));
+vi.mock("@/server/companies/popularity", () => ({ companyPopularity: async () => new Map([["hamkorbank", 3]]) }));
 vi.mock("@/server/companies/catalog", () => ({
-  getCatalog: async () => ({ companies: [{ name: "Hamkorbank", category: "bank" }], topics: [] }),
+  getCatalog: async () => ({
+    companies: [
+      { id: "c1", slug: "hamkorbank", name: "Hamkorbank", category: "bank", aliases: ["Хамкор банк"] },
+    ],
+    topics: [],
+  }),
 }));
 vi.mock("@/server/stt", () => ({
   getSpeechToText: () => (state.stt ? { name: "kotib", transcribe: state.transcribe } : null),
@@ -54,10 +60,23 @@ describe("POST /api/stt", () => {
     state.recent = 0;
     const res = await POST(request({ audio: smallAudio(), seconds: 12, lang: "ru" }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ text: "Kartamni blokladi" });
+    expect(await res.json()).toEqual({ text: "Kartamni blokladi", companySlug: null });
     expect(state.transcribe).toHaveBeenCalledWith(
       expect.objectContaining({ languageHint: "ru", keyterms: expect.arrayContaining(["Click", "Hamkorbank"]) }),
     );
+  });
+
+  it("правит услышанное название банка и подсказывает компанию форме", async () => {
+    state.user = { id: "u1", verifiedAt: new Date() };
+    state.recent = 0;
+    state.transcribe.mockResolvedValueOnce({
+      text: "хамкор банк списал деньги",
+      provider: "kotib",
+      model: "kotib-stt",
+      confidence: null,
+    });
+    const res = await POST(request({ audio: smallAudio(), seconds: 7 }));
+    expect(await res.json()).toEqual({ text: "Hamkorbank списал деньги", companySlug: "hamkorbank" });
   });
 
   it("без языка в запросе язык не навязываем — провайдер определит сам", async () => {

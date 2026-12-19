@@ -76,14 +76,14 @@ describe("Kotib AI STT", () => {
   it("подсказки: платёжные системы и банки впереди остальных отраслей", () => {
     const terms = sttKeyterms(
       [
-        { name: "Beeline", category: "telecom" },
-        { name: "Hamkorbank", category: "bank" },
-        { name: "Uzum Market", category: "services" },
-        { name: "Kapitalbank", category: "bank" },
+        { slug: "beeline-uz", name: "Beeline", category: "telecom" },
+        { slug: "hamkorbank", name: "Hamkorbank", category: "bank" },
+        { slug: "uzum-market", name: "Uzum Market", category: "services" },
+        { slug: "kapitalbank", name: "Kapitalbank", category: "bank" },
       ],
-      6,
+      { limit: 6 },
     );
     expect(terms.slice(0, 4)).toEqual(["Click", "Payme", "Humo", "Uzcard"]);
-    expect(terms.slice(4)).toEqual(["Hamkorbank", "Kapitalbank"]);
+    expect(terms.slice(4)).toEqual(["Hamkorbank", "Хамкор"]);
   });
 });

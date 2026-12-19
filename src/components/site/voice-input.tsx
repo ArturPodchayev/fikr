@@ -112,12 +112,15 @@ async function startCapture(stream: MediaStream, onTick: (samples: number) => vo
 export function VoiceInput({
   value,
   onChange,
+  onCompany,
   lang,
   labels,
   botUrl,
 }: {
   value: string;
   onChange: (next: string) => void;
+  /** Компания, услышанная в голосовом: подставляем, если поле пустое. */
+  onCompany?: (slug: string) => void;
   /** Передаём, только если язык выбран человеком; иначе провайдер определит сам. */
   lang?: "uz" | "ru";
   labels: VoiceInputLabels;
@@ -154,19 +157,20 @@ export function VoiceInput({
       if (initData) form.append("initData", initData);
       try {
         const res = await fetch("/api/stt", { method: "POST", body: form });
-        const data = (await res.json().catch(() => ({}))) as { text?: string };
+        const data = (await res.json().catch(() => ({}))) as { text?: string; companySlug?: string | null };
         if (!res.ok || !data.text) {
           setPhase("failed");
           return;
         }
         onChange(appendTranscript(value, data.text));
+        if (data.companySlug) onCompany?.(data.companySlug);
         setDone(true);
         setPhase("idle");
       } catch {
         setPhase("failed");
       }
     },
-    [lang, onChange, value],
+    [lang, onChange, onCompany, value],
   );
 
   const stop = useCallback(async () => {
