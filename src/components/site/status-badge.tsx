@@ -37,6 +37,19 @@ export function SourceBadge({ name }: { name: string }) {
   );
 }
 
+/** «Есть подтверждение»: к отзыву приложен скриншот или чек (файл приватный). */
+export function EvidenceBadge() {
+  const t = useTranslations("web.evidence");
+  return (
+    <span
+      title={t("note")}
+      className="rounded-full bg-surface-soft px-2.5 py-0.5 text-xs font-medium text-stone-600"
+    >
+      {t("badge")}
+    </span>
+  );
+}
+
 export function StatusBadge({ status }: { status: ComplaintStatus }) {
   const t = useTranslations("web.status");
   return (

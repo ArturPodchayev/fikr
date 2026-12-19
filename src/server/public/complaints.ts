@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq, gte, isNull, ne, sql, type SQL } from "drizz
 import { incidentForSignal, type SignalIncident } from "@/server/incidents";
 import type { ComplaintKind } from "@/server/ai/complaint-kind";
 import type { ReplyCheck } from "@/server/ai/reply-check";
+import { hasFacts, type EvidenceFacts } from "@/server/ai/evidence";
 import {
   AMOUNT_FLOOR_UZS,
   AMOUNT_FULL_UZS,
@@ -37,6 +38,8 @@ export interface PublicComplaintCard {
   isDemo: boolean;
   /** Перенос из открытого источника: название источника и ссылка на исходный пост. */
   source: { name: string; url: string | null } | null;
+  /** К отзыву приложен скриншот или чек (сам файл приватный). */
+  hasEvidence: boolean;
   /** case — проблема, thanks — благодарность (в ленте помечается отдельно). */
   kind: ComplaintKind;
 }
@@ -55,6 +58,8 @@ const cardFields = {
   isDemo: c.isDemo,
   sourceName: c.sourceName,
   sourceUrl: c.sourceUrl,
+  hasEvidence: sql<boolean>`exists (select 1 from ${schema.complaintAttachments} ev
+    where ev.complaint_id = ${c.id} and ev.kind = 'photo')`,
   kind: c.kind,
 };
 
@@ -143,7 +148,21 @@ export interface PublicReply extends PublicMessage {
   promiseKept: boolean | null;
 }
 
+/** Факты со скриншота: сумма, дата, компания — показываем строкой под отзывом. */
+export async function evidenceFactsFor(complaintId: string): Promise<EvidenceFacts | null> {
+  const [row] = await getDb()
+    .select({ facts: schema.complaintAttachments.facts })
+    .from(schema.complaintAttachments)
+    .where(
+      and(eq(schema.complaintAttachments.complaintId, complaintId), eq(schema.complaintAttachments.kind, "photo")),
+    )
+    .limit(1);
+  return hasFacts(row?.facts) ? (row!.facts as EvidenceFacts) : null;
+}
+
 export interface PublicComplaint extends PublicComplaintCard {
+  /** Прочитанные со скриншота факты (если распознали). */
+  evidenceFacts: EvidenceFacts | null;
   companyCategoryUz: string;
   companyCategoryRu: string;
   /** Когда случилось, YYYY-MM-DD (из карточки бота). */
@@ -238,6 +257,8 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
     firstResponseAt: row.firstResponseAt,
     isDemo: row.isDemo,
     source: publicSourceOf(row),
+    hasEvidence: Boolean(row.hasEvidence),
+    evidenceFacts: await evidenceFactsFor(row.id),
     companyName: row.companyName,
     companySlug: row.companySlug,
     topicUz: row.topicUz,

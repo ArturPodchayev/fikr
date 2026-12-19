@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { PublicComplaintCard } from "@/server/public/complaints";
 import { ComplaintTimer } from "./complaint-timer";
-import { DemoBadge, SourceBadge, StatusBadge, ThanksBadge } from "./status-badge";
+import { DemoBadge, EvidenceBadge, SourceBadge, StatusBadge, ThanksBadge } from "./status-badge";
 
 function excerpt(text: string, max = 180): string {
   const flat = text.replace(/\s+/g, " ").trim();
@@ -44,6 +44,7 @@ export function ComplaintCard({
         <span className="ml-auto flex items-center gap-2">
           {complaint.isDemo ? <DemoBadge /> : null}
           {complaint.source ? <SourceBadge name={complaint.source.name} /> : null}
+          {complaint.hasEvidence ? <EvidenceBadge /> : null}
           {complaint.kind === "thanks" ? <ThanksBadge /> : <StatusBadge status={complaint.status} />}
         </span>
       </div>

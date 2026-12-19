@@ -11,6 +11,16 @@ const vision = vi.hoisted(() => ({
   readComplaintImage: vi.fn(async (): Promise<unknown> => null),
 }));
 vi.mock("@/server/ai/screenshot", () => vision);
+// Факты и координаты ПДн читает evidence.ts поверх того же ответа модели.
+vi.mock("@/server/ai/evidence", () => ({
+  readEvidence: async () => {
+    const reading = (await vision.readComplaintImage()) as { relevant: boolean; text: string | null } | null;
+    return reading ? { ...reading, facts: { amount: null, currency: null, date: null, company: null }, pii: [] } : null;
+  },
+  hasFacts: () => false,
+  piiRects: () => [],
+}));
+vi.mock("@/server/images/redact", () => ({ redactImage: async () => null }));
 // Фон в тестах — сразу, без after() и записи сессии в Postgres.
 vi.mock("../background", () => ({
   runInBackground: async (_ctx: unknown, _label: string, task: () => Promise<void>) => task(),

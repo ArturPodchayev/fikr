@@ -15,7 +15,9 @@ import { KOTIB_MAX_BYTES, KOTIB_MAX_SECONDS } from "@/server/stt/kotib";
 import { sttKeyterms } from "@/server/stt/keyterms";
 import { buildVoiceIndex, fixTranscript } from "@/server/stt/transcript";
 import { maskPii } from "@/server/moderation/pii";
-import { canReadScreenshots, readComplaintImage } from "@/server/ai/screenshot";
+import { canReadScreenshots } from "@/server/ai/screenshot";
+import { hasFacts, piiRects, readEvidence, type EvidenceFacts } from "@/server/ai/evidence";
+import { redactImage } from "@/server/images/redact";
 import { complaintUrl } from "@/lib/urls";
 import { formatDuration } from "../i18n";
 import { escapeHtml, renderDraftCard } from "../card";
@@ -504,12 +506,18 @@ export async function attachPhoto(
     const status = await Status.start(ctx, ctx.t("intake.readingScreenshot"));
     await runInBackground(ctx, "photo", async () => {
       showTyping(ctx);
-      const reading = await readComplaintImage(image);
+      const reading = await readEvidence(image);
       await track({
         name: "complaint_screenshot_read",
         userId: ctx.user!.id,
         source: "bot",
-        props: { relevant: reading?.relevant ?? null, found_text: Boolean(reading?.text), chars: reading?.text?.length ?? 0 },
+        props: {
+          relevant: reading?.relevant ?? null,
+          found_text: Boolean(reading?.text),
+          chars: reading?.text?.length ?? 0,
+          pii_boxes: reading?.pii.length ?? 0,
+          has_facts: hasFacts(reading?.facts),
+        },
       });
       if (reading && !reading.relevant) {
         await track({ name: "complaint_photo_rejected", userId: ctx.user!.id, source: "bot" });
@@ -519,7 +527,24 @@ export async function attachPhoto(
         else if (!draft.text) ctx.session.step = "awaiting_problem";
         return;
       }
-      const stored = await storePhoto(ctx, draft, photo, image);
+      // ПДн на картинке закрашиваем до сохранения; не смогли — картинку не храним.
+      let bytesToStore: Uint8Array | null = image;
+      let redacted = false;
+      if (reading?.pii.length) {
+        const masked = await redactImage(image, (w, h) => piiRects(reading.pii, w, h));
+        bytesToStore = masked?.bytes ?? null;
+        redacted = Boolean(masked);
+        await track({
+          name: "complaint_photo_redacted",
+          userId: ctx.user!.id,
+          source: "bot",
+          props: { boxes: reading.pii.length, ok: redacted },
+        });
+      }
+      const stored = bytesToStore
+        ? await storePhoto(ctx, draft, photo, bytesToStore, { redacted, facts: reading?.facts ?? null })
+        : false;
+      if (!stored && reading?.pii.length) await status.update(ctx.t("intake.photoRedactFailed"));
       if (caption) return processComplaintText(ctx, caption, status);
       if (!draft.text && reading?.text && reading.text.length >= MIN_TEXT_LENGTH) {
         // Текст со скриншота: рекламу по нему не определяем (это может быть SMS банка).
@@ -544,7 +569,13 @@ export async function attachPhoto(
   await afterPhoto(ctx, draft, stored, null);
 }
 
-async function storePhoto(ctx: BotContext, draft: Draft, photo: PhotoRef, bytes: Uint8Array): Promise<boolean> {
+async function storePhoto(
+  ctx: BotContext,
+  draft: Draft,
+  photo: PhotoRef,
+  bytes: Uint8Array,
+  meta: { redacted?: boolean; facts?: EvidenceFacts | null } = {},
+): Promise<boolean> {
   const stored = await storeComplaintFile({
     userId: ctx.user!.id,
     name: `${photo.file_unique_id}.jpg`,
@@ -555,7 +586,7 @@ async function storePhoto(ctx: BotContext, draft: Draft, photo: PhotoRef, bytes:
     return null;
   });
   if (!stored) return false;
-  draft.photos.push(stored);
+  draft.photos.push({ ...stored, redacted: meta.redacted ?? false, facts: meta.facts ?? null });
   await track({
     name: "complaint_photo_attached",
     userId: ctx.user!.id,

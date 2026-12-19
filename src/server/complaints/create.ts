@@ -18,6 +18,10 @@ export interface StoredFile {
   path: string;
   mimeType: string;
   sizeBytes?: number;
+  /** Картинка сохранена с закрашенными ПДн. */
+  redacted?: boolean;
+  /** Факты, прочитанные со скриншота. */
+  facts?: { amount: number | null; currency: string | null; date: string | null; company: string | null } | null;
 }
 
 export interface NewComplaintInput {
@@ -102,6 +106,8 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
           storagePath: f.path,
           mimeType: f.mimeType,
           sizeBytes: f.sizeBytes,
+          redacted: f.redacted ?? false,
+          facts: f.facts ?? null,
         })),
       );
     }

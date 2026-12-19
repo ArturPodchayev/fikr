@@ -6,7 +6,8 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { ComplaintTimer } from "@/components/site/complaint-timer";
 import { Signal, Star } from "@/components/site/icons";
 import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
-import { DemoBadge, SourceBadge, StatusBadge } from "@/components/site/status-badge";
+import { DemoBadge, EvidenceBadge, SourceBadge, StatusBadge } from "@/components/site/status-badge";
+import { factsLine } from "@/server/ai/evidence";
 import { PromiseLine } from "@/components/site/promise-line";
 import { ReplyCheckView } from "@/components/site/reply-check";
 import { tashkentToday } from "@/server/ai/heuristics";
@@ -86,6 +87,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
   const t = await getTranslations("web.complaint");
   const tp = await getTranslations("web.promise");
   const tSource = await getTranslations("web.publicSource");
+  const tEvidence = await getTranslations("web.evidence");
   const signal = complaint.kind === "signal";
   const botUsername = clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
   const today = tashkentToday(new Date(now));
@@ -129,6 +131,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {complaint.isDemo ? <DemoBadge /> : null}
             {complaint.source ? <SourceBadge name={complaint.source.name} /> : null}
+            {complaint.hasEvidence ? <EvidenceBadge /> : null}
             {signal ? (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-soft px-2.5 py-0.5 text-xs font-medium text-stone-700">
                 <Signal className="size-3.5" />
@@ -197,6 +200,11 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
             >
               <section className="rounded-2xl border border-line bg-surface p-5 shadow-card">
                 <p className="whitespace-pre-line leading-relaxed text-stone-800">{complaint.body}</p>
+                {complaint.evidenceFacts ? (
+                  <p className="mt-3 rounded-2xl bg-surface-soft px-3.5 py-2.5 text-sm font-semibold">
+                    {tEvidence("badge")} · {factsLine(complaint.evidenceFacts)}
+                  </p>
+                ) : null}
                 {complaint.source ? (
                   <p className="mt-3 text-xs text-ink-faint">
                     {complaint.source.name}

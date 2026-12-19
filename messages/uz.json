@@ -92,7 +92,8 @@
         "loan": "🏦 Kredit",
         "other": "Boshqa"
       },
-      "startPicked": "Yozib oldim: {topic}. Endi nima bo'lganini ayting: qachon, qaysi kompaniyada, qancha pul. Ovozli xabar ham bo'ladi 🎙"
+      "startPicked": "Yozib oldim: {topic}. Endi nima bo'lganini ayting: qachon, qaysi kompaniyada, qancha pul. Ovozli xabar ham bo'ladi 🎙",
+      "photoRedactFailed": "📎 Suratdagi shaxsiy ma'lumotlarni yopa olmadim, shuning uchun saqlamadim. Fikrni rasmsiz ham qabul qilamiz."
     },
     "card": {
       "companyUnknown": "Kompaniya aniqlanmadi",
@@ -650,6 +651,10 @@
       "badge": "Ochiq manbadan",
       "note": "Ochiq manbadan ko'chirildi: {name}. Muallif bizga yozmagan.",
       "link": "Asl post"
+    },
+    "evidence": {
+      "badge": "📎 Tasdiq bor",
+      "note": "Fikrga skrinshot yoki chek ilovasi bor; suratdagi shaxsiy ma'lumotlar yopilgan."
     }
   },
   "cabinet": {

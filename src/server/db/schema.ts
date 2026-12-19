@@ -358,6 +358,10 @@ export const complaintAttachments = pgTable(
     storagePath: text("storage_path").notNull(),
     mimeType: text("mime_type"),
     sizeBytes: integer("size_bytes"),
+    /** ПДн на картинке закрашены до сохранения (оригинал не хранится). */
+    redacted: boolean("redacted").notNull().default(false),
+    /** Факты со скриншота: сумма, валюта, дата, компания. */
+    facts: jsonb("facts").$type<{ amount: number | null; currency: string | null; date: string | null; company: string | null }>(),
     createdAt: createdAt(),
   },
   (t) => [index("complaint_attachments_complaint_idx").on(t.complaintId)],
