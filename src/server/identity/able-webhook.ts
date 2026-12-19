@@ -139,11 +139,14 @@ export async function applyAbleWebhook(event: AbleWebhookEvent): Promise<{ statu
     source: attempt.channel,
     props: { channel: attempt.channel, error_code: errorCode },
   });
+  // «Один человек — один голос»: человеку важно понять, почему не засчитали.
+  // Чей именно это аккаунт, не раскрываем.
+  if (outcome === "duplicate") await notifyUser(attempt.userId, "able.duplicate");
   return { status: 200 };
 }
 
-/** «Личность подтверждена ✓» в Telegram, если у пользователя есть telegram_id. */
-async function notifyUser(userId: string): Promise<void> {
+/** Итог проверки в Telegram, если у пользователя есть telegram_id. */
+async function notifyUser(userId: string, key: "able.verified" | "able.duplicate" = "able.verified"): Promise<void> {
   const [user] = await getDb()
     .select({ telegramId: schema.users.telegramId, lang: schema.users.lang })
     .from(schema.users)
@@ -156,5 +159,5 @@ async function notifyUser(userId: string): Promise<void> {
   const keyboard = appUrl().startsWith("https://")
     ? new InlineKeyboard().webApp(t("btn.openProfile"), `${appUrl()}/tma`)
     : undefined;
-  await safeSend(user.telegramId, t("able.verified"), keyboard);
+  await safeSend(user.telegramId, t(key), keyboard);
 }

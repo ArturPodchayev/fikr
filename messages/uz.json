@@ -287,7 +287,8 @@
       "flood": "Juda ko'p xabar ketma-ket keldi 🙂 Bir daqiqa kuting — hammasini o'qib chiqaman."
     },
     "able": {
-      "verified": "Shaxsingiz tasdiqlandi ✓ Endi fikrlaringiz eng yuqori ishonch darajasiga ega."
+      "verified": "Shaxsingiz tasdiqlandi ✓ Endi fikrlaringiz eng yuqori ishonch darajasiga ega.",
+      "duplicate": "Bu pasport boshqa akkauntda tasdiqlangan. Bir odam — bir ovoz."
     },
     "login": {
       "lead": "Saytga kirish havolasi. U bir martalik va 10 daqiqa amal qiladi.",
@@ -562,7 +563,7 @@
         "oneid_blocked": "Ma'lumot uzatish OneIDda bloklangan. OneID sozlamalarida ruxsat bering va qayta urining.",
         "unavailable": "Tekshiruv xizmati hozir ishlamayapti. Keyinroq urinib ko'ring.",
         "rate_limited": "Urinishlar juda ko'p. Bir soat kutib, qayta urining.",
-        "duplicate": "Bu pasport allaqachon boshqa fikrhaq akkauntini tasdiqlagan.",
+        "duplicate": "Bu pasport boshqa akkauntda tasdiqlangan. Bir odam — bir ovoz.",
         "consent": "Tekshiruvga rozilik kerak.",
         "anonymous": "Avval Telegram orqali kiring."
       },

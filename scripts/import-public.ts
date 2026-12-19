@@ -60,7 +60,8 @@ async function main() {
   const { maskPii } = await import("@/server/moderation/pii");
   const { createComplaint } = await import("@/server/complaints/create");
   const { pickCandidates } = await import("@/server/complaints/public-import");
-  const { NEW_COMPANIES, EXTRA_ALIASES, COMPANY_BY_POST, PUBLIC_SOURCE_NAME } = await import("./import-public-data");
+  const { NEW_COMPANIES, EXTRA_ALIASES, COMPANY_BY_POST, SKIP_POSTS, PUBLIC_SOURCE_NAME } =
+    await import("./import-public-data");
 
   const db = getDb();
   const raw = JSON.parse(readFileSync(args.file, "utf8")) as { messages?: unknown };
@@ -146,6 +147,11 @@ async function main() {
   const dropped: { id: number; reason: string; preview: string }[] = [];
 
   for (const cand of picked) {
+    const skipReason = SKIP_POSTS[cand.url];
+    if (skipReason) {
+      dropped.push({ id: cand.id, reason: skipReason, preview: cut(cand.text, 60) });
+      continue;
+    }
     if (imported.has(cand.url)) {
       dropped.push({ id: cand.id, reason: "уже импортирован", preview: cut(cand.text, 60) });
       continue;
