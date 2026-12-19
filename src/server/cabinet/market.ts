@@ -41,6 +41,7 @@ import {
   type SourceKey,
   type WeekRow,
 } from "./market-metrics";
+import { negativeTrend, topicGaps, type NegativeTrend, type TopicGap } from "./overview-metrics";
 
 /**
  * Сравнение с рынком: отзывы о компаниях из открытых источников (market_reviews).
@@ -63,6 +64,8 @@ export interface MarketFilters {
   source: SourceKey;
   /** Компании, которые сняли с сравнения чипами. */
   hidden: string[];
+  /** Окно вместо PERIOD_RANGE[period]: нужно, чтобы посчитать прошлый период. */
+  range?: { from: string; to: string };
 }
 
 interface BankRow {
@@ -156,8 +159,8 @@ export interface MarketPlaque {
 const sourceFilter = (source: SourceKey) =>
   source === "all" ? sql`true` : sql`m.source = ${SOURCE_NAMES[source]}`;
 
-const within = (f: Pick<MarketFilters, "segment" | "period" | "source">) => {
-  const range = PERIOD_RANGE[f.period];
+const within = (f: Pick<MarketFilters, "segment" | "period" | "source" | "range">) => {
+  const range = f.range ?? PERIOD_RANGE[f.period];
   return sql`m.segment = ${f.segment}
     and m.reviewed_on between ${range.from}::date and ${range.to}::date
     and ${sourceFilter(f.source)}`;
@@ -433,22 +436,91 @@ export async function getMarketQuotes(
 
 /** Короткая плашка для дашборда: негатив против рынка. */
 export async function getMarketPlaque(companySlug: string, segment: Segment): Promise<MarketPlaque | null> {
-  const first = DEFAULT_PERIOD[segment];
-  const rest = SEGMENT_PERIODS[segment].filter((p) => p !== first);
-  let plaque = await plaqueFor(companySlug, segment, first);
-  for (const period of rest) {
-    if (plaque) break;
-    plaque = await plaqueFor(companySlug, segment, period);
-  }
-  return plaque;
+  return (await plaqueWithStats(companySlug, segment))?.plaque ?? null;
 }
 
-async function plaqueFor(
+/**
+ * Плашка и статистика сегмента, на которой она посчитана: обзору нужна та же
+ * выборка для тем и тренда, а это самый тяжёлый запрос страницы.
+ */
+async function plaqueWithStats(
+  companySlug: string,
+  segment: Segment,
+): Promise<{ plaque: MarketPlaque; all: BankStats[] } | null> {
+  const first = DEFAULT_PERIOD[segment];
+  const periods = [first, ...SEGMENT_PERIODS[segment].filter((p) => p !== first)];
+  for (const period of periods) {
+    const all = await bankStats({ segment, period, source: "all", hidden: [] });
+    const plaque = plaqueFrom(all, companySlug, segment, period);
+    if (plaque) return { plaque, all };
+  }
+  return null;
+}
+
+/** Окно той же длины, что и период, но вплотную перед ним. */
+function previousRange(period: Period): { from: string; to: string } {
+  const range = PERIOD_RANGE[period];
+  const day = 86400_000;
+  const length = Date.parse(range.to) - Date.parse(range.from) + day;
+  const to = new Date(Date.parse(range.from) - day);
+  return {
+    from: new Date(to.getTime() - length + day).toISOString().slice(0, 10),
+    to: to.toISOString().slice(0, 10),
+  };
+}
+
+/**
+ * Весь верх обзора: место среди банков, негатив против рынка с дельтой к
+ * прошлому периоду, тренд негатива по неделям и темы, где нам больнее рынка.
+ * Одним вызовом, потому что всё это считается по одной и той же выборке.
+ */
+export interface MarketOverview {
+  plaque: MarketPlaque;
+  /** Наша доля негатива в прошлом окне той же длины; null — отзывов там мало. */
+  prevNegative: number | null;
+  trend: NegativeTrend;
+  gaps: TopicGap[];
+}
+
+export async function getMarketOverview(
+  companySlug: string,
+  segment: Segment,
+): Promise<MarketOverview | null> {
+  const found = await plaqueWithStats(companySlug, segment);
+  if (!found) return null;
+  const { plaque, all } = found;
+  const { period, bankName } = plaque;
+  const filters: MarketFilters = { segment, period, source: "all", hidden: [] };
+  const [previous, counts, weekRows] = await Promise.all([
+    bankStats({ ...filters, range: previousRange(period) }),
+    negativeCounts(filters),
+    weeks(segment, "all"),
+  ]);
+
+  const before = previous.find((b) => b.slug === companySlug);
+  const field = comparable(all, MIN_REVIEWS[period]);
+  const banks = [
+    ...field.filter((b) => b.bankName === bankName),
+    ...field
+      .filter((b) => b.bankName !== bankName)
+      .sort((a, b) => b.reviews - a.reviews || a.bankName.localeCompare(b.bankName))
+      .slice(0, HEAT_BANKS - 1),
+  ];
+
+  return {
+    plaque,
+    prevNegative: before && before.reviews >= MIN_REVIEWS[period] ? negativeShare(before) : null,
+    trend: negativeTrend(weekRows, bankName),
+    gaps: topicGaps(heatmap(counts, banks), bankName),
+  };
+}
+
+function plaqueFrom(
+  all: BankStats[],
   companySlug: string,
   segment: Segment,
   period: Period,
-): Promise<MarketPlaque | null> {
-  const all = await bankStats({ segment, period, source: "all", hidden: [] });
+): MarketPlaque | null {
   const self = all.find((b) => b.slug === companySlug);
   if (!self || self.avgRating === null) return null;
   const field = comparable(all, MIN_REVIEWS[period]);

@@ -19,9 +19,10 @@ import {
   updateTemplateAction,
 } from "../actions";
 import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import { cabinetOfferAcceptance } from "@/server/offer/consent";
 import { offerPdfPath, OFFER_VERSION, type OfferLang } from "@/server/offer/document";
-import { restartTourAction } from "../tour-actions";
+import { RestartTour } from "@/components/cabinet/restart-tour";
 import { requireMember, toLocale } from "../guard";
 
 type Props = PageProps<"/[locale]/cabinet/settings">;
@@ -174,12 +175,10 @@ async function Settings({ params, searchParams }: Props) {
         <section className={card}>
           <h2 className="text-lg font-extrabold tracking-[-0.02em]">{tt("again")}</h2>
           <p className="text-sm text-ink-soft">{tt("againHint")}</p>
-          <form action={restartTourAction}>
-            <input type="hidden" name="locale" value={locale} />
-            <button type="submit" className={`${primary} self-start`}>
-              {tt("again")}
-            </button>
-          </form>
+          <RestartTour
+            label={tt("again")}
+            href={locale === routing.defaultLocale ? "/cabinet" : `/${locale}/cabinet`}
+          />
         </section>
 
         <section className={card}>

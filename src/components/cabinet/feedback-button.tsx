@@ -35,12 +35,12 @@ export function FeedbackButton({ tour = false }: { tour?: boolean }) {
       <dialog
         ref={dialog}
         onClose={() => setOpen(false)}
-        className="light m-auto w-[min(28rem,calc(100vw-2rem))] rounded-3xl bg-surface p-5 text-foreground shadow-card backdrop:bg-black/40"
+        className="cab m-auto w-[min(28rem,calc(100vw-2rem))] rounded-3xl bg-surface p-5 text-foreground shadow-card backdrop:bg-black/40"
       >
         <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("title")}</h2>
         {state.status === "sent" ? (
           <>
-            <p className="mt-2 text-sm font-semibold text-brand">{t("sent")}</p>
+            <p className="mt-2 text-sm font-semibold text-accent">{t("sent")}</p>
             <button
               type="button"
               onClick={() => setOpen(false)}

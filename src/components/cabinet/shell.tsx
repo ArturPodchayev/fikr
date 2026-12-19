@@ -10,6 +10,7 @@ import type { CabinetMember } from "@/server/cabinet/auth";
 import { AudienceSwitch } from "./audience-switch";
 import { CabinetNav } from "./cabinet-nav";
 import { FeedbackButton } from "./feedback-button";
+import { ThemeSwitch } from "./theme-switch";
 
 export type CabinetSection =
   | "dashboard"
@@ -73,7 +74,7 @@ export function CabinetShell({
     <div className="flex items-center gap-2.5 rounded-2xl bg-surface px-3.5 py-2 shadow-card">
       <span
         aria-hidden
-        className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-extrabold text-brand"
+        className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-extrabold text-accent"
       >
         {member.companyName.charAt(0)}
       </span>
@@ -97,6 +98,10 @@ export function CabinetShell({
         {t("nav.publicPage")}
       </Link>
       <FeedbackButton tour={tour} />
+      <ThemeSwitch
+        hint={t("theme.hint")}
+        labels={{ light: t("theme.light"), dark: t("theme.dark"), system: t("theme.system") }}
+      />
       <LanguageSwitcher label={tc("switchLanguage")} />
       <form action={logoutAction}>
         <input type="hidden" name="locale" value={locale} />
@@ -111,7 +116,7 @@ export function CabinetShell({
   );
 
   return (
-    <div className="light flex min-h-dvh flex-1 flex-col gap-4 bg-background p-3 text-foreground lg:flex-row lg:gap-5 lg:p-5">
+    <div className="cab flex min-h-dvh flex-1 flex-col gap-4 bg-background p-3 text-foreground lg:flex-row lg:gap-5 lg:p-5">
       <nav className="flex shrink-0 flex-col gap-6 rounded-3xl bg-surface p-2 shadow-card lg:w-60 lg:p-5">
         <Link
           href="/cabinet"
@@ -192,7 +197,7 @@ export function CabinetShell({
 
 export function CabinetSkeleton() {
   return (
-    <div className="light flex min-h-dvh flex-1 gap-5 bg-background p-5" aria-hidden>
+    <div className="cab flex min-h-dvh flex-1 gap-5 bg-background p-5" aria-hidden>
       <div className="sk hidden h-96 w-60 rounded-3xl lg:block" />
       <div className="flex flex-1 flex-col gap-5">
         <div className="sk h-10 w-56 rounded-2xl" />

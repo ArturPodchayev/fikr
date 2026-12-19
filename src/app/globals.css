@@ -2,10 +2,12 @@
 
 /*
  * Токены дизайна fikrhaq v4 (design/team/fikrhaq-v4/tokens.json).
- * Сайт и Mini App — тёмная тема (:root), кабинет компании — светлая (.light).
- * Палитра stone-* переопределена под темы: старые классы читаемы без правки каждого.
+ * Сайт и Mini App — тёмная тема (:root), кабинет компании (.cab) — светлая,
+ * а с переключателем в шапке — тёмная (html.theme-dark). Палитра stone-*
+ * переопределена под темы: старые классы читаемы без правки каждого.
  */
-:root {
+:root,
+html.theme-dark .cab {
   --background: #140818;
   --surface: #22102a;
   --surface-soft: #311a3a;
@@ -69,8 +71,9 @@
   --shadow-raised-v: 0 2px 4px rgb(0 0 0 / 0.35), 0 18px 44px -14px rgb(0 0 0 / 0.6);
 }
 
-/* Светлая тема кабинета компании (tokens.json → color.light). */
-.light {
+/* Светлая тема кабинета компании (tokens.json → color.light) — она же по умолчанию. */
+.light,
+.cab {
   --background: #fbf5f8;
   --surface: #ffffff;
   --surface-soft: #f5ecf1;
@@ -205,8 +208,12 @@ body {
 ::selection {
   background: rgba(233, 169, 222, 0.35);
 }
-.light ::selection {
+.light ::selection,
+.cab ::selection {
   background: #f3d9ea;
+}
+html.theme-dark .cab ::selection {
+  background: rgba(233, 169, 222, 0.35);
 }
 
 :focus-visible {
@@ -544,4 +551,30 @@ summary::-webkit-details-marker { display: none; }
   .lift:hover {
     transform: none !important;
   }
+}
+
+/*
+ * Переключение темы: 200 мс на цвет и только в момент переключения — постоянный
+ * transition на всём дереве мешал бы нажатиям и наведению. Класс снимает
+ * ThemeSwitch; при prefers-reduced-motion переход не включается вовсе.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-anim .cab,
+  html.theme-anim .cab * {
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      fill 0.2s ease,
+      stroke 0.2s ease !important;
+  }
+}
+
+/*
+ * Тур по кабинету: пока цель шага не измерилась (переход на другую страницу),
+ * подсветку не показываем — иначе окно в затемнении на миг уходит в угол.
+ */
+body[data-tour-waiting] [data-name="nextstep-overlay"] {
+  /* important: позицию и прозрачность слою ставит motion прямо в style. */
+  opacity: 0 !important;
 }

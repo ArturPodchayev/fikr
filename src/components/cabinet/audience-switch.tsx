@@ -47,7 +47,7 @@ export function AudienceSwitch({
           aria-current={value === current ? "true" : undefined}
           className={`pr rounded-[14px] px-3 py-1.5 text-[13px] font-bold transition-colors ${
             value === current
-              ? "bg-brand-soft text-brand"
+              ? "bg-brand-soft text-accent"
               : "text-ink-soft hover:bg-surface-soft hover:text-foreground"
           }`}
         >

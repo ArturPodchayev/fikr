@@ -11,7 +11,7 @@ import { acceptOfferAction } from "./actions";
 
 export default function CabinetOfferPage(props: PageProps<"/[locale]/cabinet/offer">) {
   return (
-    <div className="light flex flex-1 items-center justify-center bg-background px-4 py-12 text-foreground">
+    <div className="cab flex min-h-dvh flex-1 items-center justify-center bg-background px-4 py-12 text-foreground">
       <Suspense>
         <CabinetOffer {...props} />
       </Suspense>
@@ -40,7 +40,7 @@ async function CabinetOffer({ params, searchParams }: PageProps<"/[locale]/cabin
   const again = Boolean(member.offerVersion);
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-5 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+    <div className="flex w-full max-w-md flex-col gap-5 rounded-2xl border border-line bg-surface p-6 shadow-sm">
       <div className="flex flex-col gap-2">
         <Link href="/" className="text-lg">
           <BrandLogo />

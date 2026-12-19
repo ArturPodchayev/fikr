@@ -144,7 +144,7 @@ export function HeatMap({
               <th
                 key={bank}
                 className={`px-1 text-center text-[13px] leading-snug ${
-                  bank === ownBank ? "font-extrabold text-brand" : "font-semibold text-ink-soft"
+                  bank === ownBank ? "font-extrabold text-accent" : "font-semibold text-ink-soft"
                 }`}
               >
                 {bank}
@@ -274,7 +274,7 @@ export function QuoteList({
                 href={quote.url}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="pr -my-1.5 inline-block py-1.5 font-bold text-brand hover:underline"
+                className="pr -my-1.5 inline-block py-1.5 font-bold text-accent hover:underline"
               >
                 {openLabel}
               </a>

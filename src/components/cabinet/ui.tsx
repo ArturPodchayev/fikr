@@ -69,6 +69,7 @@ export function Metric({
   value,
   hint,
   delta,
+  bar,
   note,
   href,
   accent = false,
@@ -79,6 +80,8 @@ export function Metric({
   value: ReactNode;
   hint?: string;
   delta?: ReactNode;
+  /** Полоска состава под числом: из чего сложилась доля. */
+  bar?: ReactNode;
   note?: string;
   href?: ReactNode;
   accent?: boolean;
@@ -114,6 +117,7 @@ export function Metric({
       >
         {value}
       </p>
+      {bar}
       {note ? (
         <p className={`text-xs leading-snug ${accent ? "text-white/75" : "text-ink-soft"}`}>{note}</p>
       ) : null}

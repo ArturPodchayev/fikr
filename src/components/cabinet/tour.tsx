@@ -17,6 +17,15 @@ import { finishTourAction } from "@/app/[locale]/cabinet/tour-actions";
 
 export const TOUR = "cabinet";
 
+/** Пройденный тур на этом устройстве: мост до серверного флага. */
+export const DONE_KEY = "fikr_cabinet_tour_done";
+const DONE_TTL_MS = 60 * 60 * 1000;
+
+/** Как часто и как долго ждём, пока цель шага окажется на экране. */
+const TARGET_POLL_MS = 60;
+const TARGET_WAIT_MS = 2000;
+const TARGET_NEAR_PX = 48;
+
 /** Шаг держится на экране столько, чтобы прочитать две строки. */
 const STEP_MS = 4200;
 /** Переезд курсора: пружина примерно на 600 мс. */
@@ -45,6 +54,84 @@ function useNarrow(): boolean {
     return () => mq.removeEventListener("change", sync);
   }, []);
   return narrow;
+}
+
+/**
+ * Ждём, пока цель шага окажется на экране и её размеры перестанут меняться.
+ * После перехода на другую страницу элемент сначала не смонтирован, а потом
+ * недолго живёт скрытым — его прямоугольник нулевой, и подсветка без этой
+ * паузы прыгает в левый верхний угол. Пока ждём, тур не показываем, а как
+ * только цель измерилась — просим NextStep пересчитать позицию.
+ */
+function useTargetReady(selector: string | undefined, step: number): boolean {
+  const key = `${step}|${selector ?? ""}`;
+  const [readyKey, setReadyKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selector) {
+      const once = requestAnimationFrame(() => setReadyKey(key));
+      return () => cancelAnimationFrame(once);
+    }
+    // Ставим метку сразу, в теле эффекта: между сменой шага и первым кадром
+    // проверки подсветка не должна мелькнуть на старом месте.
+    document.body.dataset.tourWaiting = "";
+    let shown = false;
+    let waited = 0;
+    const show = () => {
+      shown = true;
+      delete document.body.dataset.tourWaiting;
+      setReadyKey(key);
+    };
+    const hide = () => {
+      shown = false;
+      // Пока ждём — тур не показываем: ни карточки, ни подсветки.
+      document.body.dataset.tourWaiting = "";
+      setReadyKey(null);
+    };
+    const check = () => {
+      const box = document.querySelector(selector)?.getBoundingClientRect();
+      const measured = !!box && box.width > 0 && box.height > 0;
+      if (shown) {
+        // Цель исчезла — значит начался переход на другую страницу. Либо
+        // страница ещё прокручивается, и подсветка пока вне экрана.
+        const spot = document.querySelector('[data-name="nextstep-pointer"]')?.getBoundingClientRect();
+        const offscreen = !!spot && (spot.bottom < 0 || spot.top > window.innerHeight);
+        if (!measured || offscreen) {
+          waited = 0;
+          hide();
+        }
+        return;
+      }
+      hide();
+      waited += TARGET_POLL_MS;
+      if (!measured) {
+        // Не ждём дольше двух секунд: лучше показать как есть, чем ничего.
+        if (waited > TARGET_WAIT_MS) show();
+        return;
+      }
+      // Цель на месте — просим NextStep пересчитать подсветку и ждём, пока
+      // она доедет: иначе видно, как окно летит через весь экран из угла.
+      window.dispatchEvent(new Event("resize"));
+      const hole = document.querySelector('[data-name="nextstep-pointer"]')?.getBoundingClientRect();
+      const near =
+        !hole ||
+        (Math.abs(hole.x - box.x) < TARGET_NEAR_PX &&
+          Math.abs(hole.y - box.y) < TARGET_NEAR_PX &&
+          // И цель уже доехала прокруткой до экрана, а не осталась выше него.
+          hole.y > -TARGET_NEAR_PX &&
+          hole.y < window.innerHeight - TARGET_NEAR_PX);
+      if (near || waited > TARGET_WAIT_MS) show();
+    };
+    const first = requestAnimationFrame(check);
+    const id = window.setInterval(check, TARGET_POLL_MS);
+    return () => {
+      cancelAnimationFrame(first);
+      window.clearInterval(id);
+      delete document.body.dataset.tourWaiting;
+    };
+  }, [selector, step, key]);
+
+  return readyKey === key;
 }
 
 function centerOf(selector: string): { x: number; y: number } | null {
@@ -138,6 +225,7 @@ function TourCard({
   const [paused, setPaused] = useState(false);
   const card = useRef<HTMLDivElement>(null);
   const titleId = `tour-step-${currentStep}`;
+  const ready = useTargetReady(step.selector, currentStep);
   const last = currentStep === totalSteps - 1;
 
   // Новый шаг — фокус на карточку: с клавиатуры следующий Tab попадает на
@@ -148,10 +236,10 @@ function TourCard({
 
   // Автопереход: пока курсор на карточке — ждём, человек читает.
   useEffect(() => {
-    if (paused) return;
+    if (paused || !ready) return;
     const id = window.setTimeout(() => (last ? skipTour?.() : nextStep()), STEP_MS);
     return () => window.clearTimeout(id);
-  }, [currentStep, paused, last, nextStep, skipTour]);
+  }, [currentStep, paused, ready, last, nextStep, skipTour]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -170,9 +258,13 @@ function TourCard({
       role="dialog"
       aria-live="polite"
       aria-labelledby={titleId}
-      className="light w-[19rem] rounded-3xl bg-surface p-4 text-foreground shadow-raised outline-none"
+      className={`cab w-[19rem] rounded-3xl bg-surface p-4 text-foreground shadow-raised outline-none ${
+        ready ? "" : "pointer-events-none invisible"
+      }`}
     >
-      {!reduced && step.selector ? <Cursor step={currentStep} selector={step.selector} /> : null}
+      {!reduced && ready && step.selector ? (
+        <Cursor step={currentStep} selector={step.selector} />
+      ) : null}
       <p className="text-xs font-bold text-ink-soft tabular-nums">
         {t("of", { n: currentStep + 1, total: totalSteps })}
       </p>
@@ -245,15 +337,34 @@ export function CabinetTour({
   const t = useTranslations("cabinet.tour");
   const narrow = useNarrow();
   const finished = useRef(false);
+  // Отметку о пройденном туре ставим сразу на клиенте: серверный флаг доедет
+  // со следующей загрузкой страницы, а до тех пор тур всплывать не должен.
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      const mark = Number(window.localStorage.getItem(DONE_KEY) ?? 0);
+      if (mark && Date.now() - mark < DONE_TTL_MS) setDone(true);
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const finish = useCallback(
     (outcome: "completed" | "skipped", step: number) => {
       if (finished.current) return;
       finished.current = true;
+      setDone(true);
+      try {
+        window.localStorage.setItem(DONE_KEY, String(Date.now()));
+      } catch {
+        // Приватный режим — хватит состояния в памяти.
+      }
       void finishTourAction(outcome, step);
     },
     [],
   );
+
+  if (done) return <>{children}</>;
 
   const tour = {
     tour: TOUR,

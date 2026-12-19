@@ -39,11 +39,11 @@ export function InvitePanel({ hours }: { hours: number }) {
       </form>
       {state.links?.length ? (
         <div className="flex flex-col gap-2 rounded-2xl bg-brand-soft p-4">
-          <p className="text-sm font-bold text-brand">{t("linksTitle")}</p>
+          <p className="text-sm font-bold text-accent">{t("linksTitle")}</p>
           {state.links.map((link) => (
             <CopyRow key={link} link={link} />
           ))}
-          <p className="text-xs text-brand/80">{t("linksHint")}</p>
+          <p className="text-xs text-accent/80">{t("linksHint")}</p>
         </div>
       ) : null}
     </section>

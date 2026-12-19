@@ -20,7 +20,7 @@ export function JoinByEmailForm({
 
   if (state.status === "sent") {
     return (
-      <p role="status" className="rounded-2xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand">
+      <p role="status" className="rounded-2xl bg-brand-soft px-4 py-3 text-sm font-semibold text-accent">
         {t("sent", { email: state.email ?? "", minutes })}
       </p>
     );

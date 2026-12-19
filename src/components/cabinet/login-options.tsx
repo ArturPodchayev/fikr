@@ -12,7 +12,7 @@ export function MagicLinkForm({ minutes, next = "" }: { minutes: number; next?: 
 
   if (state.status === "sent") {
     return (
-      <p role="status" className="rounded-2xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand">
+      <p role="status" className="rounded-2xl bg-brand-soft px-4 py-3 text-sm font-semibold text-accent">
         {t("emailSent", { minutes })}
       </p>
     );

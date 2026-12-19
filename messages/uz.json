@@ -1229,8 +1229,59 @@
         "repeatShare": "Odam oldin shikoyat qilgan narsasiga yana shikoyat qilgan fikrlar ulushi.",
         "rank": "Sohangizdagi kompaniyalar orasida fikrhaq dagi o'rningiz. Fikrlar soni bo'yicha emas, indeks bo'yicha.",
         "level": "Daraja indeks bilan birga o'sadi: Bronza, Kumush, Oltin.",
-        "topics": "Oxirgi yetti kundagi yangi fikrlar mavzulari."
-      }
+        "topics": "Oxirgi yetti kundagi yangi fikrlar mavzulari.",
+        "substantive": "Shu holat bo'yicha aniq harakat yoki muddat aytilgan javoblar ulushi. Qolgani — aniqlashtirish va rasmiy javoblar; AI tekshiradi, belgini e'tiroz bildirib o'zgartirish mumkin.",
+        "keptWord": "Javoblarda va'da qilingan muddatlardan muallif bajarilgan deb tasdiqlaganlari ulushi.",
+        "spikes": "Bir xil muammo bo'yicha fikrlar klasteri: detektor har yangi fikrdan keyin yig'adi.",
+        "gaps": "Mavzu bo'yicha salbiy fikrlar ulushi raqobatchilar medianasiga nisbatan. Manba — storlardagi ochiq fikrlar.",
+        "trend": "Haftalar bo'yicha salbiy ulush: biz va raqobatchilar medianasi. Fikr kam bo'lgan nuqtalarni chizmaymiz."
+      },
+      "hero": {
+        "place": {
+          "business": "biznes ilova bahosi bo'yicha o'rin",
+          "retail": "chakana ilova bahosi bo'yicha o'rin",
+          "payments": "ilova bahosi bo'yicha o'rin",
+          "telecom": "ilova bahosi bo'yicha o'rin"
+        },
+        "of": "{banks} kompaniyadan",
+        "negative": "Fikrlardagi salbiy ulush",
+        "market": "Chiziqcha — bozor medianasi, {market}",
+        "delta": "o'tgan davrga nisbatan {delta}",
+        "noPrev": "oldingi davr ma'lumotda yo'q",
+        "source": {
+          "recent": "Storlar va 2GIS fikrlari bo'yicha, oxirgi haftalar",
+          "year": "Storlar va 2GIS fikrlari bo'yicha, 12 oy"
+        }
+      },
+      "openBurning": "javobsiz yonmoqda: {burning} · {days} kundan eski: {n}",
+      "substantive": "Mazmunli javoblar",
+      "substantiveNote": "rasmiy javobga o'xshaydi: {checked} tadan {formal} tasi",
+      "substantiveEmpty": "javoblar hali tekshirilmadi",
+      "keptWord": "So'zida turadi",
+      "keptNote": "va'da qilingan {promised} muddatdan {overdue} tasi o'tib ketdi",
+      "keptEmpty": "javoblarda muddat hali aytilmadi",
+      "spikes": "Portlashlar",
+      "spikeCounts": "{n} ta fikr · «menda ham»: {meToo}",
+      "spikeLive": "davom etmoqda",
+      "spikesEmpty": "30 kun ichida portlash bo'lmadi.",
+      "gaps": "Bozordan ko'ra ko'proq og'riyotgan mavzular",
+      "gapsLink": "Barcha mavzular va iqtiboslar",
+      "gapsMarket": "bozor",
+      "gapsNoMarket": "taqqoslashga kim yo'q",
+      "gapsCount": "{n} ta",
+      "gapsEmpty": "Davr ichida fikrlar kam: mavzularni taqqoslash mumkin emas.",
+      "trend": "Salbiy fikrlar tendensiyasi",
+      "trendUs": "biz",
+      "trendMarket": "bozor medianasi",
+      "trendPoint": "{from} — {to}: salbiy {own}, fikrlar {n}",
+      "trendBucket": {
+        "1": "haftalar bo'yicha",
+        "2": "ikki haftadan",
+        "4": "oylar bo'yicha"
+      },
+      "trendEmpty": "Haftasiga fikrlar juda kam — tendensiya chizilmaydi.",
+      "footRank": "Sohadagi o'rin: {total} tadan #{place}",
+      "footLevel": "Daraja: {name}, {progress}"
     },
     "market": {
       "title": "Raqobatchilar",
@@ -1426,6 +1477,12 @@
       "settings": "Kompaniyalar uchun oferta",
       "settingsAccepted": "{date} da qabul qilingan, {version} tahriri",
       "settingsAcceptedBy": "{date}da {who} qabul qilgan, {version}-tahrir"
+    },
+    "theme": {
+      "hint": "Kabinet mavzusi",
+      "light": "Yorug'",
+      "dark": "Qorong'i",
+      "system": "Tizimdagidek"
     }
   },
   "media": {

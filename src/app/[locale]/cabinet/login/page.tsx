@@ -19,7 +19,7 @@ type Props = PageProps<"/[locale]/cabinet/login">;
 
 export default function LoginPage(props: Props) {
   return (
-    <div className="light flex flex-1 items-center justify-center bg-background px-4 py-12 text-foreground">
+    <div className="cab flex min-h-dvh flex-1 items-center justify-center bg-background px-4 py-12 text-foreground">
       <Suspense>
         <Login {...props} />
       </Suspense>
@@ -56,7 +56,7 @@ async function Login({ params, searchParams }: Props) {
   const bot = clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+    <div className="flex w-full max-w-sm flex-col gap-6 rounded-2xl border border-line bg-surface p-6 shadow-sm">
       <div className="flex flex-col gap-2">
         <Link href="/" className="text-lg">
           <BrandLogo />

@@ -40,7 +40,7 @@ export async function CardsDashboard({
       {view.ownReviews ? (
         <>
           <p className="text-sm leading-relaxed text-ink-soft">{t("ownFound", { n: view.ownReviews })}</p>
-          <Link href="/cabinet/market" className="text-sm font-bold text-brand hover:underline">
+          <Link href="/cabinet/market" className="text-sm font-bold text-accent hover:underline">
             {t("toMarket")}
           </Link>
         </>

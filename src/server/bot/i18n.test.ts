@@ -78,6 +78,16 @@ const VALUES = {
   delta: "+8",
   answered: 37,
   negatives: 64,
+  // Обзор кабинета.
+  burning: 2,
+  checked: 12,
+  formal: 3,
+  promised: 5,
+  overdue: 1,
+  meToo: 7,
+  from: "01.11",
+  to: "30.11",
+  progress: "62 %",
 };
 
 describe("bot dictionaries", () => {

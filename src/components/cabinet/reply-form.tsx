@@ -71,7 +71,7 @@ export function ReplyForm({
           type="button"
           onClick={generate}
           disabled={drafting || sending}
-          className="rounded-lg border border-brand/30 bg-brand/5 px-3 py-1.5 text-sm font-semibold text-brand hover:bg-brand/10 disabled:opacity-60"
+          className="rounded-lg border border-brand/30 bg-brand/5 px-3 py-1.5 text-sm font-semibold text-accent hover:bg-brand/10 disabled:opacity-60"
         >
           {drafting ? t("aiDrafting") : t("aiDraft")}
         </button>
@@ -79,7 +79,7 @@ export function ReplyForm({
           <select
             value=""
             onChange={(e) => insertTemplate(e.target.value)}
-            className="rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-sm"
+            className="rounded-lg border border-line bg-surface px-2 py-1.5 text-sm"
           >
             <option value="">{t("templates")}</option>
             {templates.map((tpl) => (
