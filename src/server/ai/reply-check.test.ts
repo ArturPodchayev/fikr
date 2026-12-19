@@ -78,6 +78,20 @@ describe("asksForSensitiveData", () => {
     expect(asksForSensitiveData("Деньги вернули на карту в тот же день")).toBe(false);
   });
 
+  it("предупреждение «не присылайте коды и пароли» — не запрос ПДн, а правильный ответ", () => {
+    expect(
+      asksForSensitiveData(
+        "Проверим списание. Отправьте номер обращения в личные сообщения. Не отправляйте, пожалуйста, номера карт, пароли или SMS-коды.",
+      ),
+    ).toBe(false);
+    expect(asksForSensitiveData("Никому не сообщайте код из SMS — сотрудники банка его не спрашивают.")).toBe(false);
+    expect(asksForSensitiveData("Hech kimga SMS kodini aytmang.")).toBe(false);
+    // Но если в одном ответе и предупреждение, и просьба — это всё равно запрос ПДн.
+    expect(
+      asksForSensitiveData("Никому не сообщайте пароли. Пришлите скан паспорта нам в личные сообщения."),
+    ).toBe(true);
+  });
+
   it("но паспорт и CVV остаются запросом ПДн даже рядом с «последние 4 цифры»", () => {
     expect(asksForSensitiveData("Назовите последние 4 цифры карты и пришлите паспорт")).toBe(true);
   });

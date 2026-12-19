@@ -1,24 +1,24 @@
 import "server-only";
-import { and, eq, gt, isNotNull, isNull, or } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { InlineKeyboard } from "grammy";
 import { checkReply, missingForSubstantive, type ReplyCheck } from "@/server/ai/reply-check";
 import { track } from "@/server/analytics";
 import { encodeCallback } from "@/server/bot/callbacks";
-import { botT, type BotLang, type BotT } from "@/server/bot/i18n";
+import { type BotLang, type BotT } from "@/server/bot/i18n";
 import { getDb, schema } from "@/server/db";
-import { getTelegramApi } from "@/server/notify/telegram";
 import { appUrl } from "@/lib/urls";
 import { companyDraftFor } from "./company-draft";
 import { postCompanyResponse } from "./respond";
+import { staffMemberByTelegram, type StaffMember } from "./staff-members";
 
 /**
- * Ответ компании прямо из Telegram. В личный чат привязанного сотрудника
- * (business_members.telegram_chat_id = его Telegram id) приходит AI-черновик,
- * уже прошедший reply-check, с кнопками [Отправить] [Править] [Открыть в кабинете].
- * «Править» — сотрудник присылает свой текст ответом, бот проверяет его заново.
+ * Ответ компании прямо из Telegram. Сотрудник получает уведомление о новом
+ * отзыве (staff-notify) и отвечает оттуда: своим текстом, голосом или
+ * AI-черновиком. Любой вариант проходит reply-check и показывается чек-листом
+ * с кнопками [Отправить] [Изменить] [Отмена] — опубликовать можно только то,
+ * что сотрудник видел.
  */
 
-export const STAFF_LANG: BotLang = "ru";
 export const STAFF_REPLY_MIN = 10;
 export const STAFF_REPLY_MAX = 4000;
 
@@ -46,63 +46,117 @@ export function renderStaffCard(
   return lines.join("\n");
 }
 
-export function staffKeyboard(t: BotT, draftId: string, number: number): InlineKeyboard {
+export function staffKeyboard(t: BotT, draftId: string, number: number, lang: BotLang): InlineKeyboard {
   const kb = new InlineKeyboard()
     .text(t("btn.staffSend"), encodeCallback({ kind: "staffSend", draftId }))
-    .text(t("btn.staffEdit"), encodeCallback({ kind: "staffEdit", draftId }));
+    .text(t("btn.staffEdit"), encodeCallback({ kind: "staffEdit", draftId }))
+    .row()
+    .text(t("btn.staffCancel"), encodeCallback({ kind: "staffCancel", draftId }));
   // Telegram не принимает localhost в URL-кнопках.
-  const url = `${appUrl()}/${STAFF_LANG}/cabinet/c/${number}`;
+  const url = `${appUrl()}/${lang}/cabinet/c/${number}`;
   if (url.startsWith("https://")) kb.row().url(t("btn.staffOpen"), url);
   return kb;
 }
 
-/** Новая конкретная жалоба: черновик + проверка → в личку каждому привязанному сотруднику. */
-export async function sendStaffDrafts(complaintId: string): Promise<number> {
-  const tg = getTelegramApi();
-  if (!tg) return 0;
-  const db = getDb();
-  const [complaint] = await db
-    .select({ id: schema.complaints.id, number: schema.complaints.number, companyId: schema.complaints.companyId, body: schema.complaints.body, lang: schema.complaints.lang })
+/** Отзыв и права сотрудника для работы с черновиком. */
+export interface StaffTarget {
+  member: StaffMember;
+  number: number;
+  complaintBody: string;
+  complaintLang: "uz" | "ru";
+}
+
+export type StaffStart =
+  | { ok: true; draftId: string; number: number; text: string; fromAi: boolean; check: ReplyCheck | null; lang: BotLang }
+  | { ok: false; reason: "not_found" | "forbidden" | "answered" | "no_draft" };
+
+/** Отзыв своей компании и сотрудник, который его открыл. */
+export async function staffTargetFor(complaintId: string, telegramId: number): Promise<StaffTarget | { ok: false; reason: "not_found" | "forbidden" }> {
+  const member = await staffMemberByTelegram(telegramId);
+  if (!member) return { ok: false, reason: "forbidden" };
+  const [row] = await getDb()
+    .select({
+      number: schema.complaints.number,
+      body: schema.complaints.body,
+      lang: schema.complaints.lang,
+      companyId: schema.complaints.companyId,
+    })
     .from(schema.complaints)
     .where(eq(schema.complaints.id, complaintId));
-  if (!complaint) return 0;
-  // Только личные чаты (id > 0): в группах бот не обрабатывает кнопки.
-  const members = await db
-    .select({ id: schema.businessMembers.id, chatId: schema.businessMembers.telegramChatId })
-    .from(schema.businessMembers)
-    .where(
-      and(
-        eq(schema.businessMembers.companyId, complaint.companyId),
-        isNotNull(schema.businessMembers.telegramChatId),
-        gt(schema.businessMembers.telegramChatId, 0),
-      ),
-    );
-  if (!members.length) return 0;
+  if (!row) return { ok: false, reason: "not_found" };
+  if (row.companyId !== member.companyId) return { ok: false, reason: "forbidden" };
+  return {
+    member,
+    number: row.number,
+    complaintBody: row.body,
+    complaintLang: row.lang === "ru" ? "ru" : "uz",
+  };
+}
 
-  const draft = await companyDraftFor(complaint.id);
-  if (!draft) return 0;
-  const check = await checkReply({ complaintText: complaint.body, replyText: draft.text, lang: draft.lang });
-  const t = botT(STAFF_LANG);
+function isTarget(value: StaffTarget | { ok: false }): value is StaffTarget {
+  return !("ok" in value);
+}
 
-  let sent = 0;
-  for (const member of members) {
-    const [row] = await db
-      .insert(d)
-      .values({ complaintId: complaint.id, memberId: member.id, body: draft.text, check, fromAi: true, chatId: member.chatId! })
-      .returning({ id: d.id });
-    try {
-      const msg = await tg.sendMessage(
-        member.chatId!,
-        renderStaffCard(t, { number: complaint.number, text: draft.text, fromAi: true, check }),
-        { reply_markup: staffKeyboard(t, row.id, complaint.number), link_preview_options: { is_disabled: true } },
-      );
-      await db.update(d).set({ cardMessageId: msg.message_id }).where(eq(d.id, row.id));
-      sent++;
-    } catch (error) {
-      console.warn("[staff] draft send failed", member.chatId, String(error));
-    }
+/**
+ * Черновик сотрудника по отзыву: один неотправленный на пару (отзыв, сотрудник),
+ * чтобы повторный «AI-черновик» не плодил карточки с разными кнопками.
+ */
+async function upsertDraft(
+  target: StaffTarget,
+  complaintId: string,
+  body: string,
+  check: ReplyCheck | null,
+  fromAi: boolean,
+): Promise<string> {
+  const db = getDb();
+  const [existing] = await db
+    .select({ id: d.id })
+    .from(d)
+    .where(and(eq(d.complaintId, complaintId), eq(d.memberId, target.member.id), isNull(d.sentAt)))
+    .limit(1);
+  if (existing) {
+    await db.update(d).set({ body, check, fromAi, promptMessageId: null }).where(eq(d.id, existing.id));
+    return existing.id;
   }
-  return sent;
+  const [row] = await db
+    .insert(d)
+    .values({ complaintId, memberId: target.member.id, body, check, fromAi, chatId: target.member.chatId })
+    .returning({ id: d.id });
+  return row.id;
+}
+
+/** «🤖 AI-черновик»: DeepSeek пишет ответ, он сразу проходит детектор отписок. */
+export async function startAiDraft(complaintId: string, telegramId: number): Promise<StaffStart> {
+  const target = await staffTargetFor(complaintId, telegramId);
+  if (!isTarget(target)) return target;
+  const draft = await companyDraftFor(complaintId, target.member.lang);
+  if (!draft) return { ok: false, reason: "no_draft" };
+  const check = await checkReply({
+    complaintText: target.complaintBody,
+    replyText: draft.text,
+    lang: draft.lang,
+  });
+  const draftId = await upsertDraft(target, complaintId, draft.text, check, true);
+  await track({
+    name: "staff_draft_requested",
+    anonId: `member:${target.member.id}`,
+    source: "bot",
+    props: { complaint_id: complaintId, company_id: target.member.companyId, draft_source: draft.source },
+  });
+  return { ok: true, draftId, number: target.number, text: draft.text, fromAi: true, check, lang: target.member.lang };
+}
+
+/** «✍️ Ответить»: свой текст (или расшифрованный голос) сотрудника. */
+export async function startOwnDraft(complaintId: string, telegramId: number, text: string): Promise<StaffStart> {
+  const target = await staffTargetFor(complaintId, telegramId);
+  if (!isTarget(target)) return target;
+  const check = await checkReply({
+    complaintText: target.complaintBody,
+    replyText: text,
+    lang: target.complaintLang,
+  });
+  const draftId = await upsertDraft(target, complaintId, text, check, false);
+  return { ok: true, draftId, number: target.number, text, fromAi: false, check, lang: target.member.lang };
 }
 
 export type StaffDraftAccess =
@@ -113,12 +167,15 @@ export type StaffDraftAccess =
       complaintBody: string;
       complaintLang: "uz" | "ru";
       companyId: string;
+      /** Язык сотрудника: на нём карточка и кнопки. */
+      lang: BotLang;
     }
   | { ok: false; reason: "not_found" | "forbidden" | "sent" };
 
 /**
  * Черновик доступен только сотруднику, которому он адресован, и только пока
- * его Telegram привязан к той же компании.
+ * его Telegram привязан к той же компании. Узнаём и по личному входу
+ * (telegram_user_id), и по привязанному чату (telegram_chat_id).
  */
 export async function staffDraftFor(draftId: string, telegramId: number): Promise<StaffDraftAccess> {
   const db = getDb();
@@ -131,14 +188,20 @@ export async function staffDraftFor(draftId: string, telegramId: number): Promis
       companyId: schema.complaints.companyId,
       memberCompanyId: schema.businessMembers.companyId,
       memberChatId: schema.businessMembers.telegramChatId,
+      memberUserId: schema.businessMembers.telegramUserId,
+      memberRevokedAt: schema.businessMembers.revokedAt,
     })
     .from(d)
     .innerJoin(schema.complaints, eq(d.complaintId, schema.complaints.id))
     .innerJoin(schema.businessMembers, eq(d.memberId, schema.businessMembers.id))
     .where(eq(d.id, draftId));
   if (!row) return { ok: false, reason: "not_found" };
-  if (row.memberChatId !== telegramId || row.memberCompanyId !== row.companyId) return { ok: false, reason: "forbidden" };
+  const isOwner = row.memberChatId === telegramId || row.memberUserId === telegramId;
+  if (!isOwner || row.memberRevokedAt || row.memberCompanyId !== row.companyId) {
+    return { ok: false, reason: "forbidden" };
+  }
   if (row.draft.sentAt) return { ok: false, reason: "sent" };
+  const member = await staffMemberByTelegram(telegramId);
   return {
     ok: true,
     draft: row.draft,
@@ -146,7 +209,22 @@ export async function staffDraftFor(draftId: string, telegramId: number): Promis
     complaintBody: row.complaintBody,
     complaintLang: row.complaintLang === "ru" ? "ru" : "uz",
     companyId: row.companyId,
+    lang: member?.lang ?? "uz",
   };
+}
+
+/** «Отмена»: черновик больше не нужен, кнопки с карточки снимает бот. */
+export async function cancelStaffDraft(draftId: string, telegramId: number): Promise<StaffDraftAccess> {
+  const access = await staffDraftFor(draftId, telegramId);
+  if (!access.ok) return access;
+  await getDb().delete(d).where(and(eq(d.id, draftId), isNull(d.sentAt)));
+  await track({
+    name: "staff_draft_cancelled",
+    anonId: `member:${access.draft.memberId}`,
+    source: "bot",
+    props: { complaint_id: access.draft.complaintId, company_id: access.companyId },
+  });
+  return access;
 }
 
 /** Черновик, на сообщение которого (карточку или подсказку «Править») ответили. */

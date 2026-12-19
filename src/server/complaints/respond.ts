@@ -8,6 +8,7 @@ import { formatIncidentDate } from "@/server/bot/card";
 import { botT, isBotLang } from "@/server/bot/i18n";
 import { getDb, schema } from "@/server/db";
 import { safeSend } from "@/server/notify/telegram";
+import { complaintUrl } from "@/lib/urls";
 import { ComplaintError } from "./errors";
 import { karmaForFirstResponse } from "./karma";
 import { addKarma } from "./resolution";
@@ -176,6 +177,9 @@ export async function notifyAuthorOfResponse(messageId: string): Promise<boolean
   const keyboard = new InlineKeyboard()
     .text(t("btn.resolved"), encodeCallback({ kind: "resolve", complaintId: row.complaintId, resolved: true }))
     .text(t("btn.notResolved"), encodeCallback({ kind: "resolve", complaintId: row.complaintId, resolved: false }));
+  // Ссылка на публичную страницу отзыва: Telegram не принимает localhost в кнопках.
+  const url = complaintUrl(row.number, lang);
+  if (url.startsWith("https://")) keyboard.row().url(t("btn.openComplaint"), url);
 
   return safeSend(
     row.telegramId,

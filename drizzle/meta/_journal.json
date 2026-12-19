@@ -183,6 +183,13 @@
       "when": 1797701997922,
       "tag": "0025_cabinet_access",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797701997923,
+      "tag": "0026_staff_notify",
+      "breakpoints": true
     }
   ]
 }

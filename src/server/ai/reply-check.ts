@@ -61,8 +61,16 @@ const SENSITIVE_ASK =
 const SAFE_PARTIAL = /(последни\p{L}*\s+(четыре|4)|oxirgi\s+(to['‘’`]?rt|4)|номер\s+обращен|ariza\s+raqam)/iu;
 const ALWAYS_SENSITIVE = /(cvv|cvc|пин[\s-]?код|pin[\s-]?kod|паспорт|pasport|пароль|parol|код\s+из\s+(смс|sms)|sms[\s-]?код)/iu;
 
+/**
+ * Предупреждение «не присылайте пароли и коды» — наоборот, правильный ответ.
+ * Снимаем только то предложение, где просьба отрицается: в остальных
+ * предложениях запрос ПДн по-прежнему ловится.
+ */
+const NEGATED_ASK =
+  /[^.!?;\n]*(?<!\p{L})(не|hech\s+kimga|hech\s+kimga\s+ham|hech\s+qachon)\s+(\p{L}+[\s,]+){0,2}(пришл|отправ|скидыва|скиньте|сообщ|говорите|диктуйте|называйте|указывайте|пишите|передавайте|yubor|ayt|yoz|bering|ko['‘’`]?rsat)\p{L}*[^.!?;\n]*/giu;
+
 export function asksForSensitiveData(replyText: string): boolean {
-  const t = replyText.toLowerCase();
+  const t = replyText.toLowerCase().replace(NEGATED_ASK, " ");
   if (!SENSITIVE_WHAT.test(t) || !SENSITIVE_ASK.test(t)) return false;
   // «назовите последние 4 цифры карты» — допустимая проверка, а не запрос ПДн.
   return ALWAYS_SENSITIVE.test(t) || !SAFE_PARTIAL.test(t);

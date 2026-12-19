@@ -236,12 +236,18 @@ export const businessMembers = pgTable(
     telegramChatId: bigint("telegram_chat_id", { mode: "number" }),
     /** Личный вход через Telegram: id пользователя из OIDC. Один аккаунт — один сотрудник. */
     telegramUserId: bigint("telegram_user_id", { mode: "number" }).unique(),
+    /** «/notify off» в боте: уведомления о новых отзывах включены по умолчанию. */
+    notifyOff: boolean("notify_off").notNull().default(false),
     isDemo: boolean("is_demo").notNull().default(false),
     /** Первый вход сотрудника: кабинет подтверждён компанией. null — ещё не заходили. */
     claimedAt: timestamp("claimed_at", { withTimezone: true }),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
     /** Доступ отозван во вкладке «Команда»: сессия больше не действует. */
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    /** Онбординг-тур показан: null — сотрудник его ещё не видел. */
+    tourSeenAt: timestamp("tour_seen_at", { withTimezone: true }),
+    /** Предыдущий заход в кабинет: по нему считаем сводку «с прошлого визита». */
+    lastVisitAt: timestamp("last_visit_at", { withTimezone: true }),
     /** Принятая сотрудником редакция оферты для компаний и момент акцепта. */
     offerVersion: text("offer_version"),
     offerAcceptedAt: timestamp("offer_accepted_at", { withTimezone: true }),

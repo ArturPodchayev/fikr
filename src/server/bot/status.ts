@@ -49,6 +49,11 @@ export class Status {
     this.messageId = msg.message_id;
   }
 
+  /** id сообщения, на котором сейчас стоит статус: по нему узнаём ответ (reply) на карточку. */
+  get id(): number | null {
+    return this.messageId;
+  }
+
   async remove(): Promise<void> {
     if (this.messageId === null) return;
     await this.ctx.api.deleteMessage(this.chatId, this.messageId).catch(() => undefined);

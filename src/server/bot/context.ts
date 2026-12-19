@@ -63,6 +63,11 @@ export interface SessionData {
    * на сайт, «у меня тоже». Доигрываем его сразу после выбора языка.
    */
   startPayload?: string;
+  /**
+   * Сотрудник компании нажал «Ответить» под уведомлением: следующий текст или
+   * голосовое — это ответ по отзыву, а не новый отзыв от него как от клиента.
+   */
+  staffReplyTo?: { complaintId: string; at: number };
   draft?: Draft;
   /** «Не помогло» — к какой жалобе ждём уточнение (шаг clarify). */
   clarifyComplaintId?: string;

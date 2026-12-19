@@ -32,6 +32,11 @@ describe("callbacks", () => {
     { kind: "promise", messageId: id, kept: false },
     { kind: "staffSend", draftId: id },
     { kind: "staffEdit", draftId: id },
+    { kind: "staffCancel", draftId: id },
+    { kind: "staffReply", complaintId: id },
+    { kind: "staffAiDraft", complaintId: id },
+    { kind: "staffNotify", on: true },
+    { kind: "staffNotify", on: false },
   ];
 
   it.each(cases)("round-trips %o within 64 bytes", (cb) => {

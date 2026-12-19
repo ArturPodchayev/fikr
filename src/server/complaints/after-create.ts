@@ -4,7 +4,7 @@ import { botT, isBotLang } from "@/server/bot/i18n";
 import { getDb, schema } from "@/server/db";
 import { runAfterResponse } from "@/server/background";
 import { detectSpike } from "@/server/incidents";
-import { sendStaffDrafts } from "./staff-reply";
+import { notifyStaffOfComplaint } from "./staff-notify";
 import { safeSend } from "@/server/notify/telegram";
 import { complaintUrl } from "@/lib/urls";
 
@@ -57,8 +57,8 @@ export async function onComplaintCreated(complaintId: string): Promise<string | 
     );
   }
 
-  // Конкретной жалобе — AI-черновик ответа в личку привязанным сотрудникам (после ответа автору).
-  if (!signal) runAfterResponse("staff drafts", () => sendStaffDrafts(c.id));
+  // Конкретной жалобе — уведомление в личку сотрудникам: ответить можно прямо из бота.
+  if (!signal) runAfterResponse("staff alerts", () => notifyStaffOfComplaint(c.id));
 
   const spike = await detectSpike(c.companyId, { signal });
   return spike?.incidentId ?? null;

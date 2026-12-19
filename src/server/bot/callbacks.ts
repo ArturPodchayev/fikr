@@ -33,6 +33,11 @@ export type Callback =
   | { kind: "promise"; messageId: string; kept: boolean }
   | { kind: "staffSend"; draftId: string }
   | { kind: "staffEdit"; draftId: string }
+  | { kind: "staffCancel"; draftId: string }
+  // Кнопки уведомления о новом отзыве: ответить своим текстом или взять AI-черновик.
+  | { kind: "staffReply"; complaintId: string }
+  | { kind: "staffAiDraft"; complaintId: string }
+  | { kind: "staffNotify"; on: boolean }
   // Галочка согласия с офертой на карточке первого отзыва.
   | { kind: "offerAccept" };
 
@@ -94,6 +99,14 @@ export function encodeCallback(cb: Callback): string {
       return `ss:${cb.draftId}`;
     case "staffEdit":
       return `se:${cb.draftId}`;
+    case "staffCancel":
+      return `sx:${cb.draftId}`;
+    case "staffReply":
+      return `sr:${cb.complaintId}`;
+    case "staffAiDraft":
+      return `sd:${cb.complaintId}`;
+    case "staffNotify":
+      return `sn:${cb.on ? "y" : "n"}`;
   }
 }
 
@@ -162,6 +175,14 @@ export function decodeCallback(data: string): Callback | null {
       return a && UUID.test(a) ? { kind: "staffSend", draftId: a } : null;
     case "se":
       return a && UUID.test(a) ? { kind: "staffEdit", draftId: a } : null;
+    case "sx":
+      return a && UUID.test(a) ? { kind: "staffCancel", draftId: a } : null;
+    case "sr":
+      return a && UUID.test(a) ? { kind: "staffReply", complaintId: a } : null;
+    case "sd":
+      return a && UUID.test(a) ? { kind: "staffAiDraft", complaintId: a } : null;
+    case "sn":
+      return a === "y" || a === "n" ? { kind: "staffNotify", on: a === "y" } : null;
     case "pk":
       return a && UUID.test(a) && (b === "y" || b === "n")
         ? { kind: "promise", messageId: a, kept: b === "y" }
