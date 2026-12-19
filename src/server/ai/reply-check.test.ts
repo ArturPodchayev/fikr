@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { missingForSubstantive, replyVerdict, validPromiseDate, type ReplyFeatures } from "./reply-check";
+import {
+  asksForSensitiveData,
+  missingForSubstantive,
+  replyVerdict,
+  validPromiseDate,
+  type ReplyFeatures,
+} from "./reply-check";
 
-const none: ReplyFeatures = { onPoint: false, hasAction: false, hasDeadline: false, hasNextStep: false, asksForData: false };
+const none: ReplyFeatures = {
+  onPoint: false,
+  hasAction: false,
+  hasDeadline: false,
+  hasNextStep: false,
+  asksForData: false,
+  asksSensitiveData: false,
+};
 
 describe("replyVerdict", () => {
   it("substantive: on point and an action or a deadline", () => {
@@ -22,6 +35,13 @@ describe("replyVerdict", () => {
     expect(replyVerdict({ ...none, onPoint: true, hasNextStep: true })).toBe("formal");
   });
 
+  it("data_request: просьба прислать паспорт или код — не «по делу» ни при каких признаках", () => {
+    expect(replyVerdict({ ...none, asksSensitiveData: true })).toBe("data_request");
+    expect(
+      replyVerdict({ ...none, onPoint: true, hasAction: true, hasDeadline: true, asksSensitiveData: true }),
+    ).toBe("data_request");
+  });
+
   it("names what is missing for a substantive reply", () => {
     expect(missingForSubstantive(none)).toEqual(["onPoint", "actionOrDeadline"]);
     expect(missingForSubstantive({ ...none, onPoint: true, hasDeadline: true })).toEqual([]);
@@ -40,5 +60,25 @@ describe("validPromiseDate", () => {
     expect(validPromiseDate("2028-01-01", now)).toBeNull();
     expect(validPromiseDate("2027-02-30", now)).toBeNull();
     expect(validPromiseDate(null, now)).toBeNull();
+  });
+});
+
+describe("asksForSensitiveData", () => {
+  it("ловит просьбу прислать паспорт, карту или код в чат", () => {
+    expect(asksForSensitiveData("Здравствуйте! Пришлите, пожалуйста, скан паспорта в личные сообщения.")).toBe(true);
+    expect(asksForSensitiveData("Отправьте номер карты и код из SMS для проверки")).toBe(true);
+    expect(asksForSensitiveData("Напишите нам CVV карты, чтобы мы проверили операцию")).toBe(true);
+    expect(asksForSensitiveData("Iltimos, pasport nusxasini yuboring")).toBe(true);
+  });
+
+  it("не считает запросом ПДн безопасные уточнения", () => {
+    expect(asksForSensitiveData("Укажите номер обращения и дату операции")).toBe(false);
+    expect(asksForSensitiveData("Назовите последние 4 цифры карты для идентификации")).toBe(false);
+    expect(asksForSensitiveData("Пришлите скриншот экрана приложения")).toBe(false);
+    expect(asksForSensitiveData("Деньги вернули на карту в тот же день")).toBe(false);
+  });
+
+  it("но паспорт и CVV остаются запросом ПДн даже рядом с «последние 4 цифры»", () => {
+    expect(asksForSensitiveData("Назовите последние 4 цифры карты и пришлите паспорт")).toBe(true);
   });
 });

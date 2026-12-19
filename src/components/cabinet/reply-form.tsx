@@ -116,7 +116,13 @@ export function ReplyForm({
         {checked && checked.text === text ? (
           checked.result ? (
             <span className="text-sm">
-              {checked.result.verdict === "substantive" ? "✅" : checked.result.verdict === "clarification" ? "❓" : "⚠️"}{" "}
+              {checked.result.verdict === "substantive"
+                ? "✅"
+                : checked.result.verdict === "clarification"
+                  ? "❓"
+                  : checked.result.verdict === "data_request"
+                    ? "⛔"
+                    : "⚠️"}{" "}
               <b>{tv(checked.result.verdict)}</b>
               {checked.result.verdict === "substantive" ? ` — ${tc("ok")}` : null}
             </span>
@@ -125,6 +131,9 @@ export function ReplyForm({
           )
         ) : null}
       </div>
+      {checked && checked.text === text && checked.result?.verdict === "data_request" ? (
+        <p className="rounded-lg bg-danger-soft p-2.5 text-sm font-semibold text-danger">⛔ {tc("sensitive")}</p>
+      ) : null}
       {checked && checked.text === text && checked.result?.missing.length ? (
         <ul className="list-disc pl-5 text-sm text-amber-800">
           {checked.result.missing.map((m) => (

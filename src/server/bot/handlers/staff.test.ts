@@ -7,6 +7,7 @@ const formal: ReplyCheck = {
   hasDeadline: false,
   hasNextStep: false,
   asksForData: false,
+  asksSensitiveData: false,
   verdict: "formal",
   promisedUntil: null,
   plainSummary: "",

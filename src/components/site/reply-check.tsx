@@ -8,12 +8,14 @@ const TONE = {
   substantive: "border-emerald-200 bg-brand-soft text-emerald-900",
   clarification: "border-line bg-surface-soft text-stone-800",
   formal: "border-amber-200 bg-warn-soft text-amber-900",
+  data_request: "border-red-200 bg-danger-soft text-red-700",
 } as const;
 
 const ICON = {
   substantive: <Check className="size-4 text-brand" />,
   clarification: <Question className="size-4 text-stone-500" />,
   formal: <Minus className="size-4 text-warn" />,
+  data_request: <Cross className="size-4 text-danger" />,
 } as const;
 
 /** AI-проверка ответа компании: метка, четыре пункта и «что это значит для вас». */
@@ -39,6 +41,12 @@ export function ReplyCheckView({ check }: { check: ReplyCheck }) {
         ))}
       </ul>
       {check.plainSummary ? <p className="text-pretty">{t("meaning", { text: check.plainSummary })}</p> : null}
+      {/* Главное предупреждение автору: ПДн в чат не отправляют, даже если просит «банк». */}
+      {check.asksSensitiveData ? (
+        <p className="rounded-lg bg-danger-soft p-2.5 text-pretty font-semibold text-danger">
+          ⚠️ {t("sensitiveWarning")}
+        </p>
+      ) : null}
       {check.disputedAt ? <p className="text-xs opacity-70">{t("disputed")}</p> : null}
     </div>
   );

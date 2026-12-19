@@ -8,7 +8,7 @@ import { tashkentToday } from "./heuristics";
  * вердикт выносит чистая функция replyVerdict — правила видны и тестируемы.
  */
 
-export type ReplyVerdict = "substantive" | "clarification" | "formal";
+export type ReplyVerdict = "substantive" | "clarification" | "formal" | "data_request";
 
 export interface ReplyFeatures {
   /** Ответ про этот случай, а не общие слова. */
@@ -21,6 +21,11 @@ export interface ReplyFeatures {
   hasNextStep: boolean;
   /** Компания просит данные для разбора (номер операции, дату, скриншот). */
   asksForData: boolean;
+  /**
+   * Компания просит прислать в чат или мессенджер то, что присылать нельзя:
+   * паспорт, номер карты, CVV, коды из SMS, пароли. Такой ответ «по делу» не бывает.
+   */
+  asksSensitiveData: boolean;
 }
 
 export interface ReplyCheck extends ReplyFeatures {
@@ -35,9 +40,32 @@ export interface ReplyCheck extends ReplyFeatures {
 }
 
 export function replyVerdict(f: ReplyFeatures): ReplyVerdict {
+  // Просьба прислать паспорт, карту или код — отдельная метка и никогда не «по делу»:
+  // так выглядит и небрежная поддержка, и мошенник под именем банка.
+  if (f.asksSensitiveData) return "data_request";
   if (f.onPoint && (f.hasAction || f.hasDeadline)) return "substantive";
   if (f.asksForData) return "clarification";
   return "formal";
+}
+
+/**
+ * Страховка от пропуска модели: прямая просьба прислать документ, карту или код.
+ * Ловим «пришлите/отправьте … паспорт | карту | код | пароль» и «напишите в личку номер карты»;
+ * «последние 4 цифры» и «номер обращения» — не ПДн, их не трогаем.
+ */
+const SENSITIVE_WHAT =
+  /(паспорт|pasport|удостоверени|номер\s+карт|карт[ыуе]\s+номер|karta\s+(raqam|nomer)|cvv|cvc|пин[\s-]?код|pin[\s-]?kod|код\s+из\s+(смс|sms)|sms[\s-]?код|sms\s*kod|одноразов\p{L}*\s+код|пароль|parol|селфи|selfi|скан\s+(паспорт|документ))/iu;
+const SENSITIVE_ASK =
+  /(пришл[иё]те|отправьте|скиньте|напишите|укажите|сообщите|продиктуйте|предоставьте|направьте|yuboring|jo['‘’`]?nating|yozing|ayting|bering|ko['‘’`]?rsating)/iu;
+/** Безопасные уточнения: «последние 4 цифры», «номер обращения» — не ПДн. */
+const SAFE_PARTIAL = /(последни\p{L}*\s+(четыре|4)|oxirgi\s+(to['‘’`]?rt|4)|номер\s+обращен|ariza\s+raqam)/iu;
+const ALWAYS_SENSITIVE = /(cvv|cvc|пин[\s-]?код|pin[\s-]?kod|паспорт|pasport|пароль|parol|код\s+из\s+(смс|sms)|sms[\s-]?код)/iu;
+
+export function asksForSensitiveData(replyText: string): boolean {
+  const t = replyText.toLowerCase();
+  if (!SENSITIVE_WHAT.test(t) || !SENSITIVE_ASK.test(t)) return false;
+  // «назовите последние 4 цифры карты» — допустимая проверка, а не запрос ПДн.
+  return ALWAYS_SENSITIVE.test(t) || !SAFE_PARTIAL.test(t);
 }
 
 /** Чего не хватает ответу, чтобы считаться «по делу» (подсказка в кабинете). */
@@ -69,6 +97,9 @@ const ReplyCheckSchema = z.object({
   asks_for_data: z
     .boolean()
     .describe("asks the customer for data needed to investigate: transaction id, date, screenshot, contact"),
+  asks_sensitive_data: z
+    .boolean()
+    .describe("asks the customer to send sensitive data into a chat or messenger: passport, full card number, CVV, PIN, SMS/one-time codes, passwords, selfie with documents"),
   promised_until: z
     .string()
     .nullable()
@@ -81,7 +112,8 @@ const ReplyCheckSchema = z.object({
 const SYSTEM = `You check a company's public reply to a customer complaint on fikr.uz (Uzbekistan).
 Be strict: "we apologize, your request has been forwarded to the relevant department" is NOT on point and has no concrete action.
 A reply is on point only if it refers to the facts of this complaint.
-plain_summary: one short sentence, second person ("you"), honest: if the reply promises nothing, say so.`;
+plain_summary: one short sentence, second person ("you"), honest: if the reply promises nothing, say so.
+asks_sensitive_data: true when the company asks the customer to send a passport, full card number, CVV/PIN, an SMS or one-time code, a password or a selfie with documents into this chat, a messenger or by mail. Asking for a transaction id, a date or a screenshot of an app screen is NOT sensitive.`;
 
 export async function checkReply(input: {
   complaintText: string;
@@ -105,6 +137,8 @@ export async function checkReply(input: {
       hasDeadline: out.has_deadline,
       hasNextStep: out.has_next_step,
       asksForData: out.asks_for_data,
+      // Эвристика страхует модель: прямую просьбу прислать паспорт или код не пропускаем.
+      asksSensitiveData: out.asks_sensitive_data || asksForSensitiveData(input.replyText),
     };
     return {
       ...features,

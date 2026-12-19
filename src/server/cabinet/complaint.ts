@@ -1,6 +1,11 @@
 import "server-only";
 import { and, asc, eq, isNull } from "drizzle-orm";
-import { checkReply, missingForSubstantive, type ReplyCheck } from "@/server/ai/reply-check";
+import {
+  asksForSensitiveData,
+  checkReply,
+  missingForSubstantive,
+  type ReplyCheck,
+} from "@/server/ai/reply-check";
 import { companyDraftFor } from "@/server/complaints/company-draft";
 import { track } from "@/server/analytics";
 import { postCompanyResponse } from "@/server/complaints/respond";
@@ -161,7 +166,12 @@ export async function checkDraft(member: CabinetMember, number: number, body: st
     replyText: body,
     lang: row.complaint.lang === "ru" ? "ru" : "uz",
   });
-  if (!check) return null;
+  // Запрос паспорта, карты или кодов ловим и без LLM: это предупреждение важнее проверки стиля.
+  if (!check) {
+    return asksForSensitiveData(body)
+      ? { verdict: "data_request", missing: [], promisedUntil: null }
+      : null;
+  }
   return { verdict: check.verdict, missing: missingForSubstantive(check), promisedUntil: check.promisedUntil };
 }
 

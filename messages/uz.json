@@ -243,7 +243,8 @@
       "verdict": {
         "substantive": "✅ Mazmunli — mijoz «Mazmunli javob» belgisini ko'radi",
         "clarification": "❓ Tafsilotlarni aniqlashtirish",
-        "formal": "⚠️ Rasmiyatchilikka o'xshaydi"
+        "formal": "⚠️ Rasmiyatchilikka o'xshaydi",
+        "data_request": "⛔ Ma'lumot so'ralmoqda — chatda pasport, karta, parol va kodlar so'ralmaydi. «Ish bo'yicha» belgisi qo'yilmaydi"
       },
       "point": {
         "onPoint": "Aynan shu holat haqida",
@@ -527,7 +528,9 @@
       "hasNextStep": "Keyingi qadam aniq",
       "meaning": "Siz uchun bu nimani anglatadi: {text}",
       "aiNote": "AI bahosi, xato bo'lishi mumkin",
-      "disputed": "Kompaniya bu bahoga e'tiroz bildirdi"
+      "disputed": "Kompaniya bu bahoga e'tiroz bildirdi",
+      "data_request": "Ma'lumot so'ralmoqda",
+      "sensitiveWarning": "Pasport, karta ma'lumotlari, parollar va SMS kodlarini chatga yubormang — na bu yerda, na messenjerda. Bank ularni so'rashga haqli emas: tekshirish uchun amaliyot raqami va sana yetarli."
     },
     "promise": {
       "pending": "{date} gacha va'da qilingan",
@@ -744,7 +747,8 @@
       "ok": "Mijoz «Mazmunli javob» belgisini ko'radi.",
       "unavailable": "Tekshiruv hozir mavjud emas.",
       "dispute": "Bahoga e'tiroz",
-      "disputed": "E'tiroz qabul qilindi, moderator ko'rib chiqadi."
+      "disputed": "E'tiroz qabul qilindi, moderator ko'rib chiqadi.",
+      "sensitive": "Chatda pasport, karta raqami, parol va SMS kodlarini so'ramang — bunday javob «Ma'lumot so'ralmoqda» belgisini oladi va ish bo'yicha javob hisoblanmaydi. Amaliyot raqami va sanani so'rang yoki tekshiruvni o'z himoyalangan kanalingizga o'tkazing."
     },
     "kpi": {
       "answered": "javob berilgan fikrlar",
