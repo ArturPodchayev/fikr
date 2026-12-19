@@ -23,14 +23,36 @@ export function botCommands(lang: BotLang): BotCommand[] {
 }
 
 /**
- * Меню команд («/»): по умолчанию — узбекский, для клиентов Telegram на русском — русский.
- * Кнопка меню — Web App «Открыть fikrhaq» (/tma), если передан https-URL деплоя; иначе — команды.
+ * Описание бота в профиле и на экране «Запустить»: узбекский по умолчанию,
+ * русский — только для клиентов Telegram на русском.
+ */
+export async function setupDescriptions(api: Api<RawApi>): Promise<void> {
+  const text = (lang: BotLang) => ({
+    description: botT(lang)("about.description"),
+    shortDescription: botT(lang)("about.short"),
+  });
+  const uz = text("uz");
+  // Без language_code — то, что видят все остальные: узбекский.
+  await api.setMyDescription(uz.description);
+  await api.setMyShortDescription(uz.shortDescription);
+  for (const lang of BOT_LANGS) {
+    const { description, shortDescription } = text(lang);
+    await api.setMyDescription(description, { language_code: lang });
+    await api.setMyShortDescription(shortDescription, { language_code: lang });
+  }
+}
+
+/**
+ * Меню команд («/») и описание: по умолчанию — узбекский, русский только для
+ * клиентов Telegram на русском. Кнопка меню — Web App «fikrhaq» (/tma),
+ * если передан https-URL деплоя; иначе — команды.
  */
 export async function setupCommands(api: Api<RawApi>, baseUrl?: string): Promise<void> {
   await api.setMyCommands(botCommands("uz"));
   for (const lang of BOT_LANGS) {
     await api.setMyCommands(botCommands(lang), { language_code: lang });
   }
+  await setupDescriptions(api);
   const url = miniAppUrl(baseUrl);
   await api.setChatMenuButton({
     menu_button: url ? { type: "web_app", text: MENU_BUTTON_TEXT, web_app: { url } } : { type: "commands" },

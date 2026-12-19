@@ -22,8 +22,11 @@ export async function sendLoginLink(ctx: BotContext): Promise<void> {
     return;
   }
   const token = signLoginToken(ctx.user!.id, sessionSecret());
+  // Сайт открываем на языке, выбранном в боте: uz без префикса, ru — /ru.
+  const next = ctx.lang === "ru" ? "/ru/me" : "/me";
+  const url = `${base}/auth/bot?t=${token}&next=${encodeURIComponent(next)}`;
   await ctx.reply(ctx.t("login.lead"), {
-    reply_markup: new InlineKeyboard().url(ctx.t("btn.loginSite"), `${base}/auth/bot?t=${token}`),
+    reply_markup: new InlineKeyboard().url(ctx.t("btn.loginSite"), url),
   });
   await track({ name: "login_link_sent", userId: ctx.user!.id, source: "bot" });
 }

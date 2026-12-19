@@ -59,6 +59,7 @@ const VALUES = {
   theme: "выпуск карты",
   silent: 9,
   email: "tbc-bank@cabinet.fikr.uz",
+  telegram: "@aziz",
   minutes: 15,
   hours: 24,
   role: "agent",

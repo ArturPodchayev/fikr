@@ -16,10 +16,12 @@ export function isBotLang(value: unknown): value is BotLang {
   return value === "uz" || value === "ru";
 }
 
-/** Язык по language_code Telegram: русский интерфейс → ru, остальное → uz. */
-export function guessLang(languageCode: string | undefined): BotLang {
-  return languageCode?.startsWith("ru") ? "ru" : "uz";
-}
+/**
+ * Язык по умолчанию — узбекский, для всех. Язык клиента Telegram не спрашиваем:
+ * у большинства в Узбекистане интерфейс русский или английский, а говорят они
+ * по-узбекски. Язык выбирает человек сам на первом /start (и меняет через /lang).
+ */
+export const DEFAULT_BOT_LANG: BotLang = "uz";
 
 export function botT(lang: BotLang) {
   return createTranslator({

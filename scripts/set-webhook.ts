@@ -32,7 +32,7 @@ async function main() {
   });
   console.log(url, await res.json());
   await setupCommands(new Api(token), baseUrl);
-  console.log(`Команды обновлены (uz по умолчанию, ru для русскоязычных), кнопка меню → ${baseUrl}/tma`);
+  console.log(`Команды и описание обновлены (uz по умолчанию, ru для русскоязычных), кнопка меню → ${baseUrl}/tma`);
 }
 
 main().catch((error) => {

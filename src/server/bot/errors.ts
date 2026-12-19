@@ -1,7 +1,7 @@
 import { InlineKeyboard } from "grammy";
 import { encodeCallback } from "./callbacks";
 import type { BotContext } from "./context";
-import { botT, guessLang } from "./i18n";
+import { botT, DEFAULT_BOT_LANG } from "./i18n";
 
 /** Короткий id апдейта: 6 символов, легко продиктовать в поддержку. */
 export function newRequestId(): string {
@@ -19,7 +19,7 @@ export function botLog(ctx: Partial<BotContext>, message: string, error?: unknow
  */
 export async function replyWithRetry(ctx: BotContext, label: string, error: unknown): Promise<void> {
   botLog(ctx, `${label} failed`, error);
-  const t = ctx.t ?? botT(guessLang(ctx.from?.language_code));
+  const t = ctx.t ?? botT(DEFAULT_BOT_LANG);
   if (ctx.callbackQuery) await ctx.answerCallbackQuery().catch(() => undefined);
   if (!ctx.chat) return;
   await ctx

@@ -22,7 +22,8 @@ export async function POST(request: NextRequest) {
     username: tg.username,
     firstName: tg.first_name,
     lastName: tg.last_name,
-    lang: existing?.lang ?? (tg.language_code === "ru" ? "ru" : "uz"),
+    // Uzbek-first: язык клиента Telegram не смотрим, меняется в настройках.
+    lang: existing?.lang ?? "uz",
   });
   await startUserSession(user.id, { embedded: true });
   await track({

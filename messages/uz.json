@@ -28,6 +28,10 @@
     }
   },
   "bot": {
+    "about": {
+      "description": "fikrhaq — O'zbekiston kompaniyalari haqida mustaqil fikrlar platformasi.\n\nNima bo'lganini matn yoki ovozli xabar bilan ayting — qaysi kompaniya va qanday muammo ekanini o'zim aniqlayman. Fikringiz darhol ochiq bo'ladi, tagida taymer ishlaydi: kompaniya qancha jim turgani hammaga ko'rinadi. Javobni faqat siz baholaysiz.\n\nBoshlash uchun: /start",
+      "short": "Bank va xizmatlar haqida ochiq fikrlar. Kompaniya qancha jim turgani — taymerda ko'rinadi."
+    },
     "chooseLanguage": "Tilni tanlang / Выберите язык",
     "languageSet": "Til: o'zbekcha ✅",
     "askContact": "Fikrlar haqiqiy odamlardan bo'lishi uchun telefon raqamingizni tasdiqlang. Raqam hech qayerda e'lon qilinmaydi.",
@@ -511,6 +515,7 @@
       "loginFailed": "Kirib bo'lmadi. Yana urinib ko'ring.",
       "openBot": "Botni ochish",
       "anonymous": "Telegram foydalanuvchisi",
+      "language": "Til",
       "logout": "Chiqish",
       "complaintsTitle": "Fikrlarim ({count})",
       "empty": "Hozircha fikrlar yo'q.",

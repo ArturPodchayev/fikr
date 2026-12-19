@@ -33,7 +33,7 @@ import {
   requireUser,
 } from "./handlers/intake";
 import { onAppeal, onAppealLater, onAppealSchedule, onAppealSent, onRate, onResolve } from "./handlers/followup";
-import { botT, guessLang, isBotLang, menuLabels } from "./i18n";
+import { botT, DEFAULT_BOT_LANG, isBotLang, menuLabels } from "./i18n";
 import { PostgresSessionStorage } from "./session-storage";
 import { onInlineQuery } from "./handlers/share";
 import { botLog, newRequestId, replyWithRetry } from "./errors";
@@ -69,11 +69,11 @@ function createBot(): Bot<BotContext> {
     }),
   );
 
-  // Пользователь и язык: язык сессии → язык профиля → язык Telegram.
+  // Пользователь и язык: язык сессии → язык профиля → узбекский (язык Telegram не смотрим).
   bot.use(async (ctx, next) => {
     ctx.user = ctx.from ? ((await findUserByTelegramId(ctx.from.id)) ?? null) : null;
     const lang = ctx.session.lang ?? (isBotLang(ctx.user?.lang) ? ctx.user.lang : undefined);
-    ctx.lang = lang ?? guessLang(ctx.from?.language_code);
+    ctx.lang = lang ?? DEFAULT_BOT_LANG;
     ctx.t = botT(ctx.lang);
     await next();
     // «Молчит 3 дня» — при любом взаимодействии подтверждённого пользователя.

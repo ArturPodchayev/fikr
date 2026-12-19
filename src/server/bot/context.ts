@@ -58,6 +58,11 @@ export interface SessionData {
   lang?: BotLang;
   /** Язык выбран вручную — автоопределение по тексту его не меняет. */
   langManual?: boolean;
+  /**
+   * Payload из /start, пришедший до выбора языка: приглашение в кабинет, вход
+   * на сайт, «у меня тоже». Доигрываем его сразу после выбора языка.
+   */
+  startPayload?: string;
   draft?: Draft;
   /** «Не помогло» — к какой жалобе ждём уточнение (шаг clarify). */
   clarifyComplaintId?: string;

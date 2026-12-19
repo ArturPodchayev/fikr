@@ -4,7 +4,7 @@ import { track } from "@/server/analytics";
 import { getPublicComplaint } from "@/server/public/complaints";
 import { complaintUrl } from "@/lib/urls";
 import type { BotContext } from "../context";
-import { botT, guessLang, type BotT } from "../i18n";
+import { botT, DEFAULT_BOT_LANG, type BotT } from "../i18n";
 
 /** Текст, которым делятся: коротко, с номером и ссылкой. */
 export function shareText(t: BotT, company: string, number: number): string {
@@ -36,7 +36,7 @@ export async function onInlineQuery(ctx: BotContext): Promise<void> {
     await ctx.answerInlineQuery([], { cache_time: 10 });
     return;
   }
-  const lang = guessLang(ctx.from?.language_code);
+  const lang = DEFAULT_BOT_LANG;
   const t = botT(lang);
   const url = complaintUrl(complaint.number, lang);
   await ctx.answerInlineQuery(

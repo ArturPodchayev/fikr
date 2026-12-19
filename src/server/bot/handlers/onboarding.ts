@@ -1,7 +1,7 @@
 import "server-only";
 import { botLog } from "../errors";
 import { setChatCommands } from "../commands";
-import { Composer, InlineKeyboard } from "grammy";
+import { Composer } from "grammy";
 import { track } from "@/server/analytics";
 import {
   IdentityError,
@@ -11,7 +11,6 @@ import {
 } from "@/server/identity";
 import type { BotContext } from "../context";
 import { botT, type BotLang } from "../i18n";
-import { encodeCallback } from "../callbacks";
 import { contactKeyboard, languageKeyboard, mainMenu } from "../keyboards";
 import { askContact } from "./contact";
 import { resumePending } from "./pending";
@@ -44,35 +43,38 @@ export async function askLanguage(ctx: BotContext): Promise<void> {
 
 export { askContact };
 
-/** Первое знакомство: язык угадан по Telegram, сразу просим номер; сменить язык — одной кнопкой. */
+/**
+ * Язык уже выбран? Вручную в боте (кнопка, /lang) или у человека есть аккаунт —
+ * тогда язык берётся из профиля. Иначе первый экран бота — выбор языка.
+ */
+export function langChosen(ctx: BotContext): boolean {
+  return ctx.session.langManual === true || Boolean(ctx.user);
+}
+
+/** Первое знакомство: язык уже выбран кнопкой, сразу просим номер. */
 async function welcome(ctx: BotContext): Promise<void> {
-  const other = ctx.lang === "ru" ? "uz" : "ru";
-  await ctx.reply(ctx.t("welcome"), {
-    reply_markup: new InlineKeyboard().text(
-      other === "uz" ? "🇺🇿 O'zbekcha" : "🇷🇺 Русский",
-      encodeCallback({ kind: "lang", lang: other }),
-    ),
-  });
+  await ctx.reply(ctx.t("welcome"));
   await askContact(ctx);
 }
 
-onboarding.command("start", async (ctx) => {
+/** Что делает /start с этим payload. Вызывается и повторно — после выбора языка. */
+export async function runStart(ctx: BotContext, payload: string): Promise<void> {
   // Привязка чата сотрудника компании к алертам (ссылка из настроек кабинета).
-  if (ctx.match.startsWith(BIND_PREFIX)) return handleBindStart(ctx, ctx.match);
+  if (payload.startsWith(BIND_PREFIX)) return handleBindStart(ctx, payload);
   // Кабинет компании: приглашение и вход сотрудника — тоже мимо OIDC.
-  if (ctx.match.startsWith(CABINET_JOIN_PREFIX)) return handleCabinetJoin(ctx, ctx.match);
-  if (ctx.match === CABINET_START_PAYLOAD) return sendCabinetLink(ctx);
+  if (payload.startsWith(CABINET_JOIN_PREFIX)) return handleCabinetJoin(ctx, payload);
+  if (payload === CABINET_START_PAYLOAD) return sendCabinetLink(ctx);
   // Ссылка входа на сайт: t.me/<bot>?start=login из встроенного браузера Telegram.
-  if (ctx.match === LOGIN_START_PAYLOAD) return sendLoginLink(ctx);
+  if (payload === LOGIN_START_PAYLOAD) return sendLoginLink(ctx);
   // «У меня тоже» со страницы сигнала — отмечаем и продолжаем обычный /start.
-  const meToo = ctx.match.startsWith(ME_TOO_START_PREFIX) && (await meTooFromStart(ctx, ctx.match));
+  const meToo = payload.startsWith(ME_TOO_START_PREFIX) && (await meTooFromStart(ctx, payload));
 
   await track({
     name: "bot_started",
     userId: ctx.user?.id,
     anonId: ctx.from ? `tg:${ctx.from.id}` : undefined,
     source: "bot",
-    props: { start_payload: ctx.match || null, returning: Boolean(ctx.user) },
+    props: { start_payload: payload || null, returning: Boolean(ctx.user) },
   });
 
   if (ctx.user) {
@@ -83,6 +85,17 @@ onboarding.command("start", async (ctx) => {
     return;
   }
   await welcome(ctx);
+}
+
+onboarding.command("start", async (ctx) => {
+  // Первый /start — сначала язык («Tilni tanlang / Выберите язык»), потом всё
+  // остальное. Payload (приглашение, вход на сайт, «у меня тоже») ждёт в сессии.
+  if (!langChosen(ctx)) {
+    ctx.session.startPayload = ctx.match;
+    await askLanguage(ctx);
+    return;
+  }
+  await runStart(ctx, ctx.match);
 });
 
 onboarding.command("lang", askLanguage);
@@ -101,8 +114,19 @@ export async function onLanguageChosen(ctx: BotContext, lang: BotLang): Promise<
     );
   }
 
+  if (ctx.user) await setUserLang(ctx.user.id, lang);
+
+  // Выбор языка прервал /start — доигрываем исходное действие на выбранном языке.
+  // Шаг «lang» ещё не сменился, значит человек ответил на тот самый вопрос, а не
+  // вспомнил про /lang посреди отзыва: старый payload в этом случае просто забываем.
+  const payload = ctx.session.step === "lang" ? ctx.session.startPayload : undefined;
+  ctx.session.startPayload = undefined;
+  if (payload !== undefined) {
+    await runStart(ctx, payload);
+    return;
+  }
+
   if (ctx.user) {
-    await setUserLang(ctx.user.id, lang);
     await ctx.reply(ctx.t("languageSet"), { reply_markup: mainMenu(ctx.t) });
     return;
   }

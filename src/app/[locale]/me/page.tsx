@@ -7,6 +7,7 @@ import { AbleLogo } from "@/components/site/able-logo";
 import { LoginButtons } from "@/components/site/login-buttons";
 import { StatusBadge } from "@/components/site/status-badge";
 import { TrustBadge } from "@/components/site/trust-badge";
+import { LanguageSetting } from "@/components/site/language-setting";
 import { safeNextPath } from "@/lib/next-path";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/server/users/auth";
@@ -193,6 +194,8 @@ async function Me({ params, searchParams }: Props) {
           ))
         )}
       </section>
+
+      <LanguageSetting locale={locale} label={t("language")} />
 
       <form action="/api/auth/logout" method="post" className="flex justify-center pb-2">
         <input type="hidden" name="locale" value={locale} />
