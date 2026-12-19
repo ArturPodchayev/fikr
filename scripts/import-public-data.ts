@@ -36,6 +36,15 @@ export const NEW_COMPANIES: NewCompany[] = [
   },
 ];
 
+/**
+ * Ручная привязка поста к компании: классификатор видит в тексте несколько брендов
+ * экосистемы. Ключ — ссылка на пост (без хвостового «?»).
+ */
+export const COMPANY_BY_POST: Record<string, string> = {
+  // Кешбэк на чеки Korzinka платит Uzum Bank, а не маркетплейс.
+  "https://www.facebook.com/share/p/1AVjh3cc9F": "uzum-bank",
+};
+
 /** Варианты написания для компаний, которые в справочнике уже есть. */
 export const EXTRA_ALIASES: { slug: string; aliases: string[] }[] = [
   { slug: "aloqabank", aliases: ["Алока банк", "Алокабанк", "Алока банка", "Aloqa bank"] },

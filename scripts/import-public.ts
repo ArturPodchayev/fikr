@@ -60,7 +60,7 @@ async function main() {
   const { maskPii } = await import("@/server/moderation/pii");
   const { createComplaint } = await import("@/server/complaints/create");
   const { pickCandidates } = await import("@/server/complaints/public-import");
-  const { NEW_COMPANIES, EXTRA_ALIASES, PUBLIC_SOURCE_NAME } = await import("./import-public-data");
+  const { NEW_COMPANIES, EXTRA_ALIASES, COMPANY_BY_POST, PUBLIC_SOURCE_NAME } = await import("./import-public-data");
 
   const db = getDb();
   const raw = JSON.parse(readFileSync(args.file, "utf8")) as { messages?: unknown };
@@ -117,6 +117,22 @@ async function main() {
     : [];
   const imported = new Set(already.map((r) => r.url));
 
+  let authorId: string | null = null;
+  async function systemAuthorId(): Promise<string> {
+    if (authorId) return authorId;
+    const [found] = await db
+      .select({ id: schema.users.id })
+      .from(schema.users)
+      .where(and(eq(schema.users.firstName, PUBLIC_SOURCE_NAME), eq(schema.users.isDemo, true)))
+      .limit(1);
+    if (found) return (authorId = found.id);
+    const [made] = await db
+      .insert(schema.users)
+      .values({ firstName: PUBLIC_SOURCE_NAME, lang: "ru", isDemo: true })
+      .returning({ id: schema.users.id });
+    return (authorId = made!.id);
+  }
+
   interface Row {
     id: number;
     company: string;
@@ -138,9 +154,10 @@ async function main() {
     const classification = await classifyComplaint(masked.text, catalog, { useLlm: true });
     const mentioned = findCompanyMentions(masked.text, catalog);
     const slug =
-      classification.companyConfidence >= COMPANY_CONFIDENCE_THRESHOLD && classification.companySlug
+      COMPANY_BY_POST[cand.url] ??
+      (classification.companyConfidence >= COMPANY_CONFIDENCE_THRESHOLD && classification.companySlug
         ? classification.companySlug
-        : (mentioned[0]?.company.slug ?? null);
+        : (mentioned[0]?.company.slug ?? null));
     if (!slug) {
       dropped.push({ id: cand.id, reason: "компания не определена", preview: cut(cand.text, 60) });
       continue;
@@ -191,22 +208,6 @@ async function main() {
       .set({ createdAt: new Date(`${cand.date}+05:00`) })
       .where(eq(schema.complaints.id, created.id));
     rows[rows.length - 1]!.note = [note, `#${created.number}`].filter(Boolean).join("; ");
-  }
-
-  let authorId: string | null = null;
-  async function systemAuthorId(): Promise<string> {
-    if (authorId) return authorId;
-    const [found] = await db
-      .select({ id: schema.users.id })
-      .from(schema.users)
-      .where(and(eq(schema.users.firstName, PUBLIC_SOURCE_NAME), eq(schema.users.isDemo, true)))
-      .limit(1);
-    if (found) return (authorId = found.id);
-    const [made] = await db
-      .insert(schema.users)
-      .values({ firstName: PUBLIC_SOURCE_NAME, lang: "ru", isDemo: true })
-      .returning({ id: schema.users.id });
-    return (authorId = made!.id);
   }
 
   console.log(args.dry ? "\nDRY-RUN, ничего не записано\n" : "\nИМПОРТ ВЫПОЛНЕН\n");

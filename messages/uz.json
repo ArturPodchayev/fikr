@@ -148,7 +148,8 @@
       "staffOpen": "Kabinetda ochish",
       "loginSite": "🔐 Saytga kirish",
       "transcriptOk": "✅ To'g'ri",
-      "transcriptFix": "✏️ Tuzatish"
+      "transcriptFix": "✏️ Tuzatish",
+      "openProfile": "Profilni ochish"
     },
     "status": {
       "new": "🆕 yangi",
@@ -573,7 +574,9 @@
         "waitingLong": "Natija hali kelmadi. Bir daqiqadan so'ng sahifani yangilang.",
         "anonymous": "Tayyor. fikrhaq yoki Telegramga qayting — natija o'sha yerda.",
         "retry": "Qayta urinib ko'rish",
-        "toProfile": "Profilga"
+        "toProfile": "Profilga",
+        "backToBot": "Telegramga qaytish",
+        "openSite": "Saytni ochish"
       },
       "date": {
         "invalid": "Sanani tekshiring.",

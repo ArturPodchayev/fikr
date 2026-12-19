@@ -2,64 +2,75 @@ import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { BrandLogo } from "@/components/brand-logo";
+import { clientEnv } from "@/env";
 import { ableAttemptView, latestAbleAttempt } from "@/server/identity/able-id";
+import { ableOutcome, ableResultLocale, ableReturnLinks } from "@/server/identity/able-result";
 import { getCurrentUser } from "@/server/users/auth";
-import { AblePoll } from "./poll";
+import { AbleOutcomeView } from "./outcome";
 
 /**
  * Able ID редиректит на два статических URL (успех/ошибка) — attempt в URL не передаётся.
- * Берём последнюю попытку текущего пользователя; без cookie показываем нейтральный текст.
+ * Берём последнюю попытку текущего пользователя: из неё же язык страницы и канал
+ * (с сайта возвращаем в профиль сами, из мини-аппа — кнопкой в Telegram).
  */
 export async function AbleResult({ kind }: { kind: "done" | "error" }) {
   await connection();
-  const locale = (await cookies()).get("NEXT_LOCALE")?.value === "ru" ? "ru" : "uz";
-  const t = await getTranslations({ locale, namespace: "web.able" });
   const user = await getCurrentUser();
+  const attempt = user ? await latestAbleAttempt(user.id) : null;
+  const view = attempt ? ableAttemptView(attempt, new Date()) : null;
 
-  const me = locale === "ru" ? "/ru/me" : "/me";
+  const locale = ableResultLocale(attempt?.lang, (await cookies()).get("NEXT_LOCALE")?.value);
+  const t = await getTranslations({ locale, namespace: "web.able" });
+  const links = ableReturnLinks({ bot: clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME, locale });
   const retry = locale === "ru" ? "/ru/me/able" : "/me/able";
-
-  let body: React.ReactNode;
-  if (!user) {
-    body = <p className="text-pretty text-ink-soft">{t("result.anonymous")}</p>;
-  } else {
-    const attempt = await latestAbleAttempt(user.id);
-    const view = attempt ? ableAttemptView(attempt, new Date()) : null;
-    if (view?.status === "passed") {
-      body = (
-        <>
-          <h1 className="text-2xl font-bold tracking-tight text-brand-strong">
-            {t("result.doneTitle")}
-          </h1>
-          <p className="text-pretty text-ink-soft">{t("result.doneText")}</p>
-          <a href={me} className="font-medium text-brand hover:underline">
-            {t("result.toProfile")} →
-          </a>
-        </>
-      );
-    } else if (view?.status === "pending" && kind === "done") {
-      // Вебхук мог ещё не дойти: коротко опрашиваем статус.
-      body = <AblePoll waiting={t("result.waiting")} waitingLong={t("result.waitingLong")} done={t("result.doneTitle")} fail={t("result.failTitle")} profileHref={me} retryHref={retry} toProfile={t("result.toProfile")} retryLabel={t("result.retry")} />;
-    } else {
-      const error = view?.error ?? (kind === "error" ? "unavailable" : "expired");
-      body = (
-        <>
-          <h1 className="text-2xl font-bold tracking-tight">{t("result.failTitle")}</h1>
-          <p className="text-pretty text-ink-soft">{t(`errors.${error}`)}</p>
-          <a href={retry} className="font-medium text-brand hover:underline">
-            {t("result.retry")} →
-          </a>
-        </>
-      );
-    }
-  }
+  const outcome = ableOutcome(view?.status ?? null, kind);
+  const error = view?.error ?? (kind === "error" ? "unavailable" : "expired");
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-start justify-center gap-4 p-6">
-      <p className="text-lg">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-start justify-center gap-3 p-6">
+      <p className="mb-2 text-lg">
         <BrandLogo />
       </p>
-      {body}
+      {user ? (
+        <AbleOutcomeView
+          initial={outcome}
+          channel={attempt?.channel ?? null}
+          telegramHref={links.telegram}
+          siteHref={links.site}
+          retryHref={retry}
+          labels={{
+            done: t("result.doneTitle"),
+            doneText: t("result.doneText"),
+            waiting: t("result.waiting"),
+            waitingLong: t("result.waitingLong"),
+            fail: t("result.failTitle"),
+            failText: t(`errors.${error}`),
+            backToBot: t("result.backToBot"),
+            openSite: t("result.openSite"),
+            retry: t("result.retry"),
+          }}
+        />
+      ) : (
+        <>
+          <p className="text-pretty text-ink-soft">{t("result.anonymous")}</p>
+          <div className="mt-2 flex w-full flex-col gap-2.5">
+            {links.telegram ? (
+              <a
+                href={links.telegram}
+                className="pr flex h-14 items-center justify-center rounded-2xl bg-primary px-5 text-base font-bold text-primary-ink"
+              >
+                {t("result.backToBot")}
+              </a>
+            ) : null}
+            <a
+              href={links.site}
+              className="pr flex h-12 items-center justify-center rounded-2xl bg-surface-soft px-5 text-sm font-bold"
+            >
+              {t("result.openSite")}
+            </a>
+          </div>
+        </>
+      )}
     </main>
   );
 }

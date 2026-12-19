@@ -121,6 +121,8 @@ export const ableAttempts = pgTable("able_attempts", {
   status: ableAttemptStatus("status").notNull().default("pending"),
   errorCode: integer("error_code"),
   channel: text("channel").$type<"web" | "tma">().notNull().default("web"),
+  /** Язык, на котором человек проходил проверку: страницы возврата берут его отсюда. */
+  lang: text("lang").$type<"uz" | "ru">().notNull().default("uz"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   finishedAt: timestamp("finished_at", { withTimezone: true }),
 });

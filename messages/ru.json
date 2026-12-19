@@ -148,7 +148,8 @@
       "staffOpen": "Открыть в кабинете",
       "loginSite": "🔐 Войти на сайт",
       "transcriptOk": "✅ Верно",
-      "transcriptFix": "✏️ Исправить"
+      "transcriptFix": "✏️ Исправить",
+      "openProfile": "Открыть профиль"
     },
     "status": {
       "new": "🆕 новая",
@@ -573,7 +574,9 @@
         "waitingLong": "Результат ещё не пришёл. Обновите страницу через минуту.",
         "anonymous": "Готово. Вернитесь в fikrhaq или в Telegram — результат уже там.",
         "retry": "Попробовать ещё раз",
-        "toProfile": "В профиль"
+        "toProfile": "В профиль",
+        "backToBot": "Вернуться в Telegram",
+        "openSite": "Открыть сайт"
       },
       "date": {
         "invalid": "Проверьте дату.",

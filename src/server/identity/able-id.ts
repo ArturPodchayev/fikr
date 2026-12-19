@@ -203,7 +203,7 @@ export async function startAbleCheck(input: AbleStartInput): Promise<AbleStartRe
   const subjectHash = ableSubjectHash(input.pinfl, serverEnv().SESSION_SECRET!);
   const [attempt] = await db
     .insert(schema.ableAttempts)
-    .values({ userId: input.userId, transactionId, subjectHash, channel: input.channel })
+    .values({ userId: input.userId, transactionId, subjectHash, channel: input.channel, lang: input.lang })
     .returning({ id: schema.ableAttempts.id });
 
   // Временная диагностика: почему старт не доходит до Able. Логируем только

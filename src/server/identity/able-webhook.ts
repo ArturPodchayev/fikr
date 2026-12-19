@@ -3,7 +3,9 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { track } from "@/server/analytics";
 import { getDb, schema } from "@/server/db";
+import { InlineKeyboard } from "grammy";
 import { botT, type BotLang } from "@/server/bot/i18n";
+import { appUrl } from "@/lib/urls";
 import { safeSend } from "@/server/notify/telegram";
 import { refreshTrustLevel } from "./index";
 import { ABLE_DUPLICATE_CODE, ableConfig, verifyAbleHash, type AbleConfig } from "./able-id";
@@ -149,5 +151,10 @@ async function notifyUser(userId: string): Promise<void> {
     .limit(1);
   if (!user?.telegramId) return;
   const lang: BotLang = user.lang === "ru" ? "ru" : "uz";
-  await safeSend(user.telegramId, botT(lang)("able.verified"));
+  const t = botT(lang);
+  // Mini App Telegram принимает только по https: локально кнопки не будет, текст придёт.
+  const keyboard = appUrl().startsWith("https://")
+    ? new InlineKeyboard().webApp(t("btn.openProfile"), `${appUrl()}/tma`)
+    : undefined;
+  await safeSend(user.telegramId, t("able.verified"), keyboard);
 }
