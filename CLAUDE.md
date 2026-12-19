@@ -67,7 +67,9 @@ fikr.uz — независимая площадка жалоб и отзывов
 - Внешние сервисы — **за интерфейсами** в `src/server/providers/*`, реализация выбирается конфигом:
   - `IdentityProvider` — `telegram_phone` (контакт в боте), `telegram_oidc` (номер из «Войти через Telegram»), `able_id` (биометрия Able ID, `ABLEID_MODE=off|live` + `ABLEID_BASE_URL`, `ABLEID_PROJECT_ID`, `ABLEID_SECRET`; храним только HMAC от ПИНФЛ и факт проверки). Уровень доверия `users.trust_level`: telegram → phone (+998) → able, пересчёт `refreshTrustLevel`.
   - Единый аккаунт по `telegram_id`: бот, сайт (OIDC, cookie `fikr_user`, `/me`) и Mini App (`/tma`, initData) — один пользователь.
-  - `SpeechToText` — Kotib AI (`KOTIB_API_KEY`, `kotib-stt`, keyterms из справочника компаний, до 5 мин и 25 МБ), без фолбэков. Веб и Mini App шлют WAV (PCM 16 кГц моно) через `/api/stt`; webm не отправляем. Аудио не храним на стороне провайдера.
+  - `SpeechToText` — Kotib AI (`KOTIB_API_KEY`, `kotib-stt`, keyterms: имя + 1–2 варианта произношения, банки первыми по числу отзывов, до 50; до 5 мин и 25 МБ), без фолбэков.
+    Транскрипт проходит пост-обработку `src/server/stt/transcript.ts` (звуковой ключ: кириллица = латиница, Левенштейн, «хамкор банк» → `Hamkorbank` + подстановка компании).
+    Словарь произношений — `src/server/companies/spoken.ts`: strong (однозначные, лежат и в `company_aliases`) и weak (обычные слова — «Капитал», «Турон» — засчитываются только рядом со словом «банк»). Веб и Mini App шлют WAV (PCM 16 кГц моно) через `/api/stt`; webm не отправляем. Аудио не храним на стороне провайдера.
   - `VisionProvider` (`getVision()`, `src/server/vision`) — только чтение скриншотов/фото: Gemini (`GEMINI_API_KEY`, модель `gemini-3.5-flash-lite`: 2.5-flash закрыт для новых ключей). Упал — фото просто прикладывается.
   - `LlmProvider` (`getLlm()` → `completeText` / `completeJson(zodSchema)`, null = фолбэк) — DeepSeek (OpenAI-совместимый, JSON mode), Anthropic, Speko (`/v1/complete`, SSE, JSON промптом). Без ключа — эвристики и шаблоны.
 - Нет cron: таймеры и «молчит 3 дня» считаются при чтении; детектор всплесков запускается после каждой новой жалобы.
@@ -144,5 +146,6 @@ npm run dev:respond -- <номер> "ответ" [--private]  # ответ ко�
 npm run dev:age -- <номер> 3                        # «состарить» жалобу (тест обращения в ЦБ)
 npm run demo:seed                                   # 18 демо-жалоб (is_demo, плашка «Демо» на сайте)
 npm run demo:clear                                  # удалить ВСЁ демо перед запуском реальных пользователей
+npm run companies:aliases [-- --dry]                # варианты произношения компаний в справочник (идемпотентно)
 npm run companies:import                            # банки из data/fikr_companies_uz.json + кабинеты (логины → data/cabinet-credentials.local.csv, не в git)
 ```
