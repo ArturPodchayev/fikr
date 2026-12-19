@@ -969,7 +969,7 @@
       "noCompare": "hisoblashga ma'lumot yo'q",
       "alone": "taqqoslashga hech kim yo'q: raqobatchilar o'chirilgan",
       "block2": "Qayerda boshqalardan ko'proq og'riyapti",
-      "block2Hint": "mavzu bo'yicha salbiy fikrlar %",
+      "block2Hint": "mavzu bo'yicha salbiy fikrlar % · biz va eng yirik raqobatchilar",
       "heatTopic": "Mavzu",
       "heatCell": "{bank}, {topic}: {n, plural, other {# ta shikoyat}}",
       "heatClick": "Katakni bosing — pastda shu mavzudagi fikrlarni ko'rsatamiz.",

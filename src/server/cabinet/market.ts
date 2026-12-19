@@ -10,6 +10,7 @@ import {
   DEFAULT_PERIOD,
   heatInsight,
   heatmap,
+  HEAT_BANKS,
   median,
   MIN_REVIEWS,
   negativeShare,
@@ -303,8 +304,12 @@ export async function getMarketView(companySlug: string, f: MarketFilters): Prom
   const hidden = new Set(f.hidden);
   // Мы всегда в сравнении: выключать можно только конкурентов.
   const shown = field.filter((b) => b.bankName === name || !hidden.has(b.bankName));
-  const banks = [self, ...shown.filter((b) => b.bankName !== name)];
-  const others = banks.filter((b) => b.bankName !== name);
+  const others = shown
+    .filter((b) => b.bankName !== name)
+    .sort((a, b) => b.reviews - a.reviews || a.bankName.localeCompare(b.bankName));
+  // В столбцы карты влезает немного компаний: берём самых крупных, остальных
+  // можно вывести, выключив кого-то чипами.
+  const banks = [self, ...others.slice(0, HEAT_BANKS - 1)];
 
   const heat = heatmap(counts, banks);
   const insight = heatInsight(heat, name);
