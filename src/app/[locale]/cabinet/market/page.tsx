@@ -236,6 +236,10 @@ async function Market({ params, searchParams }: Props) {
     if (tile.rivals.length <= 2) {
       if (tile.rivals.length === 1) {
         const rival = tile.rivals[0];
+        // Разница, которой не видно в округлении, — это не «лучше» и не «хуже».
+        if (show(tile.own) === show(rival.value)) {
+          return t("sameAs", { bank: rival.bankName, value: show(rival.value) });
+        }
         const better = lowerIsBetter ? tile.own < rival.value : tile.own > rival.value;
         return t(better ? "betterThan" : "worseThan", { bank: rival.bankName, value: show(rival.value) });
       }

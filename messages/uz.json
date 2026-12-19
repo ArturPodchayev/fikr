@@ -1084,7 +1084,8 @@
         "transfers": "o'tkazma va to'ldirish",
         "fees": "komissiya va tariflar",
         "abroad": "chet elda va onlayn to'lov"
-      }
+      },
+      "sameAs": "{bank} dagidek ({value})"
     }
   }
 }
