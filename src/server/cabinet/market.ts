@@ -25,6 +25,7 @@ import {
   shareOfVoice,
   shorten,
   SHORT_TEXT,
+  SOCIAL_SOURCE,
   SOURCE_NAMES,
   weeklyAlerts,
   type AnsweredMarket,
@@ -36,6 +37,7 @@ import {
   type MarketCategory,
   type Period,
   type Segment,
+  type SocialStats,
   type SourceKey,
   type WeekRow,
 } from "./market-metrics";
@@ -135,6 +137,8 @@ export interface MarketView {
   /** Выбранная ячейка карты: по ней собраны цитаты. */
   cell: { bankName: string; category: MarketCategory } | null;
   quotes: MarketQuote[];
+  /** Соцсети за тот же период; posts = 0 — плитку не показываем. */
+  social: SocialStats;
 }
 
 export interface MarketPlaque {
@@ -275,6 +279,47 @@ async function quotes(
   }));
 }
 
+/**
+ * Соцсети за тот же период. Считаем отдельно от чипа площадки: плитка «что
+ * говорят в соцсетях» отвечает на свой вопрос и не должна исчезать, когда
+ * выбран магазин. Посты о бренде лежат в отзывах, упоминания Humo, Visa и
+ * Uzcard — в таблице карт, поэтому складываем две выборки.
+ */
+async function socialStats(
+  companySlug: string,
+  f: Pick<MarketFilters, "segment" | "period">,
+): Promise<SocialStats> {
+  const range = PERIOD_RANGE[f.period];
+  const counters = sql`count(*)::text as posts,
+    count(*) filter (where m.sentiment = 'negative')::text as negatives,
+    count(*) filter (where m.post_kind = 'complaint')::text as complaints,
+    count(*) filter (where m.post_kind = 'question')::text as questions`;
+  const period = sql`m.source = ${SOCIAL_SOURCE}
+    and m.reviewed_on between ${range.from}::date and ${range.to}::date`;
+  type Row = { posts: string; negatives: string; complaints: string; questions: string };
+  const [reviews, mentions] = await Promise.all([
+    rows<Row>(sql`
+      select ${counters}
+      from market_reviews m
+      join companies c on c.id = m.company_id
+      where c.slug = ${companySlug} and m.segment = ${f.segment} and ${period}`),
+    // У упоминаний карт сегмента нет: это посты про саму систему.
+    rows<Row>(sql`
+      select ${counters}
+      from market_card_mentions m
+      join companies c on c.id = m.company_id
+      where c.slug = ${companySlug} and ${period}`),
+  ]);
+  const sum = (field: keyof Row) =>
+    Number(reviews[0]?.[field] ?? 0) + Number(mentions[0]?.[field] ?? 0);
+  return {
+    posts: sum("posts"),
+    negatives: sum("negatives"),
+    complaints: sum("complaints"),
+    questions: sum("questions"),
+  };
+}
+
 /** Плитка: наше значение и то, с чем его сравнивать. */
 function tile(
   own: BankStats | null,
@@ -293,11 +338,12 @@ function tile(
 
 /** Весь блок «Конкуренты» для компании. */
 export async function getMarketView(companySlug: string, f: MarketFilters): Promise<MarketView> {
-  const [all, counts, weekRows, dates] = await Promise.all([
+  const [all, counts, weekRows, dates, social] = await Promise.all([
     bankStats(f),
     negativeCounts(f),
     weeks(f.segment, f.source),
     span(f),
+    socialStats(companySlug, f),
   ]);
 
   const min = MIN_REVIEWS[f.period];
@@ -328,6 +374,7 @@ export async function getMarketView(companySlug: string, f: MarketFilters): Prom
     alerts: [],
     cell: null,
     quotes: [],
+    social,
   };
   if (!self || !field.some((b) => b.bankName === self.bankName)) return empty;
 
@@ -469,19 +516,20 @@ export async function getCardMentions(companySlug: string): Promise<CardMentions
              mode() within group (order by m.theme) filter (where m.sentiment = 'negative') as top_theme
       from market_card_mentions m
       join companies c on c.id = m.company_id
-      where c.slug = ${companySlug}
+      where c.slug = ${companySlug} and m.source <> ${SOCIAL_SOURCE}
       group by m.system`),
     rows<{ system: string; mentions: string; negatives: string }>(sql`
       select system, count(*)::text as mentions,
              count(*) filter (where sentiment = 'negative')::text as negatives
       from market_card_mentions
+      where source <> ${SOCIAL_SOURCE}
       group by system`),
     rows<{ from: string | null; to: string | null }>(sql`
       select to_char(min(m.reviewed_on), 'YYYY-MM-DD') as from,
              to_char(max(m.reviewed_on), 'YYYY-MM-DD') as to
       from market_card_mentions m
       join companies c on c.id = m.company_id
-      where c.slug = ${companySlug}`),
+      where c.slug = ${companySlug} and m.source <> ${SOCIAL_SOURCE}`),
   ]);
 
   const mentions = own.reduce((sum, r) => sum + Number(r.mentions), 0);
@@ -531,6 +579,7 @@ async function cardQuotes(companySlug: string): Promise<MarketQuote[]> {
     from market_card_mentions m
     join companies c on c.id = m.company_id
     where c.slug = ${companySlug}
+      and m.source <> ${SOCIAL_SOURCE}
       and m.sentiment = 'negative'
       and length(coalesce(m.text, '')) >= ${SHORT_TEXT}
     -- Отзыв про две системы лежит двумя строками: в цитатах он нужен один раз.

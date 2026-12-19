@@ -197,6 +197,13 @@
       "when": 1797701997925,
       "tag": "0028_audience",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797701997926,
+      "tag": "0029_market_post_kind",
+      "breakpoints": true
     }
   ]
 }

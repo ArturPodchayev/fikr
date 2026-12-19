@@ -50,7 +50,7 @@ export const SEGMENT_PERIODS: Record<Segment, readonly Period[]> = {
 export const MIN_MARKET_REVIEWS = MIN_REVIEWS.year;
 
 /** Площадки, которые можно выбрать отдельным чипом. Пусто — все сразу. */
-export const SOURCES = ["all", "gp", "as", "2gis"] as const;
+export const SOURCES = ["all", "gp", "as", "2gis", "threads"] as const;
 export type SourceKey = (typeof SOURCES)[number];
 
 /** Названия площадок в выгрузках. */
@@ -58,7 +58,38 @@ export const SOURCE_NAMES: Record<Exclude<SourceKey, "all">, string> = {
   gp: "Google Play",
   as: "App Store",
   "2gis": "2ГИС",
+  threads: "Threads",
 };
+
+/**
+ * Соцсети: посты без оценки. В среднюю оценку они не входят (avg по rating их
+ * просто не видит), в доли негатива и темы — входят. Отдельная плитка и
+ * отдельная подпись: охват и способ сбора у них другие, чем у магазинов.
+ */
+export const SOCIAL_SOURCE = SOURCE_NAMES.threads;
+
+/**
+ * Что это за пост. В магазинах у отзыва есть оценка и он всегда «отзыв»,
+ * в соцсети — жалоба, вопрос или мнение, и это разные разговоры.
+ */
+export const POST_KINDS = ["complaint", "question", "opinion"] as const;
+export type PostKind = (typeof POST_KINDS)[number];
+
+export function isPostKind(value: string): value is PostKind {
+  return (POST_KINDS as readonly string[]).includes(value);
+}
+
+/** Соцсети: счётчики для плитки «Что говорят в соцсетях». */
+export interface SocialStats {
+  posts: number;
+  negatives: number;
+  complaints: number;
+  questions: number;
+}
+
+export function socialNegativeShare(s: SocialStats): number | null {
+  return s.posts ? s.negatives / s.posts : null;
+}
 
 /** Ответы компании на отзывы считаем только там, где они вообще бывают. */
 export const ANSWERS_SOURCE = SOURCE_NAMES.gp;

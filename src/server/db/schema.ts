@@ -707,6 +707,11 @@ export const marketReviews = pgTable(
     /** Слаг темы, см. MARKET_CATEGORIES. */
     category: text("category").notNull(),
     categoryExtra: text("category_extra"),
+    /**
+     * Что это за пост, см. POST_KINDS: в соцсетях отзыв, жалоба и вопрос —
+     * разные разговоры. У магазинных отзывов пусто: там всё отзыв с оценкой.
+     */
+    postKind: text("post_kind"),
     /** Банк ответил на отзыв в сторе. */
     answered: boolean("answered").notNull().default(false),
     /** business — бизнес-приложения банков, retail — отзывы физлиц. */
@@ -750,6 +755,8 @@ export const marketCardMentions = pgTable(
     lang: text("lang"),
     /** positive | negative | neutral */
     sentiment: text("sentiment").notNull(),
+    /** Что это за пост, см. POST_KINDS. У магазинных отзывов пусто. */
+    postKind: text("post_kind"),
     answered: boolean("answered").notNull().default(false),
     /** Текст и ссылка — только для кабинета, через maskPii. */
     text: text("text"),

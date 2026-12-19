@@ -3,6 +3,7 @@ import { sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import {
   ANSWERS_SOURCE,
+  SOCIAL_SOURCE,
   answeredNegativeShare,
   appVersion,
   comparable,
@@ -46,10 +47,18 @@ export const TOP_TOPICS = 6;
 /** Длина окна «неделя» в днях. */
 export const WEEK_DAYS = 7;
 
+/**
+ * Соцсети сюда не идут: страница для журналистов описана как отзывы в
+ * магазинах приложений и на картах, и добавлять в те же цифры посты из
+ * Threads, не переписав подпись, значило бы считать разное вместе.
+ */
+const noSocial = sql`m.source <> ${SOCIAL_SOURCE}`;
+
 const within = (segment: Segment, period: Period) => {
   const range = PERIOD_RANGE[period];
   return sql`m.segment = ${segment}
-    and m.reviewed_on between ${range.from}::date and ${range.to}::date`;
+    and m.reviewed_on between ${range.from}::date and ${range.to}::date
+    and ${noSocial}`;
 };
 
 interface BankRow {
@@ -124,6 +133,7 @@ async function weeks(segment: Segment): Promise<WeekRow[]> {
     from market_reviews m
     where m.segment = ${segment}
       and m.reviewed_on between ${year.from}::date and ${year.to}::date
+      and ${noSocial}
     group by m.bank_name, date_trunc('week', m.reviewed_on)`);
   return result.map((r) => ({
     bankName: r.bank_name,
@@ -172,6 +182,7 @@ async function topTopics(segment: Segment, lastDay: string | null): Promise<TopT
        and m.sentiment = 'negative'
        and m.reviewed_on > ${lastDay}::date - ${2 * WEEK_DAYS}::int
        and m.reviewed_on <= ${lastDay}::date
+       and ${noSocial}
      group by m.category`);
   const clean = result
     .filter((r) => isCategory(r.category) && !VAGUE_CATEGORIES.includes(r.category as MarketCategory))

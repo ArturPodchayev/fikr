@@ -2,7 +2,12 @@
  * Импорт упоминаний платёжных систем (Uzcard, Humo, Visa) из market-cards-*.xlsx
  * в таблицу market_card_mentions. Идемпотентен: ключ строки — номер + система.
  *
- *   npm run cards:import -- [путь.xlsx] [--dry]
+ *   npm run cards:import -- [путь.xlsx] [--dry] [--sheet=«лист»] [--key=имя] [--posts]
+ *
+ * --key добавляет префикс к ключу строки: номера в выгрузках начинаются с 1,
+ * и без префикса новый файл затёр бы строки старого. --posts читает лист
+ * соцсети: система там в колонке «Бренд», тема — из темы поста, есть тип поста
+ * и нет оценок. Колонку «Автор» не читаем вовсе: ник автора не храним.
  *
  * Одно упоминание может касаться двух систем сразу («Humo, Visa») — в таком
  * случае пишем две строки, чтобы разрез по системам был честным.
@@ -14,15 +19,18 @@ import { config } from "dotenv";
 import * as XLSX from "xlsx";
 import {
   CARD_SYSTEMS,
+  SOCIAL_SOURCE as SOCIAL,
   CARD_THEMES,
+  POST_KINDS,
   type CardSystem,
   type CardTheme,
+  type PostKind,
   type Sentiment,
 } from "@/server/cabinet/market-metrics";
 
 config({ path: ".env.local" });
 
-const SHEET = "Упоминания";
+const DEFAULT_SHEET = "Упоминания";
 const DEFAULT_FILE = "data/market-cards-2026.xlsx";
 
 /** Названия систем в выгрузке → слаги. «Humo (отзыв о HUMO PAY)» — тоже Humo. */
@@ -42,10 +50,35 @@ const THEME_BY_LABEL: Record<string, CardTheme> = {
   "Оплата за рубежом и онлайн": "abroad",
 };
 
+/**
+ * В выгрузке соцсети темы те же, что у отзывов о брендах, а не «темы
+ * упоминания»: сводим их к нашим темам карт. Чего нет в списке — «общее».
+ */
+const THEME_BY_CATEGORY: Record<string, CardTheme> = {
+  "Переводы и платежи": "transfers",
+  "Платежи и переводы": "transfers",
+  Карты: "issue",
+  "Тарифы и комиссии": "fees",
+  "Валюта и международные переводы": "abroad",
+  "Стабильность, сбои и скорость": "failures",
+  "Блокировки, безопасность и мошенничество": "failures",
+  "Вход, регистрация и идентификация": "link",
+};
+
+/** Тип поста из выгрузки соцсети → слаг. */
+const POST_KIND_BY_LABEL: Record<string, PostKind> = {
+  жалоба: "complaint",
+  "вопрос / просьба совета": "question",
+  "отзыв / мнение": "opinion",
+};
+
 const SENTIMENT_BY_LABEL: Record<string, Sentiment> = {
   позитив: "positive",
   негатив: "negative",
   "нейтрально/смешанно": "neutral",
+  // В соцсетях оценок нет, тональность проставлена по тексту двумя метками.
+  нейтрально: "neutral",
+  смешанно: "neutral",
 };
 
 /**
@@ -92,13 +125,26 @@ interface Row {
   Тональность: string;
   "Текст отзыва (оригинал)"?: string;
   "Ответ компании"?: string;
+  // Соцсети. Колонку «Автор» не объявляем: ник автора мы не храним.
+  Бренд?: string;
+  Категория?: string;
+  "Тип поста"?: string;
+  "Ответ бренда в выдаче"?: string;
+  "Текст поста (оригинал)"?: string;
 }
 
 const MAX_TEXT = 600;
-const COLUMNS = 13;
+const COLUMNS = 14;
 const CHUNK = 500;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9а-яё]+/gi, "");
+
+/**
+ * «В ответ @nick» в начале поста — это ник автора, которому отвечают, а ников
+ * мы не храним. Остальные упоминания в тексте (обычно аккаунты самих брендов)
+ * остаются: без них пост теряет смысл.
+ */
+const dropReplyTo = (text: string) => text.replace(/^В ответ\s+@[\wа-яё.]+\s*/iu, "");
 
 function cell(value: unknown): string {
   return value === null || value === undefined ? "" : String(value).trim();
@@ -180,6 +226,7 @@ interface Prepared {
   rating: number | null;
   lang: string | null;
   sentiment: Sentiment;
+  postKind: PostKind | null;
   answered: boolean;
   text: string | null;
   url: string | null;
@@ -188,11 +235,14 @@ interface Prepared {
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const dry = args.includes("--dry");
+  const posts = args.includes("--posts");
+  const sheetName = args.find((a) => a.startsWith("--sheet="))?.slice("--sheet=".length) ?? DEFAULT_SHEET;
+  const key = args.find((a) => a.startsWith("--key="))?.slice("--key=".length) ?? "cards";
   const file = args.find((a) => !a.startsWith("--")) ?? DEFAULT_FILE;
 
   const book = XLSX.read(await readFile(file));
-  const sheet = book.Sheets[SHEET];
-  if (!sheet) throw new Error(`лист «${SHEET}» не найден: ${book.SheetNames.join(", ")}`);
+  const sheet = book.Sheets[sheetName];
+  if (!sheet) throw new Error(`лист «${sheetName}» не найден: ${book.SheetNames.join(", ")}`);
   const rows = XLSX.utils.sheet_to_json<Row>(sheet, { defval: null });
   const urls = hyperlinks(sheet, "Ссылка");
 
@@ -217,27 +267,38 @@ async function main(): Promise<void> {
   };
 
   const unmatched = new Map<string, number>();
+  const matched = new Map<string, boolean>();
   const skipped: string[] = [];
   const prepared: Prepared[] = [];
 
   for (const row of rows) {
     const number = cell(row["№"]);
-    const appName = cell(row["Приложение / компания"]);
+    // В соцсети приложения нет: упоминание пришло из ленты, и «где упоминают» —
+    // это сама площадка. Компанию при этом ищем по бренду поста.
+    const brand = cell(row["Бренд"]);
+    const appName = posts ? cell(row["Источник"]) || SOCIAL : cell(row["Приложение / компания"]);
     const reviewedOn = parseDate(row["Дата"]);
     const sentiment = SENTIMENT_BY_LABEL[cell(row["Тональность"])];
-    const systems = systemsOf(cell(row["Упомянута система"]));
-    const theme = themeOf(cell(row["Тема упоминания"]));
+    // В соцсети система — это и есть бренд поста, отдельной колонки нет.
+    const systems = systemsOf(cell(row["Упомянута система"]) || cell(row["Бренд"]));
+    const theme = posts
+      ? (THEME_BY_CATEGORY[cell(row["Категория"])] ?? "general")
+      : themeOf(cell(row["Тема упоминания"]));
+    const kindLabel = cell(row["Тип поста"]);
+    const postKind = kindLabel ? (POST_KIND_BY_LABEL[kindLabel] ?? null) : null;
     if (!number || !appName || !reviewedOn || !sentiment || !systems.length || !theme) {
       skipped.push(`${number || "?"} ${appName || "?"}: нет даты, системы, темы или тональности`);
       continue;
     }
 
-    const companyId = findCompany(appName);
-    if (!companyId) unmatched.set(appName, (unmatched.get(appName) ?? 0) + 1);
+    const lookup = posts ? brand : appName;
+    const companyId = findCompany(lookup);
+    if (!companyId) unmatched.set(lookup, (unmatched.get(lookup) ?? 0) + 1);
+    matched.set(appName, (matched.get(appName) ?? false) || Boolean(companyId));
 
     for (const system of systems) {
       prepared.push({
-        externalId: `cards:${number}`,
+        externalId: `${key}:${number}`,
         system,
         appName,
         companyId,
@@ -247,8 +308,14 @@ async function main(): Promise<void> {
         rating: parseRating(row["Оценка"]),
         lang: cell(row["Язык"]) || null,
         sentiment,
-        answered: cell(row["Ответ компании"]).toLowerCase() === "да",
-        text: cell(row["Текст отзыва (оригинал)"]).slice(0, MAX_TEXT) || null,
+        postKind,
+        answered:
+          (cell(row["Ответ компании"]) || cell(row["Ответ бренда в выдаче"])).toLowerCase() === "да",
+        text:
+          dropReplyTo(cell(row["Текст отзыва (оригинал)"]) || cell(row["Текст поста (оригинал)"])).slice(
+            0,
+            MAX_TEXT,
+          ) || null,
         url: urls.get(number) ?? null,
       });
     }
@@ -260,13 +327,13 @@ async function main(): Promise<void> {
   for (const p of prepared) perApp.set(p.appName, (perApp.get(p.appName) ?? 0) + 1);
 
   console.log(
-    `${dry ? "СУХОЙ ПРОГОН" : "ИМПОРТ"} (${file}): строк в листе ${rows.length}, к записи ${prepared.length}`,
+    `${dry ? "СУХОЙ ПРОГОН" : "ИМПОРТ"} (${file}, лист «${sheetName}», ключ ${key}:): строк в листе ${rows.length}, к записи ${prepared.length}`,
   );
   console.log(`системы: ${[...perSystem.entries()].map(([s, n]) => `${s} ${n}`).join(", ")}`);
   console.log("\nприложение                  строк  компания");
   console.log("-".repeat(62));
   for (const [app, n] of [...perApp.entries()].sort((a, b) => b[1] - a[1])) {
-    console.log(`${app.slice(0, 26).padEnd(28)}${String(n).padStart(4)}  ${findCompany(app) ? "✓" : "— НЕ СОПОСТАВЛЕНО"}`);
+    console.log(`${app.slice(0, 26).padEnd(28)}${String(n).padStart(4)}  ${matched.get(app) ? "✓" : "— НЕ СОПОСТАВЛЕНО"}`);
   }
   if (skipped.length) {
     console.log(`\nпропущено строк: ${skipped.length}`);
@@ -287,16 +354,17 @@ async function main(): Promise<void> {
       .join(",");
     const params = chunk.flatMap((p) => [
       p.externalId, p.system, p.appName, p.companyId, p.source, p.theme, p.reviewedOn,
-      p.rating, p.lang, p.sentiment, p.answered, p.text, p.url,
+      p.rating, p.lang, p.sentiment, p.postKind, p.answered, p.text, p.url,
     ]);
     const res = await pool.query(
       `insert into market_card_mentions
-         (external_id, system, app_name, company_id, source, theme, reviewed_on, rating, lang, sentiment, answered, text, url)
+         (external_id, system, app_name, company_id, source, theme, reviewed_on, rating, lang, sentiment, post_kind, answered, text, url)
        values ${values}
        on conflict (external_id, system) do update set
          app_name = excluded.app_name, company_id = excluded.company_id, source = excluded.source,
          theme = excluded.theme, reviewed_on = excluded.reviewed_on, rating = excluded.rating,
-         lang = excluded.lang, sentiment = excluded.sentiment, answered = excluded.answered,
+         lang = excluded.lang, sentiment = excluded.sentiment, post_kind = excluded.post_kind,
+         answered = excluded.answered,
          text = excluded.text, url = excluded.url`,
       params,
     );
@@ -314,8 +382,11 @@ async function main(): Promise<void> {
 for (const slug of Object.values(SYSTEM_BY_LABEL)) {
   if (!(CARD_SYSTEMS as readonly string[]).includes(slug)) throw new Error(`неизвестная система: ${slug}`);
 }
-for (const slug of Object.values(THEME_BY_LABEL)) {
+for (const slug of [...Object.values(THEME_BY_LABEL), ...Object.values(THEME_BY_CATEGORY)]) {
   if (!(CARD_THEMES as readonly string[]).includes(slug)) throw new Error(`неизвестная тема: ${slug}`);
+}
+for (const slug of Object.values(POST_KIND_BY_LABEL)) {
+  if (!(POST_KINDS as readonly string[]).includes(slug)) throw new Error(`неизвестный тип поста: ${slug}`);
 }
 
 main().catch((error: unknown) => {

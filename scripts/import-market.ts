@@ -3,6 +3,12 @@
  * в таблицу market_reviews. Идемпотентен: ключ строки — сегмент + номер.
  *
  *   npm run market:import -- [путь.xlsx] [--segment=business|retail] [--dry]
+ *                           [--sheet=«лист»] [--key=имя] [--posts]
+ *
+ * --key добавляет префикс к ключу строки: номера в выгрузках начинаются с 1,
+ * и без префикса новый файл затёр бы строки старого. --posts читает лист
+ * соцсети: там колонки называются иначе («Бренд», «Текст поста»), оценки нет,
+ * зато есть тип поста. Колонку «Автор» не читаем вовсе: ник автора не храним.
  *
  * Текст отзыва и ссылку переносим: блок «Голос клиента» показывает их только
  * в кабинете компании и через maskPii. На публичные страницы они не попадают.
@@ -15,15 +21,17 @@ import { config } from "dotenv";
 import * as XLSX from "xlsx";
 import {
   MARKET_CATEGORIES,
+  POST_KINDS,
   SEGMENTS,
   type MarketCategory,
+  type PostKind,
   type Segment,
   type Sentiment,
 } from "@/server/cabinet/market-metrics";
 
 config({ path: ".env.local" });
 
-const SHEET = "Все отзывы";
+const DEFAULT_SHEET = "Все отзывы";
 const DEFAULT_FILE: Record<Segment, string> = {
   business: "data/market-reviews-2026.xlsx",
   retail: "data/market-retail-2026.xlsx",
@@ -36,6 +44,11 @@ const DEFAULT_FILE: Record<Segment, string> = {
  * компании, а не по файлу, иначе Beeline сравнивался бы с Payme и Click.
  */
 const SEGMENT_BY_COMPANY: Record<string, Segment> = {
+  // Платёжные сервисы встречаются и в выгрузке соцсетей, где основной сегмент —
+  // розница: Payme и Click сравниваются между собой, а не с банками.
+  payme: "payments",
+  click: "payments",
+  clicksuperapp: "payments",
   beeline: "telecom",
   beelineuzbekistan: "telecom",
   ucell: "telecom",
@@ -80,12 +93,26 @@ const CATEGORY_BY_LABEL: Record<string, MarketCategory> = {
   "Офисы и обслуживание": "offices",
   "Баланс, списания и платные услуги": "charges",
   "Платежи и переводы в приложении": "payments",
+  // Соцсети: пост может вообще ни о чём не говорить по существу.
+  "Общее упоминание без деталей": "other",
+  "Не по теме / не о банкинге": "other",
+};
+
+/** Тип поста из выгрузки соцсети → слаг. */
+const POST_KIND_BY_LABEL: Record<string, PostKind> = {
+  жалоба: "complaint",
+  "вопрос / просьба совета": "question",
+  "отзыв / мнение": "opinion",
 };
 
 const SENTIMENT_BY_LABEL: Record<string, Sentiment> = {
   позитив: "positive",
   негатив: "negative",
   "нейтрально/смешанно": "neutral",
+  // В соцсетях оценок нет, тональность проставлена по тексту и разнесена на
+  // две метки; для наших цифр обе — «не негатив и не позитив».
+  нейтрально: "neutral",
+  смешанно: "neutral",
 };
 
 /**
@@ -107,6 +134,11 @@ interface Row {
   "Ответ банка"?: string;
   "Ответ компании"?: string;
   "Текст отзыва (оригинал)"?: string;
+  // Соцсети. Колонку «Автор» не объявляем: ник автора мы не храним.
+  Бренд?: string;
+  "Тип поста"?: string;
+  "Ответ бренда в выдаче"?: string;
+  "Текст поста (оригинал)"?: string;
 }
 
 /** Максимум символов текста: цитату всё равно режем до 120 при показе. */
@@ -141,6 +173,13 @@ function hyperlinks(sheet: XLSX.WorkSheet, column: string): Map<string, string> 
   return out;
 }
 
+/**
+ * «В ответ @nick» в начале поста — это ник автора, которому отвечают, а ников
+ * мы не храним. Остальные упоминания в тексте (обычно аккаунты самих брендов)
+ * остаются: без них пост теряет смысл.
+ */
+const dropReplyTo = (text: string) => text.replace(/^В ответ\s+@[\wа-яё.]+\s*/iu, "");
+
 function cell(value: unknown): string {
   return value === null || value === undefined ? "" : String(value).trim();
 }
@@ -174,19 +213,23 @@ interface Prepared {
   sentiment: Sentiment;
   category: MarketCategory;
   categoryExtra: MarketCategory | null;
+  postKind: PostKind | null;
   answered: boolean;
   segment: Segment;
   text: string | null;
   url: string | null;
 }
 
-const COLUMNS = 15;
+const COLUMNS = 16;
 /** Строк в одном INSERT: 500 × 13 параметров — заметно ниже лимита Postgres. */
 const CHUNK = 500;
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const dry = args.includes("--dry");
+  const posts = args.includes("--posts");
+  const sheetName = args.find((a) => a.startsWith("--sheet="))?.slice("--sheet=".length) ?? DEFAULT_SHEET;
+  const key = args.find((a) => a.startsWith("--key="))?.slice("--key=".length) ?? null;
   const segmentArg = args.find((a) => a.startsWith("--segment="))?.split("=")[1] ?? "business";
   if (!(SEGMENTS as readonly string[]).includes(segmentArg)) {
     throw new Error(`сегмент может быть ${SEGMENTS.join(" или ")}, а не «${segmentArg}»`);
@@ -195,8 +238,8 @@ async function main(): Promise<void> {
   const file = args.find((a) => !a.startsWith("--")) ?? DEFAULT_FILE[segment];
 
   const book = XLSX.read(await readFile(file));
-  const sheet = book.Sheets[SHEET];
-  if (!sheet) throw new Error(`лист «${SHEET}» не найден: ${book.SheetNames.join(", ")}`);
+  const sheet = book.Sheets[sheetName];
+  if (!sheet) throw new Error(`лист «${sheetName}» не найден: ${book.SheetNames.join(", ")}`);
   const rows = XLSX.utils.sheet_to_json<Row>(sheet, { defval: null });
   // Колонка «Ссылка» — гиперссылка Excel: в значении лежит слово «Открыть»,
   // адрес приходится доставать из самой ячейки.
@@ -224,12 +267,13 @@ async function main(): Promise<void> {
 
   const unmatched = new Map<string, number>();
   const unknownCategories = new Map<string, number>();
+  const unknownKinds = new Map<string, number>();
   const skipped: string[] = [];
   const prepared: Prepared[] = [];
 
   for (const row of rows) {
     const number = cell(row["№"]);
-    const bankName = cell(row["Банк"]) || cell(row["Компания"]);
+    const bankName = cell(row["Банк"]) || cell(row["Компания"]) || cell(row["Бренд"]);
     const reviewedOn = parseDate(row["Дата"]);
     const sentiment = SENTIMENT_BY_LABEL[cell(row["Тональность"])];
     if (!number || !bankName || !reviewedOn || !sentiment) {
@@ -244,12 +288,16 @@ async function main(): Promise<void> {
     const categoryExtra = extraLabel ? (CATEGORY_BY_LABEL[extraLabel] ?? null) : null;
     if (!categoryExtra && extraLabel) unknownCategories.set(extraLabel, (unknownCategories.get(extraLabel) ?? 0) + 1);
 
+    const kindLabel = cell(row["Тип поста"]);
+    const postKind = kindLabel ? (POST_KIND_BY_LABEL[kindLabel] ?? null) : null;
+    if (kindLabel && !postKind) unknownKinds.set(kindLabel, (unknownKinds.get(kindLabel) ?? 0) + 1);
+
     const company = findCompany(bankName);
     if (!company) unmatched.set(bankName, (unmatched.get(bankName) ?? 0) + 1);
     const rowSegment = SEGMENT_BY_COMPANY[norm(bankName)] ?? segment;
 
     prepared.push({
-      externalId: `${rowSegment}:${number}`,
+      externalId: key ? `${key}:${rowSegment}:${number}` : `${rowSegment}:${number}`,
       source: cell(row["Источник"]) || "неизвестно",
       bankName,
       companyId: company?.id ?? null,
@@ -260,9 +308,16 @@ async function main(): Promise<void> {
       sentiment,
       category: category ?? "other",
       categoryExtra,
-      answered: (cell(row["Ответ банка"]) || cell(row["Ответ компании"])).toLowerCase() === "да",
+      postKind,
+      answered:
+        (cell(row["Ответ банка"]) || cell(row["Ответ компании"]) || cell(row["Ответ бренда в выдаче"]))
+          .toLowerCase() === "да",
       segment: rowSegment,
-      text: cell(row["Текст отзыва (оригинал)"]).slice(0, MAX_TEXT) || null,
+      text:
+        dropReplyTo(cell(row["Текст отзыва (оригинал)"]) || cell(row["Текст поста (оригинал)"])).slice(
+          0,
+          MAX_TEXT,
+        ) || null,
       url: urls.get(number) ?? null,
     });
   }
@@ -271,7 +326,7 @@ async function main(): Promise<void> {
   for (const p of prepared) banks.set(p.bankName, (banks.get(p.bankName) ?? 0) + 1);
 
   console.log(
-    `${dry ? "СУХОЙ ПРОГОН" : "ИМПОРТ"} (${segment}, ${file}): строк в листе ${rows.length}, к записи ${prepared.length}`,
+    `${dry ? "СУХОЙ ПРОГОН" : "ИМПОРТ"} (${segment}, ${file}, лист «${sheetName}»${key ? `, ключ ${key}:` : ""}): строк в листе ${rows.length}, к записи ${prepared.length}`,
   );
   console.log(`банков ${banks.size}, из них не сопоставлено ${unmatched.size}`);
   console.log("\nкомпания                  отзывов  сегмент     в справочнике");
@@ -281,6 +336,15 @@ async function main(): Promise<void> {
     console.log(
       `${name.padEnd(26)}${String(n).padStart(6)}  ${seg.padEnd(10)}  ${findCompany(name)?.slug ?? "— НЕ СОПОСТАВЛЕН"}`,
     );
+  }
+  if (posts) {
+    const kinds = new Map<string, number>();
+    for (const p of prepared) kinds.set(p.postKind ?? "—", (kinds.get(p.postKind ?? "—") ?? 0) + 1);
+    console.log(`\nтипы постов: ${[...kinds.entries()].map(([k, n]) => `${k} ${n}`).join(", ")}`);
+  }
+  if (unknownKinds.size) {
+    console.log("\nнеизвестные типы постов (записаны как пусто):");
+    for (const [label, n] of unknownKinds) console.log(`  ${label}: ${n}`);
   }
   if (unknownCategories.size) {
     console.log("\nнеизвестные темы (ушли в other):");
@@ -305,18 +369,19 @@ async function main(): Promise<void> {
       .join(",");
     const params = chunk.flatMap((p) => [
       p.externalId, p.source, p.bankName, p.companyId, p.product, p.reviewedOn,
-      p.rating, p.lang, p.sentiment, p.category, p.categoryExtra, p.answered, p.segment,
+      p.rating, p.lang, p.sentiment, p.category, p.categoryExtra, p.postKind, p.answered, p.segment,
       p.text, p.url,
     ]);
     const res = await pool.query(
       `insert into market_reviews
-         (external_id, source, bank_name, company_id, product, reviewed_on, rating, lang, sentiment, category, category_extra, answered, segment, text, url)
+         (external_id, source, bank_name, company_id, product, reviewed_on, rating, lang, sentiment, category, category_extra, post_kind, answered, segment, text, url)
        values ${values}
        on conflict (external_id) do update set
          source = excluded.source, bank_name = excluded.bank_name, company_id = excluded.company_id,
          product = excluded.product, reviewed_on = excluded.reviewed_on, rating = excluded.rating,
          lang = excluded.lang, sentiment = excluded.sentiment, category = excluded.category,
-         category_extra = excluded.category_extra, answered = excluded.answered, segment = excluded.segment,
+         category_extra = excluded.category_extra, post_kind = excluded.post_kind,
+         answered = excluded.answered, segment = excluded.segment,
          text = excluded.text, url = excluded.url`,
       params,
     );
@@ -330,10 +395,15 @@ async function main(): Promise<void> {
   await pool.end();
 }
 
-// Слаги тем должны совпадать со списком в market-metrics.
+// Слаги тем и типов постов должны совпадать со списками в market-metrics.
 for (const slug of Object.values(CATEGORY_BY_LABEL)) {
   if (!(MARKET_CATEGORIES as readonly string[]).includes(slug)) {
     throw new Error(`неизвестный слаг темы: ${slug}`);
+  }
+}
+for (const slug of Object.values(POST_KIND_BY_LABEL)) {
+  if (!(POST_KINDS as readonly string[]).includes(slug)) {
+    throw new Error(`неизвестный тип поста: ${slug}`);
   }
 }
 

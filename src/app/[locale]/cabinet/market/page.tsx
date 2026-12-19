@@ -209,21 +209,44 @@ async function Market({ params, searchParams }: Props) {
     </section>
   ) : null;
 
+  // У соцсетей свой способ сбора и свой охват, поэтому подпись и методика
+  // отдельные: подставлять их в текст про магазины приложений нельзя.
+  const method = source === "threads" ? "threads" : segment;
   const source_ = (
     <section className="rv flex flex-col gap-2 rounded-3xl bg-surface-soft p-5">
       <p className="text-xs leading-relaxed text-ink-soft">
-        {t(`source.${segment}`, { n: view.totalReviews, period: span })}
+        {t(`source.${method}`, { n: view.totalReviews, period: span })}
       </p>
       <details className="text-xs text-ink-soft">
         <summary className="pr cursor-pointer font-bold text-brand">{t("methodTitle")}</summary>
         <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-4 leading-relaxed">
           {(["m1", "m2", "m3", "m4", "m5", "m6"] as const).map((key) => (
-            <li key={key}>{t(`method.${segment}.${key}`)}</li>
+            <li key={key}>{t(`method.${method}.${key}`)}</li>
           ))}
         </ul>
       </details>
     </section>
   );
+
+  /**
+   * Что говорят в соцсетях. Считается всегда по Threads, независимо от чипа
+   * площадки: плитка отвечает на свой вопрос, и исчезать при выборе магазина
+   * ей незачем. Оценок в соцсети нет, поэтому главное число — посты.
+   */
+  const socialTile = view.social.posts ? (
+    <MarketTileCard
+      index={4}
+      locale={locale}
+      label={t("social")}
+      value={format.number(view.social.posts)}
+      count={view.social.posts}
+      compare={t("socialHint", {
+        value: percent(view.social.negatives / view.social.posts),
+        complaints: view.social.complaints,
+        questions: view.social.questions,
+      })}
+    />
+  ) : null;
 
   if (!view.enough) {
     return (
@@ -235,6 +258,7 @@ async function Market({ params, searchParams }: Props) {
             {view.found ? t("fewReviews", { n: view.reviews, min: view.min }) : t(`notInData.${segment}`)}
           </p>
         </section>
+        {socialTile ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{socialTile}</div> : null}
         {cardsBlock}
         {source_}
       </CabinetShell>
@@ -320,7 +344,7 @@ async function Market({ params, searchParams }: Props) {
             {view.rivals.length > 2 ? t("block1Hint") : t("block1HintFew")}
           </p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className={`grid gap-3 sm:grid-cols-2 ${socialTile ? "xl:grid-cols-5" : "xl:grid-cols-4"}`}>
           <MarketTileCard
             index={0}
             locale={locale}
@@ -353,10 +377,11 @@ async function Market({ params, searchParams }: Props) {
             count={view.voice.own}
             compare={t("voiceHint", { n: view.reviews })}
           />
+          {socialTile}
         </div>
       </section>
 
-      <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
+      <section data-tour="heat" className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("block2")}</h2>
           <p className="text-xs text-ink-faint">{t("block2Hint")}</p>

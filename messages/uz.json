@@ -944,7 +944,7 @@
     },
     "cards": {
       "title": "Fikrlardagi kartalar",
-      "subtitle": "Bank ilovalari haqidagi ochiq fikrlarda {system}",
+      "subtitle": "Bank ilovalari haqidagi ochiq fikrlarda va ijtimoiy tarmoq postlarida {system}",
       "mentions": "Eslatishlar",
       "negative": "Shundan salbiy",
       "negativeShare": "Salbiy ulushi",
@@ -962,7 +962,7 @@
       "toMarket": "«Raqobatchilar»ni ochish",
       "few": "Ma'lumot kam",
       "fewHint": "Tanlanmada {system} eslatishlari hozircha yo'q.",
-      "source": "Manba: bank ilovalari haqidagi ochiq fikrlar, {n} ta eslatish, {period}. Bu fikrhaq fikrlari emas: lentaga, reytingga va statistikaga kirmaydi."
+      "source": "Manba: bank ilovalari haqidagi ochiq fikrlar va Threads'dagi postlar, {n} ta eslatish, {period}. Bu fikrhaq fikrlari emas: lentaga, reytingga va statistikaga kirmaydi."
     },
     "status": {
       "new": "Yangi",
@@ -1247,14 +1247,15 @@
         "all": "Barcha manbalar",
         "gp": "Google Play",
         "as": "App Store",
-        "2gis": "2GIS"
+        "2gis": "2GIS",
+        "threads": "Ijtimoiy tarmoqlar (Threads)"
       },
       "languages": "ru + uz",
       "noData": "Hozircha taqqoslashga narsa yo'q",
       "fewReviews": "Bankingizda shu davr uchun {n, plural, other {# ta fikr}} bor, taqqoslash uchun esa kamida {min} ta kerak. Ma'lumot kam — xulosa qilmaymiz.",
       "notInData": {
         "business": "Kompaniyangiz biznes ilovalar tanlanmasida yo'q: unga biznes ilovasi va Toshkentdagi bo'limlari bor banklar kirgan.",
-        "retail": "Kompaniyangiz chakana tanlanmada yo'q: unga Uzum Bank, Ipak Yuli va Alif kirgan.",
+        "retail": "Kompaniyangiz chakana tanlanmada yo'q: unga Uzum Bank, Ipak Yuli, AVO bank va Alif kirgan.",
         "payments": "Kompaniyangiz to'lov xizmatlari tanlanmasida yo'q: unga Payme va Click kirgan.",
         "telecom": "Kompaniyangiz aloqa tanlanmasida yo'q: unga faqat Beeline kirgan."
       },
@@ -1267,6 +1268,8 @@
       "answeredNone": "Google Play'da bu davrda salbiy fikr yo'q",
       "voice": "Ovoz ulushi",
       "voiceHint": "davr davomidagi fikrlaringiz: {n, plural, other {# ta fikr}}",
+      "social": "Ijtimoiy tarmoqlarda nima deyishyapti",
+      "socialHint": "salbiy {value} · shikoyat {complaints}, savol {questions}",
       "marketMedian": "bozorda {value}",
       "betterThan": "{bank} dan yaxshiroq ({value})",
       "worseThan": "{bank} dan yomonroq ({value})",
@@ -1292,12 +1295,13 @@
       "block4": "Mijoz ovozi",
       "quotesEmpty": "Bu mavzuda davr davomida matnli fikr yo'q.",
       "quotesHint": "Begona maydonchalardagi fikrlar. Karta raqami, telefon va pasport maska bilan yopilgan, matn qisqartirilgan. fikrhaq ochiq sahifalarida bu matnlar ko'rsatilmaydi.",
-      "openInStore": "Do'konda ochish",
+      "openInStore": "Manbani ochish",
       "source": {
         "business": "Manba: banklarning biznes ilovalari haqidagi ochiq fikrlar — Google Play, App Store, 2GIS, Google va Yandex xaritalari. Davr: {period}, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi.",
-        "retail": "Manba: Uzum Bank, Ipak Yuli va Alif ilovalari haqida jismoniy shaxslar qoldirgan ochiq fikrlar — Google Play, App Store, 2GIS, Google va Yandex xaritalari. Davr: {period}, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi.",
+        "retail": "Manba: Uzum Bank, Ipak Yuli, AVO bank va Alif ilovalari haqida jismoniy shaxslar qoldirgan ochiq fikrlar — Google Play, App Store, 2GIS, Google va Yandex xaritalari. Davr: {period}, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi.",
         "payments": "Manba: Payme va Click ilovalari haqidagi ochiq fikrlar — Google Play, App Store, 2GIS, Google va Yandex xaritalari. Davr: {period}, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi.",
-        "telecom": "Manba: Beeline abonentlarining hambi ilovasi va savdo ofislari haqidagi ochiq fikrlari — Google Play, App Store, 2GIS, Google va Yandex xaritalari. Davr: {period}, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi."
+        "telecom": "Manba: Beeline abonentlarining hambi ilovasi va savdo ofislari haqidagi ochiq fikrlari — Google Play, App Store, 2GIS, Google va Yandex xaritalari. Davr: {period}, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi.",
+        "threads": "Manba: Threads'dagi O'zbekiston kompaniyalari haqidagi postlar. U yerda baho yo'q — faqat matn, shuning uchun bunday postlar o'rtacha bahoga kirmaydi, salbiy ulush va mavzularga esa kiradi. Davr: {period}, {n, plural, other {# ta post}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi."
       },
       "methodTitle": "metodika",
       "method": {
@@ -1310,9 +1314,9 @@
           "m6": "Do'kondagi baho bankni emas, ilovani aks ettiradi. Uzum Business (Kapitalbank) fikrlari boshqalardan bir necha barobar ko'p — bu umumiy ulushlarni siljitadi."
         },
         "retail": {
-          "m1": "Uzum Bank, Ipak Yuli (Ipak Yuli Mobile va MONIX) hamda Alif ning chakana mahsulotlari haqida jismoniy shaxslar qoldirgan fikrlar, 19.12.2025 — 19.12.2026. Uzum Market, Uzum Nasiya va Alif Shop kiritilmagan.",
+          "m1": "Uzum Bank, Ipak Yuli (Ipak Yuli Mobile va MONIX) AVO bank hamda Alif ning chakana mahsulotlari haqida jismoniy shaxslar qoldirgan fikrlar, 19.12.2025 — 19.12.2026. Uzum Market, Uzum Nasiya va Alif Shop kiritilmagan.",
           "m2": "Google Play: «yangilar» tartibida barcha fikrlar, uz mamlakati, ru va uz interfeyslari, to'liq sahifalash. App Store: Apple'ning ochiq RSS lentasi, uz va ru vitrinalari — har vitrinaga ~500 tadan ko'p emas, shuning uchun App Store qamrovi to'liq emas.",
-          "m3": "2GIS: Toshkentda topilgan barcha filiallar bo'yicha fikrlar. Yandex Xaritalar: Toshkentdagi tashkilotlar fikrlari. Google Xaritalar: Ipak Yuli bo'limlari va Alif ofisi; Uzum Bank nuqtalarida fikr yo'q.",
+          "m3": "2GIS: Toshkentda topilgan barcha filiallar bo'yicha fikrlar. Yandex Xaritalar: Toshkentdagi tashkilotlar fikrlari. Google Xaritalar: Ipak Yuli bo'limlari va Alif ofisi; Uzum Bank nuqtalarida fikr yo'q. AVO bank bo'yicha: 2GIS — 70 nuqta, yangi fikr bittagina; Yandex va Google Xaritalarda — bo'limlar kartochkalari.",
           "m4": "Google Xaritalarda faqat nisbiy sana ko'rinadi («2 oy oldin»), shuning uchun sana taxminiy.",
           "m5": "Mavzu va kayfiyat til modelisiz, kalit so'zlar bo'yicha qo'yilgan: kayfiyat bahodan olingan (4–5 ijobiy, 3 neytral, 1–2 salbiy). Xatolar bo'lishi mumkin, ayniqsa transliteratsiyada.",
           "m6": "Rus, o'zbek (lotin va kirill) hamda aralash tildagi fikrlar qoldirilgan; inglizcha (777) va faqat emodjidan iborat (1452) fikrlar chiqarib tashlangan. App Store RSS «bank javobi» ni bermaydi."
@@ -1332,6 +1336,14 @@
           "m4": "Google xaritalarida faqat nisbiy sana ko'rinadi, shuning uchun sana taxminiy. Markaziy ofisda yangilik bo'yicha saralashni yoqib bo'lmadi.",
           "m5": "Mavzular — aloqa uchun alohida to'plam: aloqa va internet sifati, tarif va paketlar, yechib olishlar, SIM va raqam, rouming, ofislar, ilova.",
           "m6": "Tanlanmada boshqa operatorlar hozircha yo'q, shuning uchun Beeline ni taqqoslashga narsa yo'q: «Biz va bozor» hamda «Qayerda og'riq kuchliroq» bloklari keyingi tanlanmani kutadi."
+        },
+        "threads": {
+          "m1": "Manba: threads.com, tizimga kirgan akkaunt orqali qidiruv, «Yangilari» bo'limi; 19–20.12.2026 da yig'ilgan. Brendlar: Uzum Bank, Payme, Click, Beeline, Ipak Yuli, AVO bank, Alif, shuningdek Humo, Visa va Uzcard.",
+          "m2": "Davr: 19.12.2025 — 19.12.2026. Payme, Click va Beeline bo'yicha qidiruv chuqurligi taxminan oxirgi oyga, Humo, Visa va Uzcard bo'yicha uch oyga yetdi, shuning uchun bu to'liq yil emas, kesim.",
+          "m3": "52 ta qidiruv so'rovi, natijada 9 351 kartochka → 7 722 ta takrorlanmas post → brendlar haqida 650 post → «post × brend» bo'yicha 904 qator.",
+          "m4": "Tozalash: brend post matni bo'yicha tasdiqlangan, bank konteksti talab qilingan. Beeline — faqat O'zbekiston (RU, KZ va KG chiqarib tashlangan), Visa turistik viza ma'nosida va «Buyuk ipak yo'li» chiqarib tashlangan; reklama, mablag' yig'ish, do'konlar, OAV va rasmiy akkauntlar olib tashlangan.",
+          "m5": "Ijtimoiy tarmoqda baho yo'q: kayfiyat (salbiy, ijobiy, aralash, neytral) va post turi (shikoyat, savol, fikr-mulohaza) matn bo'yicha, qoidalar bilan, til modelisiz qo'yilgan. Eng yomoni — kinoya va juda qisqa postlar.",
+          "m6": "«Brend javobi» faqat rasmiy akkauntning javobi qidiruv natijasiga tushgan joyda hisobga olingan: ipdagi va shaxsiydagi javoblar qidiruvga ko'rinmaydi, shuning uchun amalda brendlar tez-tez javob beradi. Uzum va Alif haqidagi ayrim ijobiy postlar blogerlarning belgilanmagan reklamasi bo'lishi mumkin."
         }
       },
       "cat": {

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   answeredMarket,
+  isPostKind,
+  SOCIAL_SOURCE,
+  socialNegativeShare,
+  SOURCES,
+  SOURCE_NAMES,
   answeredNegativeShare,
   appVersion,
   comparable,
@@ -216,5 +221,22 @@ describe("shorten и appVersion", () => {
     expect(appVersion("Uzum Bank (v2.46.1)")).toBe("2.46.1");
     expect(appVersion("Uzum Bank")).toBeNull();
     expect(appVersion(null)).toBeNull();
+  });
+});
+
+describe("соцсети", () => {
+  it("площадка соцсети выбирается чипом и называется так же, как в выгрузке", () => {
+    expect(SOURCES).toContain("threads");
+    expect(SOURCE_NAMES.threads).toBe(SOCIAL_SOURCE);
+  });
+
+  it("доля негатива: без постов её нет, а не ноль", () => {
+    expect(socialNegativeShare({ posts: 0, negatives: 0, complaints: 0, questions: 0 })).toBeNull();
+    expect(socialNegativeShare({ posts: 4, negatives: 1, complaints: 1, questions: 2 })).toBe(0.25);
+  });
+
+  it("тип поста из выгрузки проверяется по списку", () => {
+    expect(isPostKind("complaint")).toBe(true);
+    expect(isPostKind("жалоба")).toBe(false);
   });
 });
