@@ -13,10 +13,12 @@ import {
   type GoodWhen,
   type TopicBarView,
 } from "@/components/cabinet/dashboard-cards";
+import { CardsDashboard } from "@/components/cabinet/cards-dashboard";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { CountUp } from "@/components/motion";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
+import { cardSystemOf } from "@/server/cabinet/cards";
 import { getCompanyDashboard, type Metric } from "@/server/cabinet/dashboard";
 import { defaultSegment, getMarketPlaque } from "@/server/cabinet/market";
 import { OLD_CASE_DAYS } from "@/server/cabinet/metrics";
@@ -37,6 +39,12 @@ async function Dashboard({ params }: Props) {
   setRequestLocale(locale);
   await connection();
   const member = await requireMember(locale);
+
+  // Платёжной системе дашборд компании не про что: своих отзывов у неё нет,
+  // есть упоминания её карт в отзывах о чужих приложениях.
+  const system = cardSystemOf(member.companySlug);
+  if (system) return <CardsDashboard member={member} system={system} />;
+
   const now = new Date();
   // Плашка — по сегменту, где у банка больше данных: его и откроет «Подробнее».
   const segment = await defaultSegment(member.companySlug);
