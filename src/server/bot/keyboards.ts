@@ -67,6 +67,13 @@ export function publishedKeyboard(t: BotT): InlineKeyboard {
     .text(t("btn.newComplaint"), encodeCallback({ kind: "newComplaint" }));
 }
 
+/** Под распознанным голосовым: подтвердить или прислать исправленный текст. */
+export function transcriptKeyboard(t: BotT): InlineKeyboard {
+  return new InlineKeyboard()
+    .text(t("btn.transcriptOk"), encodeCallback({ kind: "transcriptOk" }))
+    .text(t("btn.transcriptFix"), encodeCallback({ kind: "editText" }));
+}
+
 export function resumeKeyboard(t: BotT): InlineKeyboard {
   return new InlineKeyboard()
     .text(t("btn.resumeDraft"), encodeCallback({ kind: "resumeDraft" }))

@@ -2,8 +2,10 @@ export interface TranscribeInput {
   audio: Uint8Array;
   /** MIME, напр. audio/ogg для голосовых Telegram */
   contentType: string;
-  /** Подсказка языка; распознаватель может определить язык сам. */
-  languageHint: "uz" | "ru";
+  /** Подсказка языка; пусто — распознаватель определяет язык сам. */
+  languageHint?: "uz" | "ru";
+  /** Слова, которые важно распознать: названия компаний, платёжные системы. */
+  keyterms?: string[];
 }
 
 export interface Transcript {

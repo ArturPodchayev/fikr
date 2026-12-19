@@ -80,7 +80,10 @@
         "ad": "Reklamaga o'xshaydi — bunday matnlarni e'lon qilmaymiz. Kompaniya ustidan fikringiz bo'lsa, matnini yuboring — u qoralamani almashtiradi."
       },
       "photoRejected": "📎 Rasm chek yoki skrinshotga o'xshamaydi, uni biriktirmadik.",
-      "publishedThanks": "🙏 Rahmat chop etildi: {number} — {company}.\n{url}\n\nKompaniyaga yetkazamiz. Tasdiqlangan hisobdan kelgan minnatdorchilik kompaniya karmasiga qo'shiladi (haftasiga bitta)."
+      "publishedThanks": "🙏 Rahmat chop etildi: {number} — {company}.\n{url}\n\nKompaniyaga yetkazamiz. Tasdiqlangan hisobdan kelgan minnatdorchilik kompaniya karmasiga qo'shiladi (haftasiga bitta).",
+      "recognized": "🎙 Mana nimani eshitdim: {text}",
+      "recognizedOk": "Yaxshi!",
+      "voiceTooBig": "Fayl juda katta. Iltimos, qisqaroq yozing — 5 daqiqagacha."
     },
     "card": {
       "companyUnknown": "Kompaniya aniqlanmadi",
@@ -142,7 +145,9 @@
       "staffSend": "✅ Yuborish",
       "staffEdit": "✏️ Tahrirlash",
       "staffOpen": "Kabinetda ochish",
-      "loginSite": "🔐 Saytga kirish"
+      "loginSite": "🔐 Saytga kirish",
+      "transcriptOk": "✅ To'g'ri",
+      "transcriptFix": "✏️ Tuzatish"
     },
     "status": {
       "new": "🆕 yangi",

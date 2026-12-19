@@ -27,6 +27,7 @@ import {
   onPickTopic,
   onEditText,
   onOtherCompany,
+  onTranscriptOk,
   requireUser,
 } from "./handlers/intake";
 import { onAppeal, onAppealLater, onAppealSchedule, onAppealSent, onRate, onResolve } from "./handlers/followup";
@@ -104,6 +105,8 @@ function createBot(): Bot<BotContext> {
   bot.command("login", sendLoginLink);
 
   bot.on("message:voice", handleVoice);
+  bot.on("message:audio", handleVoice);
+  bot.on("message:video_note", handleVoice);
   bot.on("message:photo", handlePhoto);
 
   // Кнопки меню понимаем на обоих языках — пользователь мог сменить язык.
@@ -147,6 +150,8 @@ function createBot(): Bot<BotContext> {
         return onPickTopic(ctx, cb.slug);
       case "editText":
         return onEditText(ctx);
+      case "transcriptOk":
+        return onTranscriptOk(ctx);
       case "otherCompany":
         return onOtherCompany(ctx);
       case "newComplaint":

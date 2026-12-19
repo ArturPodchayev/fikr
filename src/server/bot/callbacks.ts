@@ -23,6 +23,7 @@ export type Callback =
   | { kind: "changeTopic" }
   | { kind: "pickTopic"; slug: string }
   | { kind: "editText" }
+  | { kind: "transcriptOk" }
   | { kind: "otherCompany" }
   | { kind: "myComplaints" }
   | { kind: "resumeDraft" }
@@ -69,6 +70,8 @@ export function encodeCallback(cb: Callback): string {
       return `tp:${cb.slug}`;
     case "editText":
       return "edt";
+    case "transcriptOk":
+      return "vok";
     case "otherCompany":
       return "coo";
     case "myComplaints":
@@ -109,6 +112,8 @@ export function decodeCallback(data: string): Callback | null {
       return a && /^[a-z0-9_-]{1,50}$/.test(a) ? { kind: "pickTopic", slug: a } : null;
     case "edt":
       return { kind: "editText" };
+    case "vok":
+      return { kind: "transcriptOk" };
     case "coo":
       return { kind: "otherCompany" };
     case "my":

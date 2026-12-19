@@ -23,6 +23,8 @@ const serverSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: optionalString,
   SUPABASE_STORAGE_BUCKET: optionalString,
   SPEKO_API_KEY: optionalString,
+  /** Kotib AI (platform.kotib.ai) — распознавание узбекской и русской речи. Только сервер. */
+  KOTIB_API_KEY: optionalString,
   ANTHROPIC_API_KEY: optionalString,
   /** deepseek | anthropic | speko | none; пусто — первый провайдер с ключом. */
   LLM_PROVIDER: z.preprocess(

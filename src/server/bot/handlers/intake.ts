@@ -12,6 +12,8 @@ import { countRecentComplaints } from "@/server/complaints/queries";
 import { complaintLimitHit, takeLlmBudget } from "../limits";
 import { similarStats, worthShowing, type SimilarStats } from "@/server/complaints/similar";
 import { getSpeechToText } from "@/server/stt";
+import { KOTIB_MAX_BYTES, KOTIB_MAX_SECONDS } from "@/server/stt/kotib";
+import { sttKeyterms } from "@/server/stt/keyterms";
 import { maskPii } from "@/server/moderation/pii";
 import { canReadScreenshots, readComplaintImage } from "@/server/ai/screenshot";
 import { complaintUrl } from "@/lib/urls";
@@ -20,13 +22,13 @@ import { escapeHtml, renderDraftCard } from "../card";
 import { DRAFT_TTL_MS, emptyDraft, type BotContext, type Draft } from "../context";
 import { runInBackground } from "../background";
 import { downloadTelegramFile, storeComplaintFile } from "../files";
-import { companyPicker, confirmKeyboard, mainMenu, publishedKeyboard, resumeKeyboard, topicPicker } from "../keyboards";
+import { companyPicker, confirmKeyboard, mainMenu, publishedKeyboard, resumeKeyboard, topicPicker, transcriptKeyboard } from "../keyboards";
 import { showTyping, Status } from "../status";
 import { adoptTextLang } from "./auto-lang";
 import { handleClarification } from "./followup";
 import { holdForVerification } from "./pending";
 
-type VoiceRef = { file_id: string; file_unique_id: string; duration: number; mime_type?: string };
+type VoiceRef = { file_id: string; file_unique_id: string; duration: number; mime_type?: string; file_size?: number };
 type PhotoRef = { file_id: string; file_unique_id: string };
 
 /** Похоже на жалобу, а не на название компании или команду. */
@@ -35,7 +37,9 @@ export function looksLikeComplaint(text: string): boolean {
 }
 
 const MIN_TEXT_LENGTH = 15;
-const MAX_VOICE_SECONDS = 180;
+/** Границы Kotib AI: до 5 минут и 25 МБ на файл. */
+const MAX_VOICE_SECONDS = KOTIB_MAX_SECONDS;
+const MAX_VOICE_BYTES = KOTIB_MAX_BYTES;
 
 /**
  * Требует подтверждённого пользователя. Неподтверждённому не отвечаем «через /start»:
@@ -323,15 +327,24 @@ export async function handleText(
 }
 
 export async function handleVoice(ctx: BotContext): Promise<void> {
-  if (!ctx.message?.voice) return;
+  // Голосовое, присланный аудиофайл и кружок — один путь.
+  const media = ctx.message?.voice ?? ctx.message?.audio ?? ctx.message?.video_note;
+  if (!media) return;
   if (!ctx.user?.verifiedAt) return holdForVerification(ctx);
   if (await repeatResumeOffer(ctx)) return;
-  await startVoice(ctx, ctx.message.voice);
+  await startVoice(ctx, {
+    ...media,
+    mime_type: "mime_type" in media ? media.mime_type : "video/mp4",
+  });
 }
 
 export async function startVoice(ctx: BotContext, voice: VoiceRef): Promise<void> {
   if (voice.duration > MAX_VOICE_SECONDS) {
     await ctx.reply(ctx.t("intake.voiceTooLong", { max: MAX_VOICE_SECONDS / 60 }));
+    return;
+  }
+  if ((voice.file_size ?? 0) > MAX_VOICE_BYTES) {
+    await ctx.reply(ctx.t("intake.voiceTooBig"));
     return;
   }
   const stt = getSpeechToText();
@@ -357,10 +370,23 @@ async function transcribeVoice(
   const bytes = await downloadTelegramFile(file.file_path!);
   const mimeType = voice.mime_type ?? "audio/ogg";
 
+  if (bytes.length > MAX_VOICE_BYTES) {
+    await status.update(ctx.t("intake.voiceTooBig"));
+    return;
+  }
+
+  // Подсказки распознавателю: названия компаний (банки первыми) и платёжные системы.
+  const keyterms = sttKeyterms((await getCatalog()).companies);
   let transcript;
   const started = Date.now();
   try {
-    transcript = await stt.transcribe({ audio: bytes, contentType: mimeType, languageHint: ctx.lang });
+    transcript = await stt.transcribe({
+      audio: bytes,
+      contentType: mimeType,
+      // Язык передаём, только если человек выбрал его сам; иначе пусть определит провайдер.
+      languageHint: ctx.session.langManual ? ctx.lang : undefined,
+      keyterms,
+    });
   } catch (error) {
     botLog(ctx, "transcription failed", error);
     await track({
@@ -399,8 +425,19 @@ async function transcribeVoice(
   });
   draft.transcript = draft.transcript ? `${draft.transcript}\n${transcript.text}` : transcript.text;
 
-  // Распознанный текст виден в карточке — отдельным сообщением не дублируем.
+  // Отвечаем на языке распознанного текста (ручной выбор /lang не перебиваем).
+  await adoptTextLang(ctx, transcript.text);
+  // Показываем, что услышали: «Верно» — просто подтверждение, «Исправить» — замена текста.
+  await ctx.reply(ctx.t("intake.recognized", { text: maskPii(transcript.text).text }), {
+    reply_markup: transcriptKeyboard(ctx.t),
+  });
   await processComplaintText(ctx, transcript.text, status);
+}
+
+/** «✅ Верно» под распознанным текстом: подтверждение без последствий. */
+export async function onTranscriptOk(ctx: BotContext): Promise<void> {
+  await ctx.answerCallbackQuery({ text: ctx.t("intake.recognizedOk") });
+  await ctx.editMessageReplyMarkup().catch(() => undefined);
 }
 
 export async function handlePhoto(ctx: BotContext): Promise<void> {

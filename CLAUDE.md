@@ -58,7 +58,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 | Бот | grammY, webhook `POST /api/telegram` внутри Next.js |
 | Mini App | маршрут `/tma`, вход по проверенному `initData` |
 | i18n | next-intl; **uz (латиница) по умолчанию**, переключатель на ru |
-| AI | Speko — STT; LLM за интерфейсом `src/server/llm` (`LLM_PROVIDER=deepseek\|anthropic\|speko\|none`, по умолчанию DeepSeek) — классификация, черновики ответов, обращение в ЦБ |
+| AI | Kotib AI — STT (фолбэк Speko); LLM за интерфейсом `src/server/llm` (`LLM_PROVIDER=deepseek\|anthropic\|speko\|none`, по умолчанию DeepSeek) — классификация, черновики ответов, обращение в ЦБ |
 | Аналитика | PostHog + своя таблица `analytics_events` + публичная `/stats` |
 | Хостинг | Vercel (прод из `main`), сначала `*.vercel.app` |
 
@@ -67,7 +67,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 - Внешние сервисы — **за интерфейсами** в `src/server/providers/*`, реализация выбирается конфигом:
   - `IdentityProvider` — `telegram_phone` (контакт в боте), `telegram_oidc` (номер из «Войти через Telegram»), `able_id` (биометрия Able ID, `ABLEID_MODE=off|live` + `ABLEID_BASE_URL`, `ABLEID_PROJECT_ID`, `ABLEID_SECRET`; храним только HMAC от ПИНФЛ и факт проверки). Уровень доверия `users.trust_level`: telegram → phone (+998) → able, пересчёт `refreshTrustLevel`.
   - Единый аккаунт по `telegram_id`: бот, сайт (OIDC, cookie `fikr_user`, `/me`) и Mini App (`/tma`, initData) — один пользователь.
-  - `SpeechToText` — Speko.
+  - `SpeechToText` — Kotib AI (`KOTIB_API_KEY`, `kotib-stt`, keyterms из справочника компаний, до 5 мин и 25 МБ), фолбэком Speko. Аудио не храним на стороне провайдера.
   - `VisionProvider` (`getVision()`, `src/server/vision`) — только чтение скриншотов/фото: Gemini (`GEMINI_API_KEY`, модель `gemini-3.5-flash-lite`: 2.5-flash закрыт для новых ключей). Упал — фото просто прикладывается.
   - `LlmProvider` (`getLlm()` → `completeText` / `completeJson(zodSchema)`, null = фолбэк) — DeepSeek (OpenAI-совместимый, JSON mode), Anthropic, Speko (`/v1/complete`, SSE, JSON промптом). Без ключа — эвристики и шаблоны.
 - Нет cron: таймеры и «молчит 3 дня» считаются при чтении; детектор всплесков запускается после каждой новой жалобы.
