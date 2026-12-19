@@ -516,16 +516,21 @@ async function cardQuotes(companySlug: string): Promise<MarketQuote[]> {
     reviewed_on: string;
     url: string | null;
     source: string;
+    external_id: string;
   }>(sql`
-    select m.text as text, m.rating as rating, m.app_name as app_name,
-           to_char(m.reviewed_on, 'YYYY-MM-DD') as reviewed_on, m.url as url, m.source as source
+    select distinct on (m.external_id)
+           m.text as text, m.rating as rating, m.app_name as app_name,
+           to_char(m.reviewed_on, 'YYYY-MM-DD') as reviewed_on, m.url as url, m.source as source,
+           m.external_id as external_id
     from market_card_mentions m
     join companies c on c.id = m.company_id
     where c.slug = ${companySlug}
       and m.sentiment = 'negative'
       and length(coalesce(m.text, '')) >= ${SHORT_TEXT}
-    order by m.reviewed_on desc
-    limit ${CARD_QUOTES}`);
+    -- Отзыв про две системы лежит двумя строками: в цитатах он нужен один раз.
+    order by m.external_id, m.reviewed_on desc`);
+  result.sort((a, b) => b.reviewed_on.localeCompare(a.reviewed_on));
+  result.length = Math.min(result.length, CARD_QUOTES);
   return result.map((r) => ({
     text: shorten(maskPii(r.text).text),
     rating: r.rating,

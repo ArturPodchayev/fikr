@@ -173,7 +173,7 @@ async function Market({ params, searchParams }: Props) {
   const cardsBlock = cards.mentions ? (
     <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("block5")}</h2>
+        <h2 className="text-lg font-extrabold tracking-[-0.02em]">5 · {t("block5")}</h2>
         <p className="text-xs text-ink-faint">{t("block5Hint")}</p>
       </div>
       <CardSystemList
