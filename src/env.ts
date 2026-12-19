@@ -59,6 +59,10 @@ const serverSchema = z.object({
   ABLE_PROXY_TOKEN: optionalString,
   /** Подпись cookie сессии кабинета и токенов привязки Telegram (>= 32 символа). */
   SESSION_SECRET: optionalString,
+  /** Telegram-id суперадминов через запятую: им открыт /admin и /media. Пусто — /admin закрыт всем. */
+  SUPERADMIN_TG_IDS: optionalString,
+  /** Слаги компаний, которым открыт /media (медиа-срез рынка), через запятую. */
+  MEDIA_COMPANY_SLUGS: optionalString,
 });
 
 const clientSchema = z.object({
