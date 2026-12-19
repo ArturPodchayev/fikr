@@ -120,7 +120,7 @@ export function TopicsChart({
         >
           <title id={titleId}>{title}</title>
           <rect width={W} height={H} fill="#ffffff" />
-          <text x={PAD.left} y={28} fontSize={17} fontWeight={800} fill="#2a1033">
+          <text x={PAD.left} y={28} fontSize={15} fontWeight={800} fill="#2a1033">
             {title}
           </text>
           {[0, 0.5, 1].map((t) => {

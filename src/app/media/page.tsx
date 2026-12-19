@@ -314,11 +314,8 @@ async function Media({ searchParams }: PageProps<"/media">) {
         </Block>
       </div>
 
-      <Block
-        n={5}
-        title="Топ-тем недели"
-        hint={view.weekTo ? `Неделя до ${fullDay(view.weekTo)}` : undefined}
-      >
+      {/* Период не дублируем в шапке блока: он уже внутри графика, который уходит в PNG. */}
+      <Block n={5} title="Топ-тем недели" hint="Столбики — негатив недели, бледные — неделей раньше">
         {view.topics.length ? (
           <>
             <TopicsChart
