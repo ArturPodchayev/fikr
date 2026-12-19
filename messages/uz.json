@@ -740,6 +740,12 @@
       "unavailable": "Tekshiruv hozir mavjud emas.",
       "dispute": "Bahoga e'tiroz",
       "disputed": "E'tiroz qabul qilindi, moderator ko'rib chiqadi."
+    },
+    "kpi": {
+      "answered": "javob berilgan fikrlar",
+      "median": "javob medianasi",
+      "resolved": "mijozlar fikricha hal bo'ldi",
+      "karma": "kompaniya karmasi"
     }
   }
 }

@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { RiskBadges, StatusPill } from "@/components/cabinet/badges";
 import { LiveTimer } from "@/components/cabinet/live-timer";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { Link } from "@/i18n/navigation";
+import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { requestNow } from "@/server/public/time";
 import {
   getQueue,
@@ -14,6 +15,8 @@ import {
   type QueueFilters,
   type QueueItem,
 } from "@/server/cabinet/queue";
+import { getCompanyStats } from "@/server/public/stats";
+import { hasEnoughCases } from "@/server/ratings/score";
 import { requireMember, toLocale } from "./guard";
 
 type Props = PageProps<"/[locale]/cabinet">;
@@ -46,11 +49,44 @@ async function Queue({ params, searchParams }: Props) {
     topic: pick(sp.topic, topics.map((tp) => tp.slug)),
     page: Math.max(1, Number(sp.page) || 1),
   };
-  const queue = await getQueue(member.companyId, filters);
+  const [queue, stats] = await Promise.all([
+    getQueue(member.companyId, filters),
+    getCompanyStats(member.companySlug),
+  ]);
 
   const t = await getTranslations("cabinet");
+  const tu = await getTranslations("web.units");
+  const format = await getFormatter();
   const now = await requestNow();
   const ru = locale === "ru";
+  const enough = stats ? hasEnoughCases(stats.complaints) : false;
+  const kpis: { label: string; value: string; accent?: boolean }[] = stats
+    ? [
+        {
+          label: t("kpi.answered"),
+          value:
+            stats.complaints && enough
+              ? format.number((stats.complaints - stats.unanswered) / stats.complaints, { style: "percent" })
+              : "—",
+        },
+        {
+          label: t("kpi.median"),
+          value:
+            stats.medianResponseHours === null
+              ? "—"
+              : formatDurationWith(tu, stats.medianResponseHours * HOUR_MS),
+        },
+        {
+          label: t("kpi.resolved"),
+          value:
+            stats.complaints && enough
+              ? format.number(stats.resolved / stats.complaints, { style: "percent" })
+              : "—",
+          accent: true,
+        },
+        { label: t("kpi.karma"), value: format.number(stats.karma) },
+      ]
+    : [];
   const hrefWith = (page: number) => {
     const q = new URLSearchParams();
     if (filters.status) q.set("status", filters.status);
@@ -130,6 +166,20 @@ async function Queue({ params, searchParams }: Props) {
 
   return (
     <CabinetShell member={member} active="queue">
+      {kpis.length ? (
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {kpis.map((k) => (
+            <div key={k.label} className="flex flex-col-reverse rounded-[20px] border border-line bg-surface p-4 shadow-card">
+              <dt className="mt-1 text-xs text-ink-soft">{k.label}</dt>
+              <dd
+                className={`text-[26px] font-extrabold leading-none tabular-nums tracking-[-0.03em] ${k.accent ? "text-brand" : ""}`}
+              >
+                {k.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-2">
         {block(t("queue.burningTitle"), queue.burning, t("queue.burningEmpty"), "bg-warn-soft text-warn")}
         {block(t("queue.riskTitle"), queue.highRisk, t("queue.riskEmpty"), "bg-danger-soft text-danger")}
@@ -161,7 +211,7 @@ async function Queue({ params, searchParams }: Props) {
               filters.topic,
               topics.map((tp) => ({ value: tp.slug, label: ru ? tp.nameRu : tp.nameUz })),
             )}
-            <button type="submit" className="rounded-lg bg-brand px-3.5 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong">
+            <button type="submit" className="pr rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-white">
               {t("queue.apply")}
             </button>
             <Link href="/cabinet" className="py-1.5 text-sm text-ink-soft hover:text-stone-900">

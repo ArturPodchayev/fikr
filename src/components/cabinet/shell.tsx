@@ -42,8 +42,8 @@ export function CabinetShell({
                 href={s.href}
                 className={
                   s.key === active
-                    ? "rounded-md bg-brand-soft px-2.5 py-1 font-semibold text-brand-strong"
-                    : "rounded-md px-2.5 py-1 text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+                    ? "rounded-full bg-brand px-3 py-1.5 font-bold text-white"
+                    : "rounded-full px-3 py-1.5 text-stone-600 hover:bg-stone-100 hover:text-stone-900"
                 }
               >
                 {t(`nav.${s.key}`)}
@@ -72,10 +72,12 @@ export function CabinetShell({
 
 export function CabinetSkeleton() {
   return (
-    <div className="mx-auto flex w-full max-w-6xl animate-pulse flex-col gap-4 px-4 py-6" aria-hidden>
-      <div className="h-8 w-48 rounded bg-stone-200" />
-      <div className="h-32 rounded-xl bg-stone-200" />
-      <div className="h-64 rounded-xl bg-stone-200" />
+    <div className="light flex flex-1 flex-col bg-background" aria-hidden>
+      <div className="mx-auto flex w-full max-w-6xl animate-pulse flex-col gap-4 px-4 py-6">
+        <div className="h-8 w-48 rounded bg-stone-200" />
+        <div className="h-32 rounded-xl bg-stone-200" />
+        <div className="h-64 rounded-xl bg-stone-200" />
+      </div>
     </div>
   );
 }

@@ -144,7 +144,7 @@ export function ReplyForm({
         <button
           type="submit"
           disabled={sending || drafting}
-          className="ml-auto rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+          className="pr ml-auto rounded-full bg-brand px-5 py-2 text-sm font-bold text-white disabled:opacity-60"
         >
           {sending ? t("sending") : t("submit")}
         </button>
