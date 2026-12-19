@@ -93,6 +93,10 @@ async function New({ params }: Props) {
             whenPlaceholder: t("whenPlaceholder"),
             ask: t("ask"),
             askPlaceholder: t("askPlaceholder"),
+            photo: t("photo"),
+            photoHint: t("photoHint"),
+            photoPick: t("photoPick"),
+            photoClear: t("photoClear"),
             submit: t("submit"),
             sending: t("sending"),
             errors: {
@@ -103,6 +107,10 @@ async function New({ params }: Props) {
               limit_hour: t("errors.limitHour"),
               limit_day: t("errors.limitDay"),
               failed: t("errors.failed"),
+              photo_type: t("errors.photoType"),
+              photo_big: t("errors.photoBig"),
+              photo_rejected: t("errors.photoRejected"),
+              photo_failed: t("errors.photoFailed"),
             },
             needs: {
               event: t("needs.event"),

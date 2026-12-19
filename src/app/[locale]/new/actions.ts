@@ -6,10 +6,13 @@ import { track } from "@/server/analytics";
 import type { MissingPart } from "@/server/ai/complaint-kind";
 import { getCatalog } from "@/server/companies/catalog";
 import { analyzeComplaint, submitComplaint } from "@/server/complaints/intake";
+import type { StoredFile } from "@/server/complaints/create";
+import { prepareWebPhoto } from "@/server/complaints/web-photo";
 import { analyzeBudgetSpent, recentWebAnalyses } from "@/server/complaints/web-limits";
 import { currentWebUser } from "@/server/users/web-user";
 import { toLocale } from "../cabinet/guard";
 import { MAX_FIELD_LENGTH, MAX_TEXT_LENGTH, MIN_TEXT_LENGTH, type NewComplaintState } from "./fields";
+import { photoError } from "./photo";
 
 /**
  * Отправка отзыва с сайта и из Mini App. Тонкий слой: проверка входа и полей,
@@ -42,6 +45,12 @@ export async function submitReviewAction(
   if (!user?.verifiedAt) return { ...kept, error: "unauthorized" };
   if (text.length < MIN_TEXT_LENGTH) return { ...kept, error: "short" };
   if (text.length > MAX_TEXT_LENGTH) return { ...kept, error: "long" };
+
+  // Скриншот проверяем до разбора текста: файл не подошёл — не тратим LLM.
+  const upload = form.get("photo");
+  const photo = upload instanceof File && upload.size > 0 ? upload : null;
+  const photoBad = photoError(photo);
+  if (photoBad) return { ...kept, error: photoBad };
 
   // «Когда» дописываем в текст отзыва: арбитр увидит его как часть рассказа,
   // а датой свободные слова («вчера», «с утра») мы не притворяемся.
@@ -91,6 +100,22 @@ export async function submitReviewAction(
     };
   }
 
+  // Картинку читаем и закрашиваем только когда отзыв точно публикуется:
+  // на уточняющем вопросе файл остаётся в поле формы и придёт со следующей отправкой.
+  const photos: StoredFile[] = [];
+  if (photo) {
+    const prepared = await prepareWebPhoto({
+      userId: user.id,
+      name: photo.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-60) || "photo.jpg",
+      bytes: new Uint8Array(await photo.arrayBuffer()),
+      mimeType: photo.type as "image/jpeg" | "image/png" | "image/webp",
+      useLlm,
+    });
+    if (prepared.status === "rejected") return { ...kept, error: "photo_rejected" };
+    if (prepared.status === "failed") return { ...kept, error: "photo_failed" };
+    photos.push(prepared.file);
+  }
+
   const topic = catalog.topics.find((t) => t.slug === analyzed.classification.topicSlug);
   const result = await submitComplaint({
     authorId: user.id,
@@ -102,6 +127,7 @@ export async function submitReviewAction(
     classification: analyzed.classification,
     ask: ask || null,
     companyChosen: true,
+    photos,
   });
 
   if (result.status === "limit") {

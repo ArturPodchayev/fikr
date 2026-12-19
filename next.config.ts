@@ -10,6 +10,9 @@ const posthogAssetsHost = posthogHost.replace(".i.posthog.com", "-assets.i.posth
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // Скриншот к отзыву приходит в server action; по умолчанию тело ограничено 1 МБ.
+  // Потолок Vercel для запроса — 4,5 МБ, сам файл ограничен MAX_PHOTO_BYTES.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   partialPrefetching: true,
   turbopack: {
     rules: {

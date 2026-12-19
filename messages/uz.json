@@ -623,7 +623,11 @@
         "company": "Ro'yxatdan kompaniyani tanlang.",
         "limitHour": "So'nggi bir soatda 5 ta fikr yubordingiz — bu chek, lenta halol qolishi uchun. Birozdan keyin urinib ko'ring.",
         "limitDay": "Bugun 15 ta fikr yubordingiz — bu kunlik chek. Ertaga davom etamiz.",
-        "failed": "Yuborib bo'lmadi. Yana urinib ko'ring."
+        "failed": "Yuborib bo'lmadi. Yana urinib ko'ring.",
+        "photoType": "Faqat rasm: JPG, PNG yoki WebP.",
+        "photoBig": "Rasm 3 MB dan katta. Kichikrogini yuboring.",
+        "photoRejected": "Bu hisobdan yechish yoki yozishma skrinshotiga o'xshamaydi. Boshqa rasm tanlang yoki rasmsiz yuboring.",
+        "photoFailed": "Rasmni saqlay olmadik. Rasmsiz yuboring."
       },
       "needs": {
         "event": "Nima bo'lganini yozing: kompaniya nima qildi va siz nimaga duch keldingiz.",
@@ -636,7 +640,11 @@
         "insult": "Haqoratsiz, iltimos. Nima bo'lganini yozing.",
         "privatePerson": "Biz kompaniyalar haqida, jismoniy shaxslar haqida emas.",
         "ad": "Bu fikrga emas, reklamaga o'xshaydi."
-      }
+      },
+      "photo": "Skrinshot (ixtiyoriy)",
+      "photoHint": "Hisobdan yechish, SMS yoki yozishmaning surati. Karta raqami, F.I.Sh. va telefonni saqlashdan oldin qoraytiramiz.",
+      "photoPick": "Skrinshot biriktirish",
+      "photoClear": "Olib tashlash"
     },
     "voice": {
       "start": "Ovoz bilan yozish",

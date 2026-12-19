@@ -6,6 +6,7 @@ import { getWebApp } from "@/components/site/tma-bridge";
 import { useIsTma, useTmaMainButton } from "@/components/site/tma-main";
 import { submitReviewAction } from "./actions";
 import { MAX_TEXT_LENGTH, type NewComplaintState } from "./fields";
+import { PHOTO_ACCEPT } from "./photo";
 
 export interface CompanyOption {
   slug: string;
@@ -23,6 +24,10 @@ export interface NewFormLabels {
   whenPlaceholder: string;
   ask: string;
   askPlaceholder: string;
+  photo: string;
+  photoHint: string;
+  photoPick: string;
+  photoClear: string;
   submit: string;
   sending: string;
   errors: Record<string, string>;
@@ -67,6 +72,8 @@ export function NewForm({
   const [query, setQuery] = useState(state.companyQuery ?? "");
   const [slug, setSlug] = useState(state.companySlug ?? "");
   const [picked, setPicked] = useState(Boolean(state.companySlug));
+  const [photoName, setPhotoName] = useState("");
+  const photoRef = useRef<HTMLInputElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const initDataRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -202,6 +209,43 @@ export function NewForm({
             className="h-12 rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-accent"
           />
         </label>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-bold">{labels.photo}</span>
+        <input
+          ref={photoRef}
+          type="file"
+          name="photo"
+          accept={PHOTO_ACCEPT}
+          onChange={(e) => setPhotoName(e.target.files?.[0]?.name ?? "")}
+          className="sr-only"
+        />
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => photoRef.current?.click()}
+            className="pr inline-flex h-11 items-center gap-2 rounded-2xl bg-surface-soft px-4 text-sm font-bold"
+          >
+            📎 {labels.photoPick}
+          </button>
+          {photoName ? (
+            <>
+              <span className="min-w-0 flex-1 truncate text-sm text-ink-faint">{photoName}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (photoRef.current) photoRef.current.value = "";
+                  setPhotoName("");
+                }}
+                className="pr text-sm font-semibold text-ink-faint underline"
+              >
+                {labels.photoClear}
+              </button>
+            </>
+          ) : null}
+        </div>
+        <span className="text-xs text-ink-faint">{labels.photoHint}</span>
       </div>
 
       {need ? (

@@ -18,7 +18,18 @@ export interface NewComplaintState {
   /** Один уточняющий вопрос арбитра. */
   need?: MissingPart;
   blocked?: BlockReason;
-  error?: "unauthorized" | "short" | "long" | "company" | "limit_hour" | "limit_day" | "failed";
+  error?:
+    | "unauthorized"
+    | "short"
+    | "long"
+    | "company"
+    | "limit_hour"
+    | "limit_day"
+    | "failed"
+    | "photo_type"
+    | "photo_big"
+    | "photo_rejected"
+    | "photo_failed";
   /** Похожие компании, когда введённое название не нашлось. */
   candidates?: { slug: string; name: string }[];
 }
