@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AbleLogo } from "@/components/site/able-logo";
 import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
 import { Link, redirect } from "@/i18n/navigation";
 import { ableConfig } from "@/server/identity/able-id";
@@ -29,17 +30,21 @@ async function AbleFlow({ params }: Props) {
   const t = await getTranslations("web.able");
 
   return (
-    <SiteShell>
-      <section className="mx-auto flex w-full max-w-lg flex-col gap-5 rounded-2xl border border-line bg-surface p-6 shadow-card">
-        <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
-        <p className="text-pretty text-ink-soft">{t("lead")}</p>
-        <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-strong">{t("privacy")}</p>
+    <SiteShell hideComplain>
+      <section className="in mx-auto flex w-full max-w-md flex-col gap-5 rounded-3xl bg-surface p-5 sm:p-6">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-extrabold tracking-[-0.03em]">{t("title")}</h1>
+            <AbleLogo className="h-[18px]" />
+          </div>
+          <p className="text-ink-soft">{t("lead")}</p>
+        </div>
         {user.trustLevel === "able" ? (
-          <p className="font-medium text-brand-strong">{t("already")}</p>
+          <p className="font-semibold text-accent">{t("already")}</p>
         ) : (
           <AbleForm locale={locale} />
         )}
-        <Link href="/me" className="text-sm text-stone-500 hover:text-stone-900">
+        <Link href="/me" className="text-sm text-ink-faint hover:text-foreground">
           ← {t("back")}
         </Link>
       </section>

@@ -13,8 +13,8 @@ export function botStartUrl(): string | null {
   return bot ? `https://t.me/${bot}?start=web` : null;
 }
 
-/** Шапка и подвал публичных страниц. */
-export function SiteShell({ children }: { children: ReactNode }) {
+/** Шапка и подвал публичных страниц. hideComplain — на самих формах отзыва. */
+export function SiteShell({ children, hideComplain }: { children: ReactNode; hideComplain?: boolean }) {
   const t = useTranslations("web");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -51,12 +51,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
               {t("nav.me")}
             </Link>
             <LanguageSwitcher label={tc("switchLanguage")} />
-            <Link
-              href="/new"
-              className="pr rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-ink"
-            >
-              {t("nav.complain")}
-            </Link>
+            {hideComplain ? null : (
+              <Link
+                href="/new"
+                className="pr rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-ink"
+              >
+                {t("nav.complain")}
+              </Link>
+            )}
           </div>
         </div>
       </header>

@@ -3,6 +3,7 @@ import { clientEnv } from "@/env";
 import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { BlockSkeleton, botStartUrl, SiteShell } from "@/components/site/site-shell";
+import { AbleLogo } from "@/components/site/able-logo";
 import { LoginButtons } from "@/components/site/login-buttons";
 import { StatusBadge } from "@/components/site/status-badge";
 import { TrustBadge } from "@/components/site/trust-badge";
@@ -71,55 +72,64 @@ async function Me({ params, searchParams }: Props) {
 
   return (
     <SiteShell>
-      <section className="in flex flex-wrap items-center gap-4 rounded-3xl bg-surface p-4 sm:p-5">
-        <span
-          aria-hidden
-          className="grid size-12 flex-none place-items-center rounded-full bg-surface-soft text-lg font-extrabold"
-        >
-          {name.charAt(0).toUpperCase()}
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h1 className="truncate text-xl font-extrabold tracking-[-0.02em] sm:text-2xl">{name}</h1>
-          <div className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
-            {user.telegramUsername ? <span>@{user.telegramUsername}</span> : null}
-            <TrustBadge level={user.trustLevel} />
-            {user.trustLevel === "telegram" ? <span>{t("trustTelegramOnly")}</span> : null}
+      <section className="in flex flex-col gap-4 rounded-3xl bg-surface p-4 sm:p-5">
+        <div className="flex items-center gap-3.5">
+          <span
+            aria-hidden
+            className="grid size-12 flex-none place-items-center rounded-full bg-surface-soft text-lg font-extrabold"
+          >
+            {name.charAt(0).toUpperCase()}
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <h1 className="truncate text-xl font-extrabold tracking-[-0.02em] sm:text-2xl">{name}</h1>
+            <div className="flex min-w-0 items-center gap-2 text-sm text-ink-soft">
+              {user.telegramUsername ? <span className="truncate">@{user.telegramUsername}</span> : null}
+              <TrustBadge level={user.trustLevel} />
+            </div>
           </div>
         </div>
         {ableConfig() && user.trustLevel !== "able" ? (
-          <Link href="/me/able" className="pr rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-ink">
+          <Link
+            href="/me/able"
+            className="pr flex h-12 items-center justify-center gap-2.5 rounded-2xl bg-surface-soft px-4 text-sm font-bold"
+          >
             {t("ableButton")}
+            <AbleLogo className="h-[15px]" />
           </Link>
         ) : null}
-        <form action="/api/auth/logout" method="post">
-          <input type="hidden" name="locale" value={locale} />
-          <button className="pr glass rounded-full px-4 py-2 text-sm font-semibold">
-            {t("logout")}
-          </button>
-        </form>
       </section>
 
-      <dl className="in in-d1 grid grid-cols-3 gap-2">
-        {[
-          { label: t("statComplaints"), value: complaints.length, accent: false },
-          { label: t("statResolved"), value: resolvedCount, accent: true },
-          { label: t("statAnswered"), value: answeredCount, accent: false },
-        ].map((s) => (
-          <div key={s.label} className="flex flex-col-reverse rounded-[20px] bg-surface p-3.5">
-            <dt className="mt-1 text-xs text-ink-soft">{s.label}</dt>
-            <dd
-              className={`text-[26px] font-extrabold leading-none tabular-nums tracking-[-0.03em] ${s.accent ? "text-accent" : ""}`}
-            >
-              {s.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {complaints.length > 0 ? (
+        <dl className="in in-d1 grid grid-cols-3 gap-2">
+          {[
+            { label: t("statComplaints"), value: complaints.length, accent: false },
+            { label: t("statResolved"), value: resolvedCount, accent: true },
+            { label: t("statAnswered"), value: answeredCount, accent: false },
+          ].map((s) => (
+            <div key={s.label} className="flex flex-col-reverse rounded-[20px] bg-surface p-3.5">
+              <dt className="mt-1 text-xs text-ink-soft">{s.label}</dt>
+              <dd
+                className={`text-[26px] font-extrabold leading-none tabular-nums tracking-[-0.03em] ${s.accent ? "text-accent" : ""}`}
+              >
+                {s.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">{t("complaintsTitle", { count: complaints.length })}</h2>
         {complaints.length === 0 ? (
-          <p className="rounded-3xl border border-dashed border-stone-300 p-5 text-sm text-ink-soft">{t("empty")}</p>
+          <div className="flex flex-col items-start gap-4 rounded-3xl bg-surface p-5">
+            <p className="text-sm text-ink-soft">{t("empty")}</p>
+            <Link
+              href="/new"
+              className="pr flex h-12 items-center justify-center rounded-2xl bg-primary px-5 text-sm font-bold text-primary-ink"
+            >
+              {t("emptyCta")}
+            </Link>
+          </div>
         ) : (
           complaints.map((c) => (
             <article key={c.id} className="flex flex-col gap-3 rounded-3xl bg-surface p-4 sm:p-5">
@@ -178,6 +188,13 @@ async function Me({ params, searchParams }: Props) {
           ))
         )}
       </section>
+
+      <form action="/api/auth/logout" method="post" className="flex justify-center pb-2">
+        <input type="hidden" name="locale" value={locale} />
+        <button className="pr px-4 py-2 text-sm font-semibold text-ink-soft hover:text-primary hover:underline">
+          {t("logout")}
+        </button>
+      </form>
     </SiteShell>
   );
 }

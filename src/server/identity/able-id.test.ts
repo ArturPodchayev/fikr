@@ -52,6 +52,8 @@ describe("input validation", () => {
     expect(isValidBirthDate("31.02.1990")).toBe(false);
     expect(isValidBirthDate("1990-01-01")).toBe(false);
     expect(isValidBirthDate("01.01.2099")).toBe(false);
+    // Та же планка, что в форме: младше 14 лет не пускаем.
+    expect(isValidBirthDate("01.01.2020")).toBe(false);
   });
 });
 

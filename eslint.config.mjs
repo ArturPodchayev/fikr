@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Локальные скиллы Claude (ставятся вне репо) — не наш код.
+    ".claude/skills/**",
   ]),
 ]);
 

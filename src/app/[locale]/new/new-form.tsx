@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { VoiceInput, type VoiceInputLabels } from "@/components/site/voice-input";
 import { getWebApp } from "@/components/site/tma-bridge";
+import { useIsTma, useTmaMainButton } from "@/components/site/tma-main";
 import { submitReviewAction } from "./actions";
 import { MAX_TEXT_LENGTH, type NewComplaintState } from "./fields";
 
@@ -68,6 +69,12 @@ export function NewForm({
   const [picked, setPicked] = useState(Boolean(state.companySlug));
   const textRef = useRef<HTMLTextAreaElement>(null);
   const initDataRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // В Mini App отправляет главная кнопка Telegram — своя кнопка в форме не нужна.
+  const isTma = useIsTma();
+  const submit = useCallback(() => formRef.current?.requestSubmit(), []);
+  useTmaMainButton(isTma ? { label: labels.submit, onClick: submit, loading: pending } : null);
 
   // Скрипт Telegram подгружается асинхронно: значение проставляем после рендера,
   // чтобы не было расхождения с разметкой сервера.
@@ -81,7 +88,7 @@ export function NewForm({
   const error = state.error ? labels.errors[state.error] : undefined;
 
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <form ref={formRef} action={action} className="flex flex-col gap-5">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="askedMissing" value={(state.askedMissing ?? []).join(",")} />
       <input type="hidden" name="companySlug" value={slug} />
@@ -206,13 +213,15 @@ export function NewForm({
         <p className="text-sm text-danger">{labels.companyNotFound}</p>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="pr inline-flex h-[52px] w-fit items-center gap-2 rounded-full bg-primary px-6 text-base font-bold text-primary-ink disabled:opacity-60"
-      >
-        {pending ? labels.sending : labels.submit}
-      </button>
+      {isTma ? null : (
+        <button
+          type="submit"
+          disabled={pending}
+          className="pr inline-flex h-[52px] w-fit items-center gap-2 rounded-full bg-primary px-6 text-base font-bold text-primary-ink disabled:opacity-60"
+        >
+          {pending ? labels.sending : labels.submit}
+        </button>
+      )}
     </form>
   );
 }

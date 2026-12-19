@@ -38,7 +38,7 @@ async function New({ params }: Props) {
 
   if (!user || !user.verifiedAt) {
     return (
-      <SiteShell>
+      <SiteShell hideComplain>
         <section className="in mx-auto flex w-full max-w-md flex-col gap-4 rounded-3xl bg-surface p-6 text-center">
           <h1 className="text-2xl font-extrabold tracking-[-0.03em]">{t("title")}</h1>
           <p className="text-pretty text-ink-soft">{user ? t("verifyLead") : t("loginLead")}</p>
@@ -72,7 +72,7 @@ async function New({ params }: Props) {
   const catalog = await getCatalog();
 
   return (
-    <SiteShell>
+    <SiteShell hideComplain>
       <section className="in mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-3xl bg-surface p-5 sm:p-7">
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">{t("title")}</h1>

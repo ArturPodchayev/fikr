@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { and, count, desc, eq, gt } from "drizzle-orm";
 import { clientEnv, serverEnv } from "@/env";
+import { birthDateError } from "@/lib/birth-date";
 import { track } from "@/server/analytics";
 import { getDb, schema } from "@/server/db";
 
@@ -151,18 +152,9 @@ export function isValidPinfl(pinfl: string): boolean {
   return /^\d{14}$/.test(pinfl);
 }
 
+/** Та же проверка, что в форме: реальная дата и возраст не меньше 14 лет. */
 export function isValidBirthDate(birthDate: string): boolean {
-  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(birthDate);
-  if (!m) return false;
-  const [, dd, mm, yyyy] = m.map(Number) as unknown as [string, number, number, number];
-  const d = new Date(Date.UTC(yyyy, mm - 1, dd));
-  return (
-    d.getUTCFullYear() === yyyy &&
-    d.getUTCMonth() === mm - 1 &&
-    d.getUTCDate() === dd &&
-    yyyy >= 1900 &&
-    d.getTime() < Date.now()
-  );
+  return /^\d{2}\.\d{2}\.\d{4}$/.test(birthDate) && birthDateError(birthDate) === null;
 }
 
 interface AbleStartResponse {
@@ -202,7 +194,17 @@ export async function startAbleCheck(input: AbleStartInput): Promise<AbleStartRe
     .values({ userId: input.userId, transactionId, subjectHash, channel: input.channel })
     .returning({ id: schema.ableAttempts.id });
 
-  let parsed: AbleStartResponse;
+  // Временная диагностика: почему старт не доходит до Able. Логируем только
+  // ответ и причину сети — тело запроса (secret, ПИНФЛ) не печатаем никогда.
+  const host = (() => {
+    try {
+      return new URL(config.baseUrl).host;
+    } catch {
+      return "invalid-url";
+    }
+  })();
+
+  let parsed: AbleStartResponse | null = null;
   try {
     const res = await fetch(`${config.baseUrl}/check/start/second`, {
       method: "POST",
@@ -219,9 +221,25 @@ export async function startAbleCheck(input: AbleStartInput): Promise<AbleStartRe
       signal: AbortSignal.timeout(15_000),
       cache: "no-store",
     });
-    parsed = (await res.json()) as AbleStartResponse;
-  } catch {
-    // Сеть/таймаут: тело и причину не логируем (там ПДн), код 0 = сервис недоступен.
+    const raw = await res.text();
+    try {
+      parsed = JSON.parse(raw) as AbleStartResponse;
+    } catch {
+      console.warn(`[able:start] host=${host} http=${res.status} not-json body=${raw.slice(0, 300)}`);
+      await finishAttempt(attempt!.id, "failed", res.status);
+      return { ok: false, code: "unavailable" };
+    }
+    if (parsed.statusCode !== 200 || parsed.type !== "SUCCESS" || !parsed.data) {
+      console.warn(
+        `[able:start] host=${host} http=${res.status} statusCode=${parsed.statusCode} body=${raw.slice(0, 300)}`,
+      );
+    }
+  } catch (error) {
+    // Сеть/таймаут/TLS: печатаем только host и код причины, без тела запроса.
+    const cause = (error as { cause?: { code?: string } }).cause?.code;
+    console.warn(
+      `[able:start] host=${host} fetch failed cause=${cause ?? "-"} name=${(error as Error).name} message=${String((error as Error).message).slice(0, 120)}`,
+    );
     await finishAttempt(attempt!.id, "failed", 0);
     return { ok: false, code: "unavailable" };
   }

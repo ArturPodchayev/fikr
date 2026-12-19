@@ -37,3 +37,12 @@ data/cabinet-credentials.local.csv
 
 .vercel
 .env*
+
+# скилл-аудитор UI (ставится локально: npx ui-ux-pro-max-cli init --ai claude)
+/.claude/skills/ui-ux-pro-max/
+/.claude/skills/ui-styling/
+/.claude/skills/design/
+/.claude/skills/design-system/
+/.claude/skills/brand/
+/.claude/skills/banner-design/
+/.claude/skills/slides/

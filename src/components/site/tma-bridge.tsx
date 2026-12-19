@@ -1,17 +1,26 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { getTmaMain, serverTmaMain, subscribeTmaMain } from "./tma-main";
 
 /** Флаг «мы внутри Telegram Mini App»: ставится на /tma при успешном входе. */
 export const TMA_FLAG = "fikr:tma";
 
 type MainButton = {
-  setParams(p: { text: string; color?: string; text_color?: string; is_visible?: boolean }): void;
+  setParams(p: {
+    text: string;
+    color?: string;
+    text_color?: string;
+    is_visible?: boolean;
+    is_active?: boolean;
+  }): void;
   onClick(cb: () => void): void;
   offClick(cb: () => void): void;
   show(): void;
   hide(): void;
+  showProgress?(leaveActive?: boolean): void;
+  hideProgress?(): void;
 };
 type BackButton = { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void };
 export type TelegramWebApp = {
@@ -55,12 +64,18 @@ function withWebApp(cb: (tg: TelegramWebApp) => void): void {
 
 /**
  * Внутри Telegram Mini App: компактный хром (класс `tma` на <html>),
- * цвета шапки WebView под палитру, MainButton «Пожаловаться» → чат бота,
- * BackButton на внутренних страницах.
+ * цвета шапки WebView под палитру, MainButton в орхидее (её текст и действие
+ * задаёт экран через useTmaMainButton), BackButton на внутренних страницах.
  */
+/** Орхидея из токенов (--brand / --primary-ink тёмной темы). */
+const MAIN_BG = "#8a1c7c";
+const MAIN_INK = "#ffffff";
+
 export function TmaBridge({ newHref, mainLabel }: { newHref: string; mainLabel: string }) {
   const pathname = usePathname();
   const router = useRouter();
+  // Кнопку экрана (форма отзыва, форма Able) регистрирует сама страница.
+  const screen = useSyncExternalStore(subscribeTmaMain, getTmaMain, serverTmaMain);
 
   useEffect(() => {
     if (sessionStorage.getItem(TMA_FLAG) !== "1") return;
@@ -83,10 +98,17 @@ export function TmaBridge({ newHref, mainLabel }: { newHref: string; mainLabel: 
         }
       }
 
-      // Главная кнопка ведёт в форму отзыва внутри Mini App, а не в чат бота.
-      const onMain = () => router.push(newHref);
+      // По умолчанию кнопка ведёт в форму отзыва; на самих формах она их отправляет.
+      const onMain = () => (screen ? screen.onClick() : router.push(newHref));
       if (tg.MainButton) {
-        tg.MainButton.setParams({ text: mainLabel, color: "#047857", text_color: "#ffffff" });
+        tg.MainButton.setParams({
+          text: screen?.label ?? mainLabel,
+          color: MAIN_BG,
+          text_color: MAIN_INK,
+          is_active: screen ? screen.enabled !== false && !screen.loading : true,
+        });
+        if (screen?.loading) tg.MainButton.showProgress?.(false);
+        else tg.MainButton.hideProgress?.();
         tg.MainButton.onClick(onMain);
         tg.MainButton.show();
       }
@@ -97,7 +119,7 @@ export function TmaBridge({ newHref, mainLabel }: { newHref: string; mainLabel: 
       };
     });
     return () => cleanup?.();
-  }, [pathname, newHref, mainLabel, router]);
+  }, [pathname, newHref, mainLabel, router, screen]);
 
   return null;
 }
