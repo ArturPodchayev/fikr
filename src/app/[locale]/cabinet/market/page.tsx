@@ -95,8 +95,9 @@ async function Market({ params, searchParams }: Props) {
   const percent = (v: number) => format.number(v, { style: "percent", maximumFractionDigits: 0 });
   const rating = (v: number) => format.number(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const day = (date: string) => format.dateTime(new Date(`${date}T00:00:00Z`), { day: "numeric", month: "short", timeZone: "UTC" });
-  const fullDay = (date: string) =>
-    format.dateTime(new Date(`${date}T00:00:00Z`), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
+  // Через точку в обоих языках: Intl для uz даёт 23/09/2026, а чипы периода
+  // и вся остальная подпись написаны точками.
+  const fullDay = (date: string) => date.split("-").reverse().join(".");
   // Недель истории в выборке: меньше восьми — алерты считать не из чего.
   const weeksOfData =
     view.dateFrom && view.dateTo
