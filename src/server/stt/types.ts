@@ -17,7 +17,7 @@ export interface Transcript {
   confidence: number | null;
 }
 
-/** Любой STT за одним интерфейсом: Speko сейчас, другой провайдер — фолбэк. */
+/** Любой STT за одним интерфейсом: сейчас Kotib AI. */
 export interface SpeechToText {
   readonly name: string;
   transcribe(input: TranscribeInput): Promise<Transcript>;

@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   appendTranscript,
-  fileNameFor,
   formatElapsed,
-  pickAudioMime,
+  RECORD_CONTENT_TYPE,
+  RECORD_FILE_NAME,
   RECORD_MAX_BYTES,
   RECORD_MAX_SECONDS,
   recordingSupported,
 } from "@/lib/voice-recorder";
+import { concatFloat32, downsample, encodeWav, WAV_SAMPLE_RATE } from "@/lib/wav";
 
 type Phase = "idle" | "recording" | "sending" | "denied" | "failed";
 
@@ -20,51 +21,131 @@ export interface VoiceInputLabels {
   recognized: string;
   denied: string;
   failed: string;
+  /** Текст запасной кнопки, когда микрофона нет (Telegram на iPhone). */
+  inBot: string;
 }
 
 /** Возможности браузера за время жизни страницы не меняются: подписка пустая. */
 const subscribeNever = () => () => undefined;
 const isSupported = () => recordingSupported(window);
 
+/** Воркплет пишется строкой: отдельный файл в public для этого не нужен. */
+const WORKLET_SOURCE = `
+class Capture extends AudioWorkletProcessor {
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    if (ch && ch.length) this.port.postMessage(new Float32Array(ch));
+    return true;
+  }
+}
+registerProcessor('fikr-capture', Capture);
+`;
+
+interface Capture {
+  stop: () => Promise<Float32Array>;
+}
+
 /**
- * Кнопка 🎙 рядом с полем отзыва: запись → /api/stt → текст дописывается
- * в textarea, человек правит его сам. Без MediaRecorder кнопки нет вовсе.
+ * Запись в WAV (PCM 16 кГц моно): AudioWorklet, а где его нет — ScriptProcessor.
+ * MediaRecorder не используем: в Chrome он отдаёт webm, который Kotib не принимает.
+ */
+async function startCapture(stream: MediaStream, onTick: (samples: number) => void): Promise<Capture> {
+  const Ctx: typeof AudioContext =
+    window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  const ctx = new Ctx();
+  await ctx.resume();
+  const source = ctx.createMediaStreamSource(stream);
+  const chunks: Float32Array[] = [];
+  let total = 0;
+  const collect = (chunk: Float32Array) => {
+    const resampled = downsample(chunk, ctx.sampleRate);
+    chunks.push(resampled);
+    total += resampled.length;
+    onTick(total);
+  };
+
+  let disconnect: () => void;
+  try {
+    const url = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: "application/javascript" }));
+    await ctx.audioWorklet.addModule(url);
+    URL.revokeObjectURL(url);
+    const node = new AudioWorkletNode(ctx, "fikr-capture");
+    node.port.onmessage = (e: MessageEvent<Float32Array>) => collect(e.data);
+    source.connect(node);
+    // Узел должен быть в графе, но звук в колонки не идёт: подключаем через «немой» усилитель.
+    const mute = ctx.createGain();
+    mute.gain.value = 0;
+    node.connect(mute).connect(ctx.destination);
+    disconnect = () => {
+      node.port.onmessage = null;
+      node.disconnect();
+      mute.disconnect();
+    };
+  } catch {
+    const node = ctx.createScriptProcessor(4096, 1, 1);
+    node.onaudioprocess = (e) => collect(new Float32Array(e.inputBuffer.getChannelData(0)));
+    source.connect(node);
+    node.connect(ctx.destination);
+    disconnect = () => {
+      node.onaudioprocess = null;
+      node.disconnect();
+    };
+  }
+
+  return {
+    stop: async () => {
+      disconnect();
+      source.disconnect();
+      for (const track of stream.getTracks()) track.stop();
+      await ctx.close().catch(() => undefined);
+      return concatFloat32(chunks);
+    },
+  };
+}
+
+/**
+ * Кнопка 🎙 рядом с полем отзыва: запись → /api/stt (Kotib AI) → текст
+ * дописывается в поле, человек правит его сам. Аудио нигде не сохраняем.
+ * Нет микрофона (Telegram на iPhone) — вместо кнопки ссылка на бота.
  */
 export function VoiceInput({
   value,
   onChange,
   lang,
   labels,
+  botUrl,
 }: {
   value: string;
   onChange: (next: string) => void;
   /** Передаём, только если язык выбран человеком; иначе провайдер определит сам. */
   lang?: "uz" | "ru";
   labels: VoiceInputLabels;
+  /** Ссылка на чат бота для записи голосового, когда микрофон недоступен. */
+  botUrl: string;
 }) {
   const supported = useSyncExternalStore(subscribeNever, isSupported, () => false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [elapsed, setElapsed] = useState(0);
   const [done, setDone] = useState(false);
-  const recorder = useRef<MediaRecorder | null>(null);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const capture = useRef<Capture | null>(null);
+  const stopping = useRef(false);
 
-  const stopTimer = useCallback(() => {
-    if (timer.current) clearInterval(timer.current);
-    timer.current = null;
-  }, []);
-
-  useEffect(() => () => stopTimer(), [stopTimer]);
+  useEffect(
+    () => () => {
+      void capture.current?.stop();
+    },
+    [],
+  );
 
   const send = useCallback(
-    async (blob: Blob, seconds: number) => {
-      if (blob.size === 0 || blob.size > RECORD_MAX_BYTES) {
+    async (wav: Uint8Array, seconds: number) => {
+      if (wav.length <= 44 || wav.length > RECORD_MAX_BYTES) {
         setPhase("failed");
         return;
       }
       setPhase("sending");
       const form = new FormData();
-      form.append("audio", blob, fileNameFor(blob.type));
+      form.append("audio", new Blob([wav as BlobPart], { type: RECORD_CONTENT_TYPE }), RECORD_FILE_NAME);
       form.append("seconds", String(Math.round(seconds)));
       if (lang) form.append("lang", lang);
       try {
@@ -84,9 +165,15 @@ export function VoiceInput({
     [lang, onChange, value],
   );
 
-  const stop = useCallback(() => {
-    recorder.current?.state === "recording" && recorder.current.stop();
-  }, []);
+  const stop = useCallback(async () => {
+    const current = capture.current;
+    if (!current || stopping.current) return;
+    stopping.current = true;
+    capture.current = null;
+    const samples = await current.stop();
+    stopping.current = false;
+    await send(encodeWav(samples), samples.length / WAV_SAMPLE_RATE);
+  }, [send]);
 
   const start = useCallback(async () => {
     setDone(false);
@@ -97,36 +184,42 @@ export function VoiceInput({
       setPhase("denied");
       return;
     }
-    const mimeType = pickAudioMime(MediaRecorder.isTypeSupported.bind(MediaRecorder));
-    const rec = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
-    const chunks: Blob[] = [];
-    const startedAt = Date.now();
-    rec.ondataavailable = (e) => e.data.size > 0 && chunks.push(e.data);
-    rec.onstop = () => {
-      stopTimer();
+    try {
+      capture.current = await startCapture(stream, (samples) => {
+        const seconds = samples / WAV_SAMPLE_RATE;
+        setElapsed(seconds);
+        // Авто-стоп на пяти минутах — дальше Kotib файл всё равно не примет.
+        if (seconds >= RECORD_MAX_SECONDS) void stop();
+      });
+    } catch {
       for (const track of stream.getTracks()) track.stop();
-      void send(new Blob(chunks, { type: mimeType ?? rec.mimeType }), (Date.now() - startedAt) / 1000);
-    };
-    recorder.current = rec;
-    rec.start();
-    setPhase("recording");
+      setPhase("failed");
+      return;
+    }
     setElapsed(0);
-    timer.current = setInterval(() => {
-      const seconds = Math.floor((Date.now() - startedAt) / 1000);
-      setElapsed(seconds);
-      // Авто-стоп на пяти минутах — дальше Kotib файл всё равно не примет.
-      if (seconds >= RECORD_MAX_SECONDS) rec.state === "recording" && rec.stop();
-    }, 500);
-  }, [send, stopTimer]);
+    setPhase("recording");
+  }, [stop]);
 
-  if (!supported) return null;
+  if (!supported) {
+    return (
+      <a
+        href={botUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="pr inline-flex items-center gap-2 self-start rounded-full bg-surface-soft px-4 py-2 text-sm font-semibold"
+      >
+        <span aria-hidden>🎙</span>
+        {labels.inBot}
+      </a>
+    );
+  }
 
   return (
     <div className="flex flex-col items-start gap-1.5">
       {phase === "recording" ? (
         <button
           type="button"
-          onClick={stop}
+          onClick={() => void stop()}
           className="pr inline-flex items-center gap-2 rounded-full bg-danger-soft px-4 py-2 text-sm font-bold text-danger"
         >
           <span aria-hidden className="size-2.5 animate-pulse rounded-full bg-danger" />

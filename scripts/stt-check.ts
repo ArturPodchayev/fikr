@@ -1,5 +1,5 @@
 /**
- * Сравнение распознавателей на реальном голосовом (проверка узбекского).
+ * Проверка распознавания на реальном голосовом (проверка узбекского).
  *   npm run stt:check -- ./samples/uz.ogg uz
  * Каждый провайдер цепочки вызывается отдельно: видно текст, уверенность и время.
  */
@@ -11,8 +11,8 @@ config({ path: ".env.local" });
 async function main() {
   const [file, lang = "uz"] = process.argv.slice(2);
   if (!file) throw new Error("Укажите путь к .ogg/.mp3/.wav");
-  const key = process.env.SPEKO_API_KEY;
-  if (!key) throw new Error("SPEKO_API_KEY не задан в .env.local");
+  const key = process.env.KOTIB_API_KEY;
+  if (!key) throw new Error("KOTIB_API_KEY не задан в .env.local");
 
   const { buildSttChain } = await import("../src/server/stt/index");
   const audio = new Uint8Array(await readFile(file));

@@ -53,7 +53,7 @@
       "photoAttached": "Rasm fikrga qo'shildi ({count}).",
       "transcribing": "🎧 Ovozli xabarni tanib olyapman…",
       "voiceUnavailable": "Ovozli xabarlar vaqtincha qabul qilinmayapti. Iltimos, matn bilan yozing.",
-      "voiceFailed": "Ovozni tanib bo'lmadi. Matn bilan yozing yoki qayta yuboring.",
+      "voiceFailed": "Eshitolmadik. Iltimos, matn bilan yozing.",
       "voiceTooLong": "Ovozli xabar {max} daqiqadan oshmasin.",
       "transcript": "Siz aytdingiz:\n«{text}»",
       "analyzing": "🔎 Fikrni tahlil qilyapman…",
@@ -576,8 +576,9 @@
       "stop": "To'xtatish",
       "recognizing": "Tinglayapman…",
       "recognized": "🎙 Matnga o'girdim, tekshiring",
+      "inBot": "🎙 Botda ovozli xabar yozish",
       "denied": "Brauzer sozlamalarida mikrofonga ruxsat bering.",
-      "failed": "Eshitolmadim. Yana urinib ko'ring yoki matn yozing."
+      "failed": "Eshitolmadik. Iltimos, matn bilan yozing."
     }
   },
   "cabinet": {

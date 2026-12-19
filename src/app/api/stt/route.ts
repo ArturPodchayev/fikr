@@ -9,7 +9,7 @@ import { getCurrentUser } from "@/server/users/auth";
 
 /**
  * Голосовой ввод в форме на сайте и в Mini App: multipart с аудио → текст.
- * Тот же распознаватель, что у бота (Kotib AI → Speko), те же подсказки из справочника
+ * Тот же распознаватель, что у бота (Kotib AI), те же подсказки из справочника
  * компаний. Аудио не храним: байты живут только в памяти этого запроса.
  */
 export const maxDuration = 60;
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   try {
     const transcript = await stt.transcribe({
       audio: new Uint8Array(await file.arrayBuffer()),
-      contentType: file.type || "audio/webm",
+      contentType: file.type || "audio/wav",
       languageHint,
       keyterms: sttKeyterms((await getCatalog()).companies),
     });
