@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 /** Флаг «мы внутри Telegram Mini App»: ставится на /tma при успешном входе. */
 export const TMA_FLAG = "fikr:tma";
@@ -58,8 +58,9 @@ function withWebApp(cb: (tg: TelegramWebApp) => void): void {
  * цвета шапки WebView под палитру, MainButton «Пожаловаться» → чат бота,
  * BackButton на внутренних страницах.
  */
-export function TmaBridge({ botUrl, mainLabel }: { botUrl: string | null; mainLabel: string }) {
+export function TmaBridge({ newHref, mainLabel }: { newHref: string; mainLabel: string }) {
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     if (sessionStorage.getItem(TMA_FLAG) !== "1") return;
@@ -82,12 +83,9 @@ export function TmaBridge({ botUrl, mainLabel }: { botUrl: string | null; mainLa
         }
       }
 
-      const onMain = () => {
-        if (!botUrl) return;
-        if (tg.openTelegramLink) tg.openTelegramLink(botUrl);
-        else window.open(botUrl, "_blank");
-      };
-      if (tg.MainButton && botUrl) {
+      // Главная кнопка ведёт в форму отзыва внутри Mini App, а не в чат бота.
+      const onMain = () => router.push(newHref);
+      if (tg.MainButton) {
         tg.MainButton.setParams({ text: mainLabel, color: "#047857", text_color: "#ffffff" });
         tg.MainButton.onClick(onMain);
         tg.MainButton.show();
@@ -99,7 +97,7 @@ export function TmaBridge({ botUrl, mainLabel }: { botUrl: string | null; mainLa
       };
     });
     return () => cleanup?.();
-  }, [pathname, botUrl, mainLabel]);
+  }, [pathname, newHref, mainLabel, router]);
 
   return null;
 }

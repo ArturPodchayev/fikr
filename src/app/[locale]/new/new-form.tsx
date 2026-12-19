@@ -1,0 +1,209 @@
+"use client";
+
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { VoiceInput, type VoiceInputLabels } from "@/components/site/voice-input";
+import { getWebApp } from "@/components/site/tma-bridge";
+import { submitReviewAction } from "./actions";
+import { MAX_TEXT_LENGTH, type NewComplaintState } from "./fields";
+
+export interface CompanyOption {
+  slug: string;
+  name: string;
+}
+
+export interface NewFormLabels {
+  company: string;
+  companyPlaceholder: string;
+  companyHint: string;
+  companyNotFound: string;
+  text: string;
+  textPlaceholder: string;
+  when: string;
+  whenPlaceholder: string;
+  ask: string;
+  askPlaceholder: string;
+  submit: string;
+  sending: string;
+  errors: Record<string, string>;
+  needs: Record<string, string>;
+  blocked: Record<string, string>;
+  voice: VoiceInputLabels;
+}
+
+/** Поиск по названию и алиасам — тот же принцип, что в боте: начало слова важнее вхождения. */
+function matchCompanies(query: string, companies: CompanyOption[]): CompanyOption[] {
+  const q = query.trim().toLowerCase();
+  if (q.length < 2) return [];
+  const scored: { company: CompanyOption; score: number }[] = [];
+  for (const company of companies) {
+    const name = company.name.toLowerCase();
+    const score = name === q ? 100 : name.startsWith(q) ? 60 : name.includes(q) ? 20 : 0;
+    if (score > 0) scored.push({ company, score });
+  }
+  return scored
+    .sort((a, b) => b.score - a.score || a.company.name.localeCompare(b.company.name))
+    .slice(0, 6)
+    .map((s) => s.company);
+}
+
+/**
+ * Форма нового отзыва: компания, «что случилось?» с голосовым вводом (Kotib AI),
+ * «когда» и «чего хотите». Отправка — server action, правила приёма общие с ботом.
+ */
+export function NewForm({
+  locale,
+  companies,
+  labels,
+  botUrl,
+}: {
+  locale: "uz" | "ru";
+  companies: CompanyOption[];
+  labels: NewFormLabels;
+  botUrl: string;
+}) {
+  const [state, action, pending] = useActionState<NewComplaintState, FormData>(submitReviewAction, {});
+  const [text, setText] = useState(state.text ?? "");
+  const [query, setQuery] = useState(state.companyQuery ?? "");
+  const [slug, setSlug] = useState(state.companySlug ?? "");
+  const [picked, setPicked] = useState(Boolean(state.companySlug));
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  const initDataRef = useRef<HTMLInputElement>(null);
+
+  // Скрипт Telegram подгружается асинхронно: значение проставляем после рендера,
+  // чтобы не было расхождения с разметкой сервера.
+  useEffect(() => {
+    if (initDataRef.current) initDataRef.current.value = getWebApp()?.initData ?? "";
+  });
+
+  const found = useMemo(() => (picked ? [] : matchCompanies(query, companies)), [picked, query, companies]);
+  const need = state.need ? labels.needs[state.need] : undefined;
+  const blocked = state.blocked ? labels.blocked[state.blocked] : undefined;
+  const error = state.error ? labels.errors[state.error] : undefined;
+
+  return (
+    <form action={action} className="flex flex-col gap-5">
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="askedMissing" value={(state.askedMissing ?? []).join(",")} />
+      <input type="hidden" name="companySlug" value={slug} />
+      {/* В Telegram на iOS cookie во вложенном webview может не дойти — тогда вход по initData. */}
+      <input type="hidden" name="initData" ref={initDataRef} />
+
+      <label className="flex flex-col gap-2">
+        <span className="text-sm font-bold">{labels.company}</span>
+        <input
+          name="companyQuery"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setPicked(false);
+            setSlug("");
+          }}
+          placeholder={labels.companyPlaceholder}
+          autoComplete="off"
+          className="h-12 rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-accent"
+        />
+        <span className="text-xs text-ink-faint">{labels.companyHint}</span>
+      </label>
+      {found.length ? (
+        <ul className="-mt-3 flex flex-wrap gap-2">
+          {found.map((company) => (
+            <li key={company.slug}>
+              <button
+                type="button"
+                onClick={() => {
+                  setSlug(company.slug);
+                  setQuery(company.name);
+                  setPicked(true);
+                }}
+                className="pr rounded-full bg-surface-soft px-3 py-1.5 text-sm font-semibold"
+              >
+                {company.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {state.candidates?.length ? (
+        <ul className="-mt-3 flex flex-wrap gap-2">
+          {state.candidates.map((company) => (
+            <li key={company.slug}>
+              <button
+                type="button"
+                onClick={() => {
+                  setSlug(company.slug);
+                  setQuery(company.name);
+                  setPicked(true);
+                }}
+                className="pr rounded-full bg-surface-soft px-3 py-1.5 text-sm font-semibold"
+              >
+                {company.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <label className="flex flex-col gap-2">
+        <span className="text-sm font-bold">{labels.text}</span>
+        <textarea
+          ref={textRef}
+          name="text"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={6}
+          maxLength={MAX_TEXT_LENGTH}
+          placeholder={labels.textPlaceholder}
+          className="rounded-2xl border border-line bg-surface p-4 text-base leading-relaxed outline-none focus:border-accent"
+        />
+      </label>
+      <VoiceInput
+        value={text}
+        onChange={(next) => {
+          setText(next);
+          textRef.current?.focus();
+        }}
+        lang={locale === "ru" ? "ru" : undefined}
+        labels={labels.voice}
+        botUrl={botUrl}
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="flex flex-col gap-2">
+          <span className="text-sm font-bold">{labels.when}</span>
+          <input
+            name="when"
+            defaultValue={state.when ?? ""}
+            placeholder={labels.whenPlaceholder}
+            className="h-12 rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-accent"
+          />
+        </label>
+        <label className="flex flex-col gap-2">
+          <span className="text-sm font-bold">{labels.ask}</span>
+          <input
+            name="ask"
+            defaultValue={state.ask ?? ""}
+            placeholder={labels.askPlaceholder}
+            className="h-12 rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-accent"
+          />
+        </label>
+      </div>
+
+      {need ? (
+        <p className="rounded-2xl bg-brand-soft p-4 text-sm font-semibold text-foreground">{need}</p>
+      ) : null}
+      {blocked ? <p className="text-sm text-danger">{blocked}</p> : null}
+      {error ? <p className="text-sm text-danger">{error}</p> : null}
+      {state.error === "company" && !state.candidates?.length ? (
+        <p className="text-sm text-danger">{labels.companyNotFound}</p>
+      ) : null}
+
+      <button
+        type="submit"
+        disabled={pending}
+        className="pr inline-flex h-[52px] w-fit items-center gap-2 rounded-full bg-primary px-6 text-base font-bold text-primary-ink disabled:opacity-60"
+      >
+        {pending ? labels.sending : labels.submit}
+      </button>
+    </form>
+  );
+}

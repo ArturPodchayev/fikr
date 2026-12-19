@@ -54,12 +54,12 @@ async function Results({ searchParams }: { searchParams: PageProps<"/[locale]/se
           <p className="text-ink-soft">{t("empty", { query: q })}</p>
           <p className="text-sm text-ink-faint">{t("emptyCta")}</p>
           {bot ? (
-            <a
-              href={bot}
+            <Link
+              href="/new"
               className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
             >
               {t("emptyCtaButton")} →
-            </a>
+            </Link>
           ) : null}
         </div>
       )}

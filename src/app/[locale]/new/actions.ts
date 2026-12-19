@@ -1,0 +1,116 @@
+"use server";
+
+import { getTranslations } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
+import { track } from "@/server/analytics";
+import type { MissingPart } from "@/server/ai/complaint-kind";
+import { getCatalog } from "@/server/companies/catalog";
+import { analyzeComplaint, submitComplaint } from "@/server/complaints/intake";
+import { analyzeBudgetSpent, recentWebAnalyses } from "@/server/complaints/web-limits";
+import { currentWebUser } from "@/server/users/web-user";
+import { toLocale } from "../cabinet/guard";
+import { MAX_FIELD_LENGTH, MAX_TEXT_LENGTH, MIN_TEXT_LENGTH, type NewComplaintState } from "./fields";
+
+/**
+ * Отправка отзыва с сайта и из Mini App. Тонкий слой: проверка входа и полей,
+ * а правила приёма — общий сервис src/server/complaints/intake.ts, тот же,
+ * что у бота. Второй реализации нет.
+ */
+
+function field(form: FormData, name: string, max = MAX_FIELD_LENGTH): string {
+  return String(form.get(name) ?? "")
+    .trim()
+    .slice(0, max);
+}
+
+export async function submitReviewAction(
+  _prev: NewComplaintState,
+  form: FormData,
+): Promise<NewComplaintState> {
+  const locale = toLocale(form.get("locale"));
+  const text = field(form, "text", MAX_TEXT_LENGTH + 1);
+  const companySlug = field(form, "companySlug", 80);
+  const companyQuery = field(form, "companyQuery");
+  const when = field(form, "when");
+  const ask = field(form, "ask", 500);
+  const askedMissing = String(form.get("askedMissing") ?? "")
+    .split(",")
+    .filter(Boolean) as MissingPart[];
+  const kept: NewComplaintState = { text, companySlug, companyQuery, when, ask, askedMissing };
+
+  const user = await currentWebUser(field(form, "initData", 4000));
+  if (!user?.verifiedAt) return { ...kept, error: "unauthorized" };
+  if (text.length < MIN_TEXT_LENGTH) return { ...kept, error: "short" };
+  if (text.length > MAX_TEXT_LENGTH) return { ...kept, error: "long" };
+
+  // «Когда» дописываем в текст отзыва: арбитр увидит его как часть рассказа,
+  // а датой свободные слова («вчера», «с утра») мы не притворяемся.
+  const t = await getTranslations({ locale, namespace: "web.new" });
+  const fullText = when ? `${text}\n\n${t("whenPrefix")}: ${when}` : text;
+
+  const catalog = await getCatalog();
+  const chosen = companySlug ? catalog.companies.find((c) => c.slug === companySlug) : undefined;
+
+  // Бюджет LLM на человека — как у бота; исчерпан, работаем на эвристиках.
+  const useLlm = !analyzeBudgetSpent(await recentWebAnalyses(user.id));
+  const analyzed = await analyzeComplaint({
+    text: fullText,
+    catalog,
+    useLlm,
+    companySlug: chosen?.slug ?? null,
+    companyPickedByUser: Boolean(chosen),
+    ask: ask || null,
+    incidentDate: null,
+    askedMissing,
+  });
+  await track({
+    name: "complaint_classified",
+    userId: user.id,
+    source: "web",
+    props: { company: analyzed.companySlug, topic: analyzed.classification.topicSlug, llm: useLlm },
+  });
+
+  if (analyzed.decision.status === "blocked") return { ...kept, blocked: analyzed.decision.reason };
+  if (analyzed.decision.status === "need") {
+    return {
+      ...kept,
+      need: analyzed.decision.missing,
+      askedMissing: [...askedMissing, analyzed.decision.missing],
+    };
+  }
+
+  const company = chosen ?? catalog.companies.find((c) => c.slug === analyzed.companySlug);
+  if (!company) {
+    return {
+      ...kept,
+      error: "company",
+      candidates: analyzed.candidateSlugs
+        .map((slug) => catalog.companies.find((c) => c.slug === slug))
+        .filter((c) => c !== undefined)
+        .map((c) => ({ slug: c.slug, name: c.name })),
+    };
+  }
+
+  const topic = catalog.topics.find((t) => t.slug === analyzed.classification.topicSlug);
+  const result = await submitComplaint({
+    authorId: user.id,
+    companyId: company.id,
+    topicId: topic?.id ?? null,
+    lang: locale,
+    source: "web",
+    rawText: fullText,
+    classification: analyzed.classification,
+    ask: ask || null,
+    companyChosen: true,
+  });
+
+  if (result.status === "limit") {
+    return { ...kept, error: result.window === "day" ? "limit_day" : "limit_hour" };
+  }
+  if (result.status === "blocked") return { ...kept, blocked: result.reason };
+  if (result.status === "need") {
+    return { ...kept, need: result.missing, askedMissing: [...askedMissing, result.missing] };
+  }
+
+  return redirect({ href: `/c/${result.complaint.number}`, locale });
+}

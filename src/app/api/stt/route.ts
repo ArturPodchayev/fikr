@@ -5,7 +5,7 @@ import { getSpeechToText } from "@/server/stt";
 import { sttKeyterms } from "@/server/stt/keyterms";
 import { KOTIB_MAX_BYTES, KOTIB_MAX_SECONDS } from "@/server/stt/kotib";
 import { recentWebStt, sttLimitHit } from "@/server/stt/web-limits";
-import { getCurrentUser } from "@/server/users/auth";
+import { currentWebUser } from "@/server/users/web-user";
 
 /**
  * Голосовой ввод в форме на сайте и в Mini App: multipart с аудио → текст.
@@ -17,18 +17,20 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   await connection();
 
-  const user = await getCurrentUser();
-  if (!user?.verifiedAt) return Response.json({ error: "unauthorized" }, { status: 401 });
-
-  const stt = getSpeechToText();
-  if (!stt) return Response.json({ error: "unavailable" }, { status: 503 });
-
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
     return Response.json({ error: "bad_request" }, { status: 400 });
   }
+
+  // Вход — cookie сайта или initData Mini App; номер должен быть подтверждён.
+  const initData = form.get("initData");
+  const user = await currentWebUser(typeof initData === "string" ? initData : null);
+  if (!user?.verifiedAt) return Response.json({ error: "unauthorized" }, { status: 401 });
+
+  const stt = getSpeechToText();
+  if (!stt) return Response.json({ error: "unavailable" }, { status: 503 });
 
   const file = form.get("audio");
   if (!(file instanceof Blob) || file.size === 0) {

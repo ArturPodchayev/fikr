@@ -4,8 +4,6 @@ import { track } from "@/server/analytics";
 
 import { extractWhenAsk } from "@/server/ai/clarify-answer";
 import { type Refusal } from "@/server/ai/complaint-kind";
-import type { Classification } from "@/server/ai/types";
-import { COMPANY_CONFIDENCE_THRESHOLD } from "@/server/ai/types";
 import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/catalog";
 import { analyzeComplaint, submitComplaint, type IntakeDecision } from "@/server/complaints/intake";
 import { countRecentComplaints } from "@/server/complaints/queries";
@@ -184,15 +182,6 @@ export async function processComplaintText(
   });
 
   await afterDecision(ctx, draft, analyzed.decision, catalog, status);
-}
-
-/** Ответ на уточнение уже лежит в черновике — учитываем его при повторной классификации. */
-function mergeAnswer(draft: Draft, classification: Classification): void {
-  if (draft.answeredDate && !classification.incidentDate) classification.incidentDate = draft.answeredDate;
-  if (classification.features) {
-    classification.features.hasWhen ||= Boolean(classification.incidentDate);
-    classification.features.hasAsk ||= Boolean(draft.ask);
-  }
 }
 
 async function applyWhenAskAnswer(ctx: BotContext, draft: Draft, text: string, status?: Status): Promise<void> {

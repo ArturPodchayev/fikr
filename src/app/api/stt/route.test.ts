@@ -5,10 +5,13 @@ const state = vi.hoisted(() => ({
   recent: 0,
   transcribe: vi.fn(async () => ({ text: "Kartamni blokladi", provider: "kotib", model: "kotib-stt", confidence: null })),
   stt: true,
+  tmaUser: { id: "u2", verifiedAt: new Date() } as { id: string; verifiedAt: Date | null } | undefined,
 }));
 
 vi.mock("next/server", () => ({ connection: async () => undefined }));
 vi.mock("@/server/users/auth", () => ({ getCurrentUser: async () => state.user }));
+vi.mock("@/env", () => ({ serverEnv: () => ({ TELEGRAM_BOT_TOKEN: "bot-token" }) }));
+vi.mock("@/server/identity", () => ({ findUserByTelegramId: async (id: number) => (id === 42 ? state.tmaUser : undefined) }));
 vi.mock("@/server/analytics", () => ({ track: vi.fn(async () => undefined) }));
 vi.mock("@/server/companies/catalog", () => ({
   getCatalog: async () => ({ companies: [{ name: "Hamkorbank", category: "bank" }], topics: [] }),
@@ -22,16 +25,28 @@ vi.mock("@/server/stt/web-limits", async () => {
 });
 
 const { POST } = await import("./route");
+const { signInitData } = await import("@/server/auth/telegram-webapp");
 
-function request(parts: { audio?: Blob; seconds?: number; lang?: string } = {}) {
+function request(parts: { audio?: Blob; seconds?: number; lang?: string; initData?: string } = {}) {
   const form = new FormData();
-  if (parts.audio !== undefined) form.append("audio", parts.audio, "voice.webm");
+  if (parts.audio !== undefined) form.append("audio", parts.audio, "voice.wav");
   if (parts.seconds !== undefined) form.append("seconds", String(parts.seconds));
   if (parts.lang) form.append("lang", parts.lang);
+  if (parts.initData) form.append("initData", parts.initData);
   return new Request("https://www.fikrhaq.uz/api/stt", { method: "POST", body: form });
 }
 
-const smallAudio = () => new Blob([new Uint8Array(1024)], { type: "audio/webm" });
+/** Подписанный ботом initData — как его присылает Telegram Mini App. */
+function initData(telegramId: number): string {
+  const fields = {
+    user: JSON.stringify({ id: telegramId, first_name: "Ali" }),
+    auth_date: String(Math.floor(Date.now() / 1000)),
+  };
+  const hash = signInitData(fields, "bot-token");
+  return new URLSearchParams({ ...fields, hash }).toString();
+}
+
+const smallAudio = () => new Blob([new Uint8Array(1024)], { type: "audio/wav" });
 
 describe("POST /api/stt", () => {
   it("успех: распознанный текст и подсказки из справочника", async () => {
@@ -49,6 +64,23 @@ describe("POST /api/stt", () => {
     state.transcribe.mockClear();
     await POST(request({ audio: smallAudio(), seconds: 5 }));
     expect(state.transcribe).toHaveBeenCalledWith(expect.objectContaining({ languageHint: undefined }));
+  });
+
+  it("Mini App: вход по подписанному initData, когда cookie нет", async () => {
+    state.user = null;
+    state.tmaUser = { id: "u2", verifiedAt: new Date() };
+    const res = await POST(request({ audio: smallAudio(), seconds: 5, initData: initData(42) }));
+    expect(res.status).toBe(200);
+    state.user = { id: "u1", verifiedAt: new Date() };
+  });
+
+  it("подделанный initData и неподтверждённый номер в Mini App — 401", async () => {
+    state.user = null;
+    expect((await POST(request({ audio: smallAudio(), seconds: 5, initData: "user=%7B%22id%22%3A42%7D&hash=" + "0".repeat(64) }))).status).toBe(401);
+    state.tmaUser = { id: "u2", verifiedAt: null };
+    expect((await POST(request({ audio: smallAudio(), seconds: 5, initData: initData(42) }))).status).toBe(401);
+    state.tmaUser = { id: "u2", verifiedAt: new Date() };
+    state.user = { id: "u1", verifiedAt: new Date() };
   });
 
   it("не вошёл или номер не подтверждён — 401", async () => {

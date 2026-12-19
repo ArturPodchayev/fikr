@@ -6,7 +6,8 @@ import { requestNow } from "@/server/public/time";
 import type { Locale } from "next-intl";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { ComplaintCard } from "@/components/site/complaint-card";
-import { BlockSkeleton, botStartUrl, SiteShell } from "@/components/site/site-shell";
+import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
+import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { listPublicComplaints } from "@/server/public/complaints";
 import { getCompanyStats, getRatings } from "@/server/public/stats";
@@ -39,7 +40,6 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
   const tu = await getTranslations("web.units");
   const format = await getFormatter();
   const none = t("noData");
-  const bot = botStartUrl();
   // Описания из открытых данных пока только на русском.
   const description = locale === "ru" ? stats.descriptionRu : (stats.descriptionUz ?? stats.descriptionRu);
 
@@ -204,11 +204,9 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
         ) : (
           <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-stone-300 p-8 text-center">
             <p className="text-ink-soft">{t("emptyFirst")}</p>
-            {bot ? (
-              <a href={bot} className="pr rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-ink">
-                {t("emptyCta")} →
-              </a>
-            ) : null}
+            <Link href="/new" className="pr rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-ink">
+              {t("emptyCta")} →
+            </Link>
           </div>
         )}
       </section>

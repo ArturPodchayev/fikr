@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
 import type { Locale } from "next-intl";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { BlockSkeleton, botStartUrl, SiteShell } from "@/components/site/site-shell";
+import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { getRatings, listCompanies } from "@/server/public/stats";
@@ -21,18 +21,15 @@ export default async function BanksPage({ params, searchParams }: PageProps<"/[l
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const t = await getTranslations("web.banks");
-  const bot = botStartUrl();
 
   return (
     <SiteShell>
       <header className="in flex flex-col gap-3">
         <h1 className="text-3xl font-extrabold tracking-[-0.03em]">{t("title")}</h1>
         <p className="max-w-2xl text-pretty text-ink-soft">{t("lead")}</p>
-        {bot ? (
-          <a href={bot} className="pr w-fit rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-ink">
-            {t("complain")} →
-          </a>
-        ) : null}
+        <Link href="/new" className="pr w-fit rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-ink">
+          {t("complain")} →
+        </Link>
       </header>
       <Suspense fallback={<BlockSkeleton lines={6} />}>
         <BankRatings searchParams={searchParams} />

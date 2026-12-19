@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { MobileTabs } from "@/components/site/mobile-tabs";
@@ -7,7 +7,7 @@ import { TmaBridge } from "@/components/site/tma-bridge";
 import { clientEnv } from "@/env";
 import { Link } from "@/i18n/navigation";
 
-/** Ссылка на бота: жалоба подаётся в Telegram. null — имя бота не настроено. */
+/** Ссылка на бота: вторичный путь, отзыв можно оставить и в Telegram. null — имя бота не настроено. */
 export function botStartUrl(): string | null {
   const bot = clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
   return bot ? `https://t.me/${bot}?start=web` : null;
@@ -17,11 +17,11 @@ export function botStartUrl(): string | null {
 export function SiteShell({ children }: { children: ReactNode }) {
   const t = useTranslations("web");
   const tc = useTranslations("common");
-  const bot = botStartUrl();
+  const locale = useLocale();
 
   return (
     <div className="relative flex flex-1 flex-col overflow-x-clip">
-      <TmaBridge botUrl={bot} mainLabel={t("nav.complain")} />
+      <TmaBridge newHref={locale === "ru" ? "/ru/new" : "/new"} mainLabel={t("nav.complain")} />
       {/* Орхидеевое свечение фона (RHome). */}
       <div
         aria-hidden
@@ -51,14 +51,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
               {t("nav.me")}
             </Link>
             <LanguageSwitcher label={tc("switchLanguage")} />
-            {bot ? (
-              <a
-                href={bot}
-                className="pr rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-ink"
-              >
-                {t("nav.complain")}
-              </a>
-            ) : null}
+            <Link
+              href="/new"
+              className="pr rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-ink"
+            >
+              {t("nav.complain")}
+            </Link>
           </div>
         </div>
       </header>
@@ -67,7 +65,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </main>
       <MobileTabs
         labels={{ home: t("nav.home"), banks: t("nav.banks"), feed: t("nav.feed"), me: t("nav.me") }}
-        botUrl={bot}
         writeLabel={t("nav.complain")}
       />
       <footer className="site-footer border-t border-line">

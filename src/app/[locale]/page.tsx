@@ -28,18 +28,21 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             {t("title")}
           </h1>
           <p className="max-w-xl text-pretty text-lg leading-relaxed text-ink-soft">{t("lead")}</p>
-          {bot ? (
-            <div className="flex flex-col gap-2">
-              <a
-                href={bot}
-                className="pr inline-flex h-[52px] w-fit items-center gap-2 rounded-full bg-primary px-6 text-base font-bold text-primary-ink shadow-[0_8px_24px_rgba(138,28,124,0.45)]"
-              >
-                {t("cta")}
-                <ArrowRight className="size-4" />
+          <div className="flex flex-col gap-2">
+            <Link
+              href="/new"
+              className="pr inline-flex h-[52px] w-fit items-center gap-2 rounded-full bg-primary px-6 text-base font-bold text-primary-ink shadow-[0_8px_24px_rgba(138,28,124,0.45)]"
+            >
+              {t("cta")}
+              <ArrowRight className="size-4" />
+            </Link>
+            <span className="text-sm text-ink-faint">{t("ctaHint")}</span>
+            {bot ? (
+              <a href={bot} className="w-fit text-sm font-semibold text-accent hover:underline">
+                {t("ctaBot")}
               </a>
-              <span className="text-sm text-ink-faint">{t("ctaHint")}</span>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
           <div className="max-w-md pt-1">
             <CompanySearchForm />
           </div>

@@ -326,7 +326,8 @@
       "title": "Bank so'zida turadimi — tekshiramiz",
       "lead": "Fikr ochiq e'lon qilinadi, yonida javob taymeri yuradi: bank qachon javob bergani, nima va'da bergani va bajarganmi — hammasi ko'rinadi. 3 kun jim tursa — Markaziy bankka murojaat yozishga yordam beramiz.",
       "cta": "Bank ustidan fikr qoldirish",
-      "ctaHint": "Telegramda matn yoki ovoz bilan — bir daqiqa kifoya",
+      "ctaHint": "Matn yoki ovoz bilan — bir daqiqa vaqt oladi",
+      "ctaBot": "Yoki Telegramdagi botga yozing",
       "resolvedToday": "ta fikr bugun hal qilindi",
       "incidentsTitle": "Hozir nima buzildi",
       "incidentsEmpty": "Hammasi joyida — fikrlar to'lqini yo'q.",
@@ -569,6 +570,47 @@
         "anonymous": "Tayyor. fikrhaq yoki Telegramga qayting — natija o'sha yerda.",
         "retry": "Qayta urinib ko'rish",
         "toProfile": "Profilga"
+      }
+    },
+    "new": {
+      "title": "Yangi fikr",
+      "lead": "Fikr ochiq e'lon qilinadi, yonida javob taymeri ishlaydi. Karta va telefon raqamlari avtomatik yashiriladi.",
+      "loginLead": "Fikr qoldirish uchun tizimga kiring — lentada haqiqiy odamlar qoladi.",
+      "verifyLead": "Telefon raqamingizni botda tasdiqlang: bir bosish, va forma ochiladi.",
+      "openBot": "Botni ochish",
+      "company": "Kompaniya",
+      "companyPlaceholder": "Nomini yoza boshlang",
+      "companyHint": "Ro'yxatdan topmadingizmi — nima bo'lganini yozing, kompaniyani o'zimiz topamiz.",
+      "companyNotFound": "Qaysi kompaniya haqida ekanini tushunmadik. Yuqoridagi maydondan tanlang.",
+      "text": "Nima bo'ldi?",
+      "textPlaceholder": "Kecha Hamkorbank kartamdan 200 000 so'm yechib oldi, qo'llab-quvvatlash javob bermayapti. Pulni qaytarishni xohlayman.",
+      "when": "Qachon bo'ldi",
+      "whenPlaceholder": "Kecha kechqurun",
+      "whenPrefix": "Qachon",
+      "ask": "Kompaniyadan nima kutyapsiz",
+      "askPlaceholder": "Pulni qaytarish",
+      "submit": "Fikrni e'lon qilish",
+      "sending": "E'lon qilyapmiz…",
+      "errors": {
+        "unauthorized": "Sessiya tugadi — qaytadan kiring.",
+        "short": "Biroz batafsilroq yozing: nima bo'ldi, qachon va qaysi kompaniya bilan.",
+        "long": "Matn juda uzun — biroz qisqartiring.",
+        "company": "Ro'yxatdan kompaniyani tanlang.",
+        "limitHour": "So'nggi bir soatda 5 ta fikr yubordingiz — bu chek, lenta halol qolishi uchun. Birozdan keyin urinib ko'ring.",
+        "limitDay": "Bugun 15 ta fikr yubordingiz — bu kunlik chek. Ertaga davom etamiz.",
+        "failed": "Yuborib bo'lmadi. Yana urinib ko'ring."
+      },
+      "needs": {
+        "event": "Nima bo'lganini yozing: kompaniya nima qildi va siz nimaga duch keldingiz.",
+        "whenOrAsk": "Qachon bo'lganini yoki kompaniyadan nima kutayotganingizni qo'shing.",
+        "company": "Qaysi kompaniya haqida ekanini yozing.",
+        "thanksWho": "Kim yordam berganini yozing.",
+        "thanksWhat": "Aynan nima qilganini yozing."
+      },
+      "blocked": {
+        "insult": "Haqoratsiz, iltimos. Nima bo'lganini yozing.",
+        "privatePerson": "Biz kompaniyalar haqida, jismoniy shaxslar haqida emas.",
+        "ad": "Bu fikrga emas, reklamaga o'xshaydi."
       }
     },
     "voice": {
