@@ -35,6 +35,8 @@ export interface PublicComplaintCard {
   topicRu: string | null;
   /** Демо-жалоба: на сайте помечается плашкой. */
   isDemo: boolean;
+  /** Перенос из открытого источника: название источника и ссылка на исходный пост. */
+  source: { name: string; url: string | null } | null;
   /** case — проблема, thanks — благодарность (в ленте помечается отдельно). */
   kind: ComplaintKind;
 }
@@ -51,8 +53,23 @@ const cardFields = {
   topicUz: schema.topics.nameUz,
   topicRu: schema.topics.nameRu,
   isDemo: c.isDemo,
+  sourceName: c.sourceName,
+  sourceUrl: c.sourceUrl,
   kind: c.kind,
 };
+
+/** Источник для карточки: null — обычный отзыв нашего пользователя. */
+export function publicSourceOf(
+  row: { sourceName: string | null; sourceUrl: string | null },
+): { name: string; url: string | null } | null {
+  return row.sourceName ? { name: row.sourceName, url: row.sourceUrl } : null;
+}
+
+type CardRow = Omit<PublicComplaintCard, "source"> & { sourceName: string | null; sourceUrl: string | null };
+
+function toCard({ sourceName, sourceUrl, ...rest }: CardRow): PublicComplaintCard {
+  return { ...rest, source: publicSourceOf({ sourceName, sourceUrl }) };
+}
 
 /**
  * Вес дела в SQL — те же правила, что в caseWeight() (complaints/weight.ts):
@@ -110,7 +127,7 @@ export async function listPublicComplaints(opts: {
   )
     .limit(perPage + 1)
     .offset((page - 1) * perPage);
-  return { items: rows.slice(0, perPage), hasNext: rows.length > perPage };
+  return { items: rows.slice(0, perPage).map(toCard), hasNext: rows.length > perPage };
 }
 
 export interface PublicMessage {
@@ -220,6 +237,7 @@ async function loadPublicComplaint(number: number): Promise<PublicComplaint | nu
     createdAt: row.createdAt,
     firstResponseAt: row.firstResponseAt,
     isDemo: row.isDemo,
+    source: publicSourceOf(row),
     companyName: row.companyName,
     companySlug: row.companySlug,
     topicUz: row.topicUz,

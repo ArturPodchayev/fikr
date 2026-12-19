@@ -38,6 +38,8 @@ export interface NewComplaintInput {
   ask?: string | null;
   /** Демо-данные: без алертов компании, детектора всплесков и аналитики. */
   isDemo?: boolean;
+  /** Перенос из открытого источника: автора у нас нет, компанию не дёргаем, в аналитику не пишем. */
+  publicSource?: { name: string; url: string } | null;
 }
 
 export interface CreatedComplaint {
@@ -83,6 +85,8 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
         kind,
         ask: input.ask ? maskPii(input.ask).text : null,
         isDemo: input.isDemo ?? false,
+        sourceName: input.publicSource?.name ?? null,
+        sourceUrl: input.publicSource?.url ?? null,
       })
       .returning({ id: schema.complaints.id, number: schema.complaints.number });
 
@@ -141,7 +145,9 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
     return row;
   });
   const piiMasked = hasPii(masked);
-  if (input.isDemo) return { ...created, piiMasked, kind, thanksCounted };
+  // Импорт из открытого источника ведёт себя как демо: ни алертов компании,
+  // ни детектора всплесков, ни событий аналитики — это не действие пользователя.
+  if (input.isDemo || input.publicSource) return { ...created, piiMasked, kind, thanksCounted };
 
   await track({
     name:

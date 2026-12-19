@@ -319,6 +319,11 @@ export const complaints = pgTable(
     appealRequestedAt: timestamp("appeal_requested_at", { withTimezone: true }),
     /** Демо-жалоба: на сайте помечается плашкой, удаляется npm run demo:clear. */
     isDemo: boolean("is_demo").notNull().default(false),
+    /** Перенос из открытого источника: «Facebook, группа потребителей». Автора у нас нет,
+     * в счётчики пользователей и в рейтинг такая жалоба не идёт, на сайте — плашка. */
+    sourceName: text("source_name"),
+    /** Ссылка на исходный пост: по ней же дедуп при повторном импорте. */
+    sourceUrl: text("source_url"),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
@@ -329,6 +334,7 @@ export const complaints = pgTable(
     index("complaints_status_idx").on(t.status),
     index("complaints_created_idx").on(t.createdAt),
     index("complaints_author_idx").on(t.authorId),
+    uniqueIndex("complaints_source_url_idx").on(t.sourceUrl),
   ],
 );
 

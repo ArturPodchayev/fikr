@@ -629,6 +629,11 @@
       "inBot": "🎙 Botda ovozli xabar yozish",
       "denied": "Brauzer sozlamalarida mikrofonga ruxsat bering.",
       "failed": "Eshitolmadik. Iltimos, matn bilan yozing."
+    },
+    "publicSource": {
+      "badge": "Ochiq manbadan",
+      "note": "Ochiq manbadan ko'chirildi: {name}. Muallif bizga yozmagan.",
+      "link": "Asl post"
     }
   },
   "cabinet": {

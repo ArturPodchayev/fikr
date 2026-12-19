@@ -79,7 +79,12 @@ async function statsRows(slug?: string, category?: string): Promise<CompanyStats
     })
     .from(schema.companies)
     .innerJoin(schema.categories, eq(schema.companies.categoryId, schema.categories.id))
-    .leftJoin(c, and(eq(c.companyId, schema.companies.id), isNull(c.hiddenAt), eq(c.kind, "case")))
+    // Переносы из открытых источников (source_name) в рейтинг не идут:
+    // компания их через нас не получала, отвечать ей было некуда.
+    .leftJoin(
+      c,
+      and(eq(c.companyId, schema.companies.id), isNull(c.hiddenAt), isNull(c.sourceName), eq(c.kind, "case")),
+    )
     .leftJoin(r, eq(r.complaintId, c.id))
     .where(
       and(

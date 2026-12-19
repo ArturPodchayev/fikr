@@ -24,6 +24,19 @@ export function DemoBadge() {
   );
 }
 
+/** Плашка переноса из открытого источника: это не отзыв нашего пользователя. */
+export function SourceBadge({ name }: { name: string }) {
+  const t = useTranslations("web.publicSource");
+  return (
+    <span
+      title={t("note", { name })}
+      className="rounded-full border border-dashed border-stone-400 px-2.5 py-0.5 text-xs font-medium text-stone-500"
+    >
+      {t("badge")}
+    </span>
+  );
+}
+
 export function StatusBadge({ status }: { status: ComplaintStatus }) {
   const t = useTranslations("web.status");
   return (

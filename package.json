@@ -30,7 +30,8 @@
     "companies:translate": "tsx --conditions=react-server scripts/translate-descriptions.ts",
     "replies:check": "tsx --conditions=react-server scripts/check-replies.ts",
     "funnel:stuck": "tsx --conditions=react-server scripts/funnel-stuck.ts",
-    "db:backup": "tsx scripts/db-backup.ts"
+    "db:backup": "tsx scripts/db-backup.ts",
+    "reviews:import": "tsx --conditions=react-server scripts/import-public.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

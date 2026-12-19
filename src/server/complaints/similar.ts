@@ -52,6 +52,7 @@ export async function similarStats(complaintId: string): Promise<SimilarStats | 
     ne(c.id, complaintId),
     eq(c.kind, "case"),
     eq(c.isDemo, false),
+    isNull(c.sourceName),
     isNull(c.hiddenAt),
   );
   const [agg] = await db

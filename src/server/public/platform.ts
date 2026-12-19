@@ -12,7 +12,10 @@ export interface PlatformStats {
   resolved: number;
 }
 
-/** Публичная /stats: только агрегаты по реальным данным (демо исключено). */
+/**
+ * Публичная /stats: только агрегаты по нашим пользователям.
+ * Исключены демо и переносы из открытых источников (source_name): там автора у нас нет.
+ */
 export async function getPlatformStats(): Promise<PlatformStats> {
   const { rows } = await getDb().execute<Record<keyof PlatformStats, number>>(sql`
     select
@@ -23,9 +26,11 @@ export async function getPlatformStats(): Promise<PlatformStats> {
           and v.provider in ('telegram_phone', 'telegram_oidc')
           and v.subject like '+998%') as "phoneVerifiedUz",
       (select count(*)::int from users where not is_demo and trust_level = 'able') as "ableVerified",
-      (select count(*)::int from complaints where not is_demo and hidden_at is null) as "complaints",
-      (select count(*)::int from complaints where not is_demo and hidden_at is null and first_response_at is not null) as "answered",
-      (select count(*)::int from complaints where not is_demo and hidden_at is null and status = 'resolved') as "resolved"
+      (select count(*)::int from complaints where not is_demo and source_name is null and hidden_at is null) as "complaints",
+      (select count(*)::int from complaints
+        where not is_demo and source_name is null and hidden_at is null and first_response_at is not null) as "answered",
+      (select count(*)::int from complaints
+        where not is_demo and source_name is null and hidden_at is null and status = 'resolved') as "resolved"
   `);
   return rows[0]!;
 }
