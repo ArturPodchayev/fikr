@@ -17,10 +17,11 @@ export default function AnalyticsPage(props: Props) {
   );
 }
 
-const card = "flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5";
+const card = "rv flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card";
 /** Одна краска бренда лестницей тонов (dashboard-design: цвет следует сущности); «прочее» — серое. */
-const TOPIC_COLORS = ["bg-emerald-700", "bg-emerald-500", "bg-emerald-300", "bg-teal-600", "bg-teal-400"];
-const OTHER_COLOR = "bg-stone-300";
+const TOPIC_TONES = [100, 78, 58, 40, 26];
+const OTHER_TONE = 12;
+const tone = (percent: number) => `color-mix(in oklab, var(--brand) ${percent}%, var(--surface-soft))`;
 const KARMA_REASONS = ["resolved", "resolution_revoked", "rating", "fast_first_response"] as const;
 
 async function Analytics({ params }: Props) {
@@ -62,23 +63,9 @@ async function Analytics({ params }: Props) {
   const topMax = Math.max(1, ...data.topTopics.map((r) => r.n));
 
   return (
-    <CabinetShell member={member} active="analytics">
-      <h1 className="text-xl font-bold">{t("analytics.title")}</h1>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {kpiRows.map((k) => (
-          <div key={k.label} className="rounded-2xl border border-line bg-surface p-4 shadow-card">
-            <p className="text-[13px] font-medium text-ink-soft">{k.label}</p>
-            <p className="mt-1.5 text-[28px] font-semibold leading-none tabular-nums">{k.pick(data.own)}</p>
-            <p className="mt-2 text-xs tabular-nums text-ink-faint">
-              {t("analytics.market")} · {data.market ? k.pick(data.market) : "—"}
-            </p>
-          </div>
-        ))}
-      </div>
-
+    <CabinetShell member={member} active="analytics" title={t("analytics.title")}>
       <section className={card}>
-        <h2 className="text-sm font-bold">{t("analytics.weeklyTitle")}</h2>
+        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("analytics.weeklyTitle")}</h2>
         {weekly.max === 0 ? (
           <p className="text-sm text-stone-500">{t("analytics.noData")}</p>
         ) : (
@@ -101,8 +88,12 @@ async function Analytics({ params }: Props) {
                         weekly.counts[wi][ti] ? (
                           <div
                             key={tp.key ?? "other"}
-                            className={tp.key === null ? OTHER_COLOR : TOPIC_COLORS[ti % TOPIC_COLORS.length]}
-                            style={{ flexGrow: weekly.counts[wi][ti] }}
+                            style={{
+                              flexGrow: weekly.counts[wi][ti],
+                              backgroundColor: tone(
+                                tp.key === null ? OTHER_TONE : TOPIC_TONES[ti % TOPIC_TONES.length],
+                              ),
+                            }}
                           />
                         ) : null,
                       )}
@@ -127,7 +118,12 @@ async function Analytics({ params }: Props) {
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-600">
               {weekly.topics.map((tp, ti) => (
                 <li key={tp.key ?? "other"} className="flex items-center gap-1.5">
-                  <span className={`size-2.5 rounded-sm ${tp.key === null ? OTHER_COLOR : TOPIC_COLORS[ti % TOPIC_COLORS.length]}`} />
+                  <span
+                    className="size-2.5 rounded-sm"
+                    style={{
+                      backgroundColor: tone(tp.key === null ? OTHER_TONE : TOPIC_TONES[ti % TOPIC_TONES.length]),
+                    }}
+                  />
                   {topicName(tp.key)} · {tp.total}
                 </li>
               ))}
@@ -149,7 +145,7 @@ async function Analytics({ params }: Props) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className={card}>
-          <h2 className="text-sm font-bold">{t("analytics.marketTitle")}</h2>
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("analytics.marketTitle")}</h2>
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-stone-500">
@@ -172,16 +168,23 @@ async function Analytics({ params }: Props) {
         </section>
 
         <section className={card}>
-          <h2 className="text-sm font-bold">{t("analytics.topTopicsTitle")}</h2>
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("analytics.topTopicsTitle")}</h2>
           {data.topTopics.length ? (
             <ul className="flex flex-col gap-2">
               {data.topTopics.map((r) => (
                 <li key={r.topic ?? "none"} className="flex items-center gap-3 text-sm">
                   <span className="w-40 shrink-0 truncate">{topicName(r.topic)}</span>
-                  <span className="h-2.5 flex-1 rounded-full bg-stone-100">
-                    <span className="block h-full rounded-full bg-brand" style={{ width: `${(r.n / topMax) * 100}%` }} />
-                  </span>
-                  <span className="w-8 text-right tabular-nums">{r.n}</span>
+                  {topMax >= 3 ? (
+                    <span className="h-2.5 flex-1 rounded-full bg-surface-soft">
+                      <span
+                        className="block h-full rounded-full bg-brand"
+                        style={{ width: `${(r.n / topMax) * 100}%` }}
+                      />
+                    </span>
+                  ) : (
+                    <span className="flex-1" />
+                  )}
+                  <span className="w-8 text-right font-bold tabular-nums">{r.n}</span>
                 </li>
               ))}
             </ul>
@@ -192,7 +195,7 @@ async function Analytics({ params }: Props) {
       </div>
 
       <section className={card}>
-        <h2 className="flex items-baseline justify-between text-sm font-bold">
+        <h2 className="flex items-baseline justify-between text-lg font-extrabold tracking-[-0.02em]">
           {t("analytics.karmaTitle")}
           <span className="text-2xl font-semibold tabular-nums">{t("analytics.karmaNow", { n: member.companyKarma })}</span>
         </h2>

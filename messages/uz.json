@@ -173,7 +173,12 @@
       "offerAccept": "☐ Ofertani qabul qilaman",
       "offerAccepted": "☑ Oferta qabul qilindi",
       "openOffer": "Ofertani o'qish",
-      "openCabinet": "🏢 Kabinetni ochish"
+      "openCabinet": "🏢 Kabinetni ochish",
+      "staffReply": "✍️ Javob berish",
+      "staffAiDraft": "🤖 AI-qoralama",
+      "staffCancel": "✖️ Bekor qilish",
+      "notifyOn": "🔔 Yoqish",
+      "notifyOff": "🔕 O'chirish"
     },
     "status": {
       "new": "🆕 yangi",
@@ -294,7 +299,25 @@
       "alreadySent": "Bu javob allaqachon yuborilgan.",
       "forbidden": "Faqat kompaniyaga bog'langan xodimlar javob bera oladi.",
       "tooShort": "Juda qisqa: 10 dan 4000 belgigacha.",
-      "checking": "Javobni tekshiryapman…"
+      "checking": "Javobni tekshiryapman…",
+      "alert": {
+        "card": "🆕 Yangi fikr #{number}\n{company} · {topic} · {urgency}\n\n{text}\n\n⏱ Mijoz {waiting} kutyapti.",
+        "replyPrompt": "#{number} ga javobingizni yozing — matn yoki ovozli xabar. Yuborishdan oldin tekshirib ko'rsataman.",
+        "cancelled": "Qoralama o'chirildi. Fikr kabinetda qoladi.",
+        "answered": "Bu fikrga javob berilgan.",
+        "noDraft": "AI-qoralama hozir tayyorlanmadi. O'z matningizni yozing yoki keyinroq urinib ko'ring.",
+        "drafting": "🤖 Javob qoralamasini yozyapman…",
+        "transcribing": "🎧 Ovozli xabaringizni tanib olyapman…",
+        "voiceFailed": "Eshitolmadim. Iltimos, javobni matn bilan yozing."
+      },
+      "notify": {
+        "on": "🔔 Yangi fikrlar haqida xabar beraman.",
+        "off": "🔕 Yangi fikrlar haqida xabar bermayman. Qaytarish: /notify on",
+        "state": "Yangi fikrlar haqida xabarlar: {state}.",
+        "stateOn": "yoqilgan",
+        "stateOff": "o'chirilgan",
+        "notStaff": "Bu buyruq kompaniya xodimlari uchun."
+      }
     },
     "similar": {
       "title": "👥 Boshqalarda ham shunday bo'lgan",
@@ -332,6 +355,7 @@
   },
   "web": {
     "nav": {
+      "business": "Kompaniyalar uchun",
       "feed": "Lenta",
       "search": "Kompaniyalarni qidirish",
       "complain": "Fikr qoldirish",
@@ -394,7 +418,14 @@
       "calmSub": "Keskin o'sish yo'q",
       "massTag": "Fikrlar ko'paymoqda",
       "casesCount": "{count} ta fikr",
-      "unansweredLabel": "javobsiz"
+      "unansweredLabel": "javobsiz",
+      "forBusiness": "Kompaniyalar uchun",
+      "forBusinessHint": "Kabinet, javoblar, bozor bilan taqqoslash",
+      "totalReviews": "{count, plural, one {ta fikr maydonda} other {ta fikr maydonda}}",
+      "statResolved": "Hal qilindi",
+      "statWaiting": "Javob kutyapti",
+      "todayResolved": "Bugun {count, plural, one {# ta fikr hal qilindi} other {# ta fikr hal qilindi}}.",
+      "statsNote": "Statistika sahifasidagi raqamlarning o'zi."
     },
     "card": {
       "open": "{number}-fikrni ochish",
@@ -406,7 +437,14 @@
       "empty": "Hali fikrlar yo'q. Birinchi bo'ling — nima bo'lganini aytib bering.",
       "prev": "Yangiroq",
       "next": "Eskiroq",
-      "page": "{n}-sahifa"
+      "page": "{n}-sahifa",
+      "filterLabel": "Lenta filtri",
+      "filterAll": "Hammasi",
+      "filterWaiting": "Javob kutyapti",
+      "filterAnswered": "Javob bor",
+      "filterResolved": "Hal qilingan",
+      "filterEmpty": "Bu filtrga hali hech narsa tushmadi.",
+      "filterReset": "Barcha fikrlarni ko'rsatish"
     },
     "search": {
       "title": "Kompaniyalarni qidirish",
@@ -432,19 +470,31 @@
         "islamic": "Islomiy bank xizmatlari"
       },
       "emptyFirst": "Hozircha fikrlar yo'q — birinchi bo'ling.",
-      "emptyCta": "Telegramda yozish",
+      "emptyCta": "Kompaniya haqida fikr qoldirish",
       "substantiveShare": "Mazmunli javoblar",
       "keptShare": "So'zida turadi",
       "lowData": "ma'lumot kam",
       "rankIn": "Reytingda {n}-o'rin",
       "indexLabel": "Haq indeksi",
-      "indexCaption": "Haq · 100",
+      "indexCaption": "100 dan",
       "last30": "30 kun ichida",
       "answeredShare": "Javob berilgan fikrlar ulushi",
       "resolvedByClients": "Mijoz hal bo'ldi degan",
       "firstResponse": "Birinchi javob vaqti",
       "noTopic": "Mavzusiz",
-      "weekTopics": "Hafta mavzulari"
+      "weekTopics": "Hafta mavzulari",
+      "indexLive": "Fikr javob kutar ekan, qayta hisoblanadi",
+      "indexHow": "Qanday hisoblaymiz",
+      "summaryAnswered": "Javob beradi",
+      "summaryTime": "Javob muddati",
+      "detailsOpen": "Batafsil ko'rsatkichlar",
+      "detailsHint": "30 kunlik ulush va tezlik, hafta mavzulari, karma",
+      "writeCta": "Fikr qoldirish",
+      "ownerTitle": "{name} vakilimisiz?",
+      "ownerLead": "Fikrlarga kabinetda javob bering — bepul.",
+      "ownerCta": "Kirish olish",
+      "fewReviews": "{count, plural, one {Hozircha # ta fikr} other {Hozircha # ta fikr}}. Ko'rsatkichlar uchta fikrdan keyin paydo bo'ladi.",
+      "noReviewsYet": "Hali fikrlar yo'q: ko'rsatkichlar ham yo'q."
     },
     "complaint": {
       "heading": "Fikr №{number}",
@@ -488,6 +538,7 @@
       "bot": "Telegramda sinab ko'rish"
     },
     "banks": {
+      "podiumFew": "Bu toifada hali fikrli uchta bankdan kam — top-3 keyinroq paydo bo'ladi.",
       "title": "Banklar reytingi",
       "lead": "Qaysi banklar mijozlar muammosini hal qiladi, qaysilari jim turadi. Fikrlar sonini emas, hal qilinganlar ulushi va javob tezligini hisoblaymiz.",
       "complain": "Bank ustidan fikr qoldirish",
@@ -629,7 +680,11 @@
     "new": {
       "title": "Yangi fikr",
       "lead": "Fikr ochiq, yonida javob taymeri.",
-      "loginLead": "Fikr qoldirish uchun tizimga kiring.",
+      "loginLead": "Lentada to'qima fikrlar bo'lmasligi uchun raqamni Telegram orqali tasdiqlaymiz: kompaniyalar faqat haqiqiy fikrlarga javob beradi. Bir bosishda bo'ladi.",
+      "promise1": "Fikr darhol lentada paydo bo'ladi va hammaga ko'rinadi.",
+      "promise2": "Karta, telefon va pasport raqamlarini avtomatik yopamiz.",
+      "promise3": "«Hal bo'ldi» belgisini va bahoni faqat siz qo'yasiz.",
+      "beforeSubmit": "Fikr darhol lentada paydo bo'ladi. Shaxsiy ma'lumotlarni avtomatik yashiramiz, «hal bo'ldi»ni faqat siz belgilaysiz.",
       "verifyLead": "Botda raqamingizni tasdiqlang — bir bosish.",
       "openBot": "Botni ochish",
       "company": "Kompaniya",
@@ -685,19 +740,66 @@
       "start": "Ovoz bilan yozish",
       "stop": "To'xtatish",
       "recognizing": "Tinglayapman…",
-      "recognized": "🎙 Matnga o'girdim, tekshiring",
-      "inBot": "🎙 Botda ovozli xabar yozish",
+      "recognized": "Matnga o'girdim, tekshiring",
+      "inBot": "Botda ovozli xabar yozish",
       "denied": "Brauzer sozlamalarida mikrofonga ruxsat bering.",
       "failed": "Eshitolmadik. Iltimos, matn bilan yozing."
     },
     "publicSource": {
       "badge": "Ochiq manbadan",
       "note": "Ochiq manbadan ko'chirildi: {name}. Muallif bizga yozmagan.",
-      "link": "Asl post"
+      "link": "Asl post",
+      "inline": "Ochiq manbadan ko'chirildi: {name}. Kompaniya reytingiga ta'sir qilmaydi."
     },
     "evidence": {
-      "badge": "📎 Tasdiq bor",
+      "badge": "Tasdiq bor",
       "note": "Fikrga skrinshot yoki chek ilovasi bor; suratdagi shaxsiy ma'lumotlar yopilgan."
+    },
+    "business": {
+      "navLink": "Kompaniyalar uchun",
+      "title": "Siz haqingizda allaqachon yozishyapti. Javob bering — buni ko'rishadi.",
+      "lead": "Siz haqingizdagi fikr darhol chop etiladi, yonida javob taymeri ketadi. Kabinetda — taymerli navbat, fikr mavzulari va bozor bilan taqqoslash.",
+      "cta": "Kirish huquqini olish",
+      "ctaHint": "O'sha kuniyoq Telegramda javob beramiz.",
+      "login": "Kabinetga kirish",
+      "proofTitle": "Hozir maydonda",
+      "proofCompanies": "kompaniya",
+      "proofReviews": "fikr",
+      "proofAnswered": "javob berilgan",
+      "proofNote": "Ma'lumotnomadagi kompaniyalar, odamlardan kelgan fikrlar va shundan nechtasiga kompaniya javob bergani. Statistika sahifasidagi tanlanmaning o'zi, demo-ma'lumotlarsiz.",
+      "whatTitle": "Nima olasiz",
+      "sample": "Namuna ekran",
+      "you": "siz",
+      "market": "bozor",
+      "q1Title": "Taymerli navbat",
+      "q1Lead": "Yangi fikrlar tepada, yonida — qancha vaqtdan beri javob kutayotgani. Muddati yonayotgan va xavfli ishlar (summa, firibgarlik, regulyator tilga olinishi) o'zi tepaga chiqadi.",
+      "q2Title": "Bozor bilan taqqoslash",
+      "q2Lead": "Sizdagi salbiy ulush va javob tezligi yonginangizdagi banklarga qarshi — ilovalar haqidagi ochiq fikrlar bo'yicha. Faqat umumiy raqamlar, birovning mijozlarisiz.",
+      "q3Title": "Mavzular va issiqlik xaritasi",
+      "q3Lead": "Shu hafta nima haqida yozishyapti va bozorning qayeri ko'proq og'riyapti. Avval nimani tuzatish kerakligi ko'rinadi.",
+      "priceTitle": "Bu qancha turadi",
+      "priceFree": "Fikrlarga javob berish — bepul.",
+      "priceFreeNote": "Kompaniyalar uchun ofertada shunday yozilgan, 2.2-band.",
+      "pricePaid": "Tahlil va bozor bilan taqqoslash — pullik.",
+      "priceOffer": "Ofertani o'qish",
+      "formTitle": "Kirish uchun ariza",
+      "formLead": "Uchta maydon. Kompaniyadan ekaningizni tekshiramiz va kabinetga shaxsiy taklif havolasini yuboramiz.",
+      "formCompany": "Kompaniya",
+      "formCompanyPlaceholder": "Nomini yozing",
+      "formName": "Ismingiz",
+      "formTelegram": "Telegram",
+      "formTelegramHint": "@ siz yoki havola bilan — qulay bo'lganicha.",
+      "formSubmit": "Arizani yuborish",
+      "formSending": "Yuborilmoqda…",
+      "formSent": "Ariza yuborildi.",
+      "formSentLead": "Telegramda {telegram} manziliga yozamiz. Kutib qolmasangiz — botni oching.",
+      "formBot": "Botni ochish",
+      "errorCompany": "Kompaniya nomini yozing.",
+      "errorName": "Sizga qanday murojaat qilaylik?",
+      "errorTelegram": "Telegramdagi nomni tekshiring: 4-32 belgi, lotin, raqam va pastki chiziq.",
+      "errorLimited": "Bir soatda ariza juda ko'p bo'ldi. Bizga Telegramda yozing — tezroq javob beramiz.",
+      "errorFailed": "Ariza yuborilmadi. Iltimos, bizga Telegramda yozing.",
+      "closed": "Saytdan ariza qabul qilish hozir yopiq. Bizga Telegramda yozing — qo'lda ulaymiz."
     },
     "offer": {
       "tab": {
@@ -720,11 +822,12 @@
       "settings": "Sozlamalar",
       "logout": "Chiqish",
       "publicPage": "Ochiq sahifa",
-      "dashboard": "Boshqaruv",
+      "dashboard": "Umumiy",
       "rating": "Reyting",
       "market": "Raqobatchilar",
       "achievements": "Yutuqlar",
-      "team": "Jamoa"
+      "team": "Jamoa",
+      "menu": "Kabinet menyusi"
     },
     "login": {
       "title": "Kompaniya kabinetiga kirish",
@@ -863,7 +966,7 @@
     },
     "queue": {
       "burningTitle": "Yonayotganlar — javobsiz",
-      "burningEmpty": "Barcha fikrlarga javob berilgan. Barakalla!",
+      "burningEmpty": "Yonayotgani yo'q: barcha fikrlarga javob berilgan.",
       "riskTitle": "Yuqori xavf",
       "riskEmpty": "Yuqori xavfli ochiq fikrlar yo'q.",
       "allTitle": "Barcha fikrlar",
@@ -927,7 +1030,7 @@
     "settings": {
       "title": "Sozlamalar",
       "voiceTitle": "Ohang va ogohlantirishlar",
-      "tone": "Tone of voice",
+      "tone": "Mijoz bilan qanday gaplashamiz",
       "toneHint": "Kompaniya mijozlar bilan qanday gaplashadi. AI qoralamalarda ishlatiladi. Masalan: «siz deb, samimiy, rasmiyatchiliksiz, doim uzr so'raymiz va muddatni aytamiz».",
       "threshold": "Ko'payish chegarasi (soatiga fikrlar)",
       "thresholdHint": "Soatiga nechta fikr ko'payish hisoblanib, Telegramga ogohlantirish yuboriladi.",
@@ -995,7 +1098,7 @@
       "agent": "Xodim"
     },
     "dash": {
-      "title": "Kompaniya boshqaruvi",
+      "title": "Umumiy ko'rinish",
       "windowHint": "Oxirgi {days} kun",
       "noData": "ma'lumot kam",
       "noDataHint": "Davr ichida ish: {n}. Beshtadan boshlab hisoblaymiz.",
@@ -1018,6 +1121,7 @@
       "howCounted": "qanday hisoblaymiz",
       "rankFormula": "Indeks = javob berilgan fikrlar ulushi × mijoz hal bo'ldi degan ulush × javob tezligi (24 soat 0,5 beradi). Uchala ulush soha o'rtachasiga tortilgan, shuning uchun ikkita fikri bor kompaniya na boshida, na oxirida turadi.",
       "indexLabel": "Kompaniya indeksi, 0–100",
+      "indexThin": "indeksni hisoblamaymiz",
       "level": "Daraja",
       "levelStep": "{n}-daraja",
       "levelToNext": "«{name}» darajasiga {n} indeks punkti yetmayapti",
@@ -1062,6 +1166,23 @@
           "telecom": "Ilova bahosi bo'yicha {banks} kompaniyadan #{place}-o'rindasiz · salbiy {own} (bozorda {market})"
         },
         "more": "Batafsil"
+      },
+      "needsAnswer": "Hozir javob kutmoqda",
+      "needsAnswerEmpty": "Yonayotgan fikrlar yo'q: hammasiga javob berilgan.",
+      "needsAnswerLink": "Barcha fikrlar",
+      "lowData": "Ko'rsatkichlar 30 kun ichida besh fikrdan boshlab hisoblanadi. Hozir ular {n} ta.",
+      "rankLink": "O'rin qanday hisoblanadi",
+      "levelLink": "Barcha yutuqlar",
+      "analyticsLink": "Haftalar bo'yicha tahlil",
+      "hints": {
+        "open": "Kompaniya hali javob bermagan yoki yopilmagan fikrlar.",
+        "firstResponse": "Fikr chiqqandan kompaniyaning birinchi javobigacha o'rtacha qancha vaqt o'tadi. Taqqoslash — oldingi 30 kun bilan.",
+        "answeredShare": "30 kun ichidagi fikrlarning qanchasiga kompaniya javob bergan.",
+        "resolvedShare": "Muallifning o'zi hal qilindi deb belgilagan fikrlar ulushi. Kompaniya bunday belgilay olmaydi.",
+        "repeatShare": "Odam oldin shikoyat qilgan narsasiga yana shikoyat qilgan fikrlar ulushi.",
+        "rank": "Sohangizdagi kompaniyalar orasida fikrhaq dagi o'rningiz. Fikrlar soni bo'yicha emas, indeks bo'yicha.",
+        "level": "Daraja indeks bilan birga o'sadi: Bronza, Kumush, Oltin.",
+        "topics": "Oxirgi yetti kundagi yangi fikrlar mavzulari."
       }
     },
     "market": {
@@ -1223,7 +1344,14 @@
         "abroad": "chet elda va onlayn to'lov"
       },
       "sameAs": "{bank} dagidek ({value})",
-      "marketAnswered": "bozorda: {value} · {total} tadan {silent} tasi umuman javob bermaydi"
+      "marketAnswered": "bozorda: {value} · {total} tadan {silent} tasi umuman javob bermaydi",
+      "filterRivals": "Kim bilan:",
+      "filterRivalsValue": "{total} tadan {n} ta bank",
+      "filterSegment": "Segment:",
+      "filterPeriod": "Davr:",
+      "filterSource": "Manba:",
+      "heatShowAll": "Barcha mavzular ({n})",
+      "heatWorseOnly": "Faqat bozordan yomonlari"
     },
     "offer": {
       "title": "Kompaniyalar uchun oferta",

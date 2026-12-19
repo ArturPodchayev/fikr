@@ -33,7 +33,7 @@ export default function SettingsPage(props: Props) {
   );
 }
 
-const card = "flex flex-col gap-4 rounded-xl border border-stone-200 bg-white p-4";
+const card = "rv flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card";
 const input =
   "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";
 const primary = "rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90";
@@ -55,23 +55,41 @@ async function Settings({ params, searchParams }: Props) {
 
   const templateFields = (tpl?: { title: string; body: string }) => (
     <>
-      <input name="title" required maxLength={TEMPLATE_TITLE_MAX} defaultValue={tpl?.title} placeholder={t("templateTitle")} className={input} />
-      <textarea name="body" required maxLength={TEMPLATE_BODY_MAX} rows={4} defaultValue={tpl?.body} placeholder={t("templateBody")} className={input} />
+      <label className="flex flex-col gap-1 text-xs font-bold text-ink-soft">
+        {t("templateTitle")}
+        <input
+          name="title"
+          required
+          maxLength={TEMPLATE_TITLE_MAX}
+          defaultValue={tpl?.title}
+          className={input}
+        />
+      </label>
+      <label className="flex flex-col gap-1 text-xs font-bold text-ink-soft">
+        {t("templateBody")}
+        <textarea
+          name="body"
+          required
+          maxLength={TEMPLATE_BODY_MAX}
+          rows={4}
+          defaultValue={tpl?.body}
+          className={input}
+        />
+      </label>
     </>
   );
 
   return (
-    <CabinetShell member={member} active="settings">
-      <h1 className="text-xl font-bold">{t("title")}</h1>
+    <CabinetShell member={member} active="settings" title={t("title")}>
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-6">
           <form action={saveSettingsAction} className={card}>
-            <h2 className="text-sm font-bold">{t("voiceTitle")}</h2>
+            <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("voiceTitle")}</h2>
             <input type="hidden" name="locale" value={locale} />
             <label className="flex flex-col gap-1.5 text-sm font-medium">
               {t("tone")}
               <textarea name="toneOfVoice" rows={5} maxLength={TONE_MAX} defaultValue={settings.toneOfVoice} className={input} />
-              <span className="text-xs font-normal text-stone-500">{t("toneHint")}</span>
+              <span className="text-xs font-normal text-ink-soft">{t("toneHint")}</span>
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-medium">
               {t("threshold")}
@@ -84,7 +102,7 @@ async function Settings({ params, searchParams }: Props) {
                 defaultValue={settings.alertThreshold}
                 className={`${input} max-w-32`}
               />
-              <span className="text-xs font-normal text-stone-500">{t("thresholdHint")}</span>
+              <span className="text-xs font-normal text-ink-soft">{t("thresholdHint")}</span>
             </label>
             <div className="flex items-center gap-3">
               <button type="submit" className={primary}>
@@ -95,7 +113,7 @@ async function Settings({ params, searchParams }: Props) {
           </form>
 
           <section className={card}>
-            <h2 className="text-sm font-bold">{t("telegramTitle")}</h2>
+            <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("telegramTitle")}</h2>
             {bindLink ? (
               <>
                 <p className="text-sm text-stone-600">
@@ -106,14 +124,14 @@ async function Settings({ params, searchParams }: Props) {
                 </a>
               </>
             ) : (
-              <p className="text-sm text-stone-500">{t("botMissing")}</p>
+              <p className="text-sm text-ink-soft">{t("botMissing")}</p>
             )}
           </section>
         </div>
 
         <section className={card}>
-          <h2 className="text-sm font-bold">{t("templatesTitle")}</h2>
-          <p className="text-xs text-stone-500">
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("templatesTitle")}</h2>
+          <p className="text-xs text-ink-soft">
             {t("templateHint", { number: "{number}", company: "{company}" })}
           </p>
           {templates.length ? (
@@ -141,7 +159,7 @@ async function Settings({ params, searchParams }: Props) {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-stone-500">{t("noTemplates")}</p>
+            <p className="text-sm text-ink-soft">{t("noTemplates")}</p>
           )}
           <form action={createTemplateAction} className="flex flex-col gap-2">
             {templateFields()}
@@ -152,7 +170,7 @@ async function Settings({ params, searchParams }: Props) {
         </section>
 
         <section className={card}>
-          <h2 className="text-sm font-bold">{to("settings")}</h2>
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{to("settings")}</h2>
           <p className="text-sm text-stone-600">
             {acceptedAt
               ? to("settingsAccepted", {

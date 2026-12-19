@@ -72,7 +72,7 @@
   --surface-soft: #f5ecf1;
   --foreground: #2a1033;
   --ink-soft: #6e5f75;
-  --ink-faint: #7d6c87;
+  --ink-faint: #74637f;
   --line: #ebdde6;
   --brand: #8a1c7c;
   --brand-strong: #6b1460;
@@ -205,6 +205,38 @@ body {
   outline-offset: 2px;
 }
 
+/* Заголовок страницы и лид под ним: один набор на весь публичный сайт. */
+.h-page {
+  font-size: 1.875rem;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+@media (min-width: 640px) {
+  .h-page {
+    font-size: 2.25rem;
+  }
+}
+.lead-page {
+  color: var(--ink-soft);
+  text-wrap: pretty;
+  max-width: 62ch;
+}
+
+/*
+ * Подвал на мобильном: плавающая таб-панель стоит на 16px от низа и занимает 64px,
+ * поэтому подвал резервирует место под неё, иначе его ссылки нечем нажать.
+ */
+@media (max-width: 767px) {
+  .site-footer {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+.tma .site-footer {
+  padding-bottom: 0;
+}
+
 /* Числа в данных не прыгают. */
 .tabular-nums,
 time,
@@ -214,7 +246,7 @@ td[data-num] {
 
 /* --- Движение fikrhaq v4 (tokens.json → motion). Reduced-motion глушит всё ниже. --- */
 
-/* Нажатие: scale .95. */
+/* Нажатие: scale .98. */
 .pr {
   transition:
     transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2),
@@ -451,8 +483,12 @@ td[data-num] {
   background: var(--brand-soft);
   opacity: 0;
   pointer-events: none;
-  animation: flash 0.85s ease-out 0.2s both;
+  animation: flash 0.85s ease-out 0.2s backwards;
 }
+
+/* Свои подсказки и раскрывашки: системный треугольник не рисуем. */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
 
 /* Скелетоны: бегущий блик вместо пульсации всей карточки. */
 @keyframes shimmer {

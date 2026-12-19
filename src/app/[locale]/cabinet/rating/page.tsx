@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { HowCounted, KpiCard, RankDonut, TrendBadge } from "@/components/cabinet/dashboard-cards";
+import { KpiCard, RankDonut, TrendBadge } from "@/components/cabinet/dashboard-cards";
 import { CountUp } from "@/components/motion";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
@@ -30,6 +30,8 @@ async function Rating({ params }: Props) {
   const tu = await getTranslations("web.units");
   const format = await getFormatter();
   const percent = (v: number) => format.number(v, { style: "percent", maximumFractionDigits: 0 });
+  // Если хотя бы один множитель «мало данных» — индекс не число, а обещание.
+  const thin = [data.answeredShare, data.resolvedShare, data.firstResponse].find((m) => m.value === null);
   const points = (v: number) =>
     `${v > 0 ? "+" : "−"}${format.number(Math.abs(v), { style: "percent", maximumFractionDigits: 0 })}`;
 
@@ -51,21 +53,24 @@ async function Rating({ params }: Props) {
                 locale={locale}
               />
               <p className="text-sm font-semibold text-ink-soft">{t("rankOf", { total: data.rank.total })}</p>
-              <p className="text-3xl font-extrabold tabular-nums tracking-[-0.03em]">
-                <CountUp
-                  value={data.rank.index}
-                  text={format.number(data.rank.index, { maximumFractionDigits: 1 })}
-                  locale={locale}
-                  options={{ maximumFractionDigits: 1 }}
-                />
-              </p>
-              <p className="text-sm text-ink-soft">{t("indexLabel")}</p>
+              {thin ? (
+                <p className="text-base font-bold leading-snug text-ink-soft">{t("indexThin")}</p>
+              ) : (
+                <p className="text-3xl font-extrabold tabular-nums tracking-[-0.03em]">
+                  <CountUp
+                    value={data.rank.index}
+                    text={format.number(data.rank.index, { maximumFractionDigits: 1 })}
+                    locale={locale}
+                    options={{ maximumFractionDigits: 1 }}
+                  />
+                </p>
+              )}
+              <p className="text-sm text-ink-soft">{thin ? t("lowData", { n: thin.cases }) : t("indexLabel")}</p>
               <p className="text-sm font-bold">
                 {data.rank.shift === null || data.rank.shift === 0
                   ? t("rankSame")
                   : t("rankShift", { n: Math.abs(data.rank.shift), dir: data.rank.shift > 0 ? "↑" : "↓" })}
               </p>
-              <HowCounted label={t("howCounted")} text={t("rankFormula")} />
             </>
           ) : (
             <p className="py-16 text-sm text-ink-faint">{t("rankEmpty")}</p>

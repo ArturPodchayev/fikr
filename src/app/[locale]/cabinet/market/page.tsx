@@ -4,11 +4,12 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import {
   AlertList,
   CardSystemList,
-  ChipRow,
+  FilterMenu,
   HeatMap,
   MarketTileCard,
   QuoteList,
 } from "@/components/cabinet/market-blocks";
+import { Link } from "@/i18n/navigation";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import {
   getCardMentions,
@@ -81,6 +82,7 @@ async function Market({ params, searchParams }: Props) {
   const period: Period = pick(query.period, periods) ?? DEFAULT_PERIOD[segment];
   const source: SourceKey = pick(query.src, SOURCES) ?? "all";
   const hidden = (one(query.off) ?? "").split(",").filter(Boolean);
+  const allRows = one(query.rows) === "all";
   const filters: MarketFilters = { segment, period, source, hidden };
 
   const view = await getMarketView(member.companySlug, filters);
@@ -110,7 +112,9 @@ async function Market({ params, searchParams }: Props) {
       ? `${fullDay(view.dateFrom)} — ${fullDay(view.dateTo)}`
       : t(`periodRange.${period}`);
 
-  const href = (next: Partial<{ seg: Segment; period: Period; src: SourceKey; off: string[]; cell: string }>) => {
+  const href = (
+    next: Partial<{ seg: Segment; period: Period; src: SourceKey; off: string[]; cell: string; rows: boolean }>,
+  ) => {
     const seg = next.seg ?? segment;
     const params = new URLSearchParams({
       seg,
@@ -121,61 +125,67 @@ async function Market({ params, searchParams }: Props) {
     if (off.length) params.set("off", off.join(","));
     const chosen = next.cell ?? (cell ? `${cell.bankName}|${cell.category}` : null);
     if (chosen) params.set("cell", chosen);
+    if (next.rows ?? allRows) params.set("rows", "all");
     return `/cabinet/market?${params.toString()}`;
   };
 
   const toggle = (bank: string) =>
     href({ off: hidden.includes(bank) ? hidden.filter((b) => b !== bank) : [...hidden, bank] });
 
-  const chips = (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <ChipRow
-        index={0}
-        chips={[
-          { key: "own", label: t("weAre", { company: view.bankName ?? member.companyName }), own: true },
-          ...view.rivals.map((rival) => ({
-            key: rival.bankName,
-            label: rival.bankName,
-            href: toggle(rival.bankName),
-            muted: rival.hidden,
-          })),
-        ]}
+  const toggleAll = view.rivals.filter((r) => !r.hidden).length;
+  const filters_ = (
+    <div className="rz flex flex-wrap items-center gap-2">
+      <span className="rounded-2xl border border-brand bg-surface px-3.5 py-2 text-sm font-extrabold text-brand">
+        {t("weAre", { company: view.bankName ?? member.companyName })}
+      </span>
+      <FilterMenu
+        multiple
+        label={t("filterRivals")}
+        value={t("filterRivalsValue", { n: toggleAll, total: view.rivals.length })}
+        options={view.rivals.map((rival) => ({
+          key: rival.bankName,
+          label: rival.bankName,
+          href: toggle(rival.bankName),
+          on: !rival.hidden,
+        }))}
       />
-      <ChipRow
-        index={1}
-        chips={SEGMENTS.map((value) => ({
+      <FilterMenu
+        label={t("filterSegment")}
+        value={t(`segments.${segment}`)}
+        options={SEGMENTS.map((value) => ({
           key: value,
           label: t(`segments.${value}`),
           href: href({ seg: value }),
-          active: value === segment,
+          on: value === segment,
         }))}
       />
-      <ChipRow
-        index={2}
-        chips={periods.map((value) => ({
+      <FilterMenu
+        label={t("filterPeriod")}
+        value={t(`periods.${period}`)}
+        options={periods.map((value) => ({
           key: value,
           label: t(`periods.${value}`),
           href: href({ period: value }),
-          active: value === period,
+          on: value === period,
         }))}
       />
-      <ChipRow
-        index={3}
-        chips={SOURCES.map((value) => ({
+      <FilterMenu
+        label={t("filterSource")}
+        value={t(`sources.${source}`)}
+        options={SOURCES.map((value) => ({
           key: value,
           label: t(`sources.${value}`),
           href: href({ src: value }),
-          active: value === source,
+          on: value === source,
         }))}
       />
-      <ChipRow index={4} chips={[{ key: "lang", label: t("languages") }]} />
     </div>
   );
 
   const cardsBlock = cards.mentions ? (
     <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-extrabold tracking-[-0.02em]">5 · {t("block5")}</h2>
+        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("block5")}</h2>
         <p className="text-xs text-ink-faint">{t("block5Hint")}</p>
       </div>
       <CardSystemList
@@ -218,7 +228,7 @@ async function Market({ params, searchParams }: Props) {
   if (!view.enough) {
     return (
       <CabinetShell member={member} active="market" title={t("title")} subtitle={t("subtitle")}>
-        {chips}
+        {filters_}
         <section className="rz flex flex-col gap-2 rounded-3xl bg-surface p-6 shadow-card">
           <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("noData")}</h2>
           <p className="text-sm leading-relaxed text-ink-soft">
@@ -264,6 +274,26 @@ async function Market({ params, searchParams }: Props) {
         })
       : compare(view.answered, percent);
 
+  // Карта на 42 ячейки не читается: по умолчанию оставляем темы, где мы хуже
+  // медианы соседей, остальное — под «Показать все темы».
+  const ownName = view.bankName ?? "";
+  const worseRows = view.heat.filter((row) => {
+    const own = row.cells.find((c) => c.bankName === ownName)?.share;
+    if (own === undefined) return false;
+    const others = row.cells
+      .filter((c) => c.bankName !== ownName)
+      .map((c) => c.share)
+      .sort((a, b) => a - b);
+    if (!others.length) return false;
+    const mid =
+      others.length % 2
+        ? others[(others.length - 1) / 2]
+        : (others[others.length / 2 - 1] + others[others.length / 2]) / 2;
+    return own > mid;
+  });
+  const heatRows = allRows || !worseRows.length ? view.heat : worseRows;
+  const canExpand = worseRows.length > 0 && worseRows.length < view.heat.length;
+
   const alertTitle = (alert: MarketAlert) =>
     alert.kind === "negative_spike"
       ? t("alertSpike", { value: percent(alert.value) })
@@ -281,11 +311,11 @@ async function Market({ params, searchParams }: Props) {
 
   return (
     <CabinetShell member={member} active="market" title={t("title")} subtitle={t("subtitle")}>
-      {chips}
+      {filters_}
 
       <section className="rz flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">1 · {t("block1")}</h2>
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("block1")}</h2>
           <p className="text-xs text-ink-faint">
             {view.rivals.length > 2 ? t("block1Hint") : t("block1HintFew")}
           </p>
@@ -328,7 +358,7 @@ async function Market({ params, searchParams }: Props) {
 
       <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">2 · {t("block2")}</h2>
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("block2")}</h2>
           <p className="text-xs text-ink-faint">{t("block2Hint")}</p>
         </div>
         {view.heat.length ? (
@@ -350,39 +380,48 @@ async function Market({ params, searchParams }: Props) {
                 : ""}
             </p>
             <HeatMap
-              rows={view.heat}
+              rows={heatRows}
               banks={view.banks}
               ownBank={view.bankName ?? ""}
               selected={cell}
               nameOf={(category: MarketCategory) => tc(category)}
-              labelOf={(share) => format.number(share * 100, { maximumFractionDigits: 1 })}
+              labelOf={(share) => format.number(share, { style: "percent", maximumFractionDigits: 1 })}
               hrefOf={(bank, category) => href({ cell: `${bank}|${category}` })}
               headTopic={t("heatTopic")}
               cellTitle={(bank, topic, count) => t("heatCell", { bank, topic, n: count })}
             />
-            <p className="text-xs text-ink-faint">{t("heatClick")}</p>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <p className="text-xs text-ink-soft">{t("heatClick")}</p>
+              {canExpand ? (
+                <Link href={href({ rows: !allRows })} className="pr text-sm font-bold text-brand hover:underline">
+                  {t(allRows ? "heatWorseOnly" : "heatShowAll", { n: view.heat.length })}
+                </Link>
+              ) : null}
+            </div>
           </>
         ) : (
           <p className="py-6 text-sm text-ink-faint">{t("heatEmpty")}</p>
         )}
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">3 · {t("block3")}</h2>
-          <p className="text-xs leading-relaxed text-ink-faint">{t("block3Hint")}</p>
-          <AlertList
-            alerts={view.alerts}
-            titleOf={alertTitle}
-            detailOf={alertDetail}
-            dateOf={day}
-            empty={t(weeksOfData < MIN_WEEKS ? "alertsShort" : "alertsEmpty", { weeks: MIN_WEEKS })}
-          />
-        </section>
+      <div className={`grid gap-4 ${view.alerts.length ? "lg:grid-cols-2" : ""}`}>
+        {view.alerts.length ? (
+          <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
+            <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("block3")}</h2>
+            <p className="text-xs leading-relaxed text-ink-soft">{t("block3Hint")}</p>
+            <AlertList
+              alerts={view.alerts}
+              titleOf={alertTitle}
+              detailOf={alertDetail}
+              dateOf={day}
+              empty=""
+            />
+          </section>
+        ) : null}
 
         <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-extrabold tracking-[-0.02em]">4 · {t("block4")}</h2>
+            <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("block4")}</h2>
             {cell ? (
               <p className="text-xs font-semibold text-ink-faint">
                 {cell.bankName} · {tc(cell.category)}
@@ -390,9 +429,15 @@ async function Market({ params, searchParams }: Props) {
             ) : null}
           </div>
           <QuoteList quotes={quotes} empty={t("quotesEmpty")} openLabel={t("openInStore")} dateOf={day} />
-          <p className="mt-auto text-xs leading-relaxed text-ink-faint">{t("quotesHint")}</p>
+          <p className="mt-auto text-xs leading-relaxed text-ink-soft">{t("quotesHint")}</p>
         </section>
       </div>
+
+      {view.alerts.length ? null : (
+        <p className="rv px-5 text-xs leading-relaxed text-ink-soft">
+          {t("block3")} · {t(weeksOfData < MIN_WEEKS ? "alertsShort" : "alertsEmpty", { weeks: MIN_WEEKS })}
+        </p>
+      )}
 
       {cardsBlock}
       {source_}

@@ -76,7 +76,7 @@ async function Queue({ params, searchParams }: Props) {
         <span className="w-14 shrink-0 pt-0.5 text-sm tabular-nums text-ink-faint">#{c.number}</span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-semibold text-stone-900">
+            <span className="font-bold">
               {(ru ? c.topicRu : c.topicUz) ?? t("queue.noTopic")}
             </span>
             <StatusPill status={c.status} />
@@ -97,8 +97,8 @@ async function Queue({ params, searchParams }: Props) {
 
   // Спокойно, пока пусто: заголовок нейтральный, цвет несёт только счётчик при n > 0.
   const block = (title: string, items: QueueItem[], empty: string, accent: string) => (
-    <section className="rz flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-      <h2 className="flex items-center justify-between border-b border-line px-4 py-2.5 text-sm font-semibold">
+    <section className="rz flex flex-col overflow-hidden rounded-3xl bg-surface shadow-card">
+      <h2 className="flex items-center justify-between border-b border-line px-5 py-3 text-sm font-bold">
         {title}
         <span
           className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
@@ -109,20 +109,20 @@ async function Queue({ params, searchParams }: Props) {
         </span>
       </h2>
       {items.length ? (
-        <ul className="divide-y divide-stone-100">{items.slice(0, TOP_BLOCK_SIZE).map(row)}</ul>
+        <ul className="divide-y divide-line">{items.slice(0, TOP_BLOCK_SIZE).map(row)}</ul>
       ) : (
-        <p className="px-4 py-6 text-sm text-stone-500">{empty}</p>
+        <p className="px-5 py-6 text-sm text-ink-soft">{empty}</p>
       )}
     </section>
   );
 
   const select = (name: string, label: string, value: string | undefined, options: { value: string; label: string }[]) => (
-    <label className="flex flex-col gap-1 text-xs font-medium text-stone-600">
+    <label className="flex min-w-0 flex-col gap-1 text-xs font-bold text-ink-soft">
       {label}
       <select
         name={name}
         defaultValue={value ?? ""}
-        className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-sm text-stone-900 transition-colors hover:border-stone-400"
+        className="h-10 min-w-0 rounded-2xl border border-line bg-surface px-3 text-sm font-semibold text-foreground transition-colors hover:border-brand"
       >
         <option value="">{t("queue.any")}</option>
         {options.map((o) => (
@@ -136,16 +136,18 @@ async function Queue({ params, searchParams }: Props) {
 
   return (
     <CabinetShell member={member} active="queue">
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className={`grid gap-4 ${queue.highRisk.length ? "lg:grid-cols-2" : ""}`}>
         {block(t("queue.burningTitle"), queue.burning, t("queue.burningEmpty"), "bg-warn-soft text-warn")}
-        {block(t("queue.riskTitle"), queue.highRisk, t("queue.riskEmpty"), "bg-danger-soft text-danger")}
+        {queue.highRisk.length
+          ? block(t("queue.riskTitle"), queue.highRisk, t("queue.riskEmpty"), "bg-danger-soft text-danger")
+          : null}
       </div>
 
-      <section className="rv flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-        <div className="flex flex-col gap-3 border-b border-line px-4 py-3">
-          <h2 className="flex items-center justify-between text-sm font-bold">
+      <section className="rv flex flex-col overflow-hidden rounded-3xl bg-surface shadow-card">
+        <div className="flex flex-col gap-3 border-b border-line px-5 py-4">
+          <h2 className="flex items-center justify-between text-lg font-extrabold tracking-[-0.02em]">
             {t("queue.allTitle")}
-            <span className="text-xs font-medium text-stone-500">{t("queue.count", { count: queue.total })}</span>
+            <span className="text-xs font-bold text-ink-soft">{t("queue.count", { count: queue.total })}</span>
           </h2>
           {/* GET-форма: фильтры живут в URL, ссылкой можно поделиться */}
           <form className="flex flex-wrap items-end gap-3">
@@ -167,16 +169,21 @@ async function Queue({ params, searchParams }: Props) {
               filters.topic,
               topics.map((tp) => ({ value: tp.slug, label: ru ? tp.nameRu : tp.nameUz })),
             )}
-            <button type="submit" className="pr rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-white">
+            <button type="submit" className="pr h-10 rounded-2xl bg-brand px-5 text-sm font-bold text-white">
               {t("queue.apply")}
             </button>
-            <Link href="/cabinet/queue" className="py-1.5 text-sm text-ink-soft hover:text-stone-900">
-              {t("queue.reset")}
-            </Link>
+            {filters.status || filters.urgency || filters.topic ? (
+              <Link
+                href="/cabinet/queue"
+                className="pr flex h-10 items-center text-sm font-semibold text-ink-soft hover:text-foreground"
+              >
+                {t("queue.reset")}
+              </Link>
+            ) : null}
           </form>
         </div>
         {queue.items.length ? (
-          <ul className="divide-y divide-stone-100">{queue.items.map(row)}</ul>
+          <ul className="divide-y divide-line">{queue.items.map(row)}</ul>
         ) : (
           <p className="px-4 py-8 text-center text-sm text-ink-soft">{t("queue.empty")}</p>
         )}

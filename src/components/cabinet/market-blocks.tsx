@@ -9,52 +9,67 @@ import type { HeatRow, MarketAlert } from "@/server/cabinet/market-metrics";
  * насыщенности в карте, красный только там, где речь о негативе.
  */
 
-export interface ChipOption {
+export interface MenuOption {
   key: string;
   label: string;
-  href?: string;
-  /** Выбран: залит орхидеей. */
-  active?: boolean;
-  /** Выключен пользователем: обводка остаётся, заливки нет. */
-  muted?: boolean;
-  /** Это мы: обводка орхидеей, не кликается. */
-  own?: boolean;
+  href: string;
+  /** Выбран: галочка слева. */
+  on?: boolean;
 }
 
-export function ChipRow({ chips, index = 0 }: { chips: ChipOption[]; index?: number }) {
+/**
+ * Фильтр-выпадашка. Внутри — ссылки, а не поля формы: состояние живёт в адресе,
+ * ссылкой можно поделиться, и всё работает без скриптов.
+ */
+export function FilterMenu({
+  label,
+  value,
+  options,
+  multiple = false,
+}: {
+  label: string;
+  value: string;
+  options: MenuOption[];
+  /** Несколько значений разом (банки): отмеченные показываем галочкой. */
+  multiple?: boolean;
+}) {
   return (
-    <ul
-      style={{ "--i": index } as CSSProperties}
-      className="rz st flex flex-wrap items-center gap-1.5"
-      role="list"
-    >
-      {chips.map((chip) => {
-        const className = chip.own
-          ? "border-brand bg-surface font-extrabold text-brand"
-          : chip.active
-            ? "border-transparent bg-brand font-bold text-white"
-            : chip.muted
-              ? "border-line bg-surface font-semibold text-ink-faint line-through decoration-1"
-              : "border-line bg-surface font-semibold text-ink-soft hover:text-foreground";
-        return (
-          <li key={chip.key}>
-            {chip.href ? (
-              <Link
-                href={chip.href}
-                aria-current={chip.active ? "true" : undefined}
-                className={`pr block rounded-full border px-3.5 py-1.5 text-sm transition-colors ${className}`}
+    <details className="relative min-w-0">
+      <summary className="pr flex h-10 cursor-pointer items-center gap-2 rounded-2xl border border-line bg-surface px-3.5 text-sm transition-colors hover:border-brand">
+        <span className="font-semibold text-ink-soft">{label}</span>
+        <span className="truncate font-bold">{value}</span>
+        <svg viewBox="0 0 24 24" aria-hidden className="size-4 shrink-0 text-ink-soft" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </summary>
+      <ul className="absolute left-0 top-12 z-30 flex max-h-[22rem] w-64 flex-col gap-0.5 overflow-y-auto rounded-2xl bg-surface p-2 shadow-raised">
+        {options.map((option) => (
+          <li key={option.key}>
+            <Link
+              href={option.href}
+              aria-current={option.on && !multiple ? "true" : undefined}
+              className={`pr flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm transition-colors hover:bg-surface-soft ${
+                option.on ? "font-bold text-foreground" : "font-semibold text-ink-soft"
+              }`}
+            >
+              <span
+                aria-hidden
+                className={`grid size-4 shrink-0 place-items-center border ${
+                  multiple ? "rounded-[5px]" : "rounded-full"
+                } ${option.on ? "border-brand bg-brand text-white" : "border-line"}`}
               >
-                {chip.label}
-              </Link>
-            ) : (
-              <span className={`block rounded-full border px-3.5 py-1.5 text-sm ${className}`}>
-                {chip.label}
+                {option.on ? (
+                  <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m3.5 8.5 3 3 6-7" />
+                  </svg>
+                ) : null}
               </span>
-            )}
+              <span className="min-w-0 flex-1">{option.label}</span>
+            </Link>
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -119,7 +134,6 @@ export function HeatMap({
   headTopic: string;
   cellTitle: (bank: string, topic: string, count: number) => string;
 }) {
-  const max = Math.max(...rows.flatMap((r) => r.cells.map((c) => c.share)), 0.01);
   return (
     <div className="-mx-1 overflow-x-auto px-1">
       <table className="w-full min-w-[420px] border-separate border-spacing-x-1.5 border-spacing-y-1.5 text-sm">
@@ -147,8 +161,12 @@ export function HeatMap({
               {banks.map((bank) => {
                 const cell = row.cells.find((c) => c.bankName === bank);
                 const share = cell?.share ?? 0;
-                const strength = Math.round((share / max) * 100);
-                const dark = strength >= 55;
+                // Нормируем внутри темы: иначе наша худшая тема выглядит бледной
+                // рядом с чужим выбросом по другой теме.
+                const rowMax = Math.max(...row.cells.map((c) => c.share), 0.01);
+                const strength = Math.round((share / rowMax) * 100);
+                // Белый текст держит 4.5:1 только на тёмных ступенях смешивания.
+                const dark = strength >= 75;
                 const active = selected?.bankName === bank && selected.category === row.category;
                 return (
                   <td key={bank} className="p-0">
@@ -158,7 +176,7 @@ export function HeatMap({
                       aria-current={active ? "true" : undefined}
                       className={`pr block rounded-xl px-2 py-2.5 text-center text-[13px] font-bold tabular-nums transition-[outline-color] ${
                         dark ? "text-white" : "text-foreground"
-                      } ${active ? "outline outline-2 outline-offset-1 outline-brand-strong" : "outline outline-2 outline-transparent"}`}
+                      } ${active ? "outline outline-2 outline-offset-2 outline-foreground" : "outline outline-2 outline-transparent"}`}
                       style={{
                         backgroundColor: `color-mix(in oklab, var(--brand) ${Math.max(6, strength)}%, var(--surface-soft))`,
                       }}
@@ -256,7 +274,7 @@ export function QuoteList({
                 href={quote.url}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="pr font-bold text-brand hover:underline"
+                className="pr -my-1.5 inline-block py-1.5 font-bold text-brand hover:underline"
               >
                 {openLabel}
               </a>

@@ -85,18 +85,6 @@ export function KpiCard({
   );
 }
 
-/** Подпись «как считаем»: пунктир и системный тултип, без своих попапов. */
-export function HowCounted({ text, label }: { text: string; label: string }) {
-  return (
-    <span
-      title={text}
-      className="cursor-help whitespace-nowrap border-b border-dashed border-current text-xs font-semibold text-ink-faint"
-    >
-      {label}
-    </span>
-  );
-}
-
 export interface TopicBarView {
   key: string;
   name: string;
@@ -106,15 +94,41 @@ export interface TopicBarView {
 }
 
 export function TopicBars({ topics, empty }: { topics: TopicBarView[]; empty: string }) {
-  if (!topics.length) return <p className="py-8 text-center text-sm text-ink-faint">{empty}</p>;
+  if (!topics.length) return <p className="py-8 text-center text-sm text-ink-soft">{empty}</p>;
   const max = Math.max(...topics.map((t) => t.count), 1);
+  const trend = (t: TopicBarView) =>
+    t.trend && t.trendText && t.trend.direction !== "flat" ? (
+      <span
+        className={`text-xs font-bold tabular-nums ${
+          t.trend.direction === "up" ? "text-danger" : "text-emerald-600"
+        }`}
+      >
+        {t.trend.direction === "up" ? "▲" : "▼"} {t.trendText}
+      </span>
+    ) : null;
+
+  // Два столбика по единице выглядят как график, но ничего не сравнивают: пишем списком.
+  if (max < 3) {
+    return (
+      <ul className="flex flex-col divide-y divide-line">
+        {topics.map((t) => (
+          <li key={t.key} className="flex items-center gap-3 py-2 text-sm">
+            <span className="min-w-0 flex-1 font-semibold">{t.name}</span>
+            {trend(t)}
+            <span className="w-6 text-right font-extrabold tabular-nums">{t.count}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <ul className="flex flex-1 items-end gap-4 pt-2 sm:gap-6">
       {topics.map((t, i) => (
         <li key={t.key} className="flex min-w-0 flex-1 flex-col items-center gap-2">
           <span className="text-lg font-extrabold tabular-nums">{t.count}</span>
           <span
-            className={`gy w-full rounded-t-xl ${i === 1 ? "bg-brand-strong" : "bg-brand"}`}
+            className="gy w-full rounded-t-xl bg-brand"
             style={{
               height: `${44 + Math.round((t.count / max) * 76)}px`,
               animationDelay: `${i * 80}ms`,
@@ -123,15 +137,7 @@ export function TopicBars({ topics, empty }: { topics: TopicBarView[]; empty: st
           <span className="w-full border-t border-line pt-2 text-center text-xs font-semibold leading-snug">
             {t.name}
           </span>
-          {t.trend && t.trendText && t.trend.direction !== "flat" ? (
-            <span
-              className={`text-xs font-bold tabular-nums ${
-                t.trend.direction === "up" ? "text-red-700" : "text-emerald-600"
-              }`}
-            >
-              {t.trend.direction === "up" ? "▲" : "▼"} {t.trendText}
-            </span>
-          ) : null}
+          {trend(t)}
         </li>
       ))}
     </ul>
