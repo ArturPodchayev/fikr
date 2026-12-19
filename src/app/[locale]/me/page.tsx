@@ -1,7 +1,9 @@
 import { Suspense } from "react";
+import { clientEnv } from "@/env";
 import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { BlockSkeleton, botStartUrl, SiteShell } from "@/components/site/site-shell";
+import { LoginButtons } from "@/components/site/login-buttons";
 import { StatusBadge } from "@/components/site/status-badge";
 import { TrustBadge } from "@/components/site/trust-badge";
 import { Link } from "@/i18n/navigation";
@@ -38,16 +40,17 @@ async function Me({ params, searchParams }: Props) {
           <h1 className="text-2xl font-extrabold tracking-[-0.03em]">{t("title")}</h1>
           <p className="text-pretty text-ink-soft">{t("loginLead")}</p>
           {login === "failed" ? <p className="text-sm text-rose-700">{t("loginFailed")}</p> : null}
-          {canLogin ? (
-            <a
-              href={`/api/auth/telegram/start?locale=${locale}`}
-              className="pr rounded-full bg-[#2AABEE] px-4 py-3 font-bold text-white"
-            >
-              {t("loginTelegram")}
-            </a>
-          ) : (
-            <p className="text-sm text-stone-500">{t("loginSoon")}</p>
-          )}
+          <LoginButtons
+            locale={locale}
+            bot={canLogin ? (clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? null) : null}
+            labels={{
+              telegram: t("loginTelegram"),
+              openApp: t("loginOpenApp"),
+              loginLink: t("loginLink"),
+              inAppHint: t("loginInAppHint"),
+              soon: t("loginSoon"),
+            }}
+          />
           {bot ? (
             <a href={bot} className="text-sm font-semibold text-accent hover:underline">
               {t("openBot")}

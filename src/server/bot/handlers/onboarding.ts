@@ -17,6 +17,7 @@ import { askContact } from "./contact";
 import { resumePending } from "./pending";
 import { ME_TOO_START_PREFIX, meTooFromStart } from "./now";
 import { BIND_PREFIX, handleBindStart } from "./bind";
+import { LOGIN_START_PAYLOAD, sendLoginLink } from "./login";
 import { askProblem, offerResume, unfinishedDraft } from "./intake";
 
 export const onboarding = new Composer<BotContext>();
@@ -52,6 +53,8 @@ async function welcome(ctx: BotContext): Promise<void> {
 onboarding.command("start", async (ctx) => {
   // Привязка чата сотрудника компании к алертам (ссылка из настроек кабинета).
   if (ctx.match.startsWith(BIND_PREFIX)) return handleBindStart(ctx, ctx.match);
+  // Ссылка входа на сайт: t.me/<bot>?start=login из встроенного браузера Telegram.
+  if (ctx.match === LOGIN_START_PAYLOAD) return sendLoginLink(ctx);
   // «У меня тоже» со страницы сигнала — отмечаем и продолжаем обычный /start.
   const meToo = ctx.match.startsWith(ME_TOO_START_PREFIX) && (await meTooFromStart(ctx, ctx.match));
 

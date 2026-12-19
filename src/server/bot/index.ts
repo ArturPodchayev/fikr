@@ -7,6 +7,7 @@ import { initialSession, type BotContext } from "./context";
 import { askContact, askLanguage, onboarding, onLanguageChosen, showMenu } from "./handlers/onboarding";
 import { offerOverdueAppeals, onPromiseAnswer, showApp, showMyComplaints } from "./handlers/my";
 import { onMeToo, showNow } from "./handlers/now";
+import { sendLoginLink } from "./handlers/login";
 import { staff } from "./handlers/staff";
 import { floodCheck } from "./limits";
 import { track } from "@/server/analytics";
@@ -100,6 +101,7 @@ function createBot(): Bot<BotContext> {
   bot.command("now", showNow);
   bot.command("app", showApp);
   bot.command("help", showMenu);
+  bot.command("login", sendLoginLink);
 
   bot.on("message:voice", handleVoice);
   bot.on("message:photo", handlePhoto);

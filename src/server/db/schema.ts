@@ -540,6 +540,16 @@ export const moderationLog = pgTable(
  * Сессии grammY. Бот не держит состояние в памяти: webhook на Vercel
  * и long polling на ВМ работают с одной и той же таблицей.
  */
+/** Одноразовые токены входа на сайт из бота (jti): сработал — строка есть, второй раз не пустим. */
+export const loginTokens = pgTable("login_tokens", {
+  jti: uuid("jti").primaryKey(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const botSessions = pgTable("bot_sessions", {
   key: text("key").primaryKey(),
   value: jsonb("value").notNull(),

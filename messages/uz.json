@@ -141,7 +141,8 @@
       "promiseBroken": "Yo'q ❌",
       "staffSend": "✅ Yuborish",
       "staffEdit": "✏️ Tahrirlash",
-      "staffOpen": "Kabinetda ochish"
+      "staffOpen": "Kabinetda ochish",
+      "loginSite": "🔐 Saytga kirish"
     },
     "status": {
       "new": "🆕 yangi",
@@ -224,7 +225,8 @@
       "now": "Hozir nima buzildi",
       "app": "fikrhaq ilovasini ochish",
       "help": "Bot nima qila oladi",
-      "lang": "Tilni o'zgartirish / Сменить язык"
+      "lang": "Tilni o'zgartirish / Сменить язык",
+      "login": "Saytga kirish"
     },
     "topic": {
       "choose": "Mavzuni tanlang:"
@@ -279,6 +281,10 @@
     },
     "able": {
       "verified": "Shaxsingiz tasdiqlandi ✓ Endi fikrlaringiz eng yuqori ishonch darajasiga ega."
+    },
+    "login": {
+      "lead": "Saytga kirish havolasi. U bir martalik va 10 daqiqa amal qiladi.",
+      "unavailable": "Havola orqali kirish hozircha mavjud emas."
     }
   },
   "web": {
@@ -474,7 +480,10 @@
       "statResolved": "hal bo'ldi",
       "statAnswered": "javob bor",
       "trackConfirm": "Javob berildi · tasdiqlash qoldi",
-      "trackDone": "Yakunlandi"
+      "trackDone": "Yakunlandi",
+      "loginOpenApp": "fikrhaq ilovasida ochish",
+      "loginLink": "Kirish uchun havola olish",
+      "loginInAppHint": "Telegram ichida OAuth orqali kirish ishlamaydi — ilovani oching yoki botdan havola oling."
     },
     "tma": {
       "loading": "Telegram orqali kiryapmiz…",
