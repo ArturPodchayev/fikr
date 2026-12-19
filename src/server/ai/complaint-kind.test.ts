@@ -35,10 +35,18 @@ describe("publishDecision", () => {
     expect(publishDecision(null, true)).toEqual({ kind: "case" });
   });
 
-  it("never publishes without a company or an event", () => {
-    expect(publishDecision({ ...full, hasEvent: false }, true)).toEqual({ refuse: "event" });
+  it("never publishes without a company", () => {
     expect(publishDecision({ ...full, hasCompany: false }, false)).toEqual({ refuse: "company" });
     expect(publishDecision({ ...full, hasCompany: false }, true)).toEqual({ kind: "case" });
+  });
+
+  it("no event even after the question: a signal, not a case", () => {
+    // «Ужасный банк» — мнение: в блок сбоев идёт, таймер и рейтинг по нему не считаем.
+    expect(publishDecision({ ...full, hasEvent: false }, true)).toEqual({ kind: "signal" });
+    // Компания важнее: без неё сигнала тоже нет.
+    expect(publishDecision({ ...full, hasCompany: false, hasEvent: false }, false)).toEqual({
+      refuse: "company",
+    });
   });
 
   it("never publishes insults or ads — even a complete case", () => {

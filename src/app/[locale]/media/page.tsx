@@ -1,8 +1,9 @@
 import { Suspense, type CSSProperties } from "react";
 import { connection } from "next/server";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { AlertList } from "@/components/cabinet/market-blocks";
-import { currentMediaViewer, mediaCompanySlugs } from "@/server/admin/access";
+import { Bar, Block, Empty, Gate, Name, Num, Row, Table, Tile, ToolShell } from "@/components/tools";
+import { currentMediaViewer, mediaCompanySlugs, type AdminViewer } from "@/server/admin/access";
 import {
   DEFAULT_PERIOD,
   MIN_WEEKS,
@@ -15,19 +16,20 @@ import {
   type Segment,
 } from "@/server/cabinet/market-metrics";
 import { getMediaView, TOP_TOPICS, WEEK_DAYS } from "@/server/media/market";
-import { Bar, Block, Empty, Gate, Name, Num, Row, Table, Tile, ToolShell } from "../admin/ui";
+import { toLocale } from "../cabinet/guard";
 import { Chips, HeatMap } from "./blocks";
 import { TopicsChart } from "./topics-chart";
 
 /**
  * /media — срез всего рынка по публичным отзывам: рейтинг, тепловая карта тем,
- * алерты, кто отвечает и кто молчит, топ-тем недели. Текстов отзывов здесь нет
+ * кто отвечает и кто молчит, алерты, топ-тем недели. Текстов отзывов здесь нет
  * ни одного: только агрегаты, которые можно процитировать в публикации.
  *
  * Доступ: суперадмины и сотрудники компаний из MEDIA_COMPANY_SLUGS.
+ * Язык — uz и ru: редакции читают и пишут на обоих.
  */
 
-export default function MediaPage(props: PageProps<"/media">) {
+export default function MediaPage(props: PageProps<"/[locale]/media">) {
   return (
     <Suspense fallback={<Skeleton />}>
       <Media {...props} />
@@ -52,25 +54,25 @@ function pick<T extends string>(value: string | string[] | undefined, allowed: r
   return first && (allowed as readonly string[]).includes(first) ? (first as T) : null;
 }
 
-/** Дата точками: Intl для русского даёт то же, но подпись периода и чипы уже точками. */
+/** Дата точками в обоих языках: Intl для uz даёт 23/09/2026, а чипы периода написаны точками. */
 const fullDay = (date: string) => date.split("-").reverse().join(".");
 
-async function Media({ searchParams }: PageProps<"/media">) {
+async function Media({ params, searchParams }: PageProps<"/[locale]/media">) {
+  const locale = toLocale((await params).locale);
+  setRequestLocale(locale);
   await connection();
+
+  const t = await getTranslations("media");
   const viewer = await currentMediaViewer();
   if (!viewer) {
     const slugs = mediaCompanySlugs();
     return (
       <Gate
-        title="Срез рынка"
-        hint={
-          slugs.length
-            ? `Раздел открыт команде fikrhaq и сотрудникам ${slugs.join(", ")}. Войдите в кабинет компании или на сайт через Telegram.`
-            : "Переменная MEDIA_COMPANY_SLUGS не задана, поэтому раздел открыт только команде fikrhaq."
-        }
+        title={t("title")}
+        hint={slugs.length ? t("gate.hint", { companies: slugs.join(", ") }) : t("gate.hintNoCompanies")}
         links={[
-          { href: "/cabinet/login", label: "Кабинет компании" },
-          { href: "/me", label: "Войти через Telegram" },
+          { href: `/${locale}/cabinet/login`, label: t("gate.cabinet") },
+          { href: `/${locale}/me`, label: t("gate.telegram") },
         ]}
       />
     );
@@ -82,20 +84,18 @@ async function Media({ searchParams }: PageProps<"/media">) {
   const period: Period = pick(query.period, periods) ?? DEFAULT_PERIOD[segment];
   const view = await getMediaView(segment, period);
 
-  // Словари тем и сегментов берём те же, что в кабинете: вторая копия названий
-  // разошлась бы с первой.
-  const t = await getTranslations({ locale: "ru", namespace: "cabinet.market" });
-  const tc = await getTranslations({ locale: "ru", namespace: "cabinet.market.cat" });
+  // Названия тем, сегментов и алерты берём из словаря кабинета: вторая копия
+  // тех же названий разошлась бы с первой.
+  const tm = await getTranslations("cabinet.market");
+  const tc = await getTranslations("cabinet.market.cat");
+  const format = await getFormatter();
 
-  const num = (value: number) => new Intl.NumberFormat("ru").format(value);
-  const percent = (value: number) =>
-    new Intl.NumberFormat("ru", { style: "percent", maximumFractionDigits: 0 }).format(value);
+  const num = (value: number) => format.number(value);
+  const percent = (value: number) => format.number(value, { style: "percent", maximumFractionDigits: 0 });
   const rating = (value: number) =>
-    new Intl.NumberFormat("ru", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+    format.number(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const day = (date: string) =>
-    new Intl.DateTimeFormat("ru", { day: "numeric", month: "short", timeZone: "UTC" }).format(
-      new Date(`${date}T00:00:00Z`),
-    );
+    format.dateTime(new Date(`${date}T00:00:00Z`), { day: "numeric", month: "short", timeZone: "UTC" });
 
   const href = (next: { seg?: Segment; period?: Period }) => {
     const seg = next.seg ?? segment;
@@ -109,7 +109,7 @@ async function Media({ searchParams }: PageProps<"/media">) {
   const span =
     view.dateFrom && view.dateTo
       ? `${fullDay(view.dateFrom)} — ${fullDay(view.dateTo)}`
-      : t(`periodRange.${period}`);
+      : tm(`periodRange.${period}`);
 
   const chips = (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -117,7 +117,7 @@ async function Media({ searchParams }: PageProps<"/media">) {
         index={0}
         chips={SEGMENTS.map((value) => ({
           key: value,
-          label: t(`segments.${value}`),
+          label: tm(`segments.${value}`),
           href: href({ seg: value }),
           active: value === segment,
         }))}
@@ -126,43 +126,45 @@ async function Media({ searchParams }: PageProps<"/media">) {
         index={1}
         chips={periods.map((value) => ({
           key: value,
-          label: t(`periods.${value}`),
+          label: tm(`periods.${value}`),
           href: href({ period: value }),
           active: value === period,
         }))}
       />
-      <Chips index={2} chips={[{ key: "lang", label: t("languages") }]} />
+      <Chips index={2} chips={[{ key: "lang", label: tm("languages") }]} />
     </div>
   );
 
   const method = (
     <section className="rv flex flex-col gap-2 rounded-3xl bg-surface-soft p-5">
       <p className="text-xs leading-relaxed text-ink-soft">
-        {t(`source.${segment}`, { n: view.totalReviews, period: span })}
+        {tm(`source.${segment}`, { n: view.totalReviews, period: span })}
       </p>
       <details className="text-xs text-ink-soft">
-        <summary className="pr cursor-pointer font-bold text-brand">{t("methodTitle")}</summary>
+        <summary className="pr cursor-pointer font-bold text-brand">{tm("methodTitle")}</summary>
         <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-4 leading-relaxed">
           {(["m1", "m2", "m3", "m4", "m5", "m6"] as const).map((key) => (
-            <li key={key}>{t(`method.${segment}.${key}`)}</li>
+            <li key={key}>{tm(`method.${segment}.${key}`)}</li>
           ))}
-          <li>
-            Тексты отзывов на этой странице не показываются: срез рынка — только цифры. Компании
-            свои отзывы видят в кабинете.
-          </li>
+          <li>{t("methodExtra")}</li>
         </ul>
       </details>
     </section>
   );
 
+  const tabs = tabsFor(viewer, locale, {
+    admin: t("tab.admin"),
+    market: t("tab.market"),
+    site: t("tab.site"),
+  });
+
   if (!view.banks.length) {
     return (
-      <ToolShell title="Срез рынка" subtitle="Публичные отзывы, все компании сегмента" viewer={viewer} tabs={tabs(viewer)}>
+      <ToolShell title={t("title")} subtitle={tm("subtitle")} viewer={viewer} tabs={tabs}>
         {chips}
-        <Block title={t("noData")} first>
+        <Block title={tm("noData")} first>
           <p className="text-sm leading-relaxed text-ink-soft">
-            В сегменте {t(`segments.${segment}`).toLowerCase()} ни у одной компании не набралось{" "}
-            {view.min} отзывов за период.
+            {t("noData", { segment: tm(`segments.${segment}`), min: view.min })}
           </p>
         </Block>
         {method}
@@ -182,57 +184,68 @@ async function Media({ searchParams }: PageProps<"/media">) {
 
   const alertTitle = (alert: MarketAlert) =>
     alert.kind === "negative_spike"
-      ? t("alertSpike", { value: percent(alert.value) })
-      : t("alertWave", { n: alert.value });
+      ? tm("alertSpike", { value: percent(alert.value) })
+      : tm("alertWave", { n: alert.value });
   const alertDetail = (alert: MarketAlert) =>
     alert.kind === "negative_spike"
       ? [
-          t("alertUsual", { value: percent(alert.usual) }),
+          tm("alertUsual", { value: percent(alert.usual) }),
           alert.topCategory ? tc(alert.topCategory) : null,
-          alert.version ? t("alertVersion", { version: alert.version }) : null,
+          alert.version ? tm("alertVersion", { version: alert.version }) : null,
         ]
           .filter(Boolean)
           .join(" · ")
-      : t("alertWaveHint", { n: Math.round(alert.usual) });
+      : tm("alertWaveHint", { n: Math.round(alert.usual) });
 
   return (
     <ToolShell
-      title="Срез рынка"
-      subtitle={`${t(`segments.${segment}`)} · ${span} · ${num(view.totalReviews)} отзывов`}
+      title={t("title")}
+      subtitle={t("subtitle", { segment: tm(`segments.${segment}`), period: span, n: view.totalReviews })}
       viewer={viewer}
-      tabs={tabs(viewer)}
+      tabs={tabs}
     >
       {chips}
 
       <Block
         n={1}
-        title="Рейтинг сегмента"
-        hint={`В сравнении ${view.banks.length} из ${view.allBanks} компаний: порог — ${view.min} отзывов за период`}
+        title={t("block1")}
+        hint={t("block1Hint", { shown: view.banks.length, all: view.allBanks, min: view.min })}
         first
       >
         <div className="grid gap-3 sm:grid-cols-3">
           <Tile
             index={0}
-            label="Медиана оценки"
+            label={t("medianRating")}
             value={view.medianRating === null ? DASH : rating(view.medianRating)}
             count={view.medianRating}
           />
           <Tile
             index={1}
-            label="Медиана негатива"
+            label={t("medianNegative")}
             value={view.medianNegative === null ? DASH : percent(view.medianNegative)}
             count={view.medianNegative}
             tone="danger"
           />
           <Tile
             index={2}
-            label="Ответов на негатив"
+            label={t("answered")}
             value={view.marketAnswered === null ? DASH : percent(view.marketAnswered)}
             count={view.marketAnswered}
-            hint="по рынку целиком, Google Play"
+            hint={t("answeredHint")}
           />
         </div>
-        <Table head={["#", "Компания", "Отзывов", "Оценка", "Негатив", "Ответы", "Объём"]} minWidth={680}>
+        <Table
+          head={[
+            t("col.place"),
+            t("col.company"),
+            t("col.reviews"),
+            t("col.rating"),
+            t("col.negative"),
+            t("col.answers"),
+            t("col.volume"),
+          ]}
+          minWidth={680}
+        >
           {view.banks.map((bank, i) => {
             const answers = view.answers.find((r) => r.bankName === bank.bankName);
             return (
@@ -243,12 +256,14 @@ async function Media({ searchParams }: PageProps<"/media">) {
                 <Num>{bank.avgRating === null ? DASH : rating(bank.avgRating)}</Num>
                 <Num>{percent(negativeShare(bank))}</Num>
                 <Num dim={!answers || answers.share === null}>
-                  {answers?.share === null || answers === undefined
-                    ? DASH
-                    : percent(answers.share)}
+                  {answers === undefined || answers.share === null ? DASH : percent(answers.share)}
                 </Num>
                 <td className="w-[18%] px-2 py-2.5">
-                  <Bar share={bank.reviews / peakReviews} title={`${bank.reviews} отзывов`} track />
+                  <Bar
+                    share={bank.reviews / peakReviews}
+                    title={t("reviewsCount", { n: bank.reviews })}
+                    track
+                  />
                 </td>
               </Row>
             );
@@ -256,66 +271,63 @@ async function Media({ searchParams }: PageProps<"/media">) {
         </Table>
       </Block>
 
-      <Block n={2} title="Темы × компании" hint="% негативных отзывов компании по теме">
+      <Block n={2} title={t("block2")} hint={t("block2Hint")}>
         {view.heat.length ? (
           <>
             <HeatMap
               rows={view.heat}
               banks={view.heatBanks}
               nameOf={(category: MarketCategory) => tc(category)}
-              labelOf={(share) =>
-                new Intl.NumberFormat("ru", { maximumFractionDigits: 1 }).format(share * 100)
-              }
-              headTopic={t("heatTopic")}
-              cellTitle={(bank, topic, count) => t("heatCell", { bank, topic, n: count })}
+              labelOf={(share) => format.number(share * 100, { maximumFractionDigits: 1 })}
+              headTopic={tm("heatTopic")}
+              cellTitle={(bank, topic, count) => tm("heatCell", { bank, topic, n: count })}
             />
-            <p className="text-xs text-ink-faint">
-              В столбцах — самые крупные компании сегмента по числу отзывов. Число в ячейке — процент
-              негативных отзывов компании по теме от всех её отзывов.
-            </p>
+            <p className="text-xs text-ink-faint">{t("block2Note")}</p>
           </>
         ) : (
-          <Empty>{t("heatEmpty")}</Empty>
+          <Empty>{tm("heatEmpty")}</Empty>
         )}
       </Block>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Block n={3} title="Кто отвечает, а кто молчит" hint="Ответы в Google Play на негативные отзывы">
+        <Block n={3} title={t("block3")} hint={t("block3Hint")}>
           {view.answers.length ? (
             <div className="flex flex-col gap-4">
               <AnswerColumn
-                title={`Отвечают (${answering.length})`}
+                title={t("answering", { n: answering.length })}
                 tone="ok"
                 rows={answering}
                 percent={percent}
-                empty="На негатив в Google Play не ответил никто."
+                titleOf={(row) => t("answersOf", { answered: row.answered, negatives: row.negatives })}
+                empty={t("answeringEmpty")}
               />
               <AnswerColumn
-                title={`Молчат (${silent.length})`}
+                title={t("silent", { n: silent.length })}
                 tone="danger"
                 rows={silent}
                 percent={percent}
-                empty="Компаний, не ответивших ни разу, нет."
+                titleOf={(row) => t("answersOf", { answered: row.answered, negatives: row.negatives })}
+                empty={t("silentEmpty")}
               />
             </div>
           ) : (
-            <Empty>Негативных отзывов в Google Play за период нет.</Empty>
+            <Empty>{t("answersEmpty")}</Empty>
           )}
         </Block>
 
-        <Block n={4} title={t("block3")} hint={t("block3Hint")}>
+        <Block n={4} title={tm("block3")} hint={tm("block3Hint")}>
           <AlertList
             alerts={view.alerts}
             titleOf={alertTitle}
             detailOf={alertDetail}
             dateOf={day}
-            empty={t(weeksOfData < MIN_WEEKS ? "alertsShort" : "alertsEmpty", { weeks: MIN_WEEKS })}
+            empty={tm(weeksOfData < MIN_WEEKS ? "alertsShort" : "alertsEmpty", { weeks: MIN_WEEKS })}
           />
         </Block>
       </div>
 
       {/* Период не дублируем в шапке блока: он уже внутри графика, который уходит в PNG. */}
-      <Block n={5} title="Топ-тем недели" hint="Столбики — негатив недели, бледные — неделей раньше">
+      <Block n={5} title={t("block5")} hint={t("block5Hint")}>
         {view.topics.length ? (
           <>
             <TopicsChart
@@ -324,14 +336,15 @@ async function Media({ searchParams }: PageProps<"/media">) {
                 count: topic.count,
                 prev: topic.prev,
               }))}
-              title={`Топ-тем недели · ${t(`segments.${segment}`).toLowerCase()}${
-                view.weekTo ? ` · неделя до ${fullDay(view.weekTo)}` : ""
-              }`}
-              caption="Негативных отзывов за неделю"
-              source={`fikrhaq · публичные отзывы в Google Play, App Store и картах · ${span}`}
-              prevLabel="Неделей раньше"
-              downloadName={`fikrhaq-temy-${segment}-${view.weekTo ?? "week"}.png`}
-              downloadLabel="Скачать PNG"
+              title={t("chartTitle", {
+                segment: tm(`segments.${segment}`).toLowerCase(),
+                date: view.weekTo ? fullDay(view.weekTo) : span,
+              })}
+              caption={t("chartCaption")}
+              source={t("chartSource", { period: span })}
+              prevLabel={t("chartPrev")}
+              downloadName={`fikrhaq-${segment}-${view.weekTo ?? "week"}.png`}
+              downloadLabel={t("downloadPng")}
             />
             <ul className="flex flex-col divide-y divide-line">
               {view.topics.map((topic, i) => {
@@ -345,14 +358,14 @@ async function Media({ searchParams }: PageProps<"/media">) {
                     <span className="font-bold">{tc(topic.category)}</span>
                     <span className="tabular-nums text-ink-soft">{topic.count}</span>
                     <span className="text-xs text-ink-faint">
-                      {percent(topic.share)} негатива недели
+                      {t("topicShare", { value: percent(topic.share) })}
                     </span>
                     <span
                       className={`ml-auto text-xs font-bold tabular-nums ${
                         delta > 0 ? "text-danger" : delta < 0 ? "text-ok" : "text-ink-faint"
                       }`}
                     >
-                      {delta > 0 ? `+${delta}` : delta < 0 ? delta : "±0"} к прошлой неделе
+                      {t("topicDelta", { delta: delta > 0 ? `+${delta}` : delta < 0 ? delta : "±0" })}
                     </span>
                   </li>
                 );
@@ -360,28 +373,23 @@ async function Media({ searchParams }: PageProps<"/media">) {
             </ul>
           </>
         ) : (
-          <Empty>За последнюю неделю данных негативных отзывов с темой нет.</Empty>
+          <Empty>{t("topicsEmpty")}</Empty>
         )}
         <p className="text-xs leading-relaxed text-ink-faint">
-          Неделя — последние {WEEK_DAYS} дней выгрузки, а не календарная: выгрузки по площадкам
-          кончаются в разные дни. Показываем до {TOP_TOPICS} тем; темы без содержания («похвала»,
-          «негатив», «другое») в топ не идут.
+          {t("topicsNote", { days: WEEK_DAYS, max: TOP_TOPICS })}
         </p>
       </Block>
 
       <section className="rv flex flex-wrap items-center gap-3 rounded-3xl bg-surface p-5 shadow-card">
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">Выгрузка</h2>
-          <p className="text-xs leading-relaxed text-ink-faint">
-            CSV с рейтингом, ответами и темами недели по текущему сегменту и периоду. Разделитель —
-            точка с запятой, кодировка UTF-8 с BOM: Excel открывает без «Мастера импорта».
-          </p>
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("exportTitle")}</h2>
+          <p className="text-xs leading-relaxed text-ink-faint">{t("exportHint")}</p>
         </div>
         <a
-          href={`/media/export?seg=${segment}&period=${period}`}
+          href={`/${locale}/media/export?seg=${segment}&period=${period}`}
           className="pr rounded-2xl bg-brand px-4 py-2.5 text-sm font-bold text-white"
         >
-          Скачать CSV
+          {t("downloadCsv")}
         </a>
       </section>
 
@@ -390,11 +398,16 @@ async function Media({ searchParams }: PageProps<"/media">) {
   );
 }
 
-function tabs(viewer: { kind: string }) {
-  const site = { href: "/", label: "Сайт" };
-  const market = { href: "/media", label: "Рынок", active: true };
+/** Вкладки: «Разбор» ведёт в /admin и только для суперадминов — он русский и не локализован. */
+function tabsFor(
+  viewer: AdminViewer,
+  locale: string,
+  labels: { admin: string; market: string; site: string },
+) {
+  const site = { href: `/${locale}`, label: labels.site };
+  const market = { href: `/${locale}/media`, label: labels.market, active: true };
   return viewer.kind === "superadmin"
-    ? [{ href: "/admin", label: "Разбор" }, market, site]
+    ? [{ href: "/admin", label: labels.admin }, market, site]
     : [market, site];
 }
 
@@ -404,12 +417,14 @@ function AnswerColumn({
   rows,
   tone,
   percent,
+  titleOf,
   empty,
 }: {
   title: string;
   rows: { bankName: string; negatives: number; answered: number; share: number | null }[];
   tone: "ok" | "danger";
   percent: (value: number) => string;
+  titleOf: (row: { answered: number; negatives: number }) => string;
   empty: string;
 }) {
   return (
@@ -425,12 +440,7 @@ function AnswerColumn({
             >
               <span className="w-[38%] min-w-0 truncate text-sm font-bold">{row.bankName}</span>
               <span className="block min-w-0 flex-1">
-                <Bar
-                  share={row.share ?? 0}
-                  tone={tone}
-                  title={`${row.answered} из ${row.negatives} негативных`}
-                  track
-                />
+                <Bar share={row.share ?? 0} tone={tone} title={titleOf(row)} track />
               </span>
               <span className="w-14 shrink-0 text-right text-sm font-bold tabular-nums">
                 {row.share === null ? DASH : percent(row.share)}

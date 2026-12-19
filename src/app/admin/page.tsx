@@ -12,7 +12,7 @@ import {
   usersSummary,
   type FunnelDay,
 } from "@/server/admin/overview";
-import { Bar, Block, Empty, Gate, Name, Num, Row, Table, Tile, ToolShell } from "./ui";
+import { Bar, Block, Empty, Gate, Name, Num, Row, Table, Tile, ToolShell } from "@/components/tools";
 
 /**
  * /admin — внутренний разбор: пользователи и воронка бота, отзывы, B2B по
@@ -125,8 +125,9 @@ async function Admin() {
       viewer={viewer}
       tabs={[
         { href: "/admin", label: "Разбор", active: true },
-        { href: "/media", label: "Рынок" },
-        { href: "/", label: "Сайт" },
+        // Разбор русский, поэтому и срез рынка открываем по-русски: /media — узбекский.
+        { href: "/ru/media", label: "Рынок" },
+        { href: "/ru", label: "Сайт" },
       ]}
     >
       <Block n={1} title="Пользователи" hint="Без демо-данных" first>
@@ -352,8 +353,8 @@ async function Admin() {
       ) : null}
 
       <section className="rv rounded-3xl bg-surface-soft p-5 text-xs leading-relaxed text-ink-soft">
-        Доступ — по переменной SUPERADMIN_TG_IDS ({superadminIds().length} id), /media открыт ещё и
-        компаниям из MEDIA_COMPANY_SLUGS ({mediaCompanySlugs().join(", ") || "пусто"}). Разделы
+        Доступ — по переменной SUPERADMIN_TG_IDS ({superadminIds().length} id), срез рынка открыт
+        ещё и компаниям из MEDIA_COMPANY_SLUGS ({mediaCompanySlugs().join(", ") || "пусто"}). Разделы
         только читают базу: ничего нельзя изменить отсюда. Телефоны, тексты черновиков и личные
         сообщения на эту страницу не попадают.
       </section>

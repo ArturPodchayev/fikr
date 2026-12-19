@@ -63,6 +63,14 @@ const VALUES = {
   hours: 24,
   role: "agent",
   system: "Humo",
+  // Срез рынка (/media).
+  companies: "kun-uz",
+  segment: "Розница",
+  shown: 3,
+  all: 24,
+  delta: "+8",
+  answered: 37,
+  negatives: 64,
 };
 
 describe("bot dictionaries", () => {

@@ -1,13 +1,14 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
-import { CountUp } from "@/components/motion";
-import { RevealWatcher } from "@/components/motion";
+import { CountUp, RevealWatcher } from "@/components/motion";
 import type { AdminViewer } from "@/server/admin/access";
 
 /**
  * Общий хром служебных разделов (/admin и /media): светлая тема кабинета,
- * плоские карточки, движение v4 (.rz/.rv/.st/.lift). Ссылки — обычный
- * next/link: эти страницы живут вне [locale], префикса языка у них нет.
+ * плоские карточки, движение v4 (.rz/.rv/.st/.lift).
+ *
+ * Ссылки — обычный next/link с готовым href: /admin живёт вне [locale], а
+ * /media внутри, и язык в свои адреса подставляет сам.
  */
 
 export function ToolShell({

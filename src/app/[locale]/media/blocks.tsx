@@ -1,11 +1,10 @@
 import type { CSSProperties } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { HeatRow } from "@/server/cabinet/market-metrics";
 
 /**
- * Блоки медиа-среза. Отличие от кабинета — ссылки обычные (страница вне
- * [locale]) и в тепловой карте ячейки не кликаются: цитат мы здесь не даём,
- * проваливаться некуда.
+ * Блоки медиа-среза. Отличие от кабинета — в тепловой карте ячейки не
+ * кликаются: цитат мы здесь не даём, проваливаться некуда.
  */
 
 export function Chips({

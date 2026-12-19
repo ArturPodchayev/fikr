@@ -45,11 +45,12 @@ export function decideIntake(
   if (!opts.askedMissing?.includes(decision.missing)) {
     return { status: "need", missing: decision.missing };
   }
-  // Уже спрашивали: публикуем тем, чем получится (без события — не публикуем).
+  // Уже спрашивали: публикуем тем, чем получится. Без события — сигналом,
+  // без компании — всё ещё нет: её надо назвать.
   const final = publishDecision(features, opts.companyKnown);
   if ("kind" in final) return { status: "ready", kind: final.kind };
-  return final.refuse === "company" || final.refuse === "event"
-    ? { status: "need", missing: final.refuse }
+  return final.refuse === "company"
+    ? { status: "need", missing: "company" }
     : { status: "blocked", reason: final.refuse };
 }
 
@@ -107,8 +108,8 @@ export async function analyzeComplaint(input: AnalyzeInput): Promise<Analyzed> {
 export type SubmitResult =
   | { status: "published"; complaint: CreatedComplaint }
   | { status: "limit"; window: ComplaintLimit }
-  // На публикации не хватать может только компании или события: остальное публикуется.
-  | { status: "need"; missing: Extract<MissingPart, "company" | "event"> }
+  // На публикации не хватать может только компании: остальное публикуется.
+  | { status: "need"; missing: Extract<MissingPart, "company"> }
   | { status: "blocked"; reason: BlockReason };
 
 /**
@@ -116,19 +117,15 @@ export type SubmitResult =
  * Один путь для бота и сайта — лимиты и правила не расходятся.
  */
 export async function submitComplaint(
-  input: Omit<NewComplaintInput, "kind"> & { companyChosen?: boolean; eventAsked?: boolean },
+  input: Omit<NewComplaintInput, "kind"> & { companyChosen?: boolean },
 ): Promise<SubmitResult> {
   const hit = complaintLimitHit(await countRecentComplaints(input.authorId));
   if (hit) return { status: "limit", window: hit };
 
   const decision = publishDecision(input.classification.features, input.companyChosen ?? true);
   if ("refuse" in decision) {
-    // Про событие уже переспрашивали: больше не отказываем, публикуем как обычный отзыв.
-    if (decision.refuse === "event" && input.eventAsked) {
-      return { status: "published", complaint: await createComplaint({ ...input, kind: "case" }) };
-    }
-    return decision.refuse === "company" || decision.refuse === "event"
-      ? { status: "need", missing: decision.refuse }
+    return decision.refuse === "company"
+      ? { status: "need", missing: "company" }
       : { status: "blocked", reason: decision.refuse };
   }
 

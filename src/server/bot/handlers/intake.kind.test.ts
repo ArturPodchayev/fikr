@@ -118,17 +118,50 @@ describe("complaint kind in the bot", () => {
     expect(session.step).toBe("confirm");
   });
 
-  it("no event even after the question — one question, then the card", async () => {
+  it("no event even after the question — published as a signal, not a case", async () => {
     features.value = { ...full, hasEvent: false };
     const session: Record<string, unknown> = { step: "awaiting_problem", langManual: true };
     const { ctx, texts } = makeCtx(session);
     await handleText(ctx as never, "Hamkorbank juda yomon bank, hammasi yomon");
     expect(texts.at(-1)).toBe("intake.need.event");
-    // Второй раз не отказываем: показываем карточку, человек публикует как есть.
+
+    // Второй раз не отказываем и не переспрашиваем: карточка сразу говорит, что
+    // это сигнал — без таймера ответа и без рейтинга компании.
     await handleText(ctx as never, "rostdan ham yomon");
-    expect(texts.at(-1)).not.toBe("intake.refuse.event");
+    expect(texts.filter((t) => t === "intake.need.event")).toHaveLength(1);
     expect(session.step).toBe("confirm");
+    expect(texts.at(-1)).toContain("card.kind.signal");
     expect((session.draft as { text: string }).text).toContain("yomon bank");
+
+    create.createComplaint.mockResolvedValueOnce({
+      id: "x",
+      number: 11,
+      piiMasked: false,
+      kind: "signal",
+      incident: { id: "i2", meToo: 1 },
+    });
+    await onPublish(ctx as never);
+    expect(create.createComplaint).toHaveBeenCalledWith(expect.objectContaining({ kind: "signal" }));
+    expect(texts.at(-1)).toBe("intake.publishedSignal:1");
+  });
+
+  it("no company after the question: asks for the company, keeps the draft", async () => {
+    features.value = { ...full, hasCompany: false, hasEvent: false, blocked: null };
+    features.company = null;
+    const session: Record<string, unknown> = { step: "awaiting_problem", langManual: true };
+    const { ctx, texts } = makeCtx(session);
+    try {
+      await handleText(ctx as never, "Hammasi yomon, ishlamayapti, pul yo'q");
+      expect(texts.at(-1)).toBe("intake.need.event");
+      await handleText(ctx as never, "shunchaki yomon");
+    } finally {
+      features.company = "hamkorbank";
+    }
+    // Публиковать нечего: компании нет. Просим её назвать, текст человека цел.
+    expect(texts.at(-1)).toBe("company.type");
+    expect(session.step).toBe("company_search");
+    expect(create.createComplaint).not.toHaveBeenCalled();
+    expect((session.draft as { text: string }).text).toContain("Hammasi yomon");
   });
 
   it("insults are refused at once; the next text replaces the draft", async () => {

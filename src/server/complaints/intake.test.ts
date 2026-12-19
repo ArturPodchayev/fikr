@@ -48,12 +48,22 @@ describe("decideIntake", () => {
     });
   });
 
-  it("нет события — один вопрос, а после повтора всё равно не публикуем", () => {
+  it("нет события — один вопрос, а после повтора публикуем сигналом", () => {
     const f = { ...full, hasEvent: false };
     expect(decideIntake(f, { companyKnown: true })).toEqual({ status: "need", missing: "event" });
+    // Случая не видно и после вопроса: это мнение. В блок сбоев — да, в очередь
+    // с таймером и в рейтинг компании — нет.
     expect(decideIntake(f, { companyKnown: true, askedMissing: ["event"] })).toEqual({
+      status: "ready",
+      kind: "signal",
+    });
+  });
+
+  it("без компании не публикуем даже после вопроса: просим назвать компанию", () => {
+    const f = { ...full, hasCompany: false, hasEvent: false };
+    expect(decideIntake(f, { companyKnown: false, askedMissing: ["event"] })).toEqual({
       status: "need",
-      missing: "event",
+      missing: "company",
     });
   });
 
@@ -188,12 +198,25 @@ describe("submitComplaint", () => {
     expect(create.createComplaint).not.toHaveBeenCalled();
   });
 
-  it("без события просит дописать текст", async () => {
+  it("без события публикует сигналом, а не делом", async () => {
     recent.counts = { hour: 0, day: 0 };
     const res = await submitComplaint({
       ...input,
       classification: { ...input.classification, features: { ...full, hasEvent: false } },
     });
-    expect(res).toEqual({ status: "need", missing: "event" });
+    expect(res.status).toBe("published");
+    expect(create.createComplaint).toHaveBeenCalledWith(expect.objectContaining({ kind: "signal" }));
+  });
+
+  it("без компании не публикует: просит назвать компанию", async () => {
+    recent.counts = { hour: 0, day: 0 };
+    create.createComplaint.mockClear();
+    const res = await submitComplaint({
+      ...input,
+      companyChosen: false,
+      classification: { ...input.classification, features: { ...full, hasCompany: false } },
+    });
+    expect(res).toEqual({ status: "need", missing: "company" });
+    expect(create.createComplaint).not.toHaveBeenCalled();
   });
 });

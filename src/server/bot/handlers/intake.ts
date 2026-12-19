@@ -263,18 +263,14 @@ async function afterDecision(
 ): Promise<void> {
   if (decision.status === "blocked") return refuseDraft(ctx, decision.reason, status);
   if (decision.status === "need") {
-    // Про событие спрашиваем один раз; второй раз не отказываем, а публикуем как есть.
-    if (decision.missing === "event" && draft.askedMissing?.includes("event")) {
-      if (!draft.companySlug) return showCompanyChooser(ctx, catalog, status);
-      return showCard(ctx, catalog, status);
-    }
+    // Компанию не называют — не отказываем текстом, а показываем выбор:
+    // это и есть просьба назвать компанию, и черновик при этом цел.
+    if (decision.missing === "company") return showCompanyChooser(ctx, catalog, status);
     draft.askedMissing = [...(draft.askedMissing ?? []), decision.missing];
     // Ответ про событие — это и есть текст жалобы; «когда / чего хотите» — отдельные поля.
     draft.pendingQuestion = decision.missing === "when_or_ask" ? "when_or_ask" : undefined;
     ctx.session.step = "awaiting_problem";
-    await status.update(
-      ctx.t(`intake.need.${decision.missing as "event" | "when_or_ask" | "thanks_who" | "thanks_what"}`),
-    );
+    await status.update(ctx.t(`intake.need.${decision.missing}`));
     return;
   }
 
@@ -299,12 +295,12 @@ async function refuseOverLimit(ctx: BotContext, status?: Status | null): Promise
 }
 
 /**
- * Не публикуем и объясняем почему. Черновик остаётся: после оскорблений, частного лица
- * и рекламы новый текст заменяет старый, после «нет события» — дописывается.
+ * Не публикуем и объясняем почему. Черновик остаётся: после оскорблений
+ * и рекламы новый текст заменяет старый, после частного лица — дописывается.
  */
 async function refuseDraft(ctx: BotContext, reason: Refusal, status?: Status | null): Promise<void> {
-  // «Нет события» и «какой компании сотрудник» дописываются к черновику, остальное заменяет его.
-  ctx.session.step = reason === "event" || reason === "private_person" ? "awaiting_problem" : "edit_text";
+  // «Какой компании сотрудник» дописывается к черновику, остальное заменяет его.
+  ctx.session.step = reason === "private_person" ? "awaiting_problem" : "edit_text";
   await track({
     name: "complaint_refused",
     userId: ctx.user?.id,
@@ -819,7 +815,6 @@ export async function onPublish(ctx: BotContext): Promise<void> {
     photos: draft.photos,
     classification: draft.classification,
     ask: draft.ask ?? null,
-    eventAsked: draft.askedMissing?.includes("event"),
   }).catch((error: unknown) => {
     ctx.session.draft = draft;
     ctx.session.step = "confirm";
@@ -836,7 +831,8 @@ export async function onPublish(ctx: BotContext): Promise<void> {
       return;
     }
     if (result.status === "blocked") return refuseDraft(ctx, result.reason);
-    return refuseDraft(ctx, result.missing);
+    // Осталось только «нет компании»: просим выбрать её, черновик не трогаем.
+    return showCompanyChooser(ctx, await getCatalog());
   }
   const created = result.complaint;
 

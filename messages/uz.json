@@ -1221,5 +1221,75 @@
       "settings": "Kompaniyalar uchun oferta",
       "settingsAccepted": "{date} da qabul qilingan, {version} tahriri"
     }
+  },
+  "media": {
+    "title": "Bozor kesimi",
+    "subtitle": "{segment} · {period} · {n, plural, other {# ta fikr}}",
+    "gate": {
+      "hint": "Bo'lim fikrhaq jamoasiga va {companies} xodimlariga ochiq. Kompaniya kabinetiga yoki saytga Telegram orqali kiring.",
+      "hintNoCompanies": "Bo'lim faqat fikrhaq jamoasiga ochiq: MEDIA_COMPANY_SLUGS ro'yxati bo'sh.",
+      "cabinet": "Kompaniya kabineti",
+      "telegram": "Telegram orqali kirish"
+    },
+    "tab": {
+      "admin": "Tahlil",
+      "market": "Bozor",
+      "site": "Sayt"
+    },
+    "noData": "«{segment}» segmentida hech bir kompaniyada davr ichida {min, plural, other {# ta fikr}} to'planmadi.",
+    "block1": "Segment reytingi",
+    "block1Hint": "Taqqoslashda {all} kompaniyadan {shown} tasi: ostona — davr ichida {min} ta fikr",
+    "medianRating": "Bahoning medianasi",
+    "medianNegative": "Salbiy fikrlar medianasi",
+    "answered": "Salbiy fikrlarga javoblar",
+    "answeredHint": "butun bozor bo'yicha, Google Play",
+    "col": {
+      "place": "#",
+      "company": "Kompaniya",
+      "reviews": "Fikrlar",
+      "rating": "Baho",
+      "negative": "Salbiy",
+      "answers": "Javoblar",
+      "volume": "Hajm"
+    },
+    "reviewsCount": "{n, plural, other {# ta fikr}}",
+    "block2": "Mavzular × kompaniyalar",
+    "block2Hint": "kompaniyaning mavzu bo'yicha salbiy fikrlari, %",
+    "block2Note": "Ustunlarda — segmentning fikrlar soni bo'yicha eng yirik kompaniyalari. Katakdagi raqam — kompaniyaning shu mavzudagi salbiy fikrlari uning barcha fikrlariga nisbatan, foizda.",
+    "block3": "Kim javob beradi, kim jim turadi",
+    "block3Hint": "Google Play'dagi salbiy fikrlarga javoblar",
+    "answering": "Javob berishadi ({n})",
+    "silent": "Jim turishadi ({n})",
+    "answeringEmpty": "Google Play'dagi salbiy fikrlarga hech kim javob bermagan.",
+    "silentEmpty": "Birorta ham javob bermagan kompaniya yo'q.",
+    "answersEmpty": "Davr ichida Google Play'da salbiy fikrlar yo'q.",
+    "answersOf": "{negatives} ta salbiy fikrdan {answered} tasi",
+    "block5": "Hafta mavzulari",
+    "block5Hint": "To'q ustunlar — shu hafta, och ustunlar — bir hafta oldin",
+    "chartTitle": "Hafta mavzulari · {segment} · {date} gacha bo'lgan hafta",
+    "chartCaption": "Hafta davomidagi salbiy fikrlar",
+    "chartPrev": "Bir hafta oldin",
+    "chartSource": "fikrhaq · Google Play, App Store va xaritalardagi ochiq fikrlar · {period}",
+    "downloadPng": "PNG yuklab olish",
+    "topicShare": "hafta salbiyining {value}",
+    "topicDelta": "o'tgan haftaga nisbatan {delta}",
+    "topicsEmpty": "Ma'lumotlarning oxirgi haftasida mavzusi aniq salbiy fikrlar yo'q.",
+    "topicsNote": "Hafta — kalendar hafta emas, yuklamaning oxirgi {days} kuni: maydonchalar bo'yicha yuklamalar turli kunlarda tugaydi. Eng ko'pi {max} ta mavzu ko'rsatiladi; mazmunsiz mavzular («maqtov», «salbiy», «boshqa») ro'yxatga kirmaydi.",
+    "exportTitle": "Yuklab olish",
+    "exportHint": "Joriy segment va davr bo'yicha reyting, javoblar va hafta mavzulari — CSV faylida. Ajratgich — nuqtali vergul, kodlash UTF-8 BOM bilan: Excel «Import ustasi»siz ochadi.",
+    "downloadCsv": "CSV yuklab olish",
+    "methodExtra": "Bu sahifada fikrlar matni ko'rsatilmaydi: bozor kesimi — faqat raqamlar. Kompaniyalar o'z fikrlarini kabinetda ko'radi.",
+    "csv": {
+      "file": "fikrhaq · bozor kesimi",
+      "rating": "Segment reytingi",
+      "ratingHead": "o'rin;kompaniya;fikrlar;baho;salbiy, %;salbiyga javoblar, %;Google Play'dagi salbiy;Google Play'dagi javoblar",
+      "topics": "Hafta mavzulari",
+      "topicsHead": "mavzu;shu hafta salbiy;bir hafta oldin;hafta salbiyidagi ulush, %",
+      "alerts": "Ogohlantirishlar",
+      "alertsHead": "kompaniya;hafta;nima;qiymat;odatiy daraja",
+      "spike": "salbiyning sakrashi, %",
+      "wave": "5 bahoning to'lqini, dona",
+      "denied": "Ruxsat yo'q"
+    }
   }
 }
