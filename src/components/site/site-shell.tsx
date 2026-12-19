@@ -23,12 +23,7 @@ export function SiteShell({ children, hideComplain }: { children: ReactNode; hid
   return (
     <div className="relative flex flex-1 flex-col overflow-x-clip">
       <TmaBridge newHref={locale === "ru" ? "/ru/new" : "/new"} mainLabel={t("nav.complain")} />
-      {/* Орхидеевое свечение фона (RHome). */}
-      <div
-        aria-hidden
-        className="glowb pointer-events-none absolute -left-32 -top-44 h-[520px] w-[560px] bg-[radial-gradient(closest-side,rgba(138,28,124,0.55),transparent)]"
-      />
-      <header className="site-header sticky top-0 z-20 border-b border-line bg-background/90 backdrop-blur">
+      <header className="site-header sticky top-0 z-20 border-b border-line bg-background">
         <div className="mx-auto flex w-full max-w-5xl items-center gap-4 px-4 py-3">
           <Link href="/" className="text-lg">
             <BrandLogo />
@@ -67,7 +62,7 @@ export function SiteShell({ children, hideComplain }: { children: ReactNode; hid
         </div>
       </header>
       <RevealWatcher />
-      <main className="page mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-6 pb-28 sm:gap-14 sm:py-12 md:pb-12">
+      <main className="page mx-auto flex w-full max-w-5xl flex-1 flex-col gap-9 px-4 py-5 pb-28 sm:gap-12 sm:py-9 md:pb-12">
         {children}
       </main>
       <MobileTabs

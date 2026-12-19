@@ -22,12 +22,12 @@ export function Chip({
       href={href}
       aria-current={active ? "page" : undefined}
       className={`pr inline-flex h-11 flex-none items-center gap-1.5 rounded-full px-4 text-sm font-bold transition ${
-        active ? "bg-primary text-primary-ink" : "bg-white/[0.08] text-foreground hover:bg-white/[0.14]"
+        active ? "bg-primary text-primary-ink" : "border border-line text-foreground hover:bg-surface"
       }`}
     >
       {children}
       {count === undefined ? null : (
-        <span className={`text-[13px] tabular-nums ${active ? "text-primary-ink/70" : "text-ink-faint"}`}>
+        <span className={`text-[13px] ${active ? "text-primary-ink/70" : "text-ink-faint"}`}>
           {count}
         </span>
       )}

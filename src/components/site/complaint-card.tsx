@@ -1,77 +1,111 @@
-import type { CSSProperties } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { enterClass, stepIndex } from "@/lib/motion";
-import type { PublicComplaintCard } from "@/server/public/complaints";
+import type { ComplaintStatus, PublicComplaintCard } from "@/server/public/complaints";
 import { ComplaintTimer } from "./complaint-timer";
-import { DemoBadge, EvidenceBadge, SourceBadge, StatusBadge, ThanksBadge } from "./status-badge";
+import { DemoBadge, SourceBadge } from "./status-badge";
 
-/** Карточка жалобы для лент: компания, тема, статус, таймер, отрывок. */
+/*
+ * Статус в строке ленты — цветом текста, без плашки. «Новый» не показываем:
+ * про него уже сказал таймер «без ответа».
+ */
+const STATUS_TONE: Partial<Record<ComplaintStatus, string>> = {
+  in_progress: "text-warn",
+  answered: "text-accent",
+  resolved: "text-ok",
+  not_resolved: "text-danger",
+  escalated: "text-danger",
+};
+
+/**
+ * Строка ленты: компания и таймер, заголовок, отрывок цитатой, мета.
+ * Строки разделяет линейка, а не рамка: лента читается как колонка новостей.
+ */
 export function ComplaintCard({
   complaint,
   now,
   showCompany = true,
-  index = 0,
 }: {
   complaint: PublicComplaintCard;
   now: number;
   showCompany?: boolean;
-  /** Место в ленте: задаёт задержку каскада. */
+  /** Место в ленте. Оставлено для вызывающих: каскада появления у строк нет. */
   index?: number;
 }) {
   const locale = useLocale();
   const t = useTranslations("web.card");
+  const ts = useTranslations("web.status");
+  const te = useTranslations("web.evidence");
   const topic = locale === "ru" ? complaint.topicRu : complaint.topicUz;
+  const thanks = complaint.kind === "thanks";
+  const tone = STATUS_TONE[complaint.status];
+  // Короткий отзыв заголовок пересказывает почти дословно — второй раз его не печатаем.
+  const excerpt =
+    complaint.title && complaint.body.length <= complaint.title.length * 1.25 ? null : complaint.body;
 
   return (
-    <article
-      style={{ "--i": stepIndex(index) } as CSSProperties}
-      className={`${enterClass(index)} lift relative rounded-3xl bg-surface p-4 hover:bg-surface-soft`}
-    >
-      {/* Шапка в одну строку на любом экране: компания слева, статус справа. */}
-      <div className="mb-2 flex items-center gap-3 text-sm">
+    <article className="group relative border-t border-line py-4 first:border-t-0 first:pt-1">
+      <div className="flex items-baseline gap-3">
         {showCompany ? (
           <Link
             href={`/company/${complaint.companySlug}`}
-            className="relative z-10 flex min-w-0 items-center gap-2.5 font-semibold text-stone-900 hover:text-accent"
+            className="relative z-10 -my-2 min-w-0 truncate py-2 text-[15px] font-bold hover:text-accent"
           >
-            <span
-              aria-hidden
-              className="grid size-9 flex-none place-items-center rounded-full bg-petal text-[13px] font-extrabold text-primary-ink"
-            >
-              {complaint.companyName.charAt(0)}
-            </span>
-            <span className="truncate">{complaint.companyName}</span>
+            {complaint.companyName}
           </Link>
         ) : null}
-        <span className="ml-auto flex flex-none items-center gap-2">
-          {complaint.isDemo ? <DemoBadge /> : null}
-          {complaint.hasEvidence ? <EvidenceBadge /> : null}
-          {complaint.kind === "thanks" ? <ThanksBadge /> : <StatusBadge status={complaint.status} />}
+        <span className={showCompany ? "ml-auto flex-none" : "flex-none"}>
+          {/* У благодарности таймера ответа нет: отвечать на «спасибо» компания не обязана. */}
+          {thanks ? (
+            <span className="text-sm font-semibold text-ok">{t("thanks")}</span>
+          ) : (
+            <ComplaintTimer
+              createdAt={complaint.createdAt.toISOString()}
+              firstResponseAt={complaint.firstResponseAt?.toISOString() ?? null}
+              now={now}
+            />
+          )}
         </span>
       </div>
-      <Link href={`/c/${complaint.number}`} className="block after:absolute after:inset-0">
+      <Link href={`/c/${complaint.number}`} className="mt-1.5 block after:absolute after:inset-0">
         <span className="sr-only">{t("open", { number: complaint.number })}</span>
         {complaint.title ? (
-          <h2 className="mb-1 text-pretty font-semibold leading-snug text-stone-900">{complaint.title}</h2>
+          <h3 className="text-pretty text-[17px] font-bold leading-snug tracking-[-0.01em] decoration-ink-faint decoration-1 underline-offset-4 group-hover:underline sm:text-lg">
+            {complaint.title}
+          </h3>
         ) : null}
-        <p className="line-clamp-2 max-w-[78ch] text-sm leading-relaxed text-ink-soft">{complaint.body}</p>
+        {excerpt ? (
+          <p
+            className={`line-clamp-2 max-w-[70ch] text-[15px] leading-relaxed ${
+              complaint.title ? "mt-1.5 border-l-2 border-line pl-3 text-ink-soft" : "text-foreground"
+            }`}
+          >
+            {excerpt}
+          </p>
+        ) : null}
       </Link>
-      <div className="mt-3 flex items-center gap-x-3 gap-y-1 text-xs text-ink-faint">
-        {/* У благодарности таймера ответа нет: отвечать на «спасибо» компания не обязана. */}
-        {complaint.kind === "thanks" ? null : (
-          <ComplaintTimer
-            createdAt={complaint.createdAt.toISOString()}
-            firstResponseAt={complaint.firstResponseAt?.toISOString() ?? null}
-            now={now}
-          />
-        )}
+      <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-faint">
+        {tone && !thanks ? <span className={`font-bold ${tone}`}>{ts(complaint.status)}</span> : null}
         {topic ? <span className="min-w-0 truncate">{topic}</span> : null}
-        <span className="ml-auto flex-none tabular-nums">#{complaint.number}</span>
-      </div>
+        {complaint.hasEvidence ? (
+          <span title={te("note")} className="relative z-10 inline-flex items-center gap-1">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-3.5">
+              <path
+                d="M10.8 5.1 6.3 9.6a1.6 1.6 0 0 0 2.3 2.3l4.5-4.5a3.2 3.2 0 0 0-4.6-4.6L4 7.3a4.8 4.8 0 0 0 6.8 6.8l3.6-3.6"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {te("badge")}
+          </span>
+        ) : null}
+        {complaint.isDemo ? <DemoBadge /> : null}
+        <span className="ml-auto flex-none">#{complaint.number}</span>
+      </p>
       {/* Перенос из открытого источника отделён от отзывов наших пользователей. */}
       {complaint.source ? (
-        <p className="relative z-10 mt-3 border-t border-line pt-2.5">
+        <p className="relative z-10 mt-2.5">
           <SourceBadge name={complaint.source.name} />
         </p>
       ) : null}

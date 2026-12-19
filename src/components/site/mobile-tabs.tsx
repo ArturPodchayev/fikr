@@ -56,7 +56,7 @@ export function MobileTabs({
   const [home, banks, feed, me] = tabs;
 
   return (
-    <nav className="site-tabs fixed inset-x-3 bottom-4 z-30 flex h-16 items-center rounded-[32px] border border-line bg-surface/85 px-1.5 backdrop-blur-xl md:hidden">
+    <nav className="site-tabs fixed inset-x-3 bottom-4 z-30 flex h-16 items-center rounded-[20px] border border-line bg-surface px-1.5 md:hidden">
       <TabLink tab={home} active={pathname === "/"} />
       <TabLink
         tab={banks}
@@ -66,7 +66,7 @@ export function MobileTabs({
         href="/new"
         aria-label={writeLabel}
         aria-current={pathname.startsWith("/new") ? "page" : undefined}
-        className="pr mx-1 grid size-[52px] flex-none place-items-center rounded-full bg-primary shadow-[0_8px_24px_rgba(138,28,124,0.55)]"
+        className="pr mx-1 grid size-[52px] flex-none place-items-center rounded-full bg-primary"
       >
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
           <path d="M12 5v14M5 12h14" stroke="var(--primary-ink)" strokeWidth="2.8" strokeLinecap="round" />
@@ -83,7 +83,7 @@ function TabLink({ tab, active }: { tab: Tab; active: boolean }) {
     <Link
       href={tab.href}
       aria-current={active ? "page" : undefined}
-      className={`flex h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[26px] text-[11px] font-bold ${
+      className={`flex h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[11px] font-bold ${
         active ? "bg-brand-soft text-foreground" : "text-ink-soft"
       }`}
     >
