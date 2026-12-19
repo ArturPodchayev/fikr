@@ -32,6 +32,7 @@ export const CATEGORIES: SeedCategory[] = [
   { slug: "bank", nameUz: "Banklar", nameRu: "Банки", sort: 10 },
   { slug: "payments", nameUz: "To'lov tizimlari", nameRu: "Платёжные сервисы", sort: 20 },
   { slug: "telecom", nameUz: "Aloqa operatorlari", nameRu: "Операторы связи", sort: 30 },
+  { slug: "media", nameUz: "OAV va nashrlar", nameRu: "СМИ и издания", sort: 40 },
   { slug: "services", nameUz: "Xizmatlar", nameRu: "Услуги", sort: 90 },
 ];
 
@@ -129,6 +130,7 @@ export const COMPANIES: SeedCompany[] = [
   { slug: "paynet", name: "Paynet", category: "payments", aliases: ["Пайнет", "Пейнет"] },
   { slug: "uzcard", name: "Uzcard", category: "payments", aliases: ["Узкард"] },
   { slug: "humo", name: "Humo", category: "payments", aliases: ["Хумо"] },
+  { slug: "visa", name: "Visa", category: "payments", aliases: ["Виза", "VISA", "виза"] },
   { slug: "upay", name: "Upay", category: "payments", aliases: ["Юпей", "Упей"] },
   { slug: "oson", name: "Oson", category: "payments", aliases: ["Осон"] },
   { slug: "alif", name: "Alif", category: "payments", aliases: ["Алиф", "Alif Moliya", "Alif Nasiya"] },
@@ -143,6 +145,9 @@ export const COMPANIES: SeedCompany[] = [
   { slug: "turon-telecom", name: "Turon Telecom", category: "telecom", aliases: ["Турон Телеком"] },
   { slug: "sarkor", name: "Sarkor Telecom", category: "telecom", aliases: ["Саркор"] },
   { slug: "comnet", name: "Comnet", category: "telecom", aliases: ["Комнет"] },
+
+  // ---- СМИ
+  { slug: "kun-uz", name: "Kun.uz", category: "media", aliases: ["Kun.uz", "Кун.уз", "kun uz", "Kunuz"] },
 
   // ---- услуги
   { slug: "uzum-market", name: "Uzum Market", category: "services", aliases: ["Узум маркет", "Uzum"] },
