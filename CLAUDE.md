@@ -67,6 +67,7 @@ fikr.uz — независимая площадка жалоб и отзывов
 - Внешние сервисы — **за интерфейсами** в `src/server/providers/*`, реализация выбирается конфигом:
   - `IdentityProvider` — `telegram_phone` (контакт в боте), `telegram_oidc` (номер из «Войти через Telegram»), `able_id` (биометрия Able ID, `ABLEID_MODE=off|live` + `ABLEID_BASE_URL`, `ABLEID_PROJECT_ID`, `ABLEID_SECRET`; храним только HMAC от ПИНФЛ и факт проверки). Уровень доверия `users.trust_level`: telegram → phone (+998) → able, пересчёт `refreshTrustLevel`.
   - Единый аккаунт по `telegram_id`: бот, сайт (OIDC, cookie `fikr_user`, `/me`) и Mini App (`/tma`, initData) — один пользователь.
+  - Кабинет компании: у каждого сотрудника свой вход. Доступ выдаётся одноразовым приглашением на 72 часа (`npm run invite`, вкладка «Команда»), по ссылке сотрудник заводит вход через Telegram (тот же OIDC и тот же redirect_uri, вид входа — в state-cookie) или через ссылку на почту (`src/server/mail`, Resend; без `RESEND_API_KEY`/`MAIL_FROM` вход по почте не показывается). Общий пароль компании — запасной. Отзыв доступа — `business_members.revoked_at`.
   - `SpeechToText` — Kotib AI (`KOTIB_API_KEY`, `kotib-stt`, keyterms: имя + 1–2 варианта произношения, банки первыми по числу отзывов, до 50; до 5 мин и 25 МБ), без фолбэков.
     Транскрипт проходит пост-обработку `src/server/stt/transcript.ts` (звуковой ключ: кириллица = латиница, Левенштейн, «хамкор банк» → `Hamkorbank` + подстановка компании).
     Словарь произношений — `src/server/companies/spoken.ts`: strong (однозначные, лежат и в `company_aliases`) и weak (обычные слова — «Капитал», «Турон» — засчитываются только рядом со словом «банк»). Веб и Mini App шлют WAV (PCM 16 кГц моно) через `/api/stt`; webm не отправляем. Аудио не храним на стороне провайдера.
@@ -82,7 +83,8 @@ fikr.uz — независимая площадка жалоб и отзывов
 
 - `users`, `identity_verifications` (provider, verified_at, payload)
 - `categories`, `companies`, `company_aliases`, `branches`, `products`, `topics`
-- `business_members`, `company_settings` (tone of voice, порог алертов), `response_templates`, `company_events`, `karma_log`
+- `business_members` (личный вход: `telegram_user_id`, `email`; общий пароль — запасной), `cabinet_invites` (одноразовые приглашения, 72 ч), `cabinet_login_links` (ссылка-вход на почту, 30 мин), `cabinet_feedback`
+- `company_settings` (tone of voice, порог алертов), `response_templates`, `company_events`, `karma_log`
 - `complaints` (статус, срочность, risk_flags, source, voice/transcript, first_response_at, resolved_at)
 - `messages` (public/private, user/company, from_ai_draft)
 - `resolutions` (только автор: resolved, rating, comment)
@@ -142,6 +144,7 @@ npm run llm:check -- "текст жалобы"       # классификаци�
 npm run able:check -- <pinfl> <DD.MM.YYYY>  # Able ID: создать dev-сессию, напечатать fullUrl (ПИНФЛ не логируем)
 npm run vision:check -- a.jpg b.png       # скриншот → текст (Gemini) → жалоба (DeepSeek)
 npm run member:create -- <slug> <email> [chat-id]   # сотрудник компании + чат алертов
+npm run invite -- --company=<slug> --n=2            # одноразовые ссылки-приглашения в кабинет (печатает, не отправляет)
 npm run dev:respond -- <номер> "ответ" [--private]  # ответ компании (тест уведомлений)
 npm run dev:age -- <номер> 3                        # «состарить» жалобу (тест обращения в ЦБ)
 npm run demo:seed                                   # 18 демо-жалоб (is_demo, плашка «Демо» на сайте)

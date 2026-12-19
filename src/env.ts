@@ -59,6 +59,10 @@ const serverSchema = z.object({
   ABLE_PROXY_TOKEN: optionalString,
   /** Подпись cookie сессии кабинета и токенов привязки Telegram (>= 32 символа). */
   SESSION_SECRET: optionalString,
+  /** Почта (Resend) — только ссылка-вход в кабинет. Без ключа вход по почте не показывается. */
+  RESEND_API_KEY: optionalString,
+  /** Отправитель писем: «fikrhaq <no-reply@fikrhaq.uz>». Домен должен быть подтверждён в Resend. */
+  MAIL_FROM: optionalString,
   /** Telegram-id суперадминов через запятую: им открыт /admin и /media. Пусто — /admin закрыт всем. */
   SUPERADMIN_TG_IDS: optionalString,
   /** Слаги компаний, которым открыт /media (медиа-срез рынка), через запятую. */

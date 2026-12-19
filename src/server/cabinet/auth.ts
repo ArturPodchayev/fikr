@@ -9,19 +9,25 @@ import { SESSION_TTL_SECONDS, signSession, verifySession } from "@/server/auth/t
 import { getDb, schema } from "@/server/db";
 
 /**
- * Вход сотрудников компаний в кабинет: email + пароль, сессия —
- * подписанная httpOnly cookie. Права проверяются на сервере в каждой
- * странице и Server Action через getCurrentMember().
+ * Вход сотрудников компаний в кабинет. Основной путь — личное приглашение
+ * (src/server/cabinet/invites.ts) и дальше вход через Telegram или ссылку на
+ * почту; email + общий пароль компании остаётся запасным. Сессия — подписанная
+ * httpOnly cookie. Права проверяются на сервере в каждой странице и Server
+ * Action через getCurrentMember().
  */
 
 export const SESSION_COOKIE = "fikr_cabinet";
 
 export interface CabinetMember {
   id: string;
-  email: string;
+  /** Личная почта сотрудника. null — вошёл только через Telegram. */
+  email: string | null;
   name: string | null;
+  /** Как подписывать сотрудника в интерфейсе: имя, почта или Telegram. */
+  displayName: string;
   role: "owner" | "agent";
   telegramChatId: number | null;
+  telegramUserId: number | null;
   companyId: string;
   companyName: string;
   companySlug: string;
@@ -32,9 +38,18 @@ export interface CabinetMember {
   offerVersion: string | null;
 }
 
+/** Подпись сотрудника: имя, иначе почта, иначе Telegram. */
+export function memberLabel(row: {
+  name: string | null;
+  email: string | null;
+  telegramUserId: number | null;
+}): string {
+  return row.name ?? row.email ?? (row.telegramUserId ? `Telegram #${row.telegramUserId}` : "—");
+}
+
 async function loadMember(
   where: ReturnType<typeof eq>,
-): Promise<{ member: CabinetMember; passwordHash: string } | null> {
+): Promise<{ member: CabinetMember; passwordHash: string | null } | null> {
   const m = schema.businessMembers;
   const [row] = await getDb()
     .select({
@@ -43,6 +58,7 @@ async function loadMember(
       name: m.name,
       role: m.role,
       telegramChatId: m.telegramChatId,
+      telegramUserId: m.telegramUserId,
       passwordHash: m.passwordHash,
       companyId: m.companyId,
       companyName: schema.companies.name,
@@ -53,11 +69,17 @@ async function loadMember(
     })
     .from(m)
     .innerJoin(schema.companies, eq(m.companyId, schema.companies.id))
-    .where(where)
+    // Отозванный доступ не пускает в кабинет, даже если cookie ещё цела.
+    .where(and(where, isNull(m.revokedAt)))
     .limit(1);
   if (!row) return null;
-  const { passwordHash, ...member } = row;
-  return { member, passwordHash };
+  const { passwordHash, ...rest } = row;
+  return { member: { ...rest, displayName: memberLabel(rest) }, passwordHash };
+}
+
+/** Сотрудник по id, если доступ не отозван. */
+export async function memberById(id: string): Promise<CabinetMember | null> {
+  return (await loadMember(eq(schema.businessMembers.id, id)))?.member ?? null;
 }
 
 // Хэш-приманка: при неизвестном email всё равно считаем scrypt,
@@ -67,14 +89,34 @@ let dummyHash: Promise<string> | undefined;
 /** Проверяет email и пароль, ставит cookie сессии. */
 export async function signIn(email: string, password: string): Promise<CabinetMember | null> {
   const found = await loadMember(eq(schema.businessMembers.email, email.trim().toLowerCase()));
-  if (!found) {
+  if (!found?.passwordHash) {
     dummyHash ??= hashPassword("timing-equalizer");
     await verifyPassword(password, await dummyHash);
     return null;
   }
   if (!(await verifyPassword(password, found.passwordHash))) return null;
-  const { member } = found;
+  await startSession(found.member, "password");
+  return found.member;
+}
+
+/** Вход личным аккаунтом Telegram: сотрудника заводит приглашение, здесь только вход. */
+export async function signInByTelegram(telegramUserId: number): Promise<CabinetMember | null> {
+  const found = await loadMember(eq(schema.businessMembers.telegramUserId, telegramUserId));
+  if (!found) return null;
+  await startSession(found.member, "telegram");
+  return found.member;
+}
+
+/** Ставит cookie сессии сотруднику: общий путь для всех способов входа. */
+export async function startSession(
+  member: CabinetMember,
+  via: "password" | "telegram" | "email" | "invite",
+): Promise<void> {
   await markClaimed(member);
+  await getDb()
+    .update(schema.businessMembers)
+    .set({ lastLoginAt: new Date() })
+    .where(eq(schema.businessMembers.id, member.id));
 
   const expiresAt = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
   (await cookies()).set(SESSION_COOKIE, signSession({ memberId: member.id, expiresAt }, sessionSecret()), {
@@ -89,10 +131,8 @@ export async function signIn(email: string, password: string): Promise<CabinetMe
     name: "member_logged_in",
     anonId: `member:${member.id}`,
     source: "web",
-    props: { company_id: member.companyId, role: member.role },
+    props: { company_id: member.companyId, role: member.role, via },
   });
-
-  return member;
 }
 
 /** Первый вход: сотрудник и компания считаются подтвердившими кабинет. */

@@ -227,21 +227,86 @@ export const businessMembers = pgTable(
     companyId: uuid("company_id")
       .notNull()
       .references(() => companies.id, { onDelete: "cascade" }),
-    email: text("email").notNull().unique(),
-    passwordHash: text("password_hash").notNull(),
+    email: text("email").unique(),
+    /** Общий пароль компании (запасной вход). null — сотрудник входит только по приглашению. */
+    passwordHash: text("password_hash"),
     name: text("name"),
     role: memberRole("role").notNull().default("agent"),
     /** Куда слать алерты о всплесках. */
     telegramChatId: bigint("telegram_chat_id", { mode: "number" }),
+    /** Личный вход через Telegram: id пользователя из OIDC. Один аккаунт — один сотрудник. */
+    telegramUserId: bigint("telegram_user_id", { mode: "number" }).unique(),
     isDemo: boolean("is_demo").notNull().default(false),
     /** Первый вход сотрудника: кабинет подтверждён компанией. null — ещё не заходили. */
     claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+    /** Доступ отозван во вкладке «Команда»: сессия больше не действует. */
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
     /** Принятая сотрудником редакция оферты для компаний и момент акцепта. */
     offerVersion: text("offer_version"),
     offerAcceptedAt: timestamp("offer_accepted_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [index("business_members_company_idx").on(t.companyId)],
+);
+
+/**
+ * Одноразовое приглашение в кабинет: ссылка живёт 72 часа и сгорает при входе.
+ * Самого токена в БД нет — только его sha256.
+ */
+export const cabinetInvites = pgTable(
+  "cabinet_invites",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    role: memberRole("role").notNull().default("agent"),
+    /** Кто выписал: сотрудник из кабинета; null — скрипт npm run invite. */
+    createdBy: uuid("created_by").references(() => businessMembers.id, { onDelete: "set null" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    /** Сотрудник, которым приглашение закрыли. */
+    memberId: uuid("member_id").references(() => businessMembers.id, { onDelete: "set null" }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("cabinet_invites_company_idx").on(t.companyId)],
+);
+
+/** Ссылка-вход на почту (magic link): одноразовая, живёт 30 минут. */
+export const cabinetLoginLinks = pgTable(
+  "cabinet_login_links",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    memberId: uuid("member_id")
+      .notNull()
+      .references(() => businessMembers.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("cabinet_login_links_member_idx").on(t.memberId)],
+);
+
+/** Фидбек о кабинете: что полезно, чего не хватает, оценка 1–5. */
+export const cabinetFeedback = pgTable(
+  "cabinet_feedback",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    memberId: uuid("member_id").references(() => businessMembers.id, { onDelete: "set null" }),
+    useful: text("useful"),
+    missing: text("missing"),
+    /** 1..5 */
+    score: smallint("score"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("cabinet_feedback_company_idx").on(t.companyId, t.createdAt)],
 );
 
 export const companySettings = pgTable("company_settings", {

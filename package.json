@@ -18,6 +18,7 @@
     "stt:check": "tsx --conditions=react-server scripts/stt-check.ts",
     "bot:dev": "tsx --conditions=react-server scripts/bot-dev.ts",
     "member:create": "tsx --conditions=react-server scripts/create-member.ts",
+    "invite": "tsx --conditions=react-server scripts/invite.ts",
     "dev:respond": "tsx --conditions=react-server scripts/dev-respond.ts",
     "dev:age": "tsx --conditions=react-server scripts/dev-age.ts",
     "llm:check": "tsx --conditions=react-server scripts/llm-check.ts",
