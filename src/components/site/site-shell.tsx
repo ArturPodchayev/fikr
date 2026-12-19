@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { MobileTabs } from "@/components/site/mobile-tabs";
 import { TmaBridge } from "@/components/site/tma-bridge";
 import { clientEnv } from "@/env";
 import { Link } from "@/i18n/navigation";
@@ -19,33 +20,41 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const bot = botStartUrl();
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="relative flex flex-1 flex-col overflow-x-clip">
       <TmaBridge botUrl={bot} mainLabel={t("nav.complain")} />
+      {/* Орхидеевое свечение фона (RHome). */}
+      <div
+        aria-hidden
+        className="glowb pointer-events-none absolute -left-32 -top-44 h-[520px] w-[560px] bg-[radial-gradient(closest-side,rgba(138,28,124,0.55),transparent)]"
+      />
       <header className="site-header sticky top-0 z-20 border-b border-line bg-background/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-5xl items-center gap-4 px-4 py-3">
           <Link href="/" className="text-lg">
             <BrandLogo />
           </Link>
-          <nav className="flex items-center gap-4 text-sm font-medium text-stone-600">
+          <nav className="hidden items-center gap-4 text-sm font-medium text-stone-600 md:flex">
             <Link href="/banks" className="hover:text-stone-900">
               {t("nav.banks")}
             </Link>
             <Link href="/feed" className="hover:text-stone-900">
               {t("nav.feed")}
             </Link>
-            <Link href="/search" className="hidden hover:text-stone-900 sm:inline">
+            <Link href="/search" className="hover:text-stone-900">
               {t("nav.search")}
             </Link>
           </nav>
           <div className="ml-auto flex items-center gap-3">
-            <Link href="/me" className="text-sm font-medium text-stone-600 hover:text-stone-900">
+            <Link
+              href="/me"
+              className="hidden text-sm font-medium text-stone-600 hover:text-stone-900 md:inline"
+            >
               {t("nav.me")}
             </Link>
             <LanguageSwitcher label={tc("switchLanguage")} />
             {bot ? (
               <a
                 href={bot}
-                className="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90"
+                className="pr rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-ink"
               >
                 {t("nav.complain")}
               </a>
@@ -53,9 +62,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-6 sm:gap-14 sm:py-12">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-6 pb-28 sm:gap-14 sm:py-12 md:pb-12">
         {children}
       </main>
+      <MobileTabs
+        labels={{ home: t("nav.home"), banks: t("nav.banks"), feed: t("nav.feed"), me: t("nav.me") }}
+        botUrl={bot}
+        writeLabel={t("nav.complain")}
+      />
       <footer className="site-footer border-t border-line">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-stone-500">
           <p>{t("footer")}</p>

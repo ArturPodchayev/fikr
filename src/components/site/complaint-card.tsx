@@ -24,13 +24,19 @@ export function ComplaintCard({
   const topic = locale === "ru" ? complaint.topicRu : complaint.topicUz;
 
   return (
-    <article className="relative rounded-2xl border border-line bg-surface p-4 transition duration-150 hover:border-stone-300 hover:shadow-card">
+    <article className="relative rounded-3xl bg-surface p-4 transition duration-150 hover:bg-surface-soft">
       <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         {showCompany ? (
           <Link
             href={`/company/${complaint.companySlug}`}
-            className="relative z-10 font-semibold text-stone-900 hover:text-brand"
+            className="relative z-10 flex items-center gap-2.5 font-semibold text-stone-900 hover:text-accent"
           >
+            <span
+              aria-hidden
+              className="grid size-9 flex-none place-items-center rounded-full bg-petal text-[13px] font-extrabold text-primary-ink"
+            >
+              {complaint.companyName.charAt(0)}
+            </span>
             {complaint.companyName}
           </Link>
         ) : null}

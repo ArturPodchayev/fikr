@@ -319,6 +319,9 @@ td[data-num] {
 .tma main {
   padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
 }
+.tma .site-tabs {
+  display: none; /* в Mini App снизу нативный MainButton Telegram */
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

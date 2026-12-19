@@ -283,7 +283,8 @@
       "search": "Поиск компаний",
       "complain": "Оставить отзыв",
       "banks": "Банки",
-      "me": "Профиль"
+      "me": "Профиль",
+      "home": "Главная"
     },
     "footer": "fikrhaq — независимая площадка отзывов. Персональные данные в отзывах скрываются автоматически.",
     "loading": "Загрузка…",
@@ -332,7 +333,14 @@
       "banksTitle": "Рейтинг банков",
       "banksAll": "Все банки",
       "resolvedShare": "решено {pct}",
-      "lowData": "мало данных"
+      "lowData": "мало данных",
+      "todayVia": "Сегодня через fikrhaq",
+      "resolvedShort": "{count, plural, one {отзыв решён} few {отзыва решены} many {отзывов решено} other {отзывов решено}}",
+      "calmTitle": "Всё спокойно",
+      "calmSub": "Всплесков отзывов нет",
+      "massTag": "Всплеск отзывов",
+      "casesCount": "{count, plural, one {# отзыв} few {# отзыва} many {# отзывов} other {# отзыва}}",
+      "unansweredLabel": "без ответа"
     },
     "card": {
       "open": "Открыть отзыв №{number}"

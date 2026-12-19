@@ -283,7 +283,8 @@
       "search": "Kompaniyalarni qidirish",
       "complain": "Fikr qoldirish",
       "banks": "Banklar",
-      "me": "Profil"
+      "me": "Profil",
+      "home": "Asosiy"
     },
     "footer": "fikrhaq — mustaqil fikrlar maydoni. Fikrlardagi shaxsiy ma'lumotlar avtomatik yashiriladi.",
     "loading": "Yuklanmoqda…",
@@ -332,7 +333,14 @@
       "banksTitle": "Banklar reytingi",
       "banksAll": "Barcha banklar",
       "resolvedShare": "{pct} hal qilindi",
-      "lowData": "ma'lumot kam"
+      "lowData": "ma'lumot kam",
+      "todayVia": "Bugun fikrhaq orqali",
+      "resolvedShort": "{count, plural, other {ta fikr hal bo'ldi}}",
+      "calmTitle": "Hammasi tinch",
+      "calmSub": "Keskin o'sish yo'q",
+      "massTag": "Fikrlar ko'paymoqda",
+      "casesCount": "{count} ta fikr",
+      "unansweredLabel": "javobsiz"
     },
     "card": {
       "open": "{number}-fikrni ochish"
