@@ -2,7 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import type { ComplaintFeatures } from "@/server/ai/complaint-kind";
 
 const state = vi.hoisted(() => ({
-  user: { id: "u1", verifiedAt: new Date() } as { id: string; verifiedAt: Date | null } | null,
+  user: { id: "u1", verifiedAt: new Date(), offerVersion: "2026-12-20" } as {
+    id: string;
+    verifiedAt: Date | null;
+    offerVersion: string | null;
+  } | null,
   analyses: 0,
   decision: { status: "ready", kind: "case" } as Record<string, unknown>,
   companySlug: "hamkorbank" as string | null,
@@ -17,6 +21,11 @@ vi.mock("next-intl/server", () => ({
 }));
 vi.mock("@/server/analytics", () => ({ track: vi.fn(async () => undefined) }));
 vi.mock("@/server/users/web-user", () => ({ currentWebUser: async () => state.user }));
+const acceptOfferForUser = vi.hoisted(() => vi.fn(async () => undefined));
+vi.mock("@/server/offer/consent", () => ({
+  acceptOfferForUser,
+  accepted: (version: string | null) => version === "2026-12-20",
+}));
 vi.mock("@/server/complaints/web-limits", () => ({
   analyzeBudgetSpent: (n: number) => n >= 20,
   recentWebAnalyses: async () => state.analyses,
@@ -63,7 +72,7 @@ const good = {
 
 describe("submitReviewAction", () => {
   it("публикует и уводит на страницу отзыва", async () => {
-    state.user = { id: "u1", verifiedAt: new Date() };
+    state.user = { id: "u1", verifiedAt: new Date(), offerVersion: "2026-12-20" };
     state.submit = { status: "published", complaint: { number: 42 } };
     analyzed.calls = [];
     await submitReviewAction({}, form({ ...good, when: "вчера вечером", ask: "вернуть деньги" }));
@@ -77,9 +86,21 @@ describe("submitReviewAction", () => {
   it("без входа и без подтверждённого номера не публикует", async () => {
     state.user = null;
     expect(await submitReviewAction({}, form(good))).toMatchObject({ error: "unauthorized" });
-    state.user = { id: "u1", verifiedAt: null };
+    state.user = { id: "u1", verifiedAt: null, offerVersion: "2026-12-20" };
     expect(await submitReviewAction({}, form(good))).toMatchObject({ error: "unauthorized" });
-    state.user = { id: "u1", verifiedAt: new Date() };
+    state.user = { id: "u1", verifiedAt: new Date(), offerVersion: "2026-12-20" };
+  });
+
+  it("первый отзыв без галочки оферты не публикуется, с галочкой — публикуется", async () => {
+    state.user = { id: "u1", verifiedAt: new Date(), offerVersion: null };
+    state.submit = { status: "published", complaint: { number: 43 } };
+    expect(await submitReviewAction({}, form(good))).toMatchObject({ error: "offer" });
+
+    redirect.mockClear();
+    await submitReviewAction({}, form({ ...good, offer: "on" }));
+    expect(redirect).toHaveBeenCalledWith({ href: "/c/43", locale: "ru" });
+    expect(acceptOfferForUser).toHaveBeenCalledWith("u1", "web");
+    state.user = { id: "u1", verifiedAt: new Date(), offerVersion: "2026-12-20" };
   });
 
   it("слишком короткий текст возвращается в форму вместе с введённым", async () => {

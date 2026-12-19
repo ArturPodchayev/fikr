@@ -32,7 +32,9 @@ export type Callback =
   | { kind: "restartDraft" }
   | { kind: "promise"; messageId: string; kept: boolean }
   | { kind: "staffSend"; draftId: string }
-  | { kind: "staffEdit"; draftId: string };
+  | { kind: "staffEdit"; draftId: string }
+  // Галочка согласия с офертой на карточке первого отзыва.
+  | { kind: "offerAccept" };
 
 export function encodeCallback(cb: Callback): string {
   switch (cb.kind) {
@@ -42,6 +44,8 @@ export function encodeCallback(cb: Callback): string {
       return "pub";
     case "changeCompany":
       return "chg";
+    case "offerAccept":
+      return "ofr";
     case "cancel":
       return "cnl";
     case "pickCompany":
@@ -104,6 +108,8 @@ export function decodeCallback(data: string): Callback | null {
       return { kind: "publish" };
     case "chg":
       return { kind: "changeCompany" };
+    case "ofr":
+      return { kind: "offerAccept" };
     case "cnl":
       return { kind: "cancel" };
     case "new":

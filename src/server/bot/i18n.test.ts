@@ -59,7 +59,10 @@ const VALUES = {
   theme: "выпуск карты",
   silent: 9,
   email: "tbc-bank@cabinet.fikr.uz",
-  date: "20 декабря 2026",
+  minutes: 15,
+  hours: 24,
+  role: "agent",
+  system: "Humo",
 };
 
 describe("bot dictionaries", () => {

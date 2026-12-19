@@ -5,7 +5,7 @@ import { findUserByTelegramId } from "@/server/identity";
 import { decodeCallback } from "./callbacks";
 import { initialSession, type BotContext } from "./context";
 import { askContact, askLanguage, onboarding, onLanguageChosen, showMenu } from "./handlers/onboarding";
-import { offerOverdueAppeals, onPromiseAnswer, showApp, showMyComplaints } from "./handlers/my";
+import { offerOverdueAppeals, onPromiseAnswer, showApp, showMyComplaints, showOffer } from "./handlers/my";
 import { onMeToo, showNow } from "./handlers/now";
 import { sendLoginLink } from "./handlers/login";
 import { staff } from "./handlers/staff";
@@ -19,6 +19,7 @@ import {
   onCancel,
   onChangeCompany,
   onPickCompany,
+  onOfferAccept,
   onPublish,
   onRetry,
   onResumeDraft,
@@ -104,6 +105,7 @@ function createBot(): Bot<BotContext> {
   bot.command("app", showApp);
   bot.command("help", showMenu);
   bot.command("login", sendLoginLink);
+  bot.command("offer", showOffer);
 
   bot.on("message:voice", handleVoice);
   bot.on("message:audio", handleVoice);
@@ -162,6 +164,8 @@ function createBot(): Bot<BotContext> {
         return (await requireUser(ctx)) ? askProblem(ctx) : undefined;
       case "publish":
         return onPublish(ctx);
+      case "offerAccept":
+        return onOfferAccept(ctx);
       case "changeCompany":
         return onChangeCompany(ctx);
       case "pickCompany":

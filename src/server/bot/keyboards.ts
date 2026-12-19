@@ -25,8 +25,25 @@ export function mainMenu(t: BotT): Keyboard {
 }
 
 /** Карточка «Проверьте»: публикация и правка текста наверху, уточнения — ниже. */
-export function confirmKeyboard(t: BotT, companyCategory?: string | null): InlineKeyboard {
-  return new InlineKeyboard()
+/**
+ * Карточка подтверждения. offer — состояние галочки согласия с офертой:
+ * показываем её только тому, кто текущую редакцию ещё не принял.
+ */
+export function confirmKeyboard(
+  t: BotT,
+  companyCategory?: string | null,
+  offer?: { needed: boolean; accepted: boolean },
+): InlineKeyboard {
+  const keyboard = new InlineKeyboard();
+  if (offer?.needed) {
+    keyboard
+      .text(
+        offer.accepted ? t("btn.offerAccepted") : t("btn.offerAccept"),
+        encodeCallback({ kind: "offerAccept" }),
+      )
+      .row();
+  }
+  return keyboard
     .text(t("btn.publish"), encodeCallback({ kind: "publish" }))
     .row()
     .text(t("btn.editText"), encodeCallback({ kind: "editText" }))

@@ -7,6 +7,7 @@ import { BlockSkeleton, botStartUrl, SiteShell } from "@/components/site/site-sh
 import { getCatalog } from "@/server/companies/catalog";
 import { getCurrentUser } from "@/server/users/auth";
 import { telegramLoginClient } from "@/server/users/telegram-login";
+import { accepted } from "@/server/offer/consent";
 import { toLocale } from "../cabinet/guard";
 import { NewForm } from "./new-form";
 
@@ -35,6 +36,8 @@ async function New({ params }: Props) {
   const tv = await getTranslations("web.voice");
   const user = await getCurrentUser();
   const bot = botStartUrl();
+  const to = await getTranslations("web.new.offer");
+  const offerHref = locale === "ru" ? "/ru/offer" : "/offer";
 
   if (!user || !user.verifiedAt) {
     return (
@@ -80,6 +83,17 @@ async function New({ params }: Props) {
         </div>
         <NewForm
           locale={locale}
+          offer={
+            accepted(user.offerVersion)
+              ? null
+              : {
+                  href: offerHref,
+                  label: to("consent"),
+                  link: to("consentLink"),
+                  after: to("consentAfter"),
+                  required: to("required"),
+                }
+          }
           companies={catalog.companies.map((c) => ({ slug: c.slug, name: c.name }))}
           botUrl={bot ?? "https://t.me/"}
           labels={{

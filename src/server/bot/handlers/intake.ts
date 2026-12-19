@@ -18,7 +18,9 @@ import { maskPii } from "@/server/moderation/pii";
 import { canReadScreenshots } from "@/server/ai/screenshot";
 import { hasFacts, piiRects, readEvidence, type EvidenceFacts } from "@/server/ai/evidence";
 import { redactImage } from "@/server/images/redact";
-import { complaintUrl } from "@/lib/urls";
+import { complaintUrl, offerUrl } from "@/lib/urls";
+import { accepted, acceptOfferForUser } from "@/server/offer/consent";
+import { OFFER_VERSION } from "@/server/offer/document";
 import { formatDuration } from "../i18n";
 import { escapeHtml, renderDraftCard } from "../card";
 import { DRAFT_TTL_MS, emptyDraft, type BotContext, type Draft } from "../context";
@@ -109,14 +111,31 @@ function currentDraft(ctx: BotContext): Draft {
   return ctx.session.draft!;
 }
 
+/**
+ * Согласие с офертой на карточке первого отзыва. Пользователю, который уже
+ * принял текущую редакцию, галочка не показывается.
+ */
+function offerState(ctx: BotContext): { needed: boolean; accepted: boolean } {
+  const ok = accepted(ctx.user?.offerVersion);
+  return { needed: !ok, accepted: ok };
+}
+
 /** Карточка подтверждения — на месте статуса, если он есть. */
 async function showCard(ctx: BotContext, catalog: Catalog, status?: Status | null): Promise<void> {
   const draft = ctx.session.draft!;
   draft.touchedAt = Date.now();
   ctx.session.step = "confirm";
-  const text = renderDraftCard(ctx.t, ctx.lang, draft, catalog);
+  const offer = offerState(ctx);
+  const card = renderDraftCard(ctx.t, ctx.lang, draft, catalog);
+  // Условие согласия — строкой в самой карточке: лишнего сообщения не шлём.
+  const text = offer.needed
+    ? `${card}\n\n${ctx.t("offer.consent", { url: offerUrl(ctx.lang) })}`
+    : card;
   const category = catalog.companies.find((c) => c.slug === draft.companySlug)?.category;
-  const extra = { reply_markup: confirmKeyboard(ctx.t, category), parse_mode: "HTML" as const };
+  const extra = {
+    reply_markup: confirmKeyboard(ctx.t, category, offer),
+    parse_mode: "HTML" as const,
+  };
   if (status) await status.update(text, extra);
   else await ctx.reply(text, { ...extra, link_preview_options: { is_disabled: true } });
 }
@@ -735,9 +754,35 @@ export async function onCancel(ctx: BotContext): Promise<void> {
   await ctx.reply(ctx.t("intake.cancelled"), { reply_markup: mainMenu(ctx.t) });
 }
 
+/** Галочка согласия: записываем акцепт и перерисовываем кнопки. */
+export async function onOfferAccept(ctx: BotContext): Promise<void> {
+  if (!(await requireUser(ctx))) {
+    await ctx.answerCallbackQuery();
+    return;
+  }
+  const user = ctx.user!;
+  if (!accepted(user.offerVersion)) {
+    await acceptOfferForUser(user.id, "bot");
+    user.offerVersion = OFFER_VERSION;
+  }
+  await ctx.answerCallbackQuery({ text: ctx.t("offer.thanks") });
+  const catalog = await getCatalog();
+  const category = catalog.companies.find((c) => c.slug === ctx.session.draft?.companySlug)?.category;
+  await ctx
+    .editMessageReplyMarkup({
+      reply_markup: confirmKeyboard(ctx.t, category, { needed: true, accepted: true }),
+    })
+    .catch(() => undefined);
+}
+
 export async function onPublish(ctx: BotContext): Promise<void> {
   if (!(await requireUser(ctx))) {
     await ctx.answerCallbackQuery();
+    return;
+  }
+  // Без принятой оферты не публикуем: это условие договора, а не формальность.
+  if (!accepted(ctx.user!.offerVersion)) {
+    await ctx.answerCallbackQuery({ text: ctx.t("offer.required"), show_alert: true });
     return;
   }
   const draft = ctx.session.draft;

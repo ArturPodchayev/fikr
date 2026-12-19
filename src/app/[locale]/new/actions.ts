@@ -9,6 +9,7 @@ import { analyzeComplaint, submitComplaint } from "@/server/complaints/intake";
 import type { StoredFile } from "@/server/complaints/create";
 import { prepareWebPhoto } from "@/server/complaints/web-photo";
 import { analyzeBudgetSpent, recentWebAnalyses } from "@/server/complaints/web-limits";
+import { acceptOfferForUser, accepted } from "@/server/offer/consent";
 import { currentWebUser } from "@/server/users/web-user";
 import { toLocale } from "../cabinet/guard";
 import { MAX_FIELD_LENGTH, MAX_TEXT_LENGTH, MIN_TEXT_LENGTH, type NewComplaintState } from "./fields";
@@ -43,6 +44,9 @@ export async function submitReviewAction(
 
   const user = await currentWebUser(field(form, "initData", 4000));
   if (!user?.verifiedAt) return { ...kept, error: "unauthorized" };
+  // Первый отзыв — только с принятой офертой: храним факт, время и редакцию.
+  const offerOk = accepted(user.offerVersion);
+  if (!offerOk && form.get("offer") !== "on") return { ...kept, error: "offer" };
   if (text.length < MIN_TEXT_LENGTH) return { ...kept, error: "short" };
   if (text.length > MAX_TEXT_LENGTH) return { ...kept, error: "long" };
 
@@ -138,5 +142,7 @@ export async function submitReviewAction(
     return { ...kept, need: result.missing, askedMissing: [...askedMissing, result.missing] };
   }
 
+  // Акцепт записываем только когда отзыв принят: иначе согласие без отзыва.
+  if (!offerOk) await acceptOfferForUser(user.id, "web");
   return redirect({ href: `/c/${result.complaint.number}`, locale });
 }

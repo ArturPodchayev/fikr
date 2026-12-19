@@ -20,6 +20,7 @@ export interface NewComplaintState {
   blocked?: BlockReason;
   error?:
     | "unauthorized"
+    | "offer"
     | "short"
     | "long"
     | "company"

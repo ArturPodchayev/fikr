@@ -61,11 +61,14 @@ export function NewForm({
   companies,
   labels,
   botUrl,
+  offer,
 }: {
   locale: "uz" | "ru";
   companies: CompanyOption[];
   labels: NewFormLabels;
   botUrl: string;
+  /** Галочка согласия с офертой. null — пользователь текущую редакцию уже принял. */
+  offer: { href: string; label: string; link: string; after: string; required: string } | null;
 }) {
   const [state, action, pending] = useActionState<NewComplaintState, FormData>(submitReviewAction, {});
   const [text, setText] = useState(state.text ?? "");
@@ -256,6 +259,30 @@ export function NewForm({
       {state.error === "company" && !state.candidates?.length ? (
         <p className="text-sm text-danger">{labels.companyNotFound}</p>
       ) : null}
+
+      {offer ? (
+        <label className="flex items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            name="offer"
+            required
+            className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"
+          />
+          <span className="leading-snug">
+            {offer.label}{" "}
+            <a
+              href={offer.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pr font-bold text-brand underline"
+            >
+              {offer.link}
+            </a>{" "}
+            {offer.after}
+          </span>
+        </label>
+      ) : null}
+      {state.error === "offer" && offer ? <p className="text-sm text-danger">{offer.required}</p> : null}
 
       {isTma ? null : (
         <button

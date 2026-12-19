@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import { OFFER_VERSION } from "@/server/offer/document";
+import { acceptOfferForUser } from "@/server/offer/consent";
 import type { ComplaintFeatures } from "@/server/ai/complaint-kind";
 
 vi.mock("@/server/identity", () => ({ setUserLang: vi.fn(async () => undefined) }));
@@ -14,6 +16,10 @@ const recent = vi.hoisted(() => ({ counts: { hour: 0, day: 0 } }));
 vi.mock("@/server/complaints/queries", () => ({ countRecentComplaints: async () => recent.counts }));
 vi.mock("@/server/llm", () => ({ getLlm: () => null }));
 vi.mock("@/server/analytics", () => ({ track: vi.fn(async () => undefined) }));
+vi.mock("@/server/offer/consent", async () => {
+  const actual = await vi.importActual<typeof import("@/server/offer/consent")>("@/server/offer/consent");
+  return { ...actual, acceptOfferForUser: vi.fn(async () => undefined) };
+});
 vi.mock("@/server/stt", () => ({ getSpeechToText: () => null }));
 const create = vi.hoisted(() => ({ createComplaint: vi.fn() }));
 vi.mock("@/server/complaints/create", () => create);
@@ -45,14 +51,14 @@ vi.mock("@/server/ai/classify", () => ({
   }),
 }));
 
-const { handleText, onPublish } = await import("./intake");
+const { handleText, onOfferAccept, onPublish } = await import("./intake");
 
 const full: ComplaintFeatures = { hasCompany: true, hasEvent: true, hasWhen: true, hasAsk: true, personal: true };
 
 function makeCtx(session: Record<string, unknown>) {
   const texts: string[] = [];
   const ctx = {
-    user: { id: "u1", verifiedAt: new Date() },
+    user: { id: "u1", verifiedAt: new Date(), offerVersion: OFFER_VERSION },
     lang: "ru",
     t: (key: string, values?: Record<string, unknown>) => (values?.count ? `${key}:${values.count}` : key),
     session,
@@ -235,5 +241,35 @@ describe("complaint kind in the bot", () => {
     expect(create.createComplaint).toHaveBeenCalledWith(
       expect.objectContaining({ rawText: original, ask: expect.stringContaining("разблокировали") }),
     );
+  });
+});
+
+describe("согласие с офертой в боте", () => {
+  it("без акцепта публикация не проходит, после галочки проходит", async () => {
+    features.value = full;
+    const session: Record<string, unknown> = { step: "awaiting_problem", langManual: true };
+    const { ctx, texts } = makeCtx(session);
+    // Оферту ещё не принимал: карточка несёт условие согласия.
+    ctx.user.offerVersion = null as unknown as string;
+
+    await handleText(ctx as never, "Hamkorbank 17-dekabr kartamni blokladi, ochib berishsin");
+    expect(session.step).toBe("confirm");
+    expect(texts.at(-1)).toContain("offer.consent");
+
+    create.createComplaint.mockClear();
+    await onPublish(ctx as never);
+    expect(create.createComplaint).not.toHaveBeenCalled();
+    expect(ctx.answerCallbackQuery).toHaveBeenCalledWith(
+      expect.objectContaining({ text: "offer.required", show_alert: true }),
+    );
+
+    // Галочку нажали — акцепт записан, публикация идёт.
+    await onOfferAccept(ctx as never);
+    expect(acceptOfferForUser).toHaveBeenCalledWith("u1", "bot");
+    expect(ctx.user.offerVersion).toBe(OFFER_VERSION);
+
+    create.createComplaint.mockResolvedValueOnce({ id: "x", number: 11, piiMasked: false, kind: "case", incident: null });
+    await onPublish(ctx as never);
+    expect(create.createComplaint).toHaveBeenCalled();
   });
 });

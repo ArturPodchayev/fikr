@@ -5,7 +5,8 @@ import { track } from "@/server/analytics";
 import { daysSince } from "@/server/complaints/overdue";
 import { answerPromise, listDuePromises } from "@/server/complaints/promises";
 import { listUserComplaints, takeOverdueForAppeal } from "@/server/complaints/queries";
-import { appUrl, complaintUrl } from "@/lib/urls";
+import { appUrl, complaintUrl, offerUrl } from "@/lib/urls";
+import { OFFER_VERSION } from "@/server/offer/document";
 import { encodeCallback } from "../callbacks";
 import { miniAppUrl } from "../commands";
 import { formatIncidentDate } from "../card";
@@ -132,4 +133,13 @@ export async function showApp(ctx: BotContext): Promise<void> {
     reply_markup: new InlineKeyboard().webApp(ctx.t("btn.openApp"), url),
   });
   await track({ name: "mini_app_offered", userId: ctx.user?.id, source: "bot", props: { via: "command" } });
+}
+
+/** /offer — короткий пересказ оферты и кнопка на полный текст. */
+export async function showOffer(ctx: BotContext): Promise<void> {
+  await ctx.reply(ctx.t("offer.intro", { version: OFFER_VERSION }), {
+    reply_markup: new InlineKeyboard().url(ctx.t("btn.openOffer"), offerUrl(ctx.lang)),
+    link_preview_options: { is_disabled: true },
+  });
+  await track({ name: "offer_opened", userId: ctx.user?.id, source: "bot", props: { via: "command" } });
 }

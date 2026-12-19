@@ -158,7 +158,10 @@
       "loginSite": "🔐 Saytga kirish",
       "transcriptOk": "✅ To'g'ri",
       "transcriptFix": "✏️ Tuzatish",
-      "openProfile": "Profilni ochish"
+      "openProfile": "Profilni ochish",
+      "offerAccept": "☐ Ofertani qabul qilaman",
+      "offerAccepted": "☑ Oferta qabul qilindi",
+      "openOffer": "Ofertani o'qish"
     },
     "status": {
       "new": "🆕 yangi",
@@ -242,7 +245,8 @@
       "app": "fikrhaq ilovasini ochish",
       "help": "Bot nima qila oladi",
       "lang": "Tilni o'zgartirish / Сменить язык",
-      "login": "Saytga kirish"
+      "login": "Saytga kirish",
+      "offer": "Ommaviy oferta"
     },
     "topic": {
       "choose": "Mavzuni tanlang:"
@@ -306,6 +310,12 @@
     "nudge": {
       "silent": "Siz fikrhaqga ulandingiz, lekin nima bo'lganini aytmadingiz. Bir jumla yozing — masalan: «Hamkorbank 200 000 so'mni yechib oldi, qo'llab-quvvatlash javob bermayapti». Qolganini men qilaman: kompaniya, mavzu va javob taymeri.",
       "draft": "Tugallanmagan fikringiz qoldi. E'lon qilamizmi? Bir bosish — keyin kompaniyaning javob taymeri ketadi."
+    },
+    "offer": {
+      "intro": "fikrhaq ommaviy ofertasi — servis ishlaydigan qoidalar: fikrlar qanday chop etiladi, nima taqiqlangan, reyting qanday hisoblanadi va ma'lumotlaringiz bilan nima qilamiz.\n\n{version} tahriri. To'liq matn va PDF — quyidagi tugmada.",
+      "consent": "Birinchi fikrni chop etish bilan siz ommaviy ofertani qabul qilasiz: {url}\n«Ofertani qabul qilaman», so'ng «Chop etish» tugmasini bosing.",
+      "required": "Avval ofertani qabul qiling",
+      "thanks": "Oferta qabul qilindi, rahmat. Endi chop etish mumkin."
     }
   },
   "web": {
@@ -650,7 +660,13 @@
       "photo": "Skrinshot (ixtiyoriy)",
       "photoHint": "Hisobdan yechish, SMS yoki yozishmaning surati. Karta raqami, F.I.Sh. va telefonni saqlashdan oldin qoraytiramiz.",
       "photoPick": "Skrinshot biriktirish",
-      "photoClear": "Olib tashlash"
+      "photoClear": "Olib tashlash",
+      "offer": {
+        "consent": "Men",
+        "consentLink": "fikrhaq ommaviy ofertasini",
+        "consentAfter": "qabul qilaman.",
+        "required": "Ofertaga rozilik bo'lmasa, fikr yuborilmaydi."
+      }
     },
     "voice": {
       "start": "Ovoz bilan yozish",
@@ -694,7 +710,8 @@
       "dashboard": "Boshqaruv",
       "rating": "Reyting",
       "market": "Raqobatchilar",
-      "achievements": "Yutuqlar"
+      "achievements": "Yutuqlar",
+      "team": "Jamoa"
     },
     "login": {
       "title": "Kompaniya kabinetiga kirish",
@@ -703,7 +720,97 @@
       "password": "Parol",
       "submit": "Kirish",
       "invalid": "Email yoki parol noto'g'ri.",
-      "hint": "Kirish huquqini fikrhaq jamoasi beradi. Huquq bo'lmasa — bizga yozing."
+      "hint": "Kirish huquqini fikrhaq jamoasi beradi. Huquq bo'lmasa — bizga yozing.",
+      "personal": "Shaxsiy kirish",
+      "telegram": "Telegram orqali kirish",
+      "emailLead": "Ish pochtangizga bir martalik havola yuboramiz.",
+      "emailSubmit": "Havola yuborish",
+      "emailSent": "Agar bunday xodim kiritilgan bo'lsa, havola pochtaga yuborildi. U {minutes} daqiqa ishlaydi va bir marta ochiladi.",
+      "emailFailed": "Xat yuborilmadi. Yana urinib ko'ring yoki Telegram orqali kiring.",
+      "badEmail": "Pochta manzilini tekshiring.",
+      "fallback": "Zaxira yo'l: kompaniyaning umumiy paroli",
+      "notFound": "Bu Telegram kabinetga kiritilmagan. Kompaniya administratoridan taklif havolasini so'rang.",
+      "failed": "Kirib bo'lmadi. Yana urinib ko'ring.",
+      "unavailable": "Telegram orqali kirish hozir sozlanmagan.",
+      "expired": "Havola muddati tugagan yoki allaqachon ishlatilgan. Yangisini so'rang."
+    },
+    "join": {
+      "title": "{company} kabinetiga kirish huquqi",
+      "lead": "Taklif bir marta ishlaydi va {hours} soat amal qiladi. Keyin qaysi yo'l bilan kirishni tanlang.",
+      "telegram": "Telegram orqali kirish",
+      "telegramHint": "Eng tez yo'l: kabinet darhol ochiladi, parol kerak emas.",
+      "emailTitle": "Yoki pochta orqali",
+      "emailHint": "Ish pochtangizga havola yuboramiz — o'sha havola kirish yo'lingiz bo'ladi.",
+      "name": "Ism va familiya",
+      "email": "Ish pochtasi",
+      "emailSubmit": "Havola yuborish",
+      "badEmail": "Pochta manzilini tekshiring.",
+      "sent": "Havola {email} manziliga yuborildi. Xatni shu qurilmada oching — u {minutes} daqiqa ishlaydi.",
+      "noWays": "Hozir na Telegram orqali kirish, na pochta sozlangan. fikrhaq jamoasiga yozing.",
+      "toLogin": "Kirish sahifasiga o'tish",
+      "error": {
+        "invite": "Havola yaroqsiz: u allaqachon ishlatilgan, bekor qilingan yoki {hours} soatdan ko'p vaqt o'tgan.",
+        "telegramTaken": "Bu Telegram boshqa kabinetga biriktirilgan. Kirish sahifasida o'sha hisob bilan kiring.",
+        "emailTaken": "Bu pochta kabinetda allaqachon bor. Pochtadagi havola orqali kiring.",
+        "failed": "Xat yuborilmadi. Yana urinib ko'ring yoki Telegram orqali kiring."
+      }
+    },
+    "team": {
+      "title": "Jamoa",
+      "subtitle": "Har bir xodimning o'z kirishi bor. Kompaniyaning umumiy paroli — zaxira yo'l.",
+      "inviteTitle": "Xodimni taklif qilish",
+      "inviteLead": "Havola yarating va uni xodimga shaxsan bering. Havola bir marta ishlaydi va {hours} soat yashaydi.",
+      "invite": "Havola yaratish",
+      "roleLabel": "Huquqlar",
+      "linksTitle": "Havola tayyor — hozir nusxalab oling",
+      "linksHint": "Ikkinchi marta ko'rsatib bo'lmaydi: bazada havolaning o'zi emas, faqat izi saqlanadi.",
+      "membersTitle": "Xodimlar",
+      "pendingTitle": "Qabul qilinmagan takliflar",
+      "pendingOne": "«{role}» huquqi uchun taklif",
+      "until": "{date} gacha",
+      "revoke": "Huquqni bekor qilish",
+      "revokeInvite": "Bekor qilish",
+      "never": "hali kirmagan",
+      "lastLogin": "oxirgi kirish {date}",
+      "viaTelegram": "Telegram",
+      "viaPassword": "umumiy parol",
+      "you": "bu siz",
+      "ownerOnly": "Taklif qilish va bekor qilish kabinet administratori qo'lida.",
+      "pendingEmpty": "Qabul qilinmagan takliflar yo'q."
+    },
+    "feedback": {
+      "button": "Fikr-mulohaza",
+      "title": "Kabinet sizga qanday?",
+      "lead": "fikrhaq jamoasiga ikki qator — nimani qoldiraylik, nimani tuzataylik.",
+      "useful": "Nima foydali",
+      "missing": "Nima yetishmayapti",
+      "score": "Baho",
+      "submit": "Yuborish",
+      "sent": "Rahmat, yozib oldik.",
+      "empty": "Ikki og'iz so'z yozing yoki baho qo'ying.",
+      "close": "Yopish"
+    },
+    "cards": {
+      "title": "Fikrlardagi kartalar",
+      "subtitle": "Bank ilovalari haqidagi ochiq fikrlarda {system}",
+      "mentions": "Eslatishlar",
+      "negative": "Shundan salbiy",
+      "negativeShare": "Salbiy ulushi",
+      "answered": "Bank javob bergan",
+      "answeredHint": "Bank do'konda javob bergan salbiy eslatishlar.",
+      "apps": "Qayerda eslatishadi",
+      "appsHint": "Ilova — eslatishlar soni, shundan salbiy",
+      "appsEmpty": "Hozircha eslatishlar yo'q.",
+      "themes": "Nima haqida yozishadi",
+      "themesHint": "Salbiy eslatishlar mavzulari.",
+      "quotes": "Iqtiboslar",
+      "ownTitle": "Sizning ilovangiz haqidagi fikrlar",
+      "ownEmpty": "Ma'lumot kam: tanlanmada sizning ilovangiz haqida fikr yo'q. Paydo bo'lsa, shu yerda bozor bilan taqqoslash chiqadi.",
+      "ownFound": "Tanlanmadagi fikrlar: {n}. Bozor bilan taqqoslash — «Raqobatchilar» bo'limida.",
+      "toMarket": "«Raqobatchilar»ni ochish",
+      "few": "Ma'lumot kam",
+      "fewHint": "Tanlanmada {system} eslatishlari hozircha yo'q.",
+      "source": "Manba: bank ilovalari haqidagi ochiq fikrlar, {n} ta eslatish, {period}. Bu fikrhaq fikrlari emas: lentaga, reytingga va statistikaga kirmaydi."
     },
     "status": {
       "new": "Yangi",

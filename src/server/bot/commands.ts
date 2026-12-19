@@ -5,7 +5,7 @@ import { BOT_LANGS, botT, type BotLang } from "./i18n";
 /** Апдейты, которые бот принимает (webhook и long polling — одинаково). */
 export const ALLOWED_UPDATES = ["message", "callback_query", "inline_query", "my_chat_member"] as const;
 
-const COMMANDS = ["new", "my", "now", "app", "login", "help", "lang"] as const;
+const COMMANDS = ["new", "my", "now", "app", "login", "offer", "help", "lang"] as const;
 
 /** Текст кнопки меню (одна на всех: у кнопки меню нет языковых вариантов). */
 /** Кнопка меню одна на всех пользователей — поэтому нейтральная, без языка. */

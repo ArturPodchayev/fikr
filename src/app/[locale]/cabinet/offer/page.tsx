@@ -86,7 +86,7 @@ async function CabinetOffer({ params, searchParams }: PageProps<"/[locale]/cabin
         </button>
       </form>
 
-      <p className="text-xs text-stone-500">{t("who", { email: member.email })}</p>
+      {member.email ? <p className="text-xs text-stone-500">{t("who", { email: member.email })}</p> : null}
     </div>
   );
 }

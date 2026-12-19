@@ -21,3 +21,9 @@ export function banksUrl(lang?: "uz" | "ru"): string {
 export function companyUrl(slug: string, lang?: "uz" | "ru"): string {
   return `${appUrl()}${localePrefix(lang)}/company/${slug}`;
 }
+
+/** Публичная оферта. audience — вкладка «для пользователей» или «для компаний». */
+export function offerUrl(lang?: "uz" | "ru", audience: "users" | "companies" = "users"): string {
+  const query = audience === "companies" ? "?for=companies" : "";
+  return `${appUrl()}${localePrefix(lang)}/offer${query}`;
+}
