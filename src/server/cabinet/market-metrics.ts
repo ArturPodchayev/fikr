@@ -1,6 +1,6 @@
 /**
- * Сравнение с рынком бизнес-банкинга. Чистые функции: места, доли, темы
- * и инсайты видно целиком и они покрыты тестами. Запросы — в market.ts.
+ * Сравнение с рынком по публичным отзывам. Чистые функции: доли, тепловая
+ * карта, алерты и цитаты видно целиком и они покрыты тестами. Запросы — в market.ts.
  */
 
 /** Сегмент отзывов: бизнес-приложения банков или розница (физлица). */
@@ -17,7 +17,7 @@ export const PERIOD_RANGE: Record<Period, { from: string; to: string }> = {
   year: { from: "2025-12-19", to: "2026-12-20" },
 };
 
-/** Меньше этого числа отзывов за период — банк в сравнение не идёт, пишем «мало данных». */
+/** Меньше этого числа отзывов за период — компания в сравнение не идёт. */
 export const MIN_REVIEWS: Record<Period, number> = { recent: 10, year: 20 };
 
 /**
@@ -28,6 +28,20 @@ export const DEFAULT_PERIOD: Record<Segment, Period> = { business: "year", retai
 
 /** Порог по умолчанию: год данных. */
 export const MIN_MARKET_REVIEWS = MIN_REVIEWS.year;
+
+/** Площадки, которые можно выбрать отдельным чипом. Пусто — все сразу. */
+export const SOURCES = ["all", "gp", "as", "2gis"] as const;
+export type SourceKey = (typeof SOURCES)[number];
+
+/** Названия площадок в выгрузках. */
+export const SOURCE_NAMES: Record<Exclude<SourceKey, "all">, string> = {
+  gp: "Google Play",
+  as: "App Store",
+  "2gis": "2ГИС",
+};
+
+/** Ответы компании на отзывы считаем только там, где они вообще бывают. */
+export const ANSWERS_SOURCE = SOURCE_NAMES.gp;
 
 /** Темы отзывов. Слаг хранится в БД, названия — в словарях i18n. */
 export const MARKET_CATEGORIES = [
@@ -54,10 +68,14 @@ export const MARKET_CATEGORIES = [
 
 export type MarketCategory = (typeof MARKET_CATEGORIES)[number];
 
-/** Темы без содержания: в профиле жалоб они ничего не объясняют. */
+/** Темы без содержания: в тепловой карте они ничего не объясняют. */
 export const VAGUE_CATEGORIES: readonly MarketCategory[] = ["praise", "negative", "other"];
 
 export type Sentiment = "positive" | "negative" | "neutral";
+
+export function isCategory(value: string): value is MarketCategory {
+  return (MARKET_CATEGORIES as readonly string[]).includes(value);
+}
 
 export interface BankStats {
   slug: string | null;
@@ -66,41 +84,29 @@ export interface BankStats {
   /** Средняя оценка 1–5; null — оценок нет (карты без звёзд). */
   avgRating: number | null;
   negatives: number;
-  /** Отзывов, на которые банк ответил. */
-  answered: number;
+  /** Негативных отзывов в Google Play и сколько из них с ответом компании. */
+  negativesGp: number;
+  answeredNegativesGp: number;
 }
 
 export function negativeShare(bank: BankStats): number {
   return bank.reviews ? bank.negatives / bank.reviews : 0;
 }
 
-export function answeredShare(bank: BankStats): number {
-  return bank.reviews ? bank.answered / bank.reviews : 0;
+/** Доля негативных отзывов, на которые компания ответила. Только Google Play. */
+export function answeredNegativeShare(bank: BankStats): number | null {
+  return bank.negativesGp ? bank.answeredNegativesGp / bank.negativesGp : null;
 }
 
-/** В сравнение идут только банки, у которых отзывов за период достаточно. */
+/** Доля голоса: сколько отзывов сегмента приходится на компанию. */
+export function shareOfVoice(bank: BankStats, all: BankStats[]): number {
+  const total = all.reduce((sum, b) => sum + b.reviews, 0);
+  return total ? bank.reviews / total : 0;
+}
+
+/** В сравнение идут только компании, у которых отзывов за период достаточно. */
 export function comparable(rows: BankStats[], min = MIN_MARKET_REVIEWS): BankStats[] {
   return rows.filter((r) => r.reviews >= min);
-}
-
-export interface Place {
-  place: number;
-  total: number;
-}
-
-/** Место банка в списке, отсортированном по ключу. Чем меньше место, тем лучше. */
-export function placeBy(
-  rows: BankStats[],
-  bankName: string,
-  key: (b: BankStats) => number,
-  better: "higher" | "lower",
-): Place | null {
-  const sorted = [...rows].sort((a, b) => {
-    const diff = key(a) - key(b);
-    return better === "higher" ? -diff || a.bankName.localeCompare(b.bankName) : diff || a.bankName.localeCompare(b.bankName);
-  });
-  const index = sorted.findIndex((r) => r.bankName === bankName);
-  return index < 0 ? null : { place: index + 1, total: sorted.length };
 }
 
 export function median(values: number[]): number | null {
@@ -110,113 +116,223 @@ export function median(values: number[]): number | null {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-export interface CategoryGap {
+/** Больше этого числа конкурентов — под плиткой пишем медиану, а не их список. */
+export const DIRECT_COMPARE_MAX = 2;
+
+// --- Тепловая карта -------------------------------------------------------
+
+/** Сколько тем показываем строками. */
+export const HEAT_ROWS = 7;
+/** Меньше этого числа негативных отзывов по теме у всего сегмента — тема не строка. */
+export const MIN_HEAT_COUNT = 3;
+
+export interface HeatCell {
+  bankName: string;
+  /** Доля негативных отзывов компании по теме от всех её отзывов. */
+  share: number;
+  count: number;
+}
+
+export interface HeatRow {
   category: MarketCategory;
-  /** Доля темы среди жалоб банка. */
-  own: number;
-  /** Доля темы среди жалоб рынка без этого банка. */
-  market: number;
-  /** own − market: больше нуля — у вас эта тема болит сильнее рынка. */
-  gap: number;
-  /** Жалоб банка по теме — чтобы не делать выводов из одной. */
-  ownCount: number;
+  /** Негативных отзывов по теме во всём сегменте — по нему и сортируем строки. */
+  total: number;
+  cells: HeatCell[];
 }
 
 /**
- * Профиль жалоб: доля каждой темы среди негативных отзывов банка
- * против той же доли по остальным банкам рынка.
+ * Тепловая карта «тема × компания». Ячейка — доля негативных отзывов компании
+ * по теме от всех её отзывов: так большая компания не выглядит хуже только
+ * потому, что отзывов у неё больше.
  */
-export function categoryGaps(
-  ownCounts: Map<string, number>,
-  marketCounts: Map<string, number>,
-): CategoryGap[] {
-  const sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
-  const ownTotal = sum(ownCounts);
-  const marketTotal = sum(marketCounts);
-  if (!ownTotal) return [];
-  const keys = new Set([...ownCounts.keys(), ...marketCounts.keys()]);
-  return [...keys]
-    .filter((k): k is MarketCategory => (MARKET_CATEGORIES as readonly string[]).includes(k))
-    .filter((k) => !VAGUE_CATEGORIES.includes(k))
-    .map((category) => {
-      const own = (ownCounts.get(category) ?? 0) / ownTotal;
-      const market = marketTotal ? (marketCounts.get(category) ?? 0) / marketTotal : 0;
-      return { category, own, market, gap: own - market, ownCount: ownCounts.get(category) ?? 0 };
-    })
-    .sort((a, b) => b.own - a.own || a.category.localeCompare(b.category));
-}
-
-/** Минимальный разрыв, о котором стоит говорить: ниже — шум. */
-export const MIN_GAP = 0.05;
-/** Жалоб по теме меньше — вывод не делаем. */
-export const MIN_GAP_COUNT = 3;
-
-export interface Insights {
-  /** Тема, где банк заметно хуже рынка. */
-  worse: CategoryGap | null;
-  /** Тема, где банк заметно лучше рынка. */
-  better: CategoryGap | null;
-}
-
-export function insightsOf(gaps: CategoryGap[]): Insights {
-  const solid = gaps.filter((g) => g.ownCount >= MIN_GAP_COUNT || g.gap <= -MIN_GAP);
-  const worse = solid.filter((g) => g.gap >= MIN_GAP && g.ownCount >= MIN_GAP_COUNT);
-  const better = solid.filter((g) => g.gap <= -MIN_GAP);
-  return {
-    worse: worse.length ? worse.reduce((best, g) => (g.gap > best.gap ? g : best)) : null,
-    better: better.length ? better.reduce((best, g) => (g.gap < best.gap ? g : best)) : null,
-  };
-}
-
-export interface MonthPoint {
-  /** YYYY-MM */
-  month: string;
-  own: number | null;
-  market: number;
-  ownReviews: number;
-}
-
-/** Меньше этого числа отзывов за месяц — точку не ставим: доля скачет от одного отзыва. */
-export const MIN_MONTH_REVIEWS = 3;
-
-/** Доля негатива по месяцам: свой банк и рынок без него. Месяцы с парой отзывов — null. */
-export function monthlyNegative(
-  own: { month: string; reviews: number; negatives: number }[],
-  market: { month: string; reviews: number; negatives: number }[],
-  months: string[],
-): MonthPoint[] {
-  const byMonth = (rows: { month: string; reviews: number; negatives: number }[]) =>
-    new Map(rows.map((r) => [r.month, r]));
-  const o = byMonth(own);
-  const m = byMonth(market);
-  return months.map((month) => {
-    const ownRow = o.get(month);
-    const marketRow = m.get(month);
-    return {
-      month,
-      own: ownRow && ownRow.reviews >= MIN_MONTH_REVIEWS ? ownRow.negatives / ownRow.reviews : null,
-      market: marketRow && marketRow.reviews > 0 ? marketRow.negatives / marketRow.reviews : 0,
-      ownReviews: ownRow?.reviews ?? 0,
-    };
-  });
-}
-
-/** Последние n месяцев включая текущий, в формате YYYY-MM. */
-export function lastMonths(now: Date, n: number): string[] {
-  const out: string[] = [];
-  for (let i = n - 1; i >= 0; i--) {
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
-    out.push(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`);
+export function heatmap(
+  counts: { bankName: string; category: string; count: number }[],
+  banks: BankStats[],
+  rows = HEAT_ROWS,
+): HeatRow[] {
+  const totals = new Map(banks.map((b) => [b.bankName, b.reviews]));
+  const byCategory = new Map<MarketCategory, Map<string, number>>();
+  for (const row of counts) {
+    if (!isCategory(row.category) || VAGUE_CATEGORIES.includes(row.category)) continue;
+    if (!totals.has(row.bankName)) continue;
+    const bucket = byCategory.get(row.category) ?? new Map<string, number>();
+    bucket.set(row.bankName, (bucket.get(row.bankName) ?? 0) + row.count);
+    byCategory.set(row.category, bucket);
   }
-  return out;
+
+  return [...byCategory.entries()]
+    .map(([category, bucket]) => ({
+      category,
+      total: [...bucket.values()].reduce((a, b) => a + b, 0),
+      cells: banks.map((bank) => {
+        const count = bucket.get(bank.bankName) ?? 0;
+        const reviews = totals.get(bank.bankName) ?? 0;
+        return { bankName: bank.bankName, count, share: reviews ? count / reviews : 0 };
+      }),
+    }))
+    .filter((row) => row.total >= MIN_HEAT_COUNT)
+    .sort((a, b) => b.total - a.total || a.category.localeCompare(b.category))
+    .slice(0, rows);
 }
 
-/** Ближайшие по размеру конкуренты: банки с похожим числом отзывов. */
-export function closestBy(rows: BankStats[], bankName: string, limit = 3): BankStats[] {
-  const self = rows.find((r) => r.bankName === bankName);
-  if (!self) return [];
-  return rows
-    .filter((r) => r.bankName !== bankName)
-    .sort((a, b) => Math.abs(a.reviews - self.reviews) - Math.abs(b.reviews - self.reviews) || b.reviews - a.reviews)
+export interface HeatInsight {
+  /** Тема, где наша доля выше, чем у всех остальных. */
+  worst: { category: MarketCategory; own: number; rival: number } | null;
+  /** Тема, где наша доля ниже, чем у всех остальных. */
+  best: { category: MarketCategory; own: number; rival: number } | null;
+}
+
+/** Где мы хуже всех и где лучше всех. Сравниваем с ближайшим конкурентом по теме. */
+export function heatInsight(rows: HeatRow[], bankName: string): HeatInsight {
+  let worst: HeatInsight["worst"] = null;
+  let best: HeatInsight["best"] = null;
+  for (const row of rows) {
+    const own = row.cells.find((c) => c.bankName === bankName);
+    const others = row.cells.filter((c) => c.bankName !== bankName);
+    if (!own || !others.length) continue;
+    const shares = others.map((c) => c.share);
+    const highest = Math.max(...shares);
+    const lowest = Math.min(...shares);
+    if (own.share > highest && (!worst || own.share - highest > worst.own - worst.rival)) {
+      worst = { category: row.category, own: own.share, rival: highest };
+    }
+    if (own.share < lowest && (!best || lowest - own.share > best.rival - best.own)) {
+      best = { category: row.category, own: own.share, rival: lowest };
+    }
+  }
+  return { worst, best };
+}
+
+// --- Алерты ---------------------------------------------------------------
+
+export type AlertKind = "negative_spike" | "five_star_wave";
+
+export interface WeekRow {
+  bankName: string;
+  /** Понедельник недели, YYYY-MM-DD. */
+  week: string;
+  reviews: number;
+  negatives: number;
+  fiveStars: number;
+  /** Оценок 5 с текстом короче SHORT_TEXT символов. */
+  shortFives: number;
+  topCategory: string | null;
+  /** Версия приложения, которая чаще всего встречалась на этой неделе. */
+  version: string | null;
+}
+
+export interface MarketAlert {
+  kind: AlertKind;
+  bankName: string;
+  week: string;
+  /** Доля негатива или число оценок 5★ — смотря какой алерт. */
+  value: number;
+  /** С чем сравниваем: обычный уровень этой же компании. */
+  usual: number;
+  topCategory: MarketCategory | null;
+  version: string | null;
+}
+
+/** Текст короче — считаем отзыв без содержания («zo'r», «yaxshi»). */
+export const SHORT_TEXT = 16;
+/** Неделя с меньшим числом отзывов в статистику не идёт: доля скакала бы. */
+export const MIN_WEEK_REVIEWS = 10;
+/** Меньше этого числа полных недель — про «обычный уровень» говорить рано. */
+export const MIN_WEEKS = 8;
+/** Во сколько раз пятёрок больше обычного, чтобы это была волна. */
+export const FIVE_STAR_FACTOR = 3;
+/** Доля коротких текстов среди пятёрок недели, при которой волна считается аномальной. */
+export const SHORT_SHARE = 0.6;
+/** Сколько алертов показываем. */
+export const MAX_ALERTS = 5;
+/** Больше двух алертов от одной компании — остальные вытеснят всех соседей. */
+export const MAX_PER_BANK = 2;
+
+function stdev(values: number[]): number {
+  if (values.length < 2) return 0;
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  return Math.sqrt(values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / values.length);
+}
+
+/**
+ * Недельные аномалии по каждой компании отдельно: сравниваем неделю с обычным
+ * уровнем этой же компании, а не с рынком. Формулировки нейтральные — мы
+ * показываем, что неделя выбивается, и не судим почему.
+ */
+export function weeklyAlerts(weeks: WeekRow[], limit = MAX_ALERTS): MarketAlert[] {
+  const byBank = new Map<string, WeekRow[]>();
+  for (const week of weeks) {
+    if (week.reviews < MIN_WEEK_REVIEWS) continue;
+    byBank.set(week.bankName, [...(byBank.get(week.bankName) ?? []), week]);
+  }
+
+  const out: MarketAlert[] = [];
+  for (const [bankName, rows] of byBank) {
+    if (rows.length < MIN_WEEKS) continue;
+    const shares = rows.map((r) => r.negatives / r.reviews);
+    const middle = median(shares) ?? 0;
+    const spikeAt = middle + 2 * stdev(shares);
+    const usualFives = median(rows.map((r) => r.fiveStars)) ?? 0;
+
+    for (const row of rows) {
+      const share = row.negatives / row.reviews;
+      if (share > spikeAt && share > middle) {
+        out.push({
+          kind: "negative_spike",
+          bankName,
+          week: row.week,
+          value: share,
+          usual: middle,
+          topCategory: row.topCategory && isCategory(row.topCategory) ? row.topCategory : null,
+          version: row.version,
+        });
+      }
+      const shortShare = row.fiveStars ? row.shortFives / row.fiveStars : 0;
+      if (
+        usualFives > 0 &&
+        row.fiveStars > usualFives * FIVE_STAR_FACTOR &&
+        shortShare >= SHORT_SHARE
+      ) {
+        out.push({
+          kind: "five_star_wave",
+          bankName,
+          week: row.week,
+          value: row.fiveStars,
+          usual: usualFives,
+          topCategory: null,
+          version: row.version,
+        });
+      }
+    }
+  }
+
+  const perBank = new Map<string, number>();
+  return out
+    .sort((a, b) => b.week.localeCompare(a.week))
+    .filter((alert) => {
+      const seen = perBank.get(alert.bankName) ?? 0;
+      if (seen >= MAX_PER_BANK) return false;
+      perBank.set(alert.bankName, seen + 1);
+      return true;
+    })
     .slice(0, limit);
+}
+
+// --- Цитаты ---------------------------------------------------------------
+
+/** До скольких символов режем цитату. */
+export const QUOTE_LENGTH = 120;
+
+/** Обрезка по границе слова, с многоточием. Маску ПДн накладывают до этого. */
+export function shorten(text: string, limit = QUOTE_LENGTH): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= limit) return clean;
+  const cut = clean.slice(0, limit);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > limit * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
+
+/** Версия приложения из колонки «Продукт»: «Uzum Bank (v2.46.1)» → «2.46.1». */
+export function appVersion(product: string | null): string | null {
+  return product?.match(/\(v([\d.]+)\)/)?.[1] ?? null;
 }

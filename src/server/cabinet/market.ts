@@ -1,36 +1,40 @@
 import "server-only";
 import { sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/server/db";
+import { maskPii } from "@/server/moderation/pii";
 import {
-  answeredShare,
-  categoryGaps,
-  closestBy,
+  ANSWERS_SOURCE,
+  answeredNegativeShare,
+  appVersion,
   comparable,
   DEFAULT_PERIOD,
-  insightsOf,
-  lastMonths,
+  heatInsight,
+  heatmap,
   median,
   MIN_REVIEWS,
-  monthlyNegative,
   negativeShare,
   PERIOD_RANGE,
-  placeBy,
+  shareOfVoice,
+  shorten,
+  SHORT_TEXT,
+  SOURCE_NAMES,
+  weeklyAlerts,
   type BankStats,
-  type CategoryGap,
-  type Insights,
+  type HeatInsight,
+  type HeatRow,
+  type MarketAlert,
   type MarketCategory,
-  type MonthPoint,
   type Period,
-  type Place,
   type Segment,
+  type SourceKey,
+  type WeekRow,
 } from "./market-metrics";
 
 /**
- * Сравнение с рынком: отзывы о банках из открытых источников (market_reviews).
+ * Сравнение с рынком: отзывы о компаниях из открытых источников (market_reviews).
  *
- * Это не отзывы fikrhaq: в ленту, рейтинг и статистику они не попадают, тексты
- * мы не храним и не показываем — только агрегаты. Сегмент (бизнес или розница)
- * и период задаёт кабинет; сравнение всегда внутри одного сегмента.
+ * Это не отзывы fikrhaq: в ленту, рейтинг и статистику они не попадают.
+ * Тексты чужих отзывов отдаются только сюда, в кабинет, и только с маской ПДн.
  */
 
 async function rows<T>(query: SQL): Promise<T[]> {
@@ -38,10 +42,16 @@ async function rows<T>(query: SQL): Promise<T[]> {
   return result.rows as T[];
 }
 
-/** Сколько месяцев показываем на графике негатива. */
-export const MONTHS = 12;
-/** Сколько ближайших конкурентов в карточках. */
-export const RIVALS = 3;
+/** Сколько цитат показываем в «Голосе клиента». */
+export const QUOTES = 5;
+
+export interface MarketFilters {
+  segment: Segment;
+  period: Period;
+  source: SourceKey;
+  /** Компании, которые сняли с сравнения чипами. */
+  hidden: string[];
+}
 
 interface BankRow {
   slug: string | null;
@@ -49,20 +59,8 @@ interface BankRow {
   reviews: string;
   avg_rating: string | null;
   negatives: string;
-  answered: string;
-}
-
-interface CategoryRow {
-  bank_name: string;
-  category: string;
-  n: string;
-}
-
-interface MonthRow {
-  bank_name: string;
-  month: string;
-  reviews: string;
-  negatives: string;
+  negatives_gp: string;
+  answered_negatives_gp: string;
 }
 
 function toStats(row: BankRow): BankStats {
@@ -72,131 +70,320 @@ function toStats(row: BankRow): BankStats {
     reviews: Number(row.reviews),
     avgRating: row.avg_rating === null ? null : Number(row.avg_rating),
     negatives: Number(row.negatives),
-    answered: Number(row.answered),
+    negativesGp: Number(row.negatives_gp),
+    answeredNegativesGp: Number(row.answered_negatives_gp),
   };
 }
 
-export interface MarketPoint extends BankStats {
-  rating: number;
-  negative: number;
-  own: boolean;
+export interface MarketTile {
+  /** Наше значение; null — считать не из чего. */
+  own: number | null;
+  /** Медиана конкурентов, когда их больше двух. */
+  marketMedian: number | null;
+  /** Прямое сравнение, когда конкурентов один-два. */
+  rivals: { bankName: string; value: number }[];
 }
 
-export interface MarketRival {
+export interface MarketQuote {
+  text: string;
+  rating: number | null;
   bankName: string;
-  slug: string | null;
-  reviews: number;
-  avgRating: number | null;
-  negative: number;
-  /** Главная тема жалоб; null — жалоб по понятным темам нет. */
-  topCategory: MarketCategory | null;
+  reviewedOn: string;
+  url: string | null;
+  source: string;
 }
 
 export interface MarketView {
   segment: Segment;
   period: Period;
-  /** Банк компании нашёлся в данных сегмента. */
+  source: SourceKey;
+  /** Компания нашлась в данных сегмента. */
   found: boolean;
-  /** Отзывов у банка за период хватает для сравнения. */
+  /** Отзывов за период хватает для сравнения. */
   enough: boolean;
-  /** Порог «мало данных» для этого периода. */
   min: number;
   bankName: string | null;
   reviews: number;
   /** Отзывов в сегменте за период — для подписи об источнике. */
   totalReviews: number;
-  /** Банков в сравнении (с достаточным числом отзывов). */
-  banks: number;
-  avgRating: number | null;
-  negative: number;
-  ratingPlace: Place | null;
-  negativePlace: Place | null;
-  /** Точки для диаграммы «оценка × негатив». */
-  points: MarketPoint[];
-  answered: { own: number; median: number | null; best: number | null; bestBank: string | null };
-  gaps: CategoryGap[];
-  insights: Insights;
-  /** График всегда за 12 месяцев: период фильтрует метрики, тренд смотрим целиком. */
-  months: MonthPoint[];
-  rivals: MarketRival[];
+  /** Все компании сегмента, прошедшие порог: чипы конкурентов. */
+  rivals: { bankName: string; slug: string | null; hidden: boolean }[];
+  /** Компании в сравнении: мы первыми. */
+  banks: string[];
+  rating: MarketTile;
+  negative: MarketTile;
+  answered: MarketTile;
+  voice: MarketTile;
+  heat: HeatRow[];
+  insight: HeatInsight;
+  alerts: MarketAlert[];
+  /** Выбранная ячейка карты: по ней собраны цитаты. */
+  cell: { bankName: string; category: MarketCategory } | null;
+  quotes: MarketQuote[];
 }
 
 export interface MarketPlaque {
   segment: Segment;
-  /** Период, по которому посчитана плашка: по нему же откроется «Подробнее». */
   period: Period;
   bankName: string;
   banks: number;
+  /** Место по средней оценке среди компаний сегмента, 1 — лучшее. */
   ratingPlace: number;
   negative: number;
   marketNegative: number;
 }
 
-const within = (segment: Segment, period: Period) => {
-  const range = PERIOD_RANGE[period];
-  return sql`m.segment = ${segment} and m.reviewed_on between ${range.from}::date and ${range.to}::date`;
+/** Фильтр площадки: «все» — без ограничения. */
+const sourceFilter = (source: SourceKey) =>
+  source === "all" ? sql`true` : sql`m.source = ${SOURCE_NAMES[source]}`;
+
+const within = (f: Pick<MarketFilters, "segment" | "period" | "source">) => {
+  const range = PERIOD_RANGE[f.period];
+  return sql`m.segment = ${f.segment}
+    and m.reviewed_on between ${range.from}::date and ${range.to}::date
+    and ${sourceFilter(f.source)}`;
 };
 
-/** Агрегаты по всем банкам сегмента за период. */
-async function bankStats(segment: Segment, period: Period): Promise<BankStats[]> {
+/** Агрегаты по всем компаниям сегмента за период. */
+async function bankStats(f: MarketFilters): Promise<BankStats[]> {
   const result = await rows<BankRow>(sql`
     select c.slug as slug,
            m.bank_name as bank_name,
            count(*)::text as reviews,
            avg(m.rating)::text as avg_rating,
            count(*) filter (where m.sentiment = 'negative')::text as negatives,
-           count(*) filter (where m.answered)::text as answered
+           count(*) filter (where m.sentiment = 'negative' and m.source = ${ANSWERS_SOURCE})::text as negatives_gp,
+           count(*) filter (where m.sentiment = 'negative' and m.source = ${ANSWERS_SOURCE} and m.answered)::text
+             as answered_negatives_gp
     from market_reviews m
     left join companies c on c.id = m.company_id
-    where ${within(segment, period)}
+    where ${within(f)}
     group by c.slug, m.bank_name`);
   return result.map(toStats);
 }
 
-/** Темы негативных отзывов сегмента за период. */
-async function negativeCategories(segment: Segment, period: Period): Promise<CategoryRow[]> {
-  return rows<CategoryRow>(sql`
+async function negativeCounts(f: MarketFilters) {
+  const result = await rows<{ bank_name: string; category: string; n: string }>(sql`
     select m.bank_name as bank_name, m.category as category, count(*)::text as n
     from market_reviews m
-    where ${within(segment, period)} and m.sentiment = 'negative'
+    where ${within(f)} and m.sentiment = 'negative'
     group by m.bank_name, m.category`);
-}
-
-async function monthlyRows(segment: Segment, from: string): Promise<MonthRow[]> {
-  return rows<MonthRow>(sql`
-    select m.bank_name as bank_name,
-           to_char(m.reviewed_on, 'YYYY-MM') as month,
-           count(*)::text as reviews,
-           count(*) filter (where m.sentiment = 'negative')::text as negatives
-    from market_reviews m
-    where m.segment = ${segment} and m.reviewed_on >= ${from}::date
-    group by m.bank_name, to_char(m.reviewed_on, 'YYYY-MM')`);
-}
-
-/** Сводим счётчики тем в карту «тема → число». */
-function countMap(source: CategoryRow[], keep: (bank: string) => boolean): Map<string, number> {
-  const out = new Map<string, number>();
-  for (const row of source) {
-    if (!keep(row.bank_name)) continue;
-    out.set(row.category, (out.get(row.category) ?? 0) + Number(row.n));
-  }
-  return out;
-}
-
-function sumRows(source: MonthRow[], keep: (bank: string) => boolean) {
-  const byMonth = new Map<string, { month: string; reviews: number; negatives: number }>();
-  for (const row of source) {
-    if (!keep(row.bank_name)) continue;
-    const prev = byMonth.get(row.month) ?? { month: row.month, reviews: 0, negatives: 0 };
-    prev.reviews += Number(row.reviews);
-    prev.negatives += Number(row.negatives);
-    byMonth.set(row.month, prev);
-  }
-  return [...byMonth.values()];
+  return result.map((r) => ({ bankName: r.bank_name, category: r.category, count: Number(r.n) }));
 }
 
 /**
- * Сегмент по умолчанию — тот, где у банка больше данных. Пусто в обоих —
+ * Недельные срезы за год: алерты сравнивают неделю с обычным уровнем самой
+ * компании, поэтому им нужна длинная история, а не выбранный период.
+ */
+async function weeks(segment: Segment, source: SourceKey): Promise<WeekRow[]> {
+  const year = PERIOD_RANGE.year;
+  const result = await rows<{
+    bank_name: string;
+    week: string;
+    reviews: string;
+    negatives: string;
+    five_stars: string;
+    short_fives: string;
+    top_category: string | null;
+    product: string | null;
+  }>(sql`
+    select m.bank_name as bank_name,
+           to_char(date_trunc('week', m.reviewed_on), 'YYYY-MM-DD') as week,
+           count(*)::text as reviews,
+           count(*) filter (where m.sentiment = 'negative')::text as negatives,
+           count(*) filter (where m.rating = 5)::text as five_stars,
+           count(*) filter (where m.rating = 5 and length(coalesce(m.text, '')) < ${SHORT_TEXT})::text as short_fives,
+           mode() within group (order by m.category) filter (where m.sentiment = 'negative') as top_category,
+           mode() within group (order by m.product) as product
+    from market_reviews m
+    where m.segment = ${segment}
+      and m.reviewed_on between ${year.from}::date and ${year.to}::date
+      and ${sourceFilter(source)}
+    group by m.bank_name, date_trunc('week', m.reviewed_on)`);
+  return result.map((r) => ({
+    bankName: r.bank_name,
+    week: r.week,
+    reviews: Number(r.reviews),
+    negatives: Number(r.negatives),
+    fiveStars: Number(r.five_stars),
+    shortFives: Number(r.short_fives),
+    topCategory: r.top_category,
+    version: appVersion(r.product),
+  }));
+}
+
+/** Свежие негативные отзывы одной компании по одной теме. Только для кабинета. */
+async function quotes(
+  f: MarketFilters,
+  bankName: string,
+  category: MarketCategory,
+): Promise<MarketQuote[]> {
+  const result = await rows<{
+    text: string;
+    rating: number | null;
+    bank_name: string;
+    reviewed_on: string;
+    url: string | null;
+    source: string;
+  }>(sql`
+    select m.text as text, m.rating as rating, m.bank_name as bank_name,
+           to_char(m.reviewed_on, 'YYYY-MM-DD') as reviewed_on, m.url as url, m.source as source
+    from market_reviews m
+    where ${within(f)}
+      and m.bank_name = ${bankName}
+      and m.category = ${category}
+      and m.sentiment = 'negative'
+      and length(coalesce(m.text, '')) >= ${SHORT_TEXT}
+    order by m.reviewed_on desc
+    limit ${QUOTES}`);
+  // Маску ПДн накладываем до обрезки: иначе можно отрезать половину номера.
+  return result.map((r) => ({
+    text: shorten(maskPii(r.text).text),
+    rating: r.rating,
+    bankName: r.bank_name,
+    reviewedOn: r.reviewed_on,
+    url: r.url,
+    source: r.source,
+  }));
+}
+
+/** Плитка: наше значение и то, с чем его сравнивать. */
+function tile(
+  own: BankStats | null,
+  others: BankStats[],
+  value: (b: BankStats) => number | null,
+): MarketTile {
+  const rivals = others
+    .map((b) => ({ bankName: b.bankName, value: value(b) }))
+    .filter((r): r is { bankName: string; value: number } => r.value !== null);
+  return {
+    own: own ? value(own) : null,
+    marketMedian: median(rivals.map((r) => r.value)),
+    rivals,
+  };
+}
+
+/** Весь блок «Конкуренты» для компании. */
+export async function getMarketView(companySlug: string, f: MarketFilters): Promise<MarketView> {
+  const [all, counts, weekRows] = await Promise.all([
+    bankStats(f),
+    negativeCounts(f),
+    weeks(f.segment, f.source),
+  ]);
+
+  const min = MIN_REVIEWS[f.period];
+  const totalReviews = all.reduce((sum, b) => sum + b.reviews, 0);
+  const self = all.find((b) => b.slug === companySlug) ?? null;
+  const field = comparable(all, min);
+  const empty: MarketView = {
+    segment: f.segment,
+    period: f.period,
+    source: f.source,
+    found: Boolean(self),
+    enough: false,
+    min,
+    bankName: self?.bankName ?? null,
+    reviews: self?.reviews ?? 0,
+    totalReviews,
+    rivals: [],
+    banks: [],
+    rating: { own: null, marketMedian: null, rivals: [] },
+    negative: { own: null, marketMedian: null, rivals: [] },
+    answered: { own: null, marketMedian: null, rivals: [] },
+    voice: { own: null, marketMedian: null, rivals: [] },
+    heat: [],
+    insight: { worst: null, best: null },
+    alerts: [],
+    cell: null,
+    quotes: [],
+  };
+  if (!self || !field.some((b) => b.bankName === self.bankName)) return empty;
+
+  const name = self.bankName;
+  const hidden = new Set(f.hidden);
+  // Мы всегда в сравнении: выключать можно только конкурентов.
+  const shown = field.filter((b) => b.bankName === name || !hidden.has(b.bankName));
+  const banks = [self, ...shown.filter((b) => b.bankName !== name)];
+  const others = banks.filter((b) => b.bankName !== name);
+
+  const heat = heatmap(counts, banks);
+  const insight = heatInsight(heat, name);
+  const alerts = weeklyAlerts(weekRows.filter((w) => shown.some((b) => b.bankName === w.bankName)));
+
+  return {
+    ...empty,
+    enough: true,
+    rivals: field
+      .filter((b) => b.bankName !== name)
+      .map((b) => ({ bankName: b.bankName, slug: b.slug, hidden: hidden.has(b.bankName) })),
+    banks: banks.map((b) => b.bankName),
+    rating: tile(self, others, (b) => b.avgRating),
+    negative: tile(self, others, negativeShare),
+    answered: tile(self, others, answeredNegativeShare),
+    voice: tile(self, others, (b) => shareOfVoice(b, field)),
+    heat,
+    insight,
+    alerts,
+    cell: null,
+    quotes: [],
+  };
+}
+
+/** Цитаты по выбранной ячейке карты; без выбора — наша худшая тема. */
+export async function getMarketQuotes(
+  f: MarketFilters,
+  view: MarketView,
+  chosen: { bankName: string; category: MarketCategory } | null,
+): Promise<Pick<MarketView, "cell" | "quotes">> {
+  if (!view.enough || !view.bankName) return { cell: null, quotes: [] };
+  const fallback = view.insight.worst?.category ?? view.heat[0]?.category ?? null;
+  const cell =
+    chosen && view.banks.includes(chosen.bankName)
+      ? chosen
+      : fallback
+        ? { bankName: view.bankName, category: fallback }
+        : null;
+  if (!cell) return { cell: null, quotes: [] };
+  return { cell, quotes: await quotes(f, cell.bankName, cell.category) };
+}
+
+/** Короткая плашка для дашборда: негатив против рынка. */
+export async function getMarketPlaque(companySlug: string, segment: Segment): Promise<MarketPlaque | null> {
+  const first = DEFAULT_PERIOD[segment];
+  const second: Period = first === "recent" ? "year" : "recent";
+  return (await plaqueFor(companySlug, segment, first)) ?? plaqueFor(companySlug, segment, second);
+}
+
+async function plaqueFor(
+  companySlug: string,
+  segment: Segment,
+  period: Period,
+): Promise<MarketPlaque | null> {
+  const all = await bankStats({ segment, period, source: "all", hidden: [] });
+  const self = all.find((b) => b.slug === companySlug);
+  if (!self || self.avgRating === null) return null;
+  const field = comparable(all, MIN_REVIEWS[period]);
+  if (!field.some((b) => b.bankName === self.bankName)) return null;
+  const rated = field
+    .filter((b) => b.avgRating !== null)
+    .sort((a, b) => (b.avgRating ?? 0) - (a.avgRating ?? 0) || a.bankName.localeCompare(b.bankName));
+  const place = rated.findIndex((b) => b.bankName === self.bankName) + 1;
+  if (!place) return null;
+  const others = field.filter((b) => b.bankName !== self.bankName);
+  const marketReviews = others.reduce((sum, b) => sum + b.reviews, 0);
+  return {
+    segment,
+    period,
+    bankName: self.bankName,
+    banks: rated.length,
+    ratingPlace: place,
+    negative: negativeShare(self),
+    marketNegative: marketReviews ? others.reduce((sum, b) => sum + b.negatives, 0) / marketReviews : 0,
+  };
+}
+
+/**
+ * Сегмент по умолчанию — тот, где у компании больше данных. Пусто в обоих —
  * бизнес: с него начинался блок, и в нём лежит весь список банков.
  */
 export async function defaultSegment(companySlug: string): Promise<Segment> {
@@ -209,136 +396,4 @@ export async function defaultSegment(companySlug: string): Promise<Segment> {
   const retail = Number(result.find((r) => r.segment === "retail")?.n ?? 0);
   const business = Number(result.find((r) => r.segment === "business")?.n ?? 0);
   return retail > business ? "retail" : "business";
-}
-
-/** Весь блок «Конкуренты» для компании в выбранном сегменте и периоде. */
-export async function getMarketView(
-  companySlug: string,
-  segment: Segment,
-  period: Period,
-  now = new Date(),
-): Promise<MarketView> {
-  const months = lastMonths(now, MONTHS);
-  const [all, categories, monthly] = await Promise.all([
-    bankStats(segment, period),
-    negativeCategories(segment, period),
-    monthlyRows(segment, `${months[0]}-01`),
-  ]);
-
-  const min = MIN_REVIEWS[period];
-  const totalReviews = all.reduce((sum, b) => sum + b.reviews, 0);
-  const self = all.find((b) => b.slug === companySlug) ?? null;
-  const field = comparable(all, min);
-  const empty: MarketView = {
-    segment,
-    period,
-    found: Boolean(self),
-    enough: false,
-    min,
-    bankName: self?.bankName ?? null,
-    reviews: self?.reviews ?? 0,
-    totalReviews,
-    banks: field.length,
-    avgRating: self?.avgRating ?? null,
-    negative: self ? negativeShare(self) : 0,
-    ratingPlace: null,
-    negativePlace: null,
-    points: [],
-    answered: { own: 0, median: null, best: null, bestBank: null },
-    gaps: [],
-    insights: { worse: null, better: null },
-    months: [],
-    rivals: [],
-  };
-  if (!self || !field.some((b) => b.bankName === self.bankName)) return empty;
-
-  const name = self.bankName;
-  const rated = field.filter((b) => b.avgRating !== null);
-  const answeredValues = field.map(answeredShare);
-  // «Лучший» — всегда чужой банк: сравнивать себя с собой нечестно и бесполезно.
-  const others = field.filter((b) => b.bankName !== name);
-  const best = others.reduce<BankStats | null>(
-    (top, b) => (!top || answeredShare(b) > answeredShare(top) ? b : top),
-    null,
-  );
-
-  const ownCounts = countMap(categories, (bank) => bank === name);
-  const marketCounts = countMap(categories, (bank) => bank !== name && field.some((b) => b.bankName === bank));
-  const gaps = categoryGaps(ownCounts, marketCounts);
-
-  const rivals: MarketRival[] = closestBy(field, name, RIVALS).map((rival) => {
-    const own = countMap(categories, (bank) => bank === rival.bankName);
-    const top = categoryGaps(own, new Map())[0] ?? null;
-    return {
-      bankName: rival.bankName,
-      slug: rival.slug,
-      reviews: rival.reviews,
-      avgRating: rival.avgRating,
-      negative: negativeShare(rival),
-      topCategory: top?.ownCount ? top.category : null,
-    };
-  });
-
-  return {
-    ...empty,
-    enough: true,
-    ratingPlace: self.avgRating === null ? null : placeBy(rated, name, (b) => b.avgRating ?? 0, "higher"),
-    negativePlace: placeBy(field, name, negativeShare, "lower"),
-    points: field.map((b) => ({
-      ...b,
-      rating: b.avgRating ?? 0,
-      negative: negativeShare(b),
-      own: b.bankName === name,
-    })),
-    answered: {
-      own: answeredShare(self),
-      median: median(answeredValues),
-      best: best ? answeredShare(best) : null,
-      bestBank: best?.bankName ?? null,
-    },
-    gaps,
-    insights: insightsOf(gaps),
-    months: monthlyNegative(
-      sumRows(monthly, (bank) => bank === name),
-      sumRows(monthly, (bank) => bank !== name && field.some((b) => b.bankName === bank)),
-      months,
-    ),
-    rivals,
-  };
-}
-
-/**
- * Короткая плашка для дашборда: место по оценке и негатив против рынка.
- * Период — тот же, что открывается по умолчанию; данных мало — берём второй.
- */
-export async function getMarketPlaque(companySlug: string, segment: Segment): Promise<MarketPlaque | null> {
-  const first = DEFAULT_PERIOD[segment];
-  const second: Period = first === "recent" ? "year" : "recent";
-  return (await plaqueFor(companySlug, segment, first)) ?? plaqueFor(companySlug, segment, second);
-}
-
-async function plaqueFor(
-  companySlug: string,
-  segment: Segment,
-  period: Period,
-): Promise<MarketPlaque | null> {
-  const all = await bankStats(segment, period);
-  const self = all.find((b) => b.slug === companySlug);
-  if (!self || self.avgRating === null) return null;
-  const field = comparable(all, MIN_REVIEWS[period]);
-  if (!field.some((b) => b.bankName === self.bankName)) return null;
-  const rated = field.filter((b) => b.avgRating !== null);
-  const place = placeBy(rated, self.bankName, (b) => b.avgRating ?? 0, "higher");
-  if (!place) return null;
-  const others = field.filter((b) => b.bankName !== self.bankName);
-  const marketReviews = others.reduce((sum, b) => sum + b.reviews, 0);
-  return {
-    segment,
-    period,
-    bankName: self.bankName,
-    banks: place.total,
-    ratingPlace: place.place,
-    negative: negativeShare(self),
-    marketNegative: marketReviews ? others.reduce((sum, b) => sum + b.negatives, 0) / marketReviews : 0,
-  };
 }

@@ -1,13 +1,22 @@
-import { Suspense, type CSSProperties } from "react";
+import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { HowCounted, KpiCard } from "@/components/cabinet/dashboard-cards";
-import { AnsweredBars, MonthLines, PairedBars, RatingScatter } from "@/components/cabinet/market-charts";
-import { MarketSwitch } from "@/components/cabinet/market-switch";
+import { AlertList, ChipRow, HeatMap, MarketTileCard, QuoteList } from "@/components/cabinet/market-blocks";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
-import { CountUp } from "@/components/motion";
-import { defaultSegment, getMarketView } from "@/server/cabinet/market";
-import { DEFAULT_PERIOD, PERIODS, SEGMENTS, type Period, type Segment } from "@/server/cabinet/market-metrics";
+import { getMarketQuotes, getMarketView, type MarketFilters, type MarketTile } from "@/server/cabinet/market";
+import {
+  DEFAULT_PERIOD,
+  isCategory,
+  PERIODS,
+  SEGMENTS,
+  SOURCES,
+  type MarketAlert,
+  type MarketCategory,
+  type Period,
+  type Segment,
+  type SourceKey,
+} from "@/server/cabinet/market-metrics";
+import { defaultSegment } from "@/server/cabinet/market";
 import { requireMember, toLocale } from "../guard";
 
 type Props = PageProps<"/[locale]/cabinet/market">;
@@ -20,14 +29,28 @@ export default function MarketPage(props: Props) {
   );
 }
 
+type Query = Record<string, string | string[] | undefined>;
+
+function one(value: string | string[] | undefined): string | null {
+  const first = Array.isArray(value) ? value[0] : value;
+  return first ?? null;
+}
+
 function pick<T extends string>(value: string | string[] | undefined, allowed: readonly T[]): T | null {
-  const one = Array.isArray(value) ? value[0] : value;
-  return one && (allowed as readonly string[]).includes(one) ? (one as T) : null;
+  const first = one(value);
+  return first && (allowed as readonly string[]).includes(first) ? (first as T) : null;
+}
+
+/** Выбранная ячейка карты приезжает как «Банк|тема». */
+function parseCell(value: string | string[] | undefined) {
+  const [bankName, category] = (one(value) ?? "").split("|");
+  return bankName && category && isCategory(category) ? { bankName, category } : null;
 }
 
 /**
- * «Конкуренты»: агрегаты публичных отзывов о банках. Это не отзывы fikrhaq —
- * источник, сегмент и период подписаны под блоком, чужих текстов не показываем.
+ * «Конкуренты»: агрегаты публичных отзывов. Это не отзывы fikrhaq — источник,
+ * сегмент и период подписаны под блоком. Чужие тексты видны только здесь,
+ * в кабинете, и только с маской ПДн.
  */
 async function Market({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
@@ -35,46 +58,89 @@ async function Market({ params, searchParams }: Props) {
   await connection();
   const member = await requireMember(locale);
 
-  const query = await searchParams;
+  const query: Query = await searchParams;
   const segment: Segment = pick(query.seg, SEGMENTS) ?? (await defaultSegment(member.companySlug));
   const period: Period = pick(query.period, PERIODS) ?? DEFAULT_PERIOD[segment];
-  const data = await getMarketView(member.companySlug, segment, period);
+  const source: SourceKey = pick(query.src, SOURCES) ?? "all";
+  const hidden = (one(query.off) ?? "").split(",").filter(Boolean);
+  const filters: MarketFilters = { segment, period, source, hidden };
+
+  const view = await getMarketView(member.companySlug, filters);
+  const { cell, quotes } = await getMarketQuotes(filters, view, parseCell(query.cell));
 
   const t = await getTranslations("cabinet.market");
   const tc = await getTranslations("cabinet.market.cat");
   const format = await getFormatter();
   const percent = (v: number) => format.number(v, { style: "percent", maximumFractionDigits: 0 });
-  const monthLabel = (month: string) =>
-    format.dateTime(new Date(`${month}-01T00:00:00Z`), { month: "short", timeZone: "UTC" });
+  const rating = (v: number) => format.number(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const day = (date: string) => format.dateTime(new Date(`${date}T00:00:00Z`), { day: "numeric", month: "short", timeZone: "UTC" });
 
-  // Смена сегмента возвращает его период по умолчанию: у бизнеса и розницы
-  // разная плотность данных, и переносить чужой период смысла нет.
-  const href = (next: { seg?: Segment; period?: Period }) =>
-    next.seg
-      ? `/cabinet/market?seg=${next.seg}&period=${DEFAULT_PERIOD[next.seg]}`
-      : `/cabinet/market?seg=${segment}&period=${next.period ?? period}`;
+  const href = (next: Partial<{ seg: Segment; period: Period; src: SourceKey; off: string[]; cell: string }>) => {
+    const seg = next.seg ?? segment;
+    const params = new URLSearchParams({
+      seg,
+      period: next.seg ? DEFAULT_PERIOD[next.seg] : (next.period ?? period),
+      src: next.src ?? source,
+    });
+    const off = next.off ?? hidden;
+    if (off.length) params.set("off", off.join(","));
+    const chosen = next.cell ?? (cell ? `${cell.bankName}|${cell.category}` : null);
+    if (chosen) params.set("cell", chosen);
+    return `/cabinet/market?${params.toString()}`;
+  };
 
-  const switches = (
-    <div className="rz flex flex-wrap items-end gap-x-5 gap-y-3">
-      <MarketSwitch
-        label={t("segmentLabel")}
-        active={segment}
-        hrefOf={(value) => href({ seg: value })}
-        options={SEGMENTS.map((value) => ({ value, label: t(`segments.${value}`) }))}
+  const toggle = (bank: string) =>
+    href({ off: hidden.includes(bank) ? hidden.filter((b) => b !== bank) : [...hidden, bank] });
+
+  const chips = (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <ChipRow
+        index={0}
+        chips={[
+          { key: "own", label: t("weAre", { company: view.bankName ?? member.companyName }), own: true },
+          ...view.rivals.map((rival) => ({
+            key: rival.bankName,
+            label: rival.bankName,
+            href: toggle(rival.bankName),
+            muted: rival.hidden,
+          })),
+        ]}
       />
-      <MarketSwitch
-        label={t("periodLabel")}
-        active={period}
-        hrefOf={(value) => href({ period: value })}
-        options={PERIODS.map((value) => ({ value, label: t(`periods.${value}`) }))}
+      <ChipRow
+        index={1}
+        chips={SEGMENTS.map((value) => ({
+          key: value,
+          label: t(`segments.${value}`),
+          href: href({ seg: value }),
+          active: value === segment,
+        }))}
       />
+      <ChipRow
+        index={2}
+        chips={PERIODS.map((value) => ({
+          key: value,
+          label: t(`periods.${value}`),
+          href: href({ period: value }),
+          active: value === period,
+        }))}
+      />
+      <ChipRow
+        index={3}
+        chips={SOURCES.map((value) => ({
+          key: value,
+          label: t(`sources.${value}`),
+          href: href({ src: value }),
+          active: value === source,
+        }))}
+      />
+      <ChipRow index={4} chips={[{ key: "lang", label: t("languages") }]} />
     </div>
   );
 
-  const source = (
+  const source_ = (
     <section className="rv flex flex-col gap-2 rounded-3xl bg-surface-soft p-5">
       <p className="text-xs leading-relaxed text-ink-soft">
-        {t(`source.${segment}`, { n: data.totalReviews, period: t(`periodRange.${period}`) })}
+        {t(`source.${segment}`, { n: view.totalReviews, period: t(`periodRange.${period}`) })}
       </p>
       <details className="text-xs text-ink-soft">
         <summary className="pr cursor-pointer font-bold text-brand">{t("methodTitle")}</summary>
@@ -87,195 +153,167 @@ async function Market({ params, searchParams }: Props) {
     </section>
   );
 
-  if (!data.enough) {
+  if (!view.enough) {
     return (
       <CabinetShell member={member} active="market" title={t("title")} subtitle={t("subtitle")}>
-        {switches}
+        {chips}
         <section className="rz flex flex-col gap-2 rounded-3xl bg-surface p-6 shadow-card">
           <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("noData")}</h2>
           <p className="text-sm leading-relaxed text-ink-soft">
-            {data.found ? t("fewReviews", { n: data.reviews, min: data.min }) : t(`notInData.${segment}`)}
+            {view.found ? t("fewReviews", { n: view.reviews, min: view.min }) : t(`notInData.${segment}`)}
           </p>
         </section>
-        {source}
+        {source_}
       </CabinetShell>
     );
   }
 
-  const gaps = data.gaps.filter((g) => g.own > 0 || g.market > 0).slice(0, 7);
+  /** Строка сравнения под плиткой: медиана или прямое сравнение, если соседей ≤2. */
+  const compare = (tile: MarketTile, show: (v: number) => string, lowerIsBetter = false): ReactNode => {
+    if (tile.own === null) return t("noCompare");
+    if (!tile.rivals.length) return t("alone");
+    if (tile.rivals.length <= 2) {
+      if (tile.rivals.length === 1) {
+        const rival = tile.rivals[0];
+        const better = lowerIsBetter ? tile.own < rival.value : tile.own > rival.value;
+        return t(better ? "betterThan" : "worseThan", { bank: rival.bankName, value: show(rival.value) });
+      }
+      return tile.rivals.map((r) => `${r.bankName} ${show(r.value)}`).join(" · ");
+    }
+    return t("marketMedian", { value: tile.marketMedian === null ? "—" : show(tile.marketMedian) });
+  };
+
+  const alertTitle = (alert: MarketAlert) =>
+    alert.kind === "negative_spike"
+      ? t("alertSpike", { value: percent(alert.value) })
+      : t("alertWave", { n: alert.value });
+  const alertDetail = (alert: MarketAlert) =>
+    alert.kind === "negative_spike"
+      ? [
+          t("alertUsual", { value: percent(alert.usual) }),
+          alert.topCategory ? tc(alert.topCategory) : null,
+          alert.version ? t("alertVersion", { version: alert.version }) : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : t("alertWaveHint", { n: Math.round(alert.usual) });
 
   return (
     <CabinetShell member={member} active="market" title={t("title")} subtitle={t("subtitle")}>
-      {switches}
+      {chips}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard
-          accent
-          index={0}
-          label={t("ratingPlace")}
-          value={
-            data.ratingPlace ? (
-              <>
-                #
-                <CountUp value={data.ratingPlace.place} text={String(data.ratingPlace.place)} locale={locale} />
-              </>
-            ) : (
-              t("noValue")
-            )
-          }
-          hint={data.ratingPlace ? t("ofBanks", { total: data.ratingPlace.total }) : undefined}
-        />
-        <KpiCard
-          index={1}
-          label={t("avgRating")}
-          value={
-            data.avgRating === null
-              ? t("noValue")
-              : format.number(data.avgRating, { maximumFractionDigits: 2, minimumFractionDigits: 2 })
-          }
-          hint={t("reviewsCount", { n: data.reviews })}
-        />
-        <KpiCard
-          index={2}
-          label={t("negativePlace")}
-          value={
-            data.negativePlace ? (
-              <>
-                #
-                <CountUp value={data.negativePlace.place} text={String(data.negativePlace.place)} locale={locale} />
-              </>
-            ) : (
-              t("noValue")
-            )
-          }
-          hint={data.negativePlace ? t("ofBanks", { total: data.negativePlace.total }) : undefined}
-        />
-        <KpiCard index={3} label={t("negativeShare")} value={percent(data.negative)} hint={t("negativeHint")} />
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("scatter")}</h2>
-            <HowCounted label={t("howCounted")} text={t("scatterHint")} />
-          </div>
-          <RatingScatter
-            points={data.points}
-            axisRating={t("axisRating")}
-            axisNegative={t("axisNegative")}
-            youLabel={t("you")}
+      <section className="rz flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">1 · {t("block1")}</h2>
+          <p className="text-xs text-ink-faint">
+            {view.rivals.length > 2 ? t("block1Hint") : t("block1HintFew")}
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <MarketTileCard
+            index={0}
+            locale={locale}
+            label={t("avgRating")}
+            value={view.rating.own === null ? null : rating(view.rating.own)}
+            count={view.rating.own}
+            compare={compare(view.rating, rating)}
           />
-        </section>
-
-        <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("answered")}</h2>
-          <p className="text-xs leading-relaxed text-ink-faint">{t("answeredHint")}</p>
-          <AnsweredBars
-            rows={[
-              { key: "own", label: t("you"), value: data.answered.own, own: true },
-              { key: "median", label: t("marketMedian"), value: data.answered.median },
-              {
-                key: "best",
-                label: data.answered.bestBank ? t("bestBank", { bank: data.answered.bestBank }) : t("best"),
-                value: data.answered.best,
-              },
-            ]}
+          <MarketTileCard
+            index={1}
+            locale={locale}
+            label={t("negativeShare")}
+            value={view.negative.own === null ? null : percent(view.negative.own)}
+            count={view.negative.own}
+            compare={compare(view.negative, percent, true)}
           />
-        </section>
-      </div>
+          <MarketTileCard
+            index={2}
+            locale={locale}
+            label={t("answeredNegative")}
+            value={view.answered.own === null ? null : percent(view.answered.own)}
+            count={view.answered.own}
+            compare={view.answered.own === null ? t("answeredNone") : compare(view.answered, percent)}
+          />
+          <MarketTileCard
+            index={3}
+            locale={locale}
+            label={t("voice")}
+            value={view.voice.own === null ? null : percent(view.voice.own)}
+            count={view.voice.own}
+            compare={t("voiceHint", { n: view.reviews })}
+          />
+        </div>
+      </section>
+
+      <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">2 · {t("block2")}</h2>
+          <p className="text-xs text-ink-faint">{t("block2Hint")}</p>
+        </div>
+        {view.heat.length ? (
+          <>
+            <p className="rounded-2xl bg-surface-soft px-4 py-3 text-sm font-semibold leading-snug">
+              {view.insight.worst
+                ? t("heatWorst", {
+                    topic: tc(view.insight.worst.category),
+                    own: percent(view.insight.worst.own),
+                    rival: percent(view.insight.worst.rival),
+                  })
+                : t("heatNoWorst")}
+              {view.insight.best
+                ? ` ${t("heatBest", {
+                    topic: tc(view.insight.best.category),
+                    own: percent(view.insight.best.own),
+                    rival: percent(view.insight.best.rival),
+                  })}`
+                : ""}
+            </p>
+            <HeatMap
+              rows={view.heat}
+              banks={view.banks}
+              ownBank={view.bankName ?? ""}
+              selected={cell}
+              nameOf={(category: MarketCategory) => tc(category)}
+              labelOf={(share) => format.number(share * 100, { maximumFractionDigits: 1 })}
+              hrefOf={(bank, category) => href({ cell: `${bank}|${category}` })}
+              headTopic={t("heatTopic")}
+              cellTitle={(bank, topic, count) => t("heatCell", { bank, topic, n: count })}
+            />
+            <p className="text-xs text-ink-faint">{t("heatClick")}</p>
+          </>
+        ) : (
+          <p className="py-6 text-sm text-ink-faint">{t("heatEmpty")}</p>
+        )}
+      </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("topics")}</h2>
-          <ul className="flex flex-col gap-2">
-            {data.insights.worse ? (
-              <li className="rounded-2xl bg-danger-soft px-4 py-3 text-sm font-semibold leading-snug text-danger">
-                {t("insightWorse", {
-                  topic: tc(data.insights.worse.category),
-                  own: percent(data.insights.worse.own),
-                  market: percent(data.insights.worse.market),
-                })}
-              </li>
-            ) : null}
-            {data.insights.better ? (
-              <li className="rounded-2xl bg-brand-soft px-4 py-3 text-sm font-semibold leading-snug text-brand">
-                {t("insightBetter", {
-                  topic: tc(data.insights.better.category),
-                  own: percent(data.insights.better.own),
-                  market: percent(data.insights.better.market),
-                })}
-              </li>
-            ) : null}
-            {!data.insights.worse && !data.insights.better ? (
-              <li className="rounded-2xl bg-surface-soft px-4 py-3 text-sm leading-snug text-ink-soft">
-                {t("insightsEmpty")}
-              </li>
-            ) : null}
-          </ul>
-          {gaps.length ? (
-            <PairedBars
-              rows={gaps.map((g) => ({
-                key: g.category,
-                name: tc(g.category),
-                own: g.own,
-                market: g.market,
-                ownCount: g.ownCount,
-              }))}
-              youLabel={t("you")}
-              marketLabel={t("market")}
-            />
-          ) : (
-            <p className="py-6 text-center text-sm text-ink-faint">{t("topicsEmpty")}</p>
-          )}
+          <h2 className="text-lg font-extrabold tracking-[-0.02em]">3 · {t("block3")}</h2>
+          <p className="text-xs leading-relaxed text-ink-faint">{t("block3Hint")}</p>
+          <AlertList
+            alerts={view.alerts}
+            titleOf={alertTitle}
+            detailOf={alertDetail}
+            dateOf={day}
+            empty={t("alertsEmpty")}
+          />
         </section>
 
         <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("monthly")}</h2>
-          <p className="text-xs leading-relaxed text-ink-faint">{t("monthlyHint")}</p>
-          <MonthLines
-            months={data.months}
-            youLabel={t("you")}
-            marketLabel={t("market")}
-            labelOf={monthLabel}
-          />
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-extrabold tracking-[-0.02em]">4 · {t("block4")}</h2>
+            {cell ? (
+              <p className="text-xs font-semibold text-ink-faint">
+                {cell.bankName} · {tc(cell.category)}
+              </p>
+            ) : null}
+          </div>
+          <QuoteList quotes={quotes} empty={t("quotesEmpty")} openLabel={t("openInStore")} dateOf={day} />
+          <p className="mt-auto text-xs leading-relaxed text-ink-faint">{t("quotesHint")}</p>
         </section>
       </div>
 
-      <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
-        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("rivals")}</h2>
-        <p className="text-xs leading-relaxed text-ink-faint">{t("rivalsHint")}</p>
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {data.rivals.map((rival, i) => (
-            <li
-              key={rival.bankName}
-              style={{ "--i": i } as CSSProperties}
-              className="rv st lift flex flex-col gap-2 rounded-2xl bg-surface-soft p-4"
-            >
-              <p className="text-[15px] font-extrabold leading-tight tracking-[-0.02em]">{rival.bankName}</p>
-              <p className="text-xs text-ink-faint">{t("reviewsCount", { n: rival.reviews })}</p>
-              <dl className="flex gap-5 text-sm">
-                <div>
-                  <dt className="text-xs text-ink-faint">{t("avgRatingShort")}</dt>
-                  <dd className="font-extrabold tabular-nums">
-                    {rival.avgRating === null
-                      ? "—"
-                      : format.number(rival.avgRating, { maximumFractionDigits: 2, minimumFractionDigits: 2 })}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-ink-faint">{t("negativeShort")}</dt>
-                  <dd className="font-extrabold tabular-nums">{percent(rival.negative)}</dd>
-                </div>
-              </dl>
-              <p className="mt-auto border-t border-line pt-2 text-xs leading-snug text-ink-soft">
-                {rival.topCategory ? t("rivalTopic", { topic: tc(rival.topCategory) }) : t("rivalNoTopic")}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {source}
+      {source_}
     </CabinetShell>
   );
 }

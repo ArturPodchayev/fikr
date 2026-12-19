@@ -4,7 +4,8 @@
  *
  *   npm run market:import -- [путь.xlsx] [--segment=business|retail] [--dry]
  *
- * Тексты отзывов не переносим: в кабинете показываем только агрегаты.
+ * Текст отзыва и ссылку переносим: блок «Голос клиента» показывает их только
+ * в кабинете компании и через maskPii. На публичные страницы они не попадают.
  * Банки сопоставляются с нашими компаниями по названию, слагу и алиасам;
  * несопоставленные печатаются списком и сохраняются без company_id.
  */
@@ -75,7 +76,11 @@ interface Row {
   Категория: string;
   "Доп. категория"?: string;
   "Ответ банка"?: string;
+  "Текст отзыва (оригинал)"?: string;
 }
+
+/** Максимум символов текста: цитату всё равно режем до 120 при показе. */
+const MAX_TEXT = 600;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9а-яё]+/gi, "");
 
@@ -83,6 +88,27 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9а-яё]+/gi, "");
 function matchKeys(name: string): string[] {
   const base = norm(name);
   return [base, base.replace(/(bank|банк|банки)$/, ""), `${base}bank`];
+}
+
+/** Адреса гиперссылок колонки по номеру строки из столбца «№». */
+function hyperlinks(sheet: XLSX.WorkSheet, column: string): Map<string, string> {
+  const range = XLSX.utils.decode_range(sheet["!ref"] ?? "A1");
+  const at = (r: number, c: number) => sheet[XLSX.utils.encode_cell({ r, c })] as XLSX.CellObject | undefined;
+  let linkCol = -1;
+  let numberCol = -1;
+  for (let c = range.s.c; c <= range.e.c; c++) {
+    const header = cell(at(range.s.r, c)?.v);
+    if (header === column) linkCol = c;
+    if (header === "№") numberCol = c;
+  }
+  const out = new Map<string, string>();
+  if (linkCol < 0 || numberCol < 0) return out;
+  for (let r = range.s.r + 1; r <= range.e.r; r++) {
+    const target = at(r, linkCol)?.l?.Target;
+    const number = cell(at(r, numberCol)?.v);
+    if (target && number) out.set(number, target);
+  }
+  return out;
 }
 
 function cell(value: unknown): string {
@@ -120,9 +146,11 @@ interface Prepared {
   categoryExtra: MarketCategory | null;
   answered: boolean;
   segment: Segment;
+  text: string | null;
+  url: string | null;
 }
 
-const COLUMNS = 13;
+const COLUMNS = 15;
 /** Строк в одном INSERT: 500 × 13 параметров — заметно ниже лимита Postgres. */
 const CHUNK = 500;
 
@@ -140,6 +168,9 @@ async function main(): Promise<void> {
   const sheet = book.Sheets[SHEET];
   if (!sheet) throw new Error(`лист «${SHEET}» не найден: ${book.SheetNames.join(", ")}`);
   const rows = XLSX.utils.sheet_to_json<Row>(sheet, { defval: null });
+  // Колонка «Ссылка» — гиперссылка Excel: в значении лежит слово «Открыть»,
+  // адрес приходится доставать из самой ячейки.
+  const urls = hyperlinks(sheet, "Ссылка");
 
   const pool = new Pool({ connectionString: process.env.DIRECT_URL ?? process.env.DATABASE_URL, max: 3 });
   const companies = await pool.query<{ id: string; slug: string; name: string; aliases: string[] }>(`
@@ -200,6 +231,8 @@ async function main(): Promise<void> {
       categoryExtra,
       answered: cell(row["Ответ банка"]).toLowerCase() === "да",
       segment,
+      text: cell(row["Текст отзыва (оригинал)"]).slice(0, MAX_TEXT) || null,
+      url: urls.get(number) ?? null,
     });
   }
 
@@ -239,16 +272,18 @@ async function main(): Promise<void> {
     const params = chunk.flatMap((p) => [
       p.externalId, p.source, p.bankName, p.companyId, p.product, p.reviewedOn,
       p.rating, p.lang, p.sentiment, p.category, p.categoryExtra, p.answered, p.segment,
+      p.text, p.url,
     ]);
     const res = await pool.query(
       `insert into market_reviews
-         (external_id, source, bank_name, company_id, product, reviewed_on, rating, lang, sentiment, category, category_extra, answered, segment)
+         (external_id, source, bank_name, company_id, product, reviewed_on, rating, lang, sentiment, category, category_extra, answered, segment, text, url)
        values ${values}
        on conflict (external_id) do update set
          source = excluded.source, bank_name = excluded.bank_name, company_id = excluded.company_id,
          product = excluded.product, reviewed_on = excluded.reviewed_on, rating = excluded.rating,
          lang = excluded.lang, sentiment = excluded.sentiment, category = excluded.category,
-         category_extra = excluded.category_extra, answered = excluded.answered, segment = excluded.segment`,
+         category_extra = excluded.category_extra, answered = excluded.answered, segment = excluded.segment,
+         text = excluded.text, url = excluded.url`,
       params,
     );
     written += res.rowCount ?? 0;

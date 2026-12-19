@@ -626,6 +626,12 @@ export const marketReviews = pgTable(
     answered: boolean("answered").notNull().default(false),
     /** business — бизнес-приложения банков, retail — отзывы физлиц. */
     segment: text("segment").notNull().default("business"),
+    /**
+     * Текст отзыва и ссылка на него в сторе. Показываются только в кабинете
+     * компании, через maskPii; на публичных страницах fikrhaq — никогда.
+     */
+    text: text("text"),
+    url: text("url"),
     createdAt: createdAt(),
   },
   (t) => [

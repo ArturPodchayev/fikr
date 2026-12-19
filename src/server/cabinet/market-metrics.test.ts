@@ -1,204 +1,196 @@
 import { describe, expect, it } from "vitest";
 import {
-  answeredShare,
-  categoryGaps,
-  closestBy,
+  answeredNegativeShare,
+  appVersion,
   comparable,
-  insightsOf,
-  lastMonths,
+  heatInsight,
+  heatmap,
   median,
-  MIN_MARKET_REVIEWS,
-  monthlyNegative,
+  MAX_PER_BANK,
+  MIN_WEEK_REVIEWS,
   negativeShare,
-  placeBy,
+  shareOfVoice,
+  shorten,
+  weeklyAlerts,
   type BankStats,
+  type WeekRow,
 } from "./market-metrics";
 
-const bank = (bankName: string, reviews: number, avgRating: number, negatives: number, answered = 0): BankStats => ({
+const bank = (
+  bankName: string,
+  reviews: number,
+  negatives: number,
+  extra: Partial<BankStats> = {},
+): BankStats => ({
   slug: bankName.toLowerCase(),
   bankName,
   reviews,
-  avgRating,
+  avgRating: 4,
   negatives,
-  answered,
+  negativesGp: negatives,
+  answeredNegativesGp: 0,
+  ...extra,
 });
 
-const ROWS = [
-  bank("A", 100, 4.3, 20, 50),
-  bank("B", 60, 3.7, 30, 12),
-  bank("C", 40, 4.6, 4, 40),
-  bank("D", 10, 5, 0, 0),
-];
-
-describe("порог сравнения", () => {
-  it("банки с малым числом отзывов не участвуют", () => {
-    expect(comparable(ROWS).map((r) => r.bankName)).toEqual(["A", "B", "C"]);
-    expect(comparable([bank("X", MIN_MARKET_REVIEWS, 4, 1)])).toHaveLength(1);
-    expect(comparable([bank("X", MIN_MARKET_REVIEWS - 1, 4, 1)])).toHaveLength(0);
-  });
-});
+const BANKS = [bank("A", 100, 20), bank("B", 60, 30), bank("C", 40, 4), bank("D", 10, 0)];
 
 describe("доли", () => {
-  it("негатив и ответы", () => {
-    expect(negativeShare(ROWS[0])).toBeCloseTo(0.2, 5);
-    expect(answeredShare(ROWS[0])).toBeCloseTo(0.5, 5);
+  it("доля негатива и доля голоса", () => {
+    expect(negativeShare(BANKS[0])).toBeCloseTo(0.2, 5);
+    expect(shareOfVoice(BANKS[0], BANKS)).toBeCloseTo(100 / 210, 5);
   });
 
-  it("нет отзывов — не делим на ноль", () => {
-    const empty = bank("Z", 0, 0, 0);
+  it("без отзывов доли равны нулю, а не NaN", () => {
+    const empty = bank("E", 0, 0);
     expect(negativeShare(empty)).toBe(0);
-    expect(answeredShare(empty)).toBe(0);
-  });
-});
-
-describe("placeBy", () => {
-  const rows = comparable(ROWS);
-
-  it("по оценке выше — лучше", () => {
-    expect(placeBy(rows, "C", (b) => b.avgRating ?? 0, "higher")).toEqual({ place: 1, total: 3 });
-    expect(placeBy(rows, "B", (b) => b.avgRating ?? 0, "higher")).toEqual({ place: 3, total: 3 });
+    expect(shareOfVoice(empty, [empty])).toBe(0);
   });
 
-  it("по негативу меньше — лучше", () => {
-    expect(placeBy(rows, "C", negativeShare, "lower")).toEqual({ place: 1, total: 3 });
-    expect(placeBy(rows, "B", negativeShare, "lower")).toEqual({ place: 3, total: 3 });
+  it("ответы на негатив: нет негатива в Google Play — нет и доли", () => {
+    expect(answeredNegativeShare(bank("A", 100, 20, { negativesGp: 10, answeredNegativesGp: 7 }))).toBeCloseTo(0.7, 5);
+    expect(answeredNegativeShare(bank("A", 100, 20, { negativesGp: 0 }))).toBeNull();
   });
 
-  it("банка нет в списке — места нет", () => {
-    expect(placeBy(rows, "D", negativeShare, "lower")).toBeNull();
+  it("в сравнение идут только компании с достаточным числом отзывов", () => {
+    expect(comparable(BANKS, 20).map((b) => b.bankName)).toEqual(["A", "B", "C"]);
   });
-});
 
-describe("median", () => {
-  it("нечётное и чётное число значений", () => {
+  it("медиана", () => {
     expect(median([3, 1, 2])).toBe(2);
     expect(median([4, 1, 2, 3])).toBe(2.5);
-  });
-
-  it("пусто — null", () => {
     expect(median([])).toBeNull();
   });
 });
 
-describe("categoryGaps", () => {
-  const own = new Map([
-    ["login", 7],
-    ["stability", 2],
-    ["support", 1],
-    ["negative", 5],
-  ]);
-  const market = new Map([
-    ["login", 10],
-    ["stability", 40],
-    ["support", 30],
-    ["negative", 20],
-  ]);
+describe("heatmap", () => {
+  const counts = [
+    { bankName: "A", category: "login", count: 12 },
+    { bankName: "B", category: "login", count: 3 },
+    { bankName: "A", category: "stability", count: 4 },
+    { bankName: "B", category: "stability", count: 9 },
+    { bankName: "A", category: "praise", count: 50 },
+    { bankName: "A", category: "чепуха", count: 50 },
+    { bankName: "A", category: "fees", count: 1 },
+  ];
+  const banks = [bank("A", 100, 20), bank("B", 60, 30)];
 
-  it("считает доли внутри жалоб и разрыв", () => {
-    const gaps = categoryGaps(own, market);
-    const login = gaps.find((g) => g.category === "login")!;
-    // 7 из 15 своих жалоб против 10 из 100 рыночных.
-    expect(login.own).toBeCloseTo(7 / 15, 5);
-    expect(login.market).toBeCloseTo(0.1, 5);
-    expect(login.gap).toBeCloseTo(7 / 15 - 0.1, 5);
+  it("доля считается от всех отзывов компании, а не от негативных", () => {
+    const rows = heatmap(counts, banks);
+    const login = rows.find((r) => r.category === "login");
+    expect(login?.cells.find((c) => c.bankName === "A")?.share).toBeCloseTo(0.12, 5);
+    expect(login?.cells.find((c) => c.bankName === "B")?.share).toBeCloseTo(0.05, 5);
   });
 
-  it("пустые темы не показываем", () => {
-    const gaps = categoryGaps(own, market);
-    expect(gaps.map((g) => g.category)).not.toContain("negative");
+  it("пустые темы, неизвестные слаги и редкие темы в строки не идут", () => {
+    expect(heatmap(counts, banks).map((r) => r.category)).toEqual(["login", "stability"]);
   });
 
-  it("нет жалоб — нет профиля", () => {
-    expect(categoryGaps(new Map(), market)).toEqual([]);
-  });
-
-  it("неизвестные слаги отбрасываются", () => {
-    const gaps = categoryGaps(new Map([["чепуха", 5], ["login", 5]]), market);
-    const names = gaps.map((g) => g.category);
-    expect(names).toContain("login");
-    expect(names).not.toContain("чепуха");
-  });
-
-  it("тема рынка без своих жалоб остаётся с нулевой долей", () => {
-    const gaps = categoryGaps(new Map([["login", 5]]), market);
-    const stability = gaps.find((g) => g.category === "stability")!;
-    expect(stability.own).toBe(0);
-    expect(stability.gap).toBeLessThan(0);
+  it("компания без жалоб по теме получает ячейку с нулём", () => {
+    const rows = heatmap([{ bankName: "A", category: "login", count: 9 }], banks);
+    expect(rows[0].cells.find((c) => c.bankName === "B")).toEqual({ bankName: "B", share: 0, count: 0 });
   });
 });
 
-describe("insightsOf", () => {
-  it("находит худшую и лучшую тему относительно рынка", () => {
-    const gaps = categoryGaps(
-      new Map([["login", 8], ["stability", 1], ["support", 1]]),
-      new Map([["login", 10], ["stability", 50], ["support", 40]]),
-    );
-    const { worse, better } = insightsOf(gaps);
-    expect(worse?.category).toBe("login");
-    expect(better?.category).toBe("stability");
+describe("heatInsight", () => {
+  const banks = [bank("A", 100, 20), bank("B", 100, 20), bank("C", 100, 20)];
+  const rows = heatmap(
+    [
+      { bankName: "A", category: "login", count: 20 },
+      { bankName: "B", category: "login", count: 5 },
+      { bankName: "C", category: "login", count: 8 },
+      { bankName: "A", category: "fees", count: 3 },
+      { bankName: "B", category: "fees", count: 15 },
+      { bankName: "C", category: "fees", count: 12 },
+    ],
+    banks,
+  );
+
+  it("находит тему, где мы хуже всех, и где лучше всех", () => {
+    const insight = heatInsight(rows, "A");
+    expect(insight.worst?.category).toBe("login");
+    expect(insight.worst?.rival).toBeCloseTo(0.08, 5);
+    expect(insight.best?.category).toBe("fees");
+    expect(insight.best?.rival).toBeCloseTo(0.12, 5);
   });
 
-  it("не делает выводов из одной жалобы", () => {
-    const gaps = categoryGaps(new Map([["fx", 1]]), new Map([["stability", 100]]));
-    expect(insightsOf(gaps).worse).toBeNull();
-  });
-
-  it("разрыв меньше порога — не инсайт", () => {
-    const gaps = categoryGaps(
-      new Map([["login", 21], ["stability", 19]]),
-      new Map([["login", 50], ["stability", 50]]),
-    );
-    // 52,5% против 50% — разрыв 2,5 п.п., это шум.
-    expect(insightsOf(gaps).worse).toBeNull();
-  });
-});
-
-describe("monthlyNegative", () => {
-  it("месяцы без своих отзывов остаются пустыми", () => {
-    const points = monthlyNegative(
-      [{ month: "2026-02", reviews: 10, negatives: 3 }],
-      [
-        { month: "2026-01", reviews: 100, negatives: 10 },
-        { month: "2026-02", reviews: 50, negatives: 20 },
-      ],
-      ["2026-01", "2026-02"],
-    );
-    expect(points[0]).toEqual({ month: "2026-01", own: null, market: 0.1, ownReviews: 0 });
-    expect(points[1].own).toBeCloseTo(0.3, 5);
-    expect(points[1].market).toBeCloseTo(0.4, 5);
-  });
-
-  it("месяц с парой отзывов не даёт точки: доля скакала бы от одного отзыва", () => {
-    const points = monthlyNegative(
-      [{ month: "2026-02", reviews: 2, negatives: 2 }],
-      [{ month: "2026-02", reviews: 50, negatives: 20 }],
-      ["2026-02"],
-    );
-    expect(points[0].own).toBeNull();
-    expect(points[0].ownReviews).toBe(2);
+  it("без конкурентов выводов нет", () => {
+    const alone = heatmap([{ bankName: "A", category: "login", count: 20 }], [banks[0]]);
+    expect(heatInsight(alone, "A")).toEqual({ worst: null, best: null });
   });
 });
 
-describe("lastMonths", () => {
-  it("12 месяцев заканчиваются текущим", () => {
-    const months = lastMonths(new Date("2026-12-19T00:00:00Z"), 12);
-    expect(months).toHaveLength(12);
-    expect(months[11]).toBe("2026-12");
-    expect(months[0]).toBe("2026-01");
+describe("weeklyAlerts", () => {
+  const week = (over: Partial<WeekRow> = {}): WeekRow => ({
+    bankName: "A",
+    week: "2026-01-05",
+    reviews: 50,
+    negatives: 10,
+    fiveStars: 20,
+    shortFives: 2,
+    topCategory: "login",
+    version: null,
+    ...over,
+  });
+  const calm = Array.from({ length: 10 }, (_, i) =>
+    week({ week: `2026-01-${String(i + 1).padStart(2, "0")}` }),
+  );
+
+  it("всплеск негатива находится и несёт тему и версию", () => {
+    const alerts = weeklyAlerts([
+      ...calm,
+      week({ week: "2026-02-02", negatives: 40, topCategory: "stability", version: "3.21" }),
+    ]);
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0].kind).toBe("negative_spike");
+    expect(alerts[0].value).toBeCloseTo(0.8, 5);
+    expect(alerts[0].topCategory).toBe("stability");
+    expect(alerts[0].version).toBe("3.21");
   });
 
-  it("перескок через год", () => {
-    expect(lastMonths(new Date("2026-02-05T00:00:00Z"), 3)).toEqual(["2025-12", "2026-01", "2026-02"]);
+  it("волна пятёрок — только когда тексты короткие", () => {
+    const loud = { week: "2026-02-02", fiveStars: 120, reviews: 150, negatives: 10 };
+    expect(weeklyAlerts([...calm, week({ ...loud, shortFives: 110 })])[0].kind).toBe("five_star_wave");
+    expect(weeklyAlerts([...calm, week({ ...loud, shortFives: 5 })])).toEqual([]);
+  });
+
+  it("короткая история и мелкие недели в счёт не идут", () => {
+    expect(weeklyAlerts([week(), week({ week: "2026-02-02", negatives: 45 })])).toEqual([]);
+    const tiny = { reviews: MIN_WEEK_REVIEWS - 1, negatives: MIN_WEEK_REVIEWS - 1 };
+    expect(weeklyAlerts([...calm, week({ week: "2026-02-02", ...tiny })])).toEqual([]);
+  });
+
+  it("свежие алерты идут первыми и их не больше лимита", () => {
+    const spikes = Array.from({ length: 4 }, (_, i) =>
+      week({ week: `2026-03-0${i + 1}`, negatives: 45 }),
+    );
+    const alerts = weeklyAlerts([...calm, ...spikes], 2);
+    expect(alerts).toHaveLength(2);
+    expect(alerts[0].week).toBe("2026-03-04");
+  });
+
+  it("одна компания не занимает весь список", () => {
+    const spikes = Array.from({ length: 4 }, (_, i) =>
+      week({ week: `2026-03-0${i + 1}`, negatives: 45 }),
+    );
+    expect(weeklyAlerts([...calm, ...spikes])).toHaveLength(MAX_PER_BANK);
+  });
+
+  it("каждая компания сравнивается сама с собой", () => {
+    const noisy = calm.map((w) => ({ ...w, bankName: "B", negatives: 40 }));
+    expect(weeklyAlerts(noisy)).toEqual([]);
   });
 });
 
-describe("closestBy", () => {
-  it("ближайшие по числу отзывов", () => {
-    const rows = [bank("A", 100, 4, 1), bank("B", 95, 4, 1), bank("C", 20, 4, 1), bank("D", 110, 4, 1)];
-    expect(closestBy(rows, "A", 2).map((r) => r.bankName)).toEqual(["B", "D"]);
+describe("shorten и appVersion", () => {
+  it("режет по границе слова и ставит многоточие", () => {
+    expect(shorten("раз два три", 20)).toBe("раз два три");
+    expect(shorten("Parolni tiklash funksiyasi umuman ishlamaydi", 20)).toBe("Parolni tiklash…");
+    expect(shorten("  много\n  пробелов  ")).toBe("много пробелов");
   });
 
-  it("банка нет — пусто", () => {
-    expect(closestBy([bank("A", 10, 4, 1)], "Z")).toEqual([]);
+  it("достаёт версию приложения из названия продукта", () => {
+    expect(appVersion("Uzum Bank (v2.46.1)")).toBe("2.46.1");
+    expect(appVersion("Uzum Bank")).toBeNull();
+    expect(appVersion(null)).toBeNull();
   });
 });

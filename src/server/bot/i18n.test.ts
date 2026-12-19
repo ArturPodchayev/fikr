@@ -52,6 +52,9 @@ const VALUES = {
   place: 3,
   banks: 14,
   period: "01.11.2026 — 20.12.2026",
+  value: "12 %",
+  rival: "9 %",
+  version: "2.46.1",
 };
 
 describe("bot dictionaries", () => {
