@@ -55,6 +55,7 @@ const VALUES = {
   value: "12 %",
   rival: "9 %",
   version: "2.46.1",
+  weeks: 8,
 };
 
 describe("bot dictionaries", () => {

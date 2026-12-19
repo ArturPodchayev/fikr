@@ -920,7 +920,9 @@
       "market": {
         "plaque": {
           "business": "Biznes ilova bahosi bo'yicha {banks} bankdan #{place}-o'rindasiz · salbiy {own} (bozorda {market})",
-          "retail": "Chakana ilova bahosi bo'yicha {banks} bankdan #{place}-o'rindasiz · salbiy {own} (bozorda {market})"
+          "retail": "Chakana ilova bahosi bo'yicha {banks} bankdan #{place}-o'rindasiz · salbiy {own} (bozorda {market})",
+          "payments": "Ilova bahosi bo'yicha {banks} kompaniyadan #{place}-o'rindasiz · salbiy {own} (bozorda {market})",
+          "telecom": "Ilova bahosi bo'yicha {banks} kompaniyadan #{place}-o'rindasiz · salbiy {own} (bozorda {market})"
         },
         "more": "Batafsil"
       }
@@ -931,7 +933,9 @@
       "weAre": "Biz: {company}",
       "segments": {
         "business": "Biznes",
-        "retail": "Chakana"
+        "retail": "Chakana",
+        "payments": "To'lovlar",
+        "telecom": "Aloqa"
       },
       "periods": {
         "recent": "01.11 — 20.12",
@@ -952,7 +956,9 @@
       "fewReviews": "Bankingizda shu davr uchun {n, plural, other {# ta fikr}} bor, taqqoslash uchun esa kamida {min} ta kerak. Ma'lumot kam — xulosa qilmaymiz.",
       "notInData": {
         "business": "Kompaniyangiz biznes ilovalar tanlanmasida yo'q: unga biznes ilovasi va Toshkentdagi bo'limlari bor banklar kirgan.",
-        "retail": "Kompaniyangiz chakana tanlanmada yo'q: unga Uzum Bank, Ipak Yuli va Alif kirgan."
+        "retail": "Kompaniyangiz chakana tanlanmada yo'q: unga Uzum Bank, Ipak Yuli va Alif kirgan.",
+        "payments": "Kompaniyangiz to'lov xizmatlari tanlanmasida yo'q: unga Payme va Click kirgan.",
+        "telecom": "Kompaniyangiz aloqa tanlanmasida yo'q: unga faqat Beeline kirgan."
       },
       "block1": "Biz va bozor",
       "block1Hint": "raqamlar ostida raqobatchilar mediansi",
@@ -991,7 +997,9 @@
       "openInStore": "Do'konda ochish",
       "source": {
         "business": "Manba: banklarning biznes ilovalari haqidagi ochiq fikrlar — Google Play, App Store, 2GIS, Google va Yandex xaritalari. Davr: {period}, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi.",
-        "retail": "Manba: Uzum Bank, Ipak Yuli va Alif ilovalari haqida jismoniy shaxslar qoldirgan ochiq fikrlar — Google Play, App Store, 2GIS, Google va Yandex xaritalari. Davr: {period}, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi."
+        "retail": "Manba: Uzum Bank, Ipak Yuli va Alif ilovalari haqida jismoniy shaxslar qoldirgan ochiq fikrlar — Google Play, App Store, 2GIS, Google va Yandex xaritalari. Davr: {period}, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi.",
+        "payments": "Manba: Payme va Click ilovalari haqidagi ochiq fikrlar — Google Play, App Store, 2GIS, Google va Yandex xaritalari. Davr: {period}, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi.",
+        "telecom": "Manba: Beeline abonentlarining hambi ilovasi va savdo ofislari haqidagi ochiq fikrlari — Google Play, App Store, 2GIS, Google va Yandex xaritalari. Davr: {period}, {n, plural, other {# ta fikr}}. Bu fikrhaq fikrlari emas: lenta, reyting va statistikaga kirmaydi."
       },
       "methodTitle": "metodika",
       "method": {
@@ -1010,6 +1018,22 @@
           "m4": "Google Xaritalarda faqat nisbiy sana ko'rinadi («2 oy oldin»), shuning uchun sana taxminiy.",
           "m5": "Mavzu va kayfiyat til modelisiz, kalit so'zlar bo'yicha qo'yilgan: kayfiyat bahodan olingan (4–5 ijobiy, 3 neytral, 1–2 salbiy). Xatolar bo'lishi mumkin, ayniqsa transliteratsiyada.",
           "m6": "Rus, o'zbek (lotin va kirill) hamda aralash tildagi fikrlar qoldirilgan; inglizcha (777) va faqat emodjidan iborat (1452) fikrlar chiqarib tashlangan. App Store RSS «bank javobi» ni bermaydi."
+        },
+        "payments": {
+          "m1": "Payme va Click haqida jismoniy shaxslar qoldirgan fikrlar, 19.11.2026 — 18.12.2026. Tanlanma faqat so'nggi oyni qamraydi, shuning uchun bu segmentda «12 oy» davri yo'q.",
+          "m2": "Google Play: «yangi» saralash bilan barcha fikrlar, uz mamlakati, ru va uz interfeyslari, to'liq sahifalash. App Store: Apple ning ochiq RSS lentasi, uz va ru vitrinalari.",
+          "m3": "2GIS, Google va Yandex xaritalari: Payme va Click ning Toshkentdagi ofislari. Nuqtalarda yangi fikrlar deyarli yo'q, shuning uchun tanlanmaning deyarli hammasi — ilova do'konlari.",
+          "m4": "Google xaritalarida faqat nisbiy sana ko'rinadi («2 hafta oldin»), shuning uchun sana taxminiy.",
+          "m5": "Mavzu va kayfiyat kalit so'zlar bo'yicha qo'yilgan, til modelisiz: 4–5 ijobiy, 3 neytral, 1–2 salbiy. Xatolar bo'lishi mumkin, ayniqsa translitda.",
+          "m6": "Do'kondagi baho kompaniyani emas, ilovani aks ettiradi. Payme da fikrlar Click ga qaraganda deyarli ikki barobar ko'p — bu umumiy ulushlarni siljitadi."
+        },
+        "telecom": {
+          "m1": "Beeline abonentlarining fikrlari, 19.11.2026 — 18.12.2026. Tanlanma faqat so'nggi oyni qamraydi, shuning uchun bu segmentda «12 oy» davri yo'q.",
+          "m2": "Google Play va App Store: hambi ilovasi, ru va uz tilidagi barcha fikrlar, «yangi» saralash bilan.",
+          "m3": "2GIS: Toshkentdagi 177 ta Beeline nuqtasi, o'z ofislari va dilerlar; 10 ta nuqta bo'yicha server xato qaytardi. Yandex xaritalari: 12 ta ofis, Google xaritalari: 4 ta savdo ofisi.",
+          "m4": "Google xaritalarida faqat nisbiy sana ko'rinadi, shuning uchun sana taxminiy. Markaziy ofisda yangilik bo'yicha saralashni yoqib bo'lmadi.",
+          "m5": "Mavzular — aloqa uchun alohida to'plam: aloqa va internet sifati, tarif va paketlar, yechib olishlar, SIM va raqam, rouming, ofislar, ilova.",
+          "m6": "Tanlanmada boshqa operatorlar hozircha yo'q, shuning uchun Beeline ni taqqoslashga narsa yo'q: «Biz va bozor» hamda «Qayerda og'riq kuchliroq» bloklari keyingi tanlanmani kutadi."
         }
       },
       "cat": {
@@ -1031,8 +1055,15 @@
         "branches": "Bo'limlar va bankomatlar",
         "savings": "Omonat va keshbek",
         "cards": "Kartalar",
-        "other": "Boshqa"
-      }
+        "other": "Boshqa",
+        "network": "Aloqa va internet",
+        "plans": "Tariflar va paketlar",
+        "sim": "SIM va raqam",
+        "offices": "Ofislar va xizmat",
+        "charges": "Yechib olish va pullik xizmatlar"
+      },
+      "onlyUs": "tanlanmada segmentning boshqa kompaniyalari hozircha yo'q",
+      "alertsShort": "Alertlar uchun kamida {weeks} hafta tarix kerak, bu segment tanlanmasi esa faqat so'nggi oyni qamraydi."
     }
   }
 }

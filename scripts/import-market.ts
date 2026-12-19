@@ -27,6 +27,21 @@ const SHEET = "Все отзывы";
 const DEFAULT_FILE: Record<Segment, string> = {
   business: "data/market-reviews-2026.xlsx",
   retail: "data/market-retail-2026.xlsx",
+  payments: "data/market-payments-2026.xlsx",
+  telecom: "data/market-payments-2026.xlsx",
+};
+
+/**
+ * В выгрузке платёжных сервисов лежит и оператор связи: сегмент берём по
+ * компании, а не по файлу, иначе Beeline сравнивался бы с Payme и Click.
+ */
+const SEGMENT_BY_COMPANY: Record<string, Segment> = {
+  beeline: "telecom",
+  beelineuzbekistan: "telecom",
+  ucell: "telecom",
+  mobiuz: "telecom",
+  uzmobile: "telecom",
+  uztelecom: "telecom",
 };
 
 /** Темы из таблиц → слаги. Новое название попадёт в other и будет в логе. */
@@ -56,6 +71,15 @@ const CATEGORY_BY_LABEL: Record<string, MarketCategory> = {
   "Блокировки, безопасность и мошенничество": "blocks",
   "Валюта и международные переводы": "fx",
   "Отделения, банкоматы и наличные": "branches",
+  // Платёжные сервисы и связь.
+  "Качество связи и интернета": "network",
+  Роуминг: "network",
+  "Стабильность приложения": "stability",
+  "Тарифы, пакеты и цены": "plans",
+  "SIM, eSIM и номер": "sim",
+  "Офисы и обслуживание": "offices",
+  "Баланс, списания и платные услуги": "charges",
+  "Платежи и переводы в приложении": "payments",
 };
 
 const SENTIMENT_BY_LABEL: Record<string, Sentiment> = {
@@ -64,11 +88,16 @@ const SENTIMENT_BY_LABEL: Record<string, Sentiment> = {
   "нейтрально/смешанно": "neutral",
 };
 
+/**
+ * Колонка с названием компании и колонка с ответом в выгрузках называются
+ * по-разному («Банк» / «Компания», «Ответ банка» / «Ответ компании»).
+ */
 interface Row {
   "№": number | string;
   Дата: string;
   Источник: string;
-  Банк: string;
+  Банк?: string;
+  Компания?: string;
   "Продукт / точка"?: string;
   Оценка?: number | string;
   Язык?: string;
@@ -76,6 +105,7 @@ interface Row {
   Категория: string;
   "Доп. категория"?: string;
   "Ответ банка"?: string;
+  "Ответ компании"?: string;
   "Текст отзыва (оригинал)"?: string;
 }
 
@@ -199,7 +229,7 @@ async function main(): Promise<void> {
 
   for (const row of rows) {
     const number = cell(row["№"]);
-    const bankName = cell(row["Банк"]);
+    const bankName = cell(row["Банк"]) || cell(row["Компания"]);
     const reviewedOn = parseDate(row["Дата"]);
     const sentiment = SENTIMENT_BY_LABEL[cell(row["Тональность"])];
     if (!number || !bankName || !reviewedOn || !sentiment) {
@@ -216,9 +246,10 @@ async function main(): Promise<void> {
 
     const company = findCompany(bankName);
     if (!company) unmatched.set(bankName, (unmatched.get(bankName) ?? 0) + 1);
+    const rowSegment = SEGMENT_BY_COMPANY[norm(bankName)] ?? segment;
 
     prepared.push({
-      externalId: `${segment}:${number}`,
+      externalId: `${rowSegment}:${number}`,
       source: cell(row["Источник"]) || "неизвестно",
       bankName,
       companyId: company?.id ?? null,
@@ -229,8 +260,8 @@ async function main(): Promise<void> {
       sentiment,
       category: category ?? "other",
       categoryExtra,
-      answered: cell(row["Ответ банка"]).toLowerCase() === "да",
-      segment,
+      answered: (cell(row["Ответ банка"]) || cell(row["Ответ компании"])).toLowerCase() === "да",
+      segment: rowSegment,
       text: cell(row["Текст отзыва (оригинал)"]).slice(0, MAX_TEXT) || null,
       url: urls.get(number) ?? null,
     });
@@ -243,10 +274,13 @@ async function main(): Promise<void> {
     `${dry ? "СУХОЙ ПРОГОН" : "ИМПОРТ"} (${segment}, ${file}): строк в листе ${rows.length}, к записи ${prepared.length}`,
   );
   console.log(`банков ${banks.size}, из них не сопоставлено ${unmatched.size}`);
-  console.log("\nбанк                      отзывов  компания");
-  console.log("-".repeat(62));
+  console.log("\nкомпания                  отзывов  сегмент     в справочнике");
+  console.log("-".repeat(70));
   for (const [name, n] of [...banks.entries()].sort((a, b) => b[1] - a[1])) {
-    console.log(`${name.padEnd(26)}${String(n).padStart(6)}  ${findCompany(name)?.slug ?? "— НЕ СОПОСТАВЛЕН"}`);
+    const seg = SEGMENT_BY_COMPANY[norm(name)] ?? segment;
+    console.log(
+      `${name.padEnd(26)}${String(n).padStart(6)}  ${seg.padEnd(10)}  ${findCompany(name)?.slug ?? "— НЕ СОПОСТАВЛЕН"}`,
+    );
   }
   if (unknownCategories.size) {
     console.log("\nнеизвестные темы (ушли в other):");

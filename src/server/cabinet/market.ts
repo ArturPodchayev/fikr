@@ -15,6 +15,8 @@ import {
   MIN_REVIEWS,
   negativeShare,
   PERIOD_RANGE,
+  SEGMENT_PERIODS,
+  SEGMENTS,
   shareOfVoice,
   shorten,
   SHORT_TEXT,
@@ -107,6 +109,9 @@ export interface MarketView {
   reviews: number;
   /** Отзывов в сегменте за период — для подписи об источнике. */
   totalReviews: number;
+  /** Первая и последняя дата отзыва в выборке: подпись не врёт о покрытии. */
+  dateFrom: string | null;
+  dateTo: string | null;
   /** Все компании сегмента, прошедшие порог: чипы конкурентов. */
   rivals: { bankName: string; slug: string | null; hidden: boolean }[];
   /** Компании в сравнении: мы первыми. */
@@ -213,6 +218,19 @@ async function weeks(segment: Segment, source: SourceKey): Promise<WeekRow[]> {
   }));
 }
 
+/**
+ * Даты первого и последнего отзыва в выборке. Выгрузки покрывают разные сроки,
+ * и подпись под блоком должна показывать настоящий охват, а не границы фильтра.
+ */
+async function span(f: MarketFilters): Promise<{ from: string | null; to: string | null }> {
+  const result = await rows<{ from: string | null; to: string | null }>(sql`
+    select to_char(min(m.reviewed_on), 'YYYY-MM-DD') as from,
+           to_char(max(m.reviewed_on), 'YYYY-MM-DD') as to
+    from market_reviews m
+    where ${within(f)}`);
+  return { from: result[0]?.from ?? null, to: result[0]?.to ?? null };
+}
+
 /** Свежие негативные отзывы одной компании по одной теме. Только для кабинета. */
 async function quotes(
   f: MarketFilters,
@@ -266,10 +284,11 @@ function tile(
 
 /** Весь блок «Конкуренты» для компании. */
 export async function getMarketView(companySlug: string, f: MarketFilters): Promise<MarketView> {
-  const [all, counts, weekRows] = await Promise.all([
+  const [all, counts, weekRows, dates] = await Promise.all([
     bankStats(f),
     negativeCounts(f),
     weeks(f.segment, f.source),
+    span(f),
   ]);
 
   const min = MIN_REVIEWS[f.period];
@@ -286,6 +305,8 @@ export async function getMarketView(companySlug: string, f: MarketFilters): Prom
     bankName: self?.bankName ?? null,
     reviews: self?.reviews ?? 0,
     totalReviews,
+    dateFrom: dates.from,
+    dateTo: dates.to,
     rivals: [],
     banks: [],
     rating: { own: null, marketMedian: null, rivals: [] },
@@ -355,8 +376,13 @@ export async function getMarketQuotes(
 /** Короткая плашка для дашборда: негатив против рынка. */
 export async function getMarketPlaque(companySlug: string, segment: Segment): Promise<MarketPlaque | null> {
   const first = DEFAULT_PERIOD[segment];
-  const second: Period = first === "recent" ? "year" : "recent";
-  return (await plaqueFor(companySlug, segment, first)) ?? plaqueFor(companySlug, segment, second);
+  const rest = SEGMENT_PERIODS[segment].filter((p) => p !== first);
+  let plaque = await plaqueFor(companySlug, segment, first);
+  for (const period of rest) {
+    if (plaque) break;
+    plaque = await plaqueFor(companySlug, segment, period);
+  }
+  return plaque;
 }
 
 async function plaqueFor(
@@ -372,6 +398,8 @@ async function plaqueFor(
   const rated = field
     .filter((b) => b.avgRating !== null)
     .sort((a, b) => (b.avgRating ?? 0) - (a.avgRating ?? 0) || a.bankName.localeCompare(b.bankName));
+  // «Вы #1 из 1» — не сравнение: плашку показываем, когда есть с кем мериться.
+  if (rated.length < 2) return null;
   const place = rated.findIndex((b) => b.bankName === self.bankName) + 1;
   if (!place) return null;
   const others = field.filter((b) => b.bankName !== self.bankName);
@@ -388,7 +416,7 @@ async function plaqueFor(
 }
 
 /**
- * Сегмент по умолчанию — тот, где у компании больше данных. Пусто в обоих —
+ * Сегмент по умолчанию — тот, где у компании больше данных. Данных нет нигде —
  * бизнес: с него начинался блок, и в нём лежит весь список банков.
  */
 export async function defaultSegment(companySlug: string): Promise<Segment> {
@@ -398,7 +426,10 @@ export async function defaultSegment(companySlug: string): Promise<Segment> {
     join companies c on c.id = m.company_id
     where c.slug = ${companySlug}
     group by m.segment`);
-  const retail = Number(result.find((r) => r.segment === "retail")?.n ?? 0);
-  const business = Number(result.find((r) => r.segment === "business")?.n ?? 0);
-  return retail > business ? "retail" : "business";
+  const counts = new Map(result.map((r) => [r.segment, Number(r.n)]));
+  let best: Segment = "business";
+  for (const segment of SEGMENTS) {
+    if ((counts.get(segment) ?? 0) > (counts.get(best) ?? 0)) best = segment;
+  }
+  return best;
 }

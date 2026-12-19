@@ -7,7 +7,8 @@ import { getMarketQuotes, getMarketView, type MarketFilters, type MarketTile } f
 import {
   DEFAULT_PERIOD,
   isCategory,
-  PERIODS,
+  MIN_WEEKS,
+  SEGMENT_PERIODS,
   SEGMENTS,
   SOURCES,
   type MarketAlert,
@@ -60,7 +61,8 @@ async function Market({ params, searchParams }: Props) {
 
   const query: Query = await searchParams;
   const segment: Segment = pick(query.seg, SEGMENTS) ?? (await defaultSegment(member.companySlug));
-  const period: Period = pick(query.period, PERIODS) ?? DEFAULT_PERIOD[segment];
+  const periods = SEGMENT_PERIODS[segment];
+  const period: Period = pick(query.period, periods) ?? DEFAULT_PERIOD[segment];
   const source: SourceKey = pick(query.src, SOURCES) ?? "all";
   const hidden = (one(query.off) ?? "").split(",").filter(Boolean);
   const filters: MarketFilters = { segment, period, source, hidden };
@@ -74,6 +76,18 @@ async function Market({ params, searchParams }: Props) {
   const percent = (v: number) => format.number(v, { style: "percent", maximumFractionDigits: 0 });
   const rating = (v: number) => format.number(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const day = (date: string) => format.dateTime(new Date(`${date}T00:00:00Z`), { day: "numeric", month: "short", timeZone: "UTC" });
+  const fullDay = (date: string) =>
+    format.dateTime(new Date(`${date}T00:00:00Z`), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
+  // Недель истории в выборке: меньше восьми — алерты считать не из чего.
+  const weeksOfData =
+    view.dateFrom && view.dateTo
+      ? Math.round((Date.parse(view.dateTo) - Date.parse(view.dateFrom)) / (7 * 86400 * 1000))
+      : 0;
+  // Охват подписываем по реальным датам отзывов, а не по границам фильтра.
+  const span =
+    view.dateFrom && view.dateTo
+      ? `${fullDay(view.dateFrom)} — ${fullDay(view.dateTo)}`
+      : t(`periodRange.${period}`);
 
   const href = (next: Partial<{ seg: Segment; period: Period; src: SourceKey; off: string[]; cell: string }>) => {
     const seg = next.seg ?? segment;
@@ -117,7 +131,7 @@ async function Market({ params, searchParams }: Props) {
       />
       <ChipRow
         index={2}
-        chips={PERIODS.map((value) => ({
+        chips={periods.map((value) => ({
           key: value,
           label: t(`periods.${value}`),
           href: href({ period: value }),
@@ -140,7 +154,7 @@ async function Market({ params, searchParams }: Props) {
   const source_ = (
     <section className="rv flex flex-col gap-2 rounded-3xl bg-surface-soft p-5">
       <p className="text-xs leading-relaxed text-ink-soft">
-        {t(`source.${segment}`, { n: view.totalReviews, period: t(`periodRange.${period}`) })}
+        {t(`source.${segment}`, { n: view.totalReviews, period: span })}
       </p>
       <details className="text-xs text-ink-soft">
         <summary className="pr cursor-pointer font-bold text-brand">{t("methodTitle")}</summary>
@@ -171,7 +185,7 @@ async function Market({ params, searchParams }: Props) {
   /** Строка сравнения под плиткой: медиана или прямое сравнение, если соседей ≤2. */
   const compare = (tile: MarketTile, show: (v: number) => string, lowerIsBetter = false): ReactNode => {
     if (tile.own === null) return t("noCompare");
-    if (!tile.rivals.length) return t("alone");
+    if (!tile.rivals.length) return t(view.rivals.length ? "alone" : "onlyUs");
     if (tile.rivals.length <= 2) {
       if (tile.rivals.length === 1) {
         const rival = tile.rivals[0];
@@ -295,7 +309,7 @@ async function Market({ params, searchParams }: Props) {
             titleOf={alertTitle}
             detailOf={alertDetail}
             dateOf={day}
-            empty={t("alertsEmpty")}
+            empty={t(weeksOfData < MIN_WEEKS ? "alertsShort" : "alertsEmpty", { weeks: MIN_WEEKS })}
           />
         </section>
 

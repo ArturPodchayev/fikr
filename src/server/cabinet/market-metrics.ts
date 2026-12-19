@@ -3,8 +3,11 @@
  * карта, алерты и цитаты видно целиком и они покрыты тестами. Запросы — в market.ts.
  */
 
-/** Сегмент отзывов: бизнес-приложения банков или розница (физлица). */
-export const SEGMENTS = ["business", "retail"] as const;
+/**
+ * Сегмент отзывов: бизнес-приложения банков, розница (физлица), платёжные
+ * сервисы и связь. Сравнение строится только внутри сегмента.
+ */
+export const SEGMENTS = ["business", "retail", "payments", "telecom"] as const;
 export type Segment = (typeof SEGMENTS)[number];
 
 /** Период сравнения: последние недели или весь год данных. */
@@ -24,7 +27,24 @@ export const MIN_REVIEWS: Record<Period, number> = { recent: 10, year: 20 };
  * Период по умолчанию. В рознице отзывов тысячи, и за полтора месяца их хватает.
  * В бизнес-сегменте за тот же срок у банка 10–15 отзывов: доли скачут, поэтому год.
  */
-export const DEFAULT_PERIOD: Record<Segment, Period> = { business: "year", retail: "recent" };
+export const DEFAULT_PERIOD: Record<Segment, Period> = {
+  business: "year",
+  retail: "recent",
+  payments: "recent",
+  telecom: "recent",
+};
+
+/**
+ * Какие периоды можно выбрать в сегменте. В платёжных сервисах и связи выгрузка
+ * покрывает только последний месяц, поэтому чипа «12 мес» там нет: он показал бы
+ * те же цифры под подписью о годе.
+ */
+export const SEGMENT_PERIODS: Record<Segment, readonly Period[]> = {
+  business: PERIODS,
+  retail: PERIODS,
+  payments: ["recent"],
+  telecom: ["recent"],
+};
 
 /** Порог по умолчанию: год данных. */
 export const MIN_MARKET_REVIEWS = MIN_REVIEWS.year;
@@ -63,6 +83,12 @@ export const MARKET_CATEGORIES = [
   "cards",
   "savings",
   "branches",
+  // Платёжные сервисы и связь.
+  "network",
+  "plans",
+  "sim",
+  "offices",
+  "charges",
   "other",
 ] as const;
 
