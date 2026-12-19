@@ -7,6 +7,7 @@ import { TrustBadge } from "@/components/site/trust-badge";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/server/users/auth";
 import { listMyComplaints } from "@/server/users/me";
+import { ableConfig } from "@/server/identity/able-id";
 import { currentMyId } from "@/server/users/myid";
 import { telegramLoginClient } from "@/server/users/telegram-login";
 import { toLocale } from "../cabinet/guard";
@@ -75,7 +76,16 @@ async function Me({ params, searchParams }: Props) {
             {user.trustLevel === "telegram" ? <span>{t("trustTelegramOnly")}</span> : null}
           </div>
         </div>
-        {user.trustLevel !== "myid" && currentMyId().available ? (
+        {ableConfig() ? (
+          user.trustLevel !== "able" ? (
+            <Link
+              href="/me/able"
+              className="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
+            >
+              {t("ableButton")}
+            </Link>
+          ) : null
+        ) : user.trustLevel !== "myid" && currentMyId().available ? (
           <Link
             href="/me/myid"
             className="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"

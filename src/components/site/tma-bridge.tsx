@@ -21,6 +21,7 @@ export type TelegramWebApp = {
   setHeaderColor?(color: string): void;
   setBackgroundColor?(color: string): void;
   openTelegramLink?(url: string): void;
+  openLink?(url: string): void;
   MainButton?: MainButton;
   BackButton?: BackButton;
 };

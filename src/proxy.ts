@@ -5,5 +5,5 @@ export default createMiddleware(routing);
 
 export const config = {
   // Всё, кроме API, прокси PostHog, служебных путей Next и файлов с расширением.
-  matcher: "/((?!api|ingest|_next|_vercel|.*\\..*).*)",
+  matcher: "/((?!api|ingest|able|_next|_vercel|.*\\..*).*)",
 };

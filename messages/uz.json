@@ -452,7 +452,8 @@
       "trustTelegramOnly": "Telegram orqali kirgan, +998 raqami tasdiqlanmagan",
       "myidButton": "MyID orqali tasdiqlash",
       "demo": "demo",
-      "myidDone": "Tayyor: shaxs tasdiqlandi (MyID demo rejimi)."
+      "myidDone": "Tayyor: shaxs tasdiqlandi (MyID demo rejimi).",
+      "ableButton": "Shaxsni tasdiqlash · Able ID"
     },
     "tma": {
       "loading": "Telegram orqali kiryapmiz…",
@@ -510,6 +511,44 @@
       "kept": "So'zida turdi — mijoz tasdiqladi",
       "broken": "Va'da bajarilmadi — mijoz so'ziga ko'ra",
       "overdueBadge": "Muddat o'tdi"
+    },
+    "able": {
+      "title": "Shaxsni tasdiqlash · Able ID",
+      "lead": "Kamera orqali qisqa tekshiruv: boshni bir necha marta burish (30–60 soniya). Yuz pasport bazasidagi surat bilan solishtiriladi.",
+      "privacy": "Biz faqat tekshiruv fakti va vaqtini saqlaymiz. Surat, PINFL va tug'ilgan sanani saqlamaymiz va hech kimga bermaymiz.",
+      "pinfl": "PINFL (14 raqam)",
+      "birthDate": "Tug'ilgan sana",
+      "birthDateHint": "KK.OO.YYYY",
+      "consent": "Able ID orqali biometrik tekshiruvga roziman",
+      "submit": "Tekshiruvdan o'tish",
+      "opening": "Tekshiruv ochilmoqda…",
+      "already": "Shaxsingiz Able ID orqali allaqachon tasdiqlangan.",
+      "back": "Profil",
+      "tmaHint": "Tekshiruv brauzerda ochiladi — u yerda kamera ishonchliroq ishlaydi. Tugatgach, ilovaga qayting.",
+      "tmaWaiting": "Natijani kutyapmiz… Kameradan keyin shu yerga qayting.",
+      "errors": {
+        "invalid_pinfl": "PINFL — 14 ta raqam. Tekshirib, qayta urinib ko'ring.",
+        "mismatch": "PINFL va tug'ilgan sana mos kelmadi. Ma'lumotlarni tekshiring.",
+        "not_found": "Ma'lumotlar bazadan topilmadi. PINFLni tekshiring.",
+        "limit": "Tekshiruvlar limiti tugadi. Keyinroq urinib ko'ring.",
+        "expired": "Tekshiruv sessiyasi tugadi (10 daqiqa). Qaytadan boshlang.",
+        "oneid_blocked": "Ma'lumot uzatish OneIDda bloklangan. OneID sozlamalarida ruxsat bering va qayta urining.",
+        "unavailable": "Tekshiruv xizmati hozir ishlamayapti. Keyinroq urinib ko'ring.",
+        "rate_limited": "Urinishlar juda ko'p. Bir soat kutib, qayta urining.",
+        "duplicate": "Bu pasport allaqachon boshqa fikr.uz akkauntini tasdiqlagan.",
+        "consent": "Tekshiruvga rozilik kerak.",
+        "anonymous": "Avval Telegram orqali kiring."
+      },
+      "result": {
+        "doneTitle": "Shaxs tasdiqlandi",
+        "doneText": "Tekshiruvdan o'tdingiz. Endi shikoyatlaringiz eng yuqori ishonch darajasiga ega.",
+        "failTitle": "Tekshiruvdan o'tilmadi",
+        "waiting": "Tekshiryapmiz…",
+        "waitingLong": "Natija hali kelmadi. Bir daqiqadan so'ng sahifani yangilang.",
+        "anonymous": "Tayyor. fikr.uz yoki Telegramga qayting — natija o'sha yerda.",
+        "retry": "Qayta urinib ko'rish",
+        "toProfile": "Profilga"
+      }
     }
   },
   "cabinet": {
