@@ -22,6 +22,8 @@ export type Callback =
   | { kind: "retry" }
   | { kind: "changeTopic" }
   | { kind: "pickTopic"; slug: string }
+  // Тема, выбранная до текста: подсказка «с чего начать» на первом экране.
+  | { kind: "startTopic"; slug: string }
   | { kind: "editText" }
   | { kind: "transcriptOk" }
   | { kind: "otherCompany" }
@@ -68,6 +70,8 @@ export function encodeCallback(cb: Callback): string {
       return "tpc";
     case "pickTopic":
       return `tp:${cb.slug}`;
+    case "startTopic":
+      return `st:${cb.slug}`;
     case "editText":
       return "edt";
     case "transcriptOk":
@@ -110,6 +114,8 @@ export function decodeCallback(data: string): Callback | null {
       return { kind: "changeTopic" };
     case "tp":
       return a && /^[a-z0-9_-]{1,50}$/.test(a) ? { kind: "pickTopic", slug: a } : null;
+    case "st":
+      return a && /^[a-z0-9_-]{1,50}$/.test(a) ? { kind: "startTopic", slug: a } : null;
     case "edt":
       return { kind: "editText" };
     case "vok":

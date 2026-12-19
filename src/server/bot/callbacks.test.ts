@@ -48,3 +48,16 @@ describe("callbacks", () => {
     expect(decodeCallback("unknown")).toBeNull();
   });
 });
+
+describe("startTopic", () => {
+  it("round-trips the topic chosen before the text", () => {
+    const data = encodeCallback({ kind: "startTopic", slug: "card_blocked" });
+    expect(data.length).toBeLessThanOrEqual(64);
+    expect(decodeCallback(data)).toEqual({ kind: "startTopic", slug: "card_blocked" });
+  });
+
+  it("rejects a junk slug", () => {
+    expect(decodeCallback("st:../etc")).toBeNull();
+    expect(decodeCallback("st:")).toBeNull();
+  });
+});

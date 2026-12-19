@@ -112,15 +112,16 @@ describe("complaint kind in the bot", () => {
     expect(session.step).toBe("confirm");
   });
 
-  it("no event even after the question — refused, draft kept", async () => {
+  it("no event even after the question — one question, then the card", async () => {
     features.value = { ...full, hasEvent: false };
     const session: Record<string, unknown> = { step: "awaiting_problem", langManual: true };
     const { ctx, texts } = makeCtx(session);
     await handleText(ctx as never, "Hamkorbank juda yomon bank, hammasi yomon");
     expect(texts.at(-1)).toBe("intake.need.event");
+    // Второй раз не отказываем: показываем карточку, человек публикует как есть.
     await handleText(ctx as never, "rostdan ham yomon");
-    expect(texts.at(-1)).toBe("intake.refuse.event");
-    expect(session.step).toBe("awaiting_problem");
+    expect(texts.at(-1)).not.toBe("intake.refuse.event");
+    expect(session.step).toBe("confirm");
     expect((session.draft as { text: string }).text).toContain("yomon bank");
   });
 

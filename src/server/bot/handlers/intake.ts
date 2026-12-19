@@ -22,7 +22,16 @@ import { escapeHtml, renderDraftCard } from "../card";
 import { DRAFT_TTL_MS, emptyDraft, type BotContext, type Draft } from "../context";
 import { runInBackground } from "../background";
 import { downloadTelegramFile, storeComplaintFile } from "../files";
-import { companyPicker, confirmKeyboard, mainMenu, publishedKeyboard, resumeKeyboard, topicPicker, transcriptKeyboard } from "../keyboards";
+import {
+  companyPicker,
+  confirmKeyboard,
+  mainMenu,
+  publishedKeyboard,
+  resumeKeyboard,
+  startTopicKeyboard,
+  topicPicker,
+  transcriptKeyboard,
+} from "../keyboards";
 import { showTyping, Status } from "../status";
 import { adoptTextLang } from "./auto-lang";
 import { handleClarification } from "./followup";
@@ -87,7 +96,7 @@ export async function askProblem(ctx: BotContext, opts: { fresh?: boolean } = {}
   if (unfinished) return offerResume(ctx, unfinished);
   ctx.session.step = "awaiting_problem";
   ctx.session.draft = emptyDraft();
-  await ctx.reply(ctx.t("intake.ask"));
+  await ctx.reply(ctx.t("intake.ask"), { reply_markup: startTopicKeyboard(ctx.t) });
 }
 
 function currentDraft(ctx: BotContext): Draft {
@@ -168,6 +177,11 @@ export async function processComplaintText(
   const classification = analyzed.classification;
   // Тему, выбранную пользователем вручную, тоже сохраняем.
   if (draft.topicPickedByUser && draft.classification) classification.topicSlug = draft.classification.topicSlug;
+  // Тема с первого экрана: человек сам сказал, о чём речь.
+  if (!draft.topicPickedByUser && draft.preTopicSlug) {
+    classification.topicSlug = draft.preTopicSlug;
+    draft.topicPickedByUser = true;
+  }
   draft.classification = classification;
   draft.companySlug = analyzed.companySlug;
   await track({
@@ -228,8 +242,10 @@ async function afterDecision(
 ): Promise<void> {
   if (decision.status === "blocked") return refuseDraft(ctx, decision.reason, status);
   if (decision.status === "need") {
+    // Про событие спрашиваем один раз; второй раз не отказываем, а публикуем как есть.
     if (decision.missing === "event" && draft.askedMissing?.includes("event")) {
-      return refuseDraft(ctx, "event", status);
+      if (!draft.companySlug) return showCompanyChooser(ctx, catalog, status);
+      return showCard(ctx, catalog, status);
     }
     draft.askedMissing = [...(draft.askedMissing ?? []), decision.missing];
     // Ответ про событие — это и есть текст жалобы; «когда / чего хотите» — отдельные поля.
@@ -600,6 +616,31 @@ export async function onChangeTopic(ctx: BotContext): Promise<void> {
   else await ctx.reply(ctx.t("topic.choose"), { reply_markup: topicPicker(topics) });
 }
 
+/**
+ * Тема выбрана кнопкой на первом экране: запоминаем и просим рассказать случай.
+ * Это только подсказка — текст можно прислать и не нажимая ничего.
+ */
+export async function onStartTopic(ctx: BotContext, slug: string): Promise<void> {
+  await ctx.answerCallbackQuery();
+  if (!(await requireUser(ctx))) return;
+  const catalog = await getCatalog();
+  const topic = catalog.topics.find((t) => t.slug === slug);
+  if (!topic) return;
+  const draft = currentDraft(ctx);
+  draft.preTopicSlug = slug;
+  draft.touchedAt = Date.now();
+  ctx.session.step = "awaiting_problem";
+  await track({
+    name: "complaint_topic_prefilled",
+    userId: ctx.user?.id,
+    source: "bot",
+    props: { topic: slug },
+  });
+  await ctx.reply(
+    ctx.t("intake.startPicked", { topic: ctx.lang === "ru" ? topic.nameRu : topic.nameUz }),
+  );
+}
+
 export async function onPickTopic(ctx: BotContext, slug: string): Promise<void> {
   await ctx.answerCallbackQuery();
   const draft = ctx.session.draft;
@@ -702,6 +743,7 @@ export async function onPublish(ctx: BotContext): Promise<void> {
     photos: draft.photos,
     classification: draft.classification,
     ask: draft.ask ?? null,
+    eventAsked: draft.askedMissing?.includes("event"),
   }).catch((error: unknown) => {
     ctx.session.draft = draft;
     ctx.session.step = "confirm";

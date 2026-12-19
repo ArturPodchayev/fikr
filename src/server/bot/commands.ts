@@ -8,7 +8,8 @@ export const ALLOWED_UPDATES = ["message", "callback_query", "inline_query", "my
 const COMMANDS = ["new", "my", "now", "app", "login", "help", "lang"] as const;
 
 /** Текст кнопки меню (одна на всех: у кнопки меню нет языковых вариантов). */
-export const MENU_BUTTON_TEXT = "Открыть fikrhaq";
+/** Кнопка меню одна на всех пользователей — поэтому нейтральная, без языка. */
+export const MENU_BUTTON_TEXT = "fikrhaq";
 
 /** Mini App: только https (Telegram не открывает http и localhost). */
 export function miniAppUrl(baseUrl: string | undefined): string | null {

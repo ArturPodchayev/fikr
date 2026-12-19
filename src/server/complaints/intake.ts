@@ -116,13 +116,17 @@ export type SubmitResult =
  * Один путь для бота и сайта — лимиты и правила не расходятся.
  */
 export async function submitComplaint(
-  input: Omit<NewComplaintInput, "kind"> & { companyChosen?: boolean },
+  input: Omit<NewComplaintInput, "kind"> & { companyChosen?: boolean; eventAsked?: boolean },
 ): Promise<SubmitResult> {
   const hit = complaintLimitHit(await countRecentComplaints(input.authorId));
   if (hit) return { status: "limit", window: hit };
 
   const decision = publishDecision(input.classification.features, input.companyChosen ?? true);
   if ("refuse" in decision) {
+    // Про событие уже переспрашивали: больше не отказываем, публикуем как обычный отзыв.
+    if (decision.refuse === "event" && input.eventAsked) {
+      return { status: "published", complaint: await createComplaint({ ...input, kind: "case" }) };
+    }
     return decision.refuse === "company" || decision.refuse === "event"
       ? { status: "need", missing: decision.refuse }
       : { status: "blocked", reason: decision.refuse };

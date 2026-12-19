@@ -24,18 +24,39 @@ export function mainMenu(t: BotT): Keyboard {
     .persistent();
 }
 
-/** Карточка «Проверьте»: публикация в одно нажатие, правки — во втором ряду. */
+/** Карточка «Проверьте»: публикация и правка текста наверху, уточнения — ниже. */
 export function confirmKeyboard(t: BotT, companyCategory?: string | null): InlineKeyboard {
   return new InlineKeyboard()
     .text(t("btn.publish"), encodeCallback({ kind: "publish" }))
+    .row()
+    .text(t("btn.editText"), encodeCallback({ kind: "editText" }))
     .row()
     .text(
       companyCategory === "bank" ? t("btn.changeBank") : t("btn.changeCompany"),
       encodeCallback({ kind: "changeCompany" }),
     )
-    .text(t("btn.changeTopic"), encodeCallback({ kind: "changeTopic" }))
-    .row()
-    .text(t("btn.editText"), encodeCallback({ kind: "editText" }));
+    .text(t("btn.changeTopic"), encodeCallback({ kind: "changeTopic" }));
+}
+
+/**
+ * С чего начать: пять тем на первом экране. Это подсказка, а не обязательный шаг —
+ * любой текст или голосовое принимаются и без нажатия.
+ */
+export const START_TOPICS = [
+  { slug: "card_blocked", key: "start.card" },
+  { slug: "transfer_failed", key: "start.transfer" },
+  { slug: "app_bug", key: "start.app" },
+  { slug: "loan", key: "start.loan" },
+  { slug: "other", key: "start.other" },
+] as const;
+
+export function startTopicKeyboard(t: BotT): InlineKeyboard {
+  const kb = new InlineKeyboard();
+  START_TOPICS.forEach((topic, i) => {
+    kb.text(t(`intake.${topic.key}` as Parameters<BotT>[0]), encodeCallback({ kind: "startTopic", slug: topic.slug }));
+    if (i % 2 === 1) kb.row();
+  });
+  return kb;
 }
 
 /** Кандидаты (до трёх, по одному в ряд — длинные названия не обрезаются) и «Другая». */

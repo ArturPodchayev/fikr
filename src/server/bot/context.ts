@@ -29,6 +29,8 @@ export interface Draft {
   companyPickedByUser: boolean;
   /** То же для темы. */
   topicPickedByUser?: boolean;
+  /** Тема, выбранная кнопкой ещё до текста: применяем к классификации. */
+  preTopicSlug?: string;
   createdAt: number;
   /** О чём уже переспросили (каждый пункт — не больше одного раза). */
   askedMissing?: MissingPart[];

@@ -48,7 +48,7 @@
       "language": "🌐 Til"
     },
     "intake": {
-      "ask": "Nima bo'ldi? Matn yozing yoki ovozli xabar yuboring. Chek yoki skrinshot rasmini ham qo'shishingiz mumkin.",
+      "ask": "Nima bo'ldi? O'z so'zlaringiz bilan yozing — yoki ovozli xabar yuboring 🎙, men yozib olaman.\n\nMasalan: «Kecha Hamkorbank 200 000 so'mni yechib oldi, qo'llab-quvvatlash javob bermayapti. Pulni qaytarmoqchiman.»\n\nMavzudan boshlasa ham bo'ladi:",
       "photoAdded": "Rasm qo'shildi ({count}). Endi muammoni matn yoki ovoz bilan tasvirlab bering.",
       "photoAttached": "Rasm fikrga qo'shildi ({count}).",
       "transcribing": "🎧 Ovozli xabarni tanib olyapman…",
@@ -84,7 +84,15 @@
       "recognized": "🎙 Mana nimani eshitdim: {text}",
       "recognizedOk": "Yaxshi!",
       "voiceTooBig": "Fayl juda katta. Iltimos, qisqaroq yozing — 5 daqiqagacha.",
-      "voiceBudget": "Bugun ovozli xabarlar ko'p bo'ldi — iltimos, matn bilan yozing, shunisi ham yaxshi."
+      "voiceBudget": "Bugun ovozli xabarlar ko'p bo'ldi — iltimos, matn bilan yozing, shunisi ham yaxshi.",
+      "start": {
+        "card": "💳 Karta, pul yechildi",
+        "transfer": "↔️ O'tkazma yetib bormadi",
+        "app": "📱 Ilova ishlamayapti",
+        "loan": "🏦 Kredit",
+        "other": "Boshqa"
+      },
+      "startPicked": "Yozib oldim: {topic}. Endi nima bo'lganini ayting: qachon, qaysi kompaniyada, qancha pul. Ovozli xabar ham bo'ladi 🎙"
     },
     "card": {
       "companyUnknown": "Kompaniya aniqlanmadi",
@@ -293,6 +301,10 @@
     "login": {
       "lead": "Saytga kirish havolasi. U bir martalik va 10 daqiqa amal qiladi.",
       "unavailable": "Havola orqali kirish hozircha mavjud emas."
+    },
+    "nudge": {
+      "silent": "Siz fikrhaqga ulandingiz, lekin nima bo'lganini aytmadingiz. Bir jumla yozing — masalan: «Hamkorbank 200 000 so'mni yechib oldi, qo'llab-quvvatlash javob bermayapti». Qolganini men qilaman: kompaniya, mavzu va javob taymeri.",
+      "draft": "Tugallanmagan fikringiz qoldi. E'lon qilamizmi? Bir bosish — keyin kompaniyaning javob taymeri ketadi."
     }
   },
   "web": {

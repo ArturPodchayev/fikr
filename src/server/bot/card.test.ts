@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest";
 import type { Catalog } from "@/server/companies/match";
 import { formatIncidentDate, formatUzs, renderDraftCard } from "./card";
 import { decodeCallback } from "./callbacks";
-import { companyPicker, confirmKeyboard, publishedKeyboard } from "./keyboards";
+import {
+  companyPicker,
+  confirmKeyboard,
+  publishedKeyboard,
+  START_TOPICS,
+  startTopicKeyboard,
+} from "./keyboards";
 import { emptyDraft } from "./context";
 import { botT } from "./i18n";
 
@@ -78,10 +84,10 @@ describe("keyboards", () => {
       row.map((b) => ("callback_data" in b ? decodeCallback(b.callback_data)?.kind : undefined)),
     );
 
-  it("confirm card: publish first, then bank/topic, then text", () => {
+  it("confirm card: publish and edit on their own rows, then bank/topic", () => {
     const kb = confirmKeyboard(botT("ru"), "bank");
-    expect(kinds(kb)).toEqual([["publish"], ["changeCompany", "changeTopic"], ["editText"]]);
-    expect(kb.inline_keyboard[1]![0]!.text).toContain("банк");
+    expect(kinds(kb)).toEqual([["publish"], ["editText"], ["changeCompany", "changeTopic"]]);
+    expect(kb.inline_keyboard[2]![0]!.text).toContain("банк");
   });
 
   it("company picker: at most three candidates plus «other»", () => {
@@ -93,5 +99,21 @@ describe("keyboards", () => {
 
   it("after publishing: only «my complaints» and «new complaint»", () => {
     expect(kinds(publishedKeyboard(botT("uz")))).toEqual([["myComplaints", "newComplaint"]]);
+  });
+});
+
+describe("first screen", () => {
+  it("offers five topics, two per row, as a hint before the text", () => {
+    const kb = startTopicKeyboard(botT("uz"));
+    expect(kb.inline_keyboard.map((row) => row.length)).toEqual([2, 2, 1]);
+    expect(START_TOPICS.map((t) => t.slug)).toEqual([
+      "card_blocked",
+      "transfer_failed",
+      "app_bug",
+      "loan",
+      "other",
+    ]);
+    // Подписи — из словаря, не из кода.
+    expect(kb.inline_keyboard[0]![0]!.text).toBe(botT("uz")("intake.start.card"));
   });
 });

@@ -25,6 +25,7 @@ import {
   onRestartDraft,
   onChangeTopic,
   onPickTopic,
+  onStartTopic,
   onEditText,
   onOtherCompany,
   onTranscriptOk,
@@ -148,6 +149,8 @@ function createBot(): Bot<BotContext> {
         return onChangeTopic(ctx);
       case "pickTopic":
         return onPickTopic(ctx, cb.slug);
+      case "startTopic":
+        return onStartTopic(ctx, cb.slug);
       case "editText":
         return onEditText(ctx);
       case "transcriptOk":
