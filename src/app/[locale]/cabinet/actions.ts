@@ -11,6 +11,8 @@ import {
   takeInWork,
   type DraftCheck,
 } from "@/server/cabinet/complaint";
+import { saveFeedback } from "@/server/cabinet/feedback";
+import { createInvites, revokeInvite, revokeMember, type MemberRole } from "@/server/cabinet/invites";
 import { createTemplate, deleteTemplate, saveCompanySettings, updateTemplate } from "@/server/cabinet/settings";
 import { memberForAction, toLocale } from "./guard";
 
@@ -139,4 +141,50 @@ export async function deleteTemplateAction(form: FormData): Promise<void> {
   if (!UUID.test(id)) return;
   await deleteTemplate(member, id);
   refresh();
+}
+
+// ---------------------------------------------------------------- команда
+
+export interface InviteState {
+  /** Ссылки показываются один раз, сразу после выписки: в БД их нет. */
+  links?: string[];
+  error?: "forbidden";
+}
+
+export async function createInviteAction(_prev: InviteState, form: FormData): Promise<InviteState> {
+  const member = await memberForAction();
+  if (member.role !== "owner") return { error: "forbidden" };
+  const role: MemberRole = form.get("role") === "owner" ? "owner" : "agent";
+  const created = await createInvites(member.companyId, { count: 1, role, createdBy: member.id });
+  refresh();
+  return { links: created.map((invite) => invite.url) };
+}
+
+export async function revokeMemberAction(form: FormData): Promise<void> {
+  const member = await memberForAction();
+  const id = String(form.get("id") ?? "");
+  if (UUID.test(id) && (await revokeMember(member, id))) refresh();
+}
+
+export async function revokeInviteAction(form: FormData): Promise<void> {
+  const member = await memberForAction();
+  const id = String(form.get("id") ?? "");
+  if (UUID.test(id) && (await revokeInvite(member, id))) refresh();
+}
+
+// ---------------------------------------------------------------- фидбек
+
+export interface FeedbackState {
+  status?: "sent" | "empty";
+}
+
+export async function feedbackAction(_prev: FeedbackState, form: FormData): Promise<FeedbackState> {
+  const member = await memberForAction();
+  const score = Number(form.get("score"));
+  const saved = await saveFeedback(member, {
+    useful: String(form.get("useful") ?? ""),
+    missing: String(form.get("missing") ?? ""),
+    score: Number.isInteger(score) && score > 0 ? score : null,
+  });
+  return { status: saved ? "sent" : "empty" };
 }

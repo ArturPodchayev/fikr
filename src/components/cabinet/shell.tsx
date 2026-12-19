@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { RevealWatcher } from "@/components/motion";
 import type { CabinetMember } from "@/server/cabinet/auth";
 import { CabinetNav } from "./cabinet-nav";
+import { FeedbackButton } from "./feedback-button";
 
 export type CabinetSection =
   | "dashboard"
@@ -15,6 +16,7 @@ export type CabinetSection =
   | "rating"
   | "market"
   | "achievements"
+  | "team"
   | "settings";
 
 const SECTIONS: { key: CabinetSection; href: string }[] = [
@@ -24,6 +26,7 @@ const SECTIONS: { key: CabinetSection; href: string }[] = [
   { key: "rating", href: "/cabinet/rating" },
   { key: "market", href: "/cabinet/market" },
   { key: "achievements", href: "/cabinet/achievements" },
+  { key: "team", href: "/cabinet/team" },
   { key: "settings", href: "/cabinet/settings" },
 ];
 
@@ -88,6 +91,7 @@ export function CabinetShell({
                 <span className="text-[11px] text-ink-faint">{t(`role.${member.role}`)}</span>
               </span>
             </div>
+            <FeedbackButton />
             <LanguageSwitcher label={tc("switchLanguage")} />
             <form action={logoutAction}>
               <input type="hidden" name="locale" value={locale} />

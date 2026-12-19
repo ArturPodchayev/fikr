@@ -1,0 +1,72 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { useTranslations } from "next-intl";
+import { createInviteAction, type InviteState } from "@/app/[locale]/cabinet/actions";
+
+/**
+ * Выписка приглашения. Ссылку показываем один раз, прямо здесь: в базе лежит
+ * только её sha256, второй раз показать нечего.
+ */
+export function InvitePanel({ hours }: { hours: number }) {
+  const t = useTranslations("cabinet.team");
+  const tr = useTranslations("cabinet.role");
+  const [state, action, pending] = useActionState<InviteState, FormData>(createInviteAction, {});
+
+  return (
+    <section className="rz flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
+      <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("inviteTitle")}</h2>
+      <p className="text-sm text-ink-soft">{t("inviteLead", { hours })}</p>
+      <form action={action} className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          {t("roleLabel")}
+          <select
+            name="role"
+            defaultValue="agent"
+            className="rounded-2xl border border-line bg-surface px-3 py-2 font-normal outline-none focus:border-brand"
+          >
+            <option value="agent">{tr("agent")}</option>
+            <option value="owner">{tr("owner")}</option>
+          </select>
+        </label>
+        <button
+          type="submit"
+          disabled={pending}
+          className="pr rounded-full bg-brand px-5 py-2.5 font-bold text-white disabled:opacity-60"
+        >
+          {t("invite")}
+        </button>
+      </form>
+      {state.links?.length ? (
+        <div className="flex flex-col gap-2 rounded-2xl bg-brand-soft p-4">
+          <p className="text-sm font-bold text-brand">{t("linksTitle")}</p>
+          {state.links.map((link) => (
+            <CopyRow key={link} link={link} />
+          ))}
+          <p className="text-xs text-brand/80">{t("linksHint")}</p>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function CopyRow({ link }: { link: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <code className="min-w-0 flex-1 break-all rounded-xl bg-surface px-3 py-2 text-xs">{link}</code>
+      <button
+        type="button"
+        onClick={() => {
+          navigator.clipboard.writeText(link).then(
+            () => setCopied(true),
+            () => setCopied(false),
+          );
+        }}
+        className="pr rounded-full bg-brand px-4 py-2 text-sm font-bold text-white"
+      >
+        {copied ? "✓" : "⧉"}
+      </button>
+    </div>
+  );
+}

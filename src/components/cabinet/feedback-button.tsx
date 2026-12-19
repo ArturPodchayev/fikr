@@ -1,0 +1,103 @@
+"use client";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { feedbackAction, type FeedbackState } from "@/app/[locale]/cabinet/actions";
+
+/** Кнопка «Фидбек» в шапке кабинета: что полезно, чего не хватает, оценка 1–5. */
+export function FeedbackButton() {
+  const t = useTranslations("cabinet.feedback");
+  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [state, action, pending] = useActionState<FeedbackState, FormData>(feedbackAction, {});
+
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node) return;
+    if (open && !node.open) node.showModal();
+    if (!open && node.open) node.close();
+  }, [open]);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="pr rounded-2xl bg-surface px-3.5 py-2 text-sm font-semibold text-ink-soft shadow-card hover:text-foreground"
+      >
+        {t("button")}
+      </button>
+      <dialog
+        ref={dialog}
+        onClose={() => setOpen(false)}
+        className="light m-auto w-[min(28rem,calc(100vw-2rem))] rounded-3xl bg-surface p-5 text-foreground shadow-card backdrop:bg-black/40"
+      >
+        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("title")}</h2>
+        {state.status === "sent" ? (
+          <>
+            <p className="mt-2 text-sm font-semibold text-brand">{t("sent")}</p>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="pr mt-4 rounded-full bg-brand px-5 py-2 font-bold text-white"
+            >
+              {t("close")}
+            </button>
+          </>
+        ) : (
+          <form action={action} className="mt-2 flex flex-col gap-3">
+            <p className="text-sm text-ink-soft">{t("lead")}</p>
+            <label className="flex flex-col gap-1.5 text-sm font-semibold">
+              {t("useful")}
+              <textarea
+                name="useful"
+                rows={2}
+                className="rounded-2xl border border-line bg-surface px-3 py-2 font-normal outline-none focus:border-brand"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm font-semibold">
+              {t("missing")}
+              <textarea
+                name="missing"
+                rows={2}
+                className="rounded-2xl border border-line bg-surface px-3 py-2 font-normal outline-none focus:border-brand"
+              />
+            </label>
+            <fieldset className="flex flex-wrap items-center gap-2">
+              <legend className="mb-1 text-sm font-semibold">{t("score")}</legend>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <label key={n} className="pr cursor-pointer">
+                  <input type="radio" name="score" value={n} className="peer sr-only" />
+                  <span className="grid size-9 place-items-center rounded-2xl bg-surface-soft text-sm font-bold peer-checked:bg-brand peer-checked:text-white">
+                    {n}
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            {state.status === "empty" ? (
+              <p role="alert" className="text-sm text-danger">
+                {t("empty")}
+              </p>
+            ) : null}
+            <div className="flex items-center gap-3">
+              <button
+                type="submit"
+                disabled={pending}
+                className="pr rounded-full bg-brand px-5 py-2 font-bold text-white disabled:opacity-60"
+              >
+                {t("submit")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="pr text-sm font-semibold text-ink-faint hover:text-foreground"
+              >
+                {t("close")}
+              </button>
+            </div>
+          </form>
+        )}
+      </dialog>
+    </>
+  );
+}

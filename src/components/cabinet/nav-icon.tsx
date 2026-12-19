@@ -50,6 +50,14 @@ const PATHS: Record<CabinetSection, React.ReactNode> = {
       <path d="m9.6 11.8 1.7 1.8 3.3-3.4" />
     </>
   ),
+  team: (
+    <>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3.5 19.5c0-3 2.5-4.8 5.5-4.8s5.5 1.8 5.5 4.8" />
+      <path d="M16.5 6.2a3 3 0 0 1 0 5.6" />
+      <path d="M18 14.9c1.7.5 2.9 1.8 2.9 3.6" />
+    </>
+  ),
   settings: (
     <>
       <circle cx="12" cy="12" r="3" />
