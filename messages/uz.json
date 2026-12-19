@@ -669,6 +669,18 @@
     "evidence": {
       "badge": "📎 Tasdiq bor",
       "note": "Fikrga skrinshot yoki chek ilovasi bor; suratdagi shaxsiy ma'lumotlar yopilgan."
+    },
+    "offer": {
+      "tab": {
+        "users": "Foydalanuvchilar uchun",
+        "companies": "Kompaniyalar uchun"
+      },
+      "pdf": "PDF yuklab olish",
+      "english": "English",
+      "backToLocale": "O'zbekcha",
+      "contents": "Mundarija",
+      "version": "{version} tahriri",
+      "footerLink": "Oferta"
     }
   },
   "cabinet": {
@@ -1087,6 +1099,20 @@
       },
       "sameAs": "{bank} dagidek ({value})",
       "marketAnswered": "bozorda: {value} · {total} tadan {silent} tasi umuman javob bermaydi"
+    },
+    "offer": {
+      "title": "Kompaniyalar uchun oferta",
+      "lead": "{company} kabinetini ochish uchun yuridik shaxslar uchun ommaviy ofertani qabul qiling. Kim va qachon qabul qilganini saqlab qo'yamiz.",
+      "leadAgain": "Ofertaning yangi tahriri chiqdi. {company} kabinetida ishlashni davom ettirish uchun uni qabul qiling.",
+      "read": "Kompaniyalar uchun ofertani o'qish",
+      "pdf": "PDF yuklab olish",
+      "version": "{version} tahriri",
+      "checkbox": "Yuridik shaxslar uchun ofertani o'qidim va kompaniya nomidan qabul qilaman.",
+      "required": "Belgilamasdan kabinet ochilmaydi.",
+      "submit": "Ofertani qabul qilaman",
+      "who": "Aksept {email} nomiga yoziladi.",
+      "settings": "Kompaniyalar uchun oferta",
+      "settingsAccepted": "{date} da qabul qilingan, {version} tahriri"
     }
   }
 }

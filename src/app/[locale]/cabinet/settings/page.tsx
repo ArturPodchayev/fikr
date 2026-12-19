@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import {
   getCompanySettings,
@@ -18,6 +18,9 @@ import {
   saveSettingsAction,
   updateTemplateAction,
 } from "../actions";
+import { Link } from "@/i18n/navigation";
+import { memberOfferAcceptedAt } from "@/server/offer/consent";
+import { offerPdfPath, OFFER_VERSION, type OfferLang } from "@/server/offer/document";
 import { requireMember, toLocale } from "../guard";
 
 type Props = PageProps<"/[locale]/cabinet/settings">;
@@ -41,6 +44,9 @@ async function Settings({ params, searchParams }: Props) {
   await connection();
   const member = await requireMember(locale);
   const saved = (await searchParams).saved === "1";
+  const to = await getTranslations("cabinet.offer");
+  const format = await getFormatter();
+  const acceptedAt = await memberOfferAcceptedAt(member.id);
 
   const settings = await getCompanySettings(member.companyId);
   const templates = await listTemplates(member.companyId);
@@ -143,6 +149,31 @@ async function Settings({ params, searchParams }: Props) {
               {t("add")}
             </button>
           </form>
+        </section>
+
+        <section className={card}>
+          <h2 className="text-sm font-bold">{to("settings")}</h2>
+          <p className="text-sm text-stone-600">
+            {acceptedAt
+              ? to("settingsAccepted", {
+                  date: format.dateTime(acceptedAt, { day: "numeric", month: "long", year: "numeric" }),
+                  version: member.offerVersion ?? OFFER_VERSION,
+                })
+              : to("version", { version: OFFER_VERSION })}
+          </p>
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <Link href="/offer?for=companies" target="_blank" className="pr font-bold text-brand hover:underline">
+              {to("read")}
+            </Link>
+            <a
+              href={offerPdfPath("companies", locale as OfferLang)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pr font-semibold text-stone-600 hover:text-stone-900"
+            >
+              {to("pdf")}
+            </a>
+          </div>
         </section>
       </div>
     </CabinetShell>

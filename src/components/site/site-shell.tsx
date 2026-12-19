@@ -74,9 +74,14 @@ export function SiteShell({ children, hideComplain }: { children: ReactNode; hid
       <footer className="site-footer border-t border-line">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-stone-500">
           <p>{t("footer")}</p>
-          <Link href="/stats" className="hover:text-stone-900">
-            {t("footerStats")}
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link href="/offer" className="hover:text-stone-900">
+              {t("offer.footerLink")}
+            </Link>
+            <Link href="/stats" className="hover:text-stone-900">
+              {t("footerStats")}
+            </Link>
+          </div>
         </div>
       </footer>
     </div>

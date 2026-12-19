@@ -73,6 +73,9 @@ export const users = pgTable("users", {
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
   /** Пересчитывается по identity_verifications при каждой верификации (refreshTrustLevel). */
   trustLevel: trustLevel("trust_level").notNull().default("telegram"),
+  /** Принятая редакция оферты (OFFER_VERSION) и момент акцепта. */
+  offerVersion: text("offer_version"),
+  offerAcceptedAt: timestamp("offer_accepted_at", { withTimezone: true }),
   isAdmin: boolean("is_admin").notNull().default(false),
   /** Демо-данные (npm run demo:seed); удаляются npm run demo:clear. */
   isDemo: boolean("is_demo").notNull().default(false),
@@ -233,6 +236,9 @@ export const businessMembers = pgTable(
     isDemo: boolean("is_demo").notNull().default(false),
     /** Первый вход сотрудника: кабинет подтверждён компанией. null — ещё не заходили. */
     claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    /** Принятая сотрудником редакция оферты для компаний и момент акцепта. */
+    offerVersion: text("offer_version"),
+    offerAcceptedAt: timestamp("offer_accepted_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [index("business_members_company_idx").on(t.companyId)],

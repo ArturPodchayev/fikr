@@ -28,6 +28,8 @@ export interface CabinetMember {
   companyKarma: number;
   /** Отрасль компании: по ней считается место в рейтинге и средние рынка. */
   categoryId: number;
+  /** Принятая сотрудником редакция оферты для компаний. null — ещё не принимал. */
+  offerVersion: string | null;
 }
 
 async function loadMember(
@@ -47,6 +49,7 @@ async function loadMember(
       companySlug: schema.companies.slug,
       companyKarma: schema.companies.karma,
       categoryId: schema.companies.categoryId,
+      offerVersion: m.offerVersion,
     })
     .from(m)
     .innerJoin(schema.companies, eq(m.companyId, schema.companies.id))
