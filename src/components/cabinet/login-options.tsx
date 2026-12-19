@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { magicLinkAction, type MagicState } from "@/app/[locale]/cabinet/auth-actions";
 
 /** Ссылка-вход на почту со страницы входа. Показывается, только если почта настроена. */
-export function MagicLinkForm({ minutes }: { minutes: number }) {
+export function MagicLinkForm({ minutes, next = "" }: { minutes: number; next?: string }) {
   const t = useTranslations("cabinet.login");
   const locale = useLocale();
   const [state, action, pending] = useActionState<MagicState, FormData>(magicLinkAction, {});
@@ -21,6 +21,7 @@ export function MagicLinkForm({ minutes }: { minutes: number }) {
   return (
     <form action={action} className="flex flex-col gap-2.5">
       <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="next" value={next} />
       <p className="text-sm text-stone-600">{t("emailLead")}</p>
       <input
         name="email"

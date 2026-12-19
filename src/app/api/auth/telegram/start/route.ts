@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { connection, NextResponse, type NextRequest } from "next/server";
+import { safeNextPath } from "@/lib/next-path";
 import { sessionSecret } from "@/server/auth/secret";
 import { signPayload } from "@/server/auth/tokens";
 import { authorizeUrl, randomToken } from "@/server/auth/telegram-oidc";
@@ -15,6 +16,7 @@ import {
  * редирект в Telegram. Тем же маршрутом (и тем же redirect_uri, зарегистрированным
  * в BotFather) входят и сотрудники компаний: `cabinet=1`, а при первом входе по
  * приглашению ещё и `invite=<token>` — куда вернуться, решает callback.
+ * `next=<путь>` — страница, с которой человека завернули на вход.
  */
 export async function GET(request: NextRequest) {
   await connection();
@@ -22,6 +24,7 @@ export async function GET(request: NextRequest) {
   const locale = params.get("locale") === "ru" ? "ru" : "uz";
   const cabinet = params.get("cabinet") === "1";
   const invite = (params.get("invite") ?? "").slice(0, 128);
+  const next = safeNextPath(params.get("next"), "");
   const client = telegramLoginClient();
   if (!client) {
     return NextResponse.redirect(
@@ -37,7 +40,7 @@ export async function GET(request: NextRequest) {
     OIDC_STATE_COOKIE,
     signPayload(
       "oidc",
-      { s: state, v: verifier, n: nonce, l: locale, ...(cabinet ? { k: "cabinet" as const } : {}), ...(invite ? { j: invite } : {}) },
+      { s: state, v: verifier, n: nonce, l: locale, ...(cabinet ? { k: "cabinet" as const } : {}), ...(invite ? { j: invite } : {}), ...(next ? { x: next } : {}) },
       expiresAt,
       sessionSecret(),
     ),

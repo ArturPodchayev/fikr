@@ -18,6 +18,12 @@ import { resumePending } from "./pending";
 import { ME_TOO_START_PREFIX, meTooFromStart } from "./now";
 import { BIND_PREFIX, handleBindStart } from "./bind";
 import { LOGIN_START_PAYLOAD, sendLoginLink } from "./login";
+import {
+  CABINET_JOIN_PREFIX,
+  CABINET_START_PAYLOAD,
+  handleCabinetJoin,
+  sendCabinetLink,
+} from "./cabinet";
 import { askProblem, offerResume, unfinishedDraft } from "./intake";
 
 export const onboarding = new Composer<BotContext>();
@@ -53,6 +59,9 @@ async function welcome(ctx: BotContext): Promise<void> {
 onboarding.command("start", async (ctx) => {
   // Привязка чата сотрудника компании к алертам (ссылка из настроек кабинета).
   if (ctx.match.startsWith(BIND_PREFIX)) return handleBindStart(ctx, ctx.match);
+  // Кабинет компании: приглашение и вход сотрудника — тоже мимо OIDC.
+  if (ctx.match.startsWith(CABINET_JOIN_PREFIX)) return handleCabinetJoin(ctx, ctx.match);
+  if (ctx.match === CABINET_START_PAYLOAD) return sendCabinetLink(ctx);
   // Ссылка входа на сайт: t.me/<bot>?start=login из встроенного браузера Telegram.
   if (ctx.match === LOGIN_START_PAYLOAD) return sendLoginLink(ctx);
   // «У меня тоже» со страницы сигнала — отмечаем и продолжаем обычный /start.

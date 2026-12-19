@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import Link from "next/link";
-import { currentSuperadmin, mediaCompanySlugs, superadminIds } from "@/server/admin/access";
+import { adminAccess, mediaCompanySlugs, superadminIds } from "@/server/admin/access";
 import {
   b2bRows,
   botFunnel,
@@ -67,20 +68,23 @@ const REASONS: Record<string, string> = {
 
 async function Admin() {
   await connection();
-  const viewer = await currentSuperadmin();
-  if (!viewer) {
+  const access = await adminAccess();
+  // Не вошёл — сразу на вход и обратно сюда, а не в тупик с отказом.
+  if (access.status === "anon") redirect(`/ru/me?next=${encodeURIComponent("/admin")}`);
+  if (access.status !== "ok") {
     return (
       <Gate
         title="Раздел для команды"
         hint={
-          superadminIds().length
-            ? "Войдите на сайт через Telegram тем аккаунтом, который указан в SUPERADMIN_TG_IDS."
+          access.status === "denied"
+            ? "Вы вошли другим аккаунтом Telegram. Раздел открыт только тем, кто указан в SUPERADMIN_TG_IDS."
             : "Переменная SUPERADMIN_TG_IDS не задана, поэтому раздел закрыт для всех."
         }
-        links={[{ href: "/me", label: "Войти через Telegram" }]}
+        links={[{ href: "/ru/me", label: "Сменить аккаунт" }]}
       />
     );
   }
+  const viewer = access.viewer;
 
   const [users, funnel, reviews, b2b, moderation, extra] = await Promise.all([
     usersSummary(),

@@ -4,6 +4,7 @@ import { consumeLoginToken, verifyLoginToken } from "@/server/auth/login-link";
 import { sessionSecret } from "@/server/auth/secret";
 import { getUserById } from "@/server/identity";
 import { startUserSession } from "@/server/users/auth";
+import { safeNextPath } from "@/lib/next-path";
 import { appUrl } from "@/lib/urls";
 
 /**
@@ -11,16 +12,10 @@ import { appUrl } from "@/lib/urls";
  * «Войти через Telegram» (OIDC) не работает, поэтому бот присылает /auth/bot?t=…
  * Ставим ту же cookie-сессию, что и OIDC, и уводим на /me (или на next=).
  */
-function safeNext(raw: string | null): string {
-  // Только свой путь: «//evil.com» и абсолютные ссылки не пускаем.
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/me";
-  return raw;
-}
-
 export async function GET(request: NextRequest) {
   await connection();
   const params = request.nextUrl.searchParams;
-  const next = safeNext(params.get("next"));
+  const next = safeNextPath(params.get("next"), "/me");
   const fail = (reason: string) => {
     console.warn(`[auth] bot login failed: ${reason}`);
     return NextResponse.redirect(new URL("/me?login=failed", appUrl()));

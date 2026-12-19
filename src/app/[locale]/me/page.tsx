@@ -7,6 +7,7 @@ import { AbleLogo } from "@/components/site/able-logo";
 import { LoginButtons } from "@/components/site/login-buttons";
 import { StatusBadge } from "@/components/site/status-badge";
 import { TrustBadge } from "@/components/site/trust-badge";
+import { safeNextPath } from "@/lib/next-path";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/server/users/auth";
 import { listMyComplaints } from "@/server/users/me";
@@ -32,7 +33,10 @@ async function Me({ params, searchParams }: Props) {
   const user = await getCurrentUser();
 
   if (!user) {
-    const login = (await searchParams).login;
+    const query = await searchParams;
+    const login = query.login;
+    // Служебные разделы заворачивают сюда вместе с адресом возврата.
+    const next = safeNextPath(query.next, "");
     const canLogin = telegramLoginClient() !== null;
     const bot = botStartUrl();
     return (
@@ -43,6 +47,7 @@ async function Me({ params, searchParams }: Props) {
           {login === "failed" ? <p className="text-sm text-rose-700">{t("loginFailed")}</p> : null}
           <LoginButtons
             locale={locale}
+            next={next}
             bot={canLogin ? (clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? null) : null}
             labels={{
               telegram: t("loginTelegram"),

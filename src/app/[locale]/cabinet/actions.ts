@@ -1,6 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect as nextRedirect } from "next/navigation";
+import { safeNextPath } from "@/lib/next-path";
 import { redirect } from "@/i18n/navigation";
 import { signIn, signOut } from "@/server/cabinet/auth";
 import {
@@ -35,6 +37,9 @@ export async function loginAction(_prev: LoginState, form: FormData): Promise<Lo
   }
   const member = await signIn(email, password);
   if (!member) return { error: "invalid", email };
+  // Возврат на страницу, с которой завернули на вход; по умолчанию — кабинет.
+  const next = safeNextPath(String(form.get("next") ?? ""), "");
+  if (next) return nextRedirect(next);
   return redirect({ href: "/cabinet", locale });
 }
 

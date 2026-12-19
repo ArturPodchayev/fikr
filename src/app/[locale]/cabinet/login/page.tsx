@@ -1,9 +1,13 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { clientEnv } from "@/env";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BrandLogo } from "@/components/brand-logo";
 import { LoginForm } from "@/components/cabinet/login-form";
 import { MagicLinkForm } from "@/components/cabinet/login-options";
+import { TelegramEntry } from "@/components/cabinet/telegram-entry";
+import { botStartLink, CABINET_START_PAYLOAD } from "@/lib/bot-links";
+import { safeNextPath } from "@/lib/next-path";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentMember } from "@/server/cabinet/auth";
 import { LINK_TTL_MINUTES } from "@/server/cabinet/login-links";
@@ -37,15 +41,19 @@ async function Login({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   await connection();
-  if (await getCurrentMember()) redirect({ href: "/cabinet", locale });
-
   const query = await searchParams;
+  // Куда вернуть после входа: страница, с которой человека сюда завернули.
+  const next = safeNextPath(query.next, "");
+  if (await getCurrentMember()) redirect({ href: next || "/cabinet", locale });
+
   const raw = Array.isArray(query.login) ? query.login[0] : query.login;
   const notice = (NOTICES as readonly string[]).includes(raw ?? "") ? (raw as Notice) : null;
 
   const t = await getTranslations("cabinet.login");
   const telegram = telegramLoginClient() !== null;
   const mail = mailEnabled();
+  // Во встроенном браузере Telegram OIDC не работает — там вход идёт через бота.
+  const bot = clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
@@ -63,25 +71,29 @@ async function Login({ params, searchParams }: Props) {
         </p>
       ) : null}
 
-      {telegram || mail ? (
+      {telegram || bot || mail ? (
         <div className="flex flex-col gap-4">
           <h2 className="text-sm font-bold text-stone-500">{t("personal")}</h2>
-          {telegram ? (
-            <a
-              href={`/api/auth/telegram/start?cabinet=1&locale=${locale}`}
-              className="pr rounded-full bg-brand px-5 py-2.5 text-center font-bold text-white"
-            >
-              {t("telegram")}
-            </a>
+          {telegram || bot ? (
+            <TelegramEntry
+              web={`/api/auth/telegram/start?cabinet=1&locale=${locale}${next ? `&next=${encodeURIComponent(next)}` : ""}`}
+              bot={bot ? botStartLink(bot, CABINET_START_PAYLOAD) : null}
+              labels={{
+                web: t("telegram"),
+                hint: t("telegramHint"),
+                bot: t("telegramBot"),
+                botHint: t("telegramBotHint"),
+              }}
+            />
           ) : null}
-          {mail ? <MagicLinkForm minutes={LINK_TTL_MINUTES} /> : null}
+          {mail ? <MagicLinkForm minutes={LINK_TTL_MINUTES} next={next} /> : null}
         </div>
       ) : null}
 
       <details className="flex flex-col gap-4" open={!telegram && !mail}>
         <summary className="pr cursor-pointer text-sm font-bold text-stone-500">{t("fallback")}</summary>
         <div className="mt-4">
-          <LoginForm />
+          <LoginForm next={next} />
         </div>
       </details>
 

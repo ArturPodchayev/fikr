@@ -82,6 +82,14 @@ export async function memberById(id: string): Promise<CabinetMember | null> {
   return (await loadMember(eq(schema.businessMembers.id, id)))?.member ?? null;
 }
 
+/**
+ * Сотрудник по личному Telegram, без входа: боту нужна проверка прав там,
+ * где cookie поставить нельзя — он выписывает ссылку-вход.
+ */
+export async function memberByTelegram(telegramUserId: number): Promise<CabinetMember | null> {
+  return (await loadMember(eq(schema.businessMembers.telegramUserId, telegramUserId)))?.member ?? null;
+}
+
 // Хэш-приманка: при неизвестном email всё равно считаем scrypt,
 // чтобы время ответа не выдавало, существует ли сотрудник.
 let dummyHash: Promise<string> | undefined;

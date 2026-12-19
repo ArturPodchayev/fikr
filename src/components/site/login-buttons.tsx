@@ -15,10 +15,13 @@ const subscribeNever = () => () => undefined;
 export function LoginButtons({
   locale,
   bot,
+  next = "",
   labels,
 }: {
   locale: string;
   bot: string | null;
+  /** Куда вернуть после входа: служебные разделы заворачивают на /me. */
+  next?: string;
   labels: {
     telegram: string;
     openApp: string;
@@ -57,7 +60,7 @@ export function LoginButtons({
 
   return (
     <a
-      href={`/api/auth/telegram/start?locale=${locale}`}
+      href={`/api/auth/telegram/start?locale=${locale}${next ? `&next=${encodeURIComponent(next)}` : ""}`}
       className="pr rounded-full bg-[#2AABEE] px-4 py-3 font-bold text-white"
     >
       {labels.telegram}

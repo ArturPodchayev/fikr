@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { loginAction, type LoginState } from "@/app/[locale]/cabinet/actions";
 
-export function LoginForm() {
+export function LoginForm({ next = "" }: { next?: string }) {
   const t = useTranslations("cabinet.login");
   const locale = useLocale();
   const [state, action, pending] = useActionState<LoginState, FormData>(loginAction, {});
@@ -12,6 +12,7 @@ export function LoginForm() {
   return (
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="next" value={next} />
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         {t("email")}
         <input

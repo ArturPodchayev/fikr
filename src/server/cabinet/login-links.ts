@@ -19,8 +19,28 @@ function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
-export function loginLinkUrl(token: string, locale: "uz" | "ru" = "uz"): string {
-  return `${appUrl()}/api/auth/cabinet/email?t=${encodeURIComponent(token)}&locale=${locale}`;
+export function loginLinkUrl(token: string, locale: "uz" | "ru" = "uz", next = ""): string {
+  const back = next ? `&next=${encodeURIComponent(next)}` : "";
+  return `${appUrl()}/api/auth/cabinet/email?t=${encodeURIComponent(token)}&locale=${locale}${back}`;
+}
+
+/**
+ * Одноразовый токен входа для сотрудника: тот же механизм, что и у ссылки на
+ * почту, но без письма — им пользуется бот во встроенном браузере Telegram.
+ */
+export async function issueLoginToken(memberId: string): Promise<string> {
+  const token = randomBytes(24).toString("base64url");
+  await getDb().insert(schema.cabinetLoginLinks).values({
+    memberId,
+    tokenHash: hashToken(token),
+    expiresAt: new Date(Date.now() + LINK_TTL_MINUTES * 60 * 1000),
+  });
+  return token;
+}
+
+/** Ссылка-вход в кабинет из бота. */
+export function botLoginUrl(token: string, locale: "uz" | "ru" = "uz"): string {
+  return `${appUrl()}/auth/cabinet?t=${encodeURIComponent(token)}&locale=${locale}`;
 }
 
 export type SendResult = "sent" | "failed" | "unavailable";
@@ -41,7 +61,7 @@ const LETTER = {
  * нет — возвращаем "sent" и ничего не шлём: по ответу нельзя узнать, кто
  * заведён в кабинете.
  */
-export async function sendLoginLink(email: string, locale: "uz" | "ru"): Promise<SendResult> {
+export async function sendLoginLink(email: string, locale: "uz" | "ru", next = ""): Promise<SendResult> {
   const mailer = getMailer();
   if (!mailer) return "unavailable";
   const address = email.trim().toLowerCase();
@@ -55,7 +75,7 @@ export async function sendLoginLink(email: string, locale: "uz" | "ru"): Promise
     .where(and(eq(m.email, address), isNull(m.revokedAt)))
     .limit(1);
   if (!row) return "sent";
-  return sendTo(row.id, address, row.companyName, locale);
+  return sendTo(row.id, address, row.companyName, locale, next);
 }
 
 /** Выписывает ссылку конкретному сотруднику и шлёт письмо. */
@@ -64,16 +84,12 @@ export async function sendTo(
   email: string,
   companyName: string,
   locale: "uz" | "ru",
+  next = "",
 ): Promise<SendResult> {
   const mailer = getMailer();
   if (!mailer) return "unavailable";
-  const token = randomBytes(24).toString("base64url");
-  await getDb().insert(schema.cabinetLoginLinks).values({
-    memberId,
-    tokenHash: hashToken(token),
-    expiresAt: new Date(Date.now() + LINK_TTL_MINUTES * 60 * 1000),
-  });
-  const letter = LETTER[locale](loginLinkUrl(token, locale), companyName);
+  const token = await issueLoginToken(memberId);
+  const letter = LETTER[locale](loginLinkUrl(token, locale, next), companyName);
   const ok = await mailer.send({ to: email, ...letter });
   await track({
     name: ok ? "cabinet_login_link_sent" : "cabinet_login_link_failed",

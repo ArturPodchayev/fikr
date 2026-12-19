@@ -1,5 +1,7 @@
 import { cookies } from "next/headers";
 import { connection, NextResponse, type NextRequest } from "next/server";
+import { appUrl } from "@/lib/urls";
+import { safeNextPath } from "@/lib/next-path";
 import { track } from "@/server/analytics";
 import { sessionSecret } from "@/server/auth/secret";
 import { verifyPayload } from "@/server/auth/tokens";
@@ -14,7 +16,7 @@ import { localePath, OIDC_STATE_COOKIE, telegramLoginClient } from "@/server/use
 export async function GET(request: NextRequest) {
   await connection();
   const jar = await cookies();
-  const saved = verifyPayload<{ s: string; v: string; n: string; l: string; k?: string; j?: string }>(
+  const saved = verifyPayload<{ s: string; v: string; n: string; l: string; k?: string; j?: string; x?: string }>(
     "oidc",
     jar.get(OIDC_STATE_COOKIE)?.value,
     sessionSecret(),
@@ -24,6 +26,10 @@ export async function GET(request: NextRequest) {
   // Сотрудник компании возвращается в кабинет, а не на /me: маршрут и
   // redirect_uri общие, разводит только вид входа из state-cookie.
   const cabinet = saved?.k === "cabinet";
+  // Страница, с которой завернули на вход: путь уже с префиксом локали.
+  const next = saved?.x ? safeNextPath(saved.x, "") : "";
+  const home = () =>
+    next ? new URL(next, appUrl()).toString() : localePath(locale, cabinet ? "/cabinet" : "/me");
   const back = (query: string) =>
     localePath(locale, cabinet ? `/cabinet/login${query}` : `/me${query}`);
   const fail = (reason: string) => {
@@ -43,7 +49,7 @@ export async function GET(request: NextRequest) {
   const claims = verifyIdToken(idToken, { clientId: client.clientId, nonce: saved.n, jwks: await fetchJwks() });
   if (!claims) return fail("id_token invalid");
 
-  if (cabinet) return cabinetLogin(claims, saved.j, locale);
+  if (cabinet) return cabinetLogin(claims, saved.j, locale, home);
 
   const existing = await findUserByTelegramId(claims.telegramId);
   const [firstName, ...rest] = (claims.name ?? "").split(" ");
@@ -65,7 +71,7 @@ export async function GET(request: NextRequest) {
     source: "web",
     props: { via: "telegram_oidc", phone_shared: Boolean(phone) },
   });
-  return NextResponse.redirect(localePath(locale, "/me"));
+  return NextResponse.redirect(home());
 }
 
 /**
@@ -77,8 +83,10 @@ async function cabinetLogin(
   claims: { telegramId: number; name?: string },
   invite: string | undefined,
   locale: string | undefined,
+  home: () => string,
 ): Promise<NextResponse> {
   const to = (path: string) => NextResponse.redirect(localePath(locale, path));
+  const toHome = () => NextResponse.redirect(home());
   if (invite) {
     const result = await acceptWithTelegram(invite, {
       telegramUserId: claims.telegramId,
@@ -88,15 +96,15 @@ async function cabinetLogin(
       if (result.error === "telegramTaken") {
         // Этот Telegram уже чей-то аккаунт: пускаем в его кабинет, ссылка остаётся жива.
         const existing = await signInByTelegram(claims.telegramId);
-        if (existing) return to("/cabinet");
+        if (existing) return toHome();
       }
       return to(`/cabinet/join/${invite}?error=${result.error}`);
     }
     const member = await memberById(result.memberId);
     if (!member) return to(`/cabinet/join/${invite}?error=invite`);
     await startSession(member, "invite");
-    return to("/cabinet");
+    return toHome();
   }
   const member = await signInByTelegram(claims.telegramId);
-  return to(member ? "/cabinet" : "/cabinet/login?login=notfound");
+  return member ? toHome() : to("/cabinet/login?login=notfound");
 }

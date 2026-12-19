@@ -63,6 +63,34 @@ export async function currentMediaViewer(): Promise<AdminViewer | null> {
   return { kind: "media", label: member.companyName };
 }
 
+/**
+ * Почему не пустили: `anon` — никакой сессии нет, человека надо отправить на
+ * вход и вернуть обратно; `denied` — вошёл, но не в списке; `off` — раздел
+ * вообще не настроен (пустая переменная), входом делу не поможешь.
+ */
+export type AdminAccess =
+  | { status: "ok"; viewer: AdminViewer }
+  | { status: "anon" }
+  | { status: "denied" }
+  | { status: "off" };
+
+/** Доступ к /admin: только суперадмины из SUPERADMIN_TG_IDS. */
+export async function adminAccess(): Promise<AdminAccess> {
+  if (!superadminIds().length) return { status: "off" };
+  const viewer = await currentSuperadmin();
+  if (viewer) return { status: "ok", viewer };
+  return { status: (await getCurrentUser()) ? "denied" : "anon" };
+}
+
+/** Доступ к /media: суперадмины и сотрудники компаний из MEDIA_COMPANY_SLUGS. */
+export async function mediaAccess(): Promise<AdminAccess> {
+  const viewer = await currentMediaViewer();
+  if (viewer) return { status: "ok", viewer };
+  if (!superadminIds().length && !mediaCompanySlugs().length) return { status: "off" };
+  const signedIn = (await getCurrentUser()) ?? (await getCurrentMember());
+  return { status: signedIn ? "denied" : "anon" };
+}
+
 /** Есть ли такая таблица: блоки по ещё не созданным таблицам просто скрываем. */
 export async function tableExists(name: string): Promise<boolean> {
   const { rows } = await getDb().execute<{ ok: boolean }>(

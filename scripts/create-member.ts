@@ -1,11 +1,31 @@
 /**
  * Создаёт сотрудника компании для кабинета и (опционально) привязывает Telegram-чат для алертов.
  *   npm run member:create -- <company-slug> <email> [telegram-chat-id]
- * Пароль печатается один раз — передайте его сотруднику.
+ * Пароль печатается один раз и дописывается в data/cabinet-credentials.local.csv
+ * (тот же файл, что у companies:import; он в .gitignore).
  */
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { config } from "dotenv";
 
 config({ path: ".env.local" });
+
+const CREDENTIALS = "data/cabinet-credentials.local.csv";
+const HEAD = "slug,name,email,password";
+
+/** Дописывает (или обновляет) строку компании в общем csv с запасными паролями. */
+function saveCredentials(row: { slug: string; name: string; email: string; password: string }): void {
+  const rows = new Map<string, string>();
+  if (existsSync(CREDENTIALS)) {
+    for (const line of readFileSync(CREDENTIALS, "utf8").split(/\r?\n/).slice(1)) {
+      const slug = line.split(",")[0];
+      if (slug) rows.set(slug, line);
+    }
+  }
+  const clean = (value: string) => value.replace(/,/g, " ");
+  rows.set(row.slug, [row.slug, clean(row.name), row.email, row.password].join(","));
+  const csv = [HEAD, ...[...rows.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, line]) => line)];
+  writeFileSync(CREDENTIALS, `${csv.join("\n")}\n`, "utf8");
+}
 
 async function main() {
   const [slug, email, chatId] = process.argv.slice(2);
@@ -47,8 +67,10 @@ async function main() {
     .set({ claimedAt: sql`coalesce(${schema.companies.claimedAt}, now())` })
     .where(eq(schema.companies.id, company.id));
 
+  saveCredentials({ slug, name: company.name, email: email.toLowerCase(), password });
+
   console.log(`${company.name}: ${email} (member ${member.id})`);
-  console.log(`Пароль (показывается один раз): ${password}`);
+  console.log(`Пароль (показывается один раз): ${password} → ${CREDENTIALS}`);
   if (chatId) console.log(`Алерты → Telegram chat ${chatId}`);
   process.exit(0);
 }

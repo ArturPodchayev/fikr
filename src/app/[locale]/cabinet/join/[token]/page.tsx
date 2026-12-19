@@ -1,8 +1,11 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { clientEnv } from "@/env";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BrandLogo } from "@/components/brand-logo";
 import { JoinByEmailForm } from "@/components/cabinet/join-form";
+import { TelegramEntry } from "@/components/cabinet/telegram-entry";
+import { botStartLink, CABINET_JOIN_PREFIX } from "@/lib/bot-links";
 import { Link } from "@/i18n/navigation";
 import { findInvite, INVITE_TTL_HOURS } from "@/server/cabinet/invites";
 import { LINK_TTL_MINUTES } from "@/server/cabinet/login-links";
@@ -44,6 +47,9 @@ async function Join({ params, searchParams }: Props) {
   const invite = await findInvite(token);
   const telegram = telegramLoginClient() !== null;
   const mail = mailEnabled();
+  // Во встроенном браузере Telegram OIDC мёртв: туда подставляем ссылку в бота,
+  // он принимает приглашение сам — Telegram-id ему подтверждает Telegram.
+  const bot = clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
@@ -71,16 +77,17 @@ async function Join({ params, searchParams }: Props) {
             </p>
           ) : null}
 
-          {telegram ? (
-            <div className="flex flex-col gap-2">
-              <a
-                href={`/api/auth/telegram/start?cabinet=1&locale=${locale}&invite=${encodeURIComponent(token)}`}
-                className="pr rounded-full bg-brand px-5 py-2.5 text-center font-bold text-white"
-              >
-                {t("telegram")}
-              </a>
-              <p className="text-xs text-stone-500">{t("telegramHint")}</p>
-            </div>
+          {telegram || bot ? (
+            <TelegramEntry
+              web={`/api/auth/telegram/start?cabinet=1&locale=${locale}&invite=${encodeURIComponent(token)}`}
+              bot={bot ? botStartLink(bot, `${CABINET_JOIN_PREFIX}${token}`) : null}
+              labels={{
+                web: t("telegram"),
+                hint: t("telegramHint"),
+                bot: t("telegramBot"),
+                botHint: t("telegramBotHint"),
+              }}
+            />
           ) : null}
 
           {mail ? (
@@ -90,7 +97,7 @@ async function Join({ params, searchParams }: Props) {
             </div>
           ) : null}
 
-          {!telegram && !mail ? <p className="text-sm text-stone-600">{t("noWays")}</p> : null}
+          {!telegram && !bot && !mail ? <p className="text-sm text-stone-600">{t("noWays")}</p> : null}
         </>
       )}
     </div>

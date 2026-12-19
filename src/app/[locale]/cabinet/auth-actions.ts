@@ -1,5 +1,6 @@
 "use server";
 
+import { safeNextPath } from "@/lib/next-path";
 import { memberById } from "@/server/cabinet/auth";
 import { acceptWithEmail, rollbackAccept, type AcceptError } from "@/server/cabinet/invites";
 import { sendLoginLink, sendTo } from "@/server/cabinet/login-links";
@@ -28,7 +29,9 @@ export async function magicLinkAction(_prev: MagicState, form: FormData): Promis
   const address = email(form);
   const locale = toLocale(form.get("locale"));
   if (!address) return { status: "invalid", email: String(form.get("email") ?? "") };
-  const result = await sendLoginLink(address, locale);
+  // Возврат на страницу, с которой завернули на вход (/media и другие служебные).
+  const next = safeNextPath(String(form.get("next") ?? ""), "");
+  const result = await sendLoginLink(address, locale, next);
   return { status: result, email: address };
 }
 

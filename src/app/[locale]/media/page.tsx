@@ -1,9 +1,10 @@
 import { Suspense, type CSSProperties } from "react";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { AlertList } from "@/components/cabinet/market-blocks";
 import { Bar, Block, Empty, Gate, Name, Num, Row, Table, Tile, ToolShell } from "@/components/tools";
-import { currentMediaViewer, mediaCompanySlugs, type AdminViewer } from "@/server/admin/access";
+import { mediaAccess, mediaCompanySlugs, type AdminViewer } from "@/server/admin/access";
 import {
   DEFAULT_PERIOD,
   MIN_WEEKS,
@@ -63,20 +64,26 @@ async function Media({ params, searchParams }: PageProps<"/[locale]/media">) {
   await connection();
 
   const t = await getTranslations("media");
-  const viewer = await currentMediaViewer();
-  if (!viewer) {
+  const access = await mediaAccess();
+  // Не вошёл — на вход в кабинет и обратно сюда: отказом тут помочь нечем.
+  const prefix = locale === "ru" ? "/ru" : "";
+  if (access.status === "anon") {
+    redirect(`${prefix}/cabinet/login?next=${encodeURIComponent(`${prefix}/media`)}`);
+  }
+  if (access.status !== "ok") {
     const slugs = mediaCompanySlugs();
     return (
       <Gate
         title={t("title")}
         hint={slugs.length ? t("gate.hint", { companies: slugs.join(", ") }) : t("gate.hintNoCompanies")}
         links={[
-          { href: `/${locale}/cabinet/login`, label: t("gate.cabinet") },
-          { href: `/${locale}/me`, label: t("gate.telegram") },
+          { href: `${prefix}/cabinet/login`, label: t("gate.cabinet") },
+          { href: `${prefix}/me`, label: t("gate.telegram") },
         ]}
       />
     );
   }
+  const viewer = access.viewer;
 
   const query = await searchParams;
   const segment: Segment = pick(query.seg, SEGMENTS) ?? "retail";
