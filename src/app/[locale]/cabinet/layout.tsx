@@ -43,19 +43,19 @@ async function Tour({ params }: { params: Props["params"] }) {
     {
       key: "queue",
       selector: '[data-tour="queue"]',
-      nextRoute: `${at}/cabinet/market`,
       prevRoute: `${at}/cabinet`,
     },
     {
+      // «Конкуренты» грузятся долго: показываем пункт меню на той же странице,
+      // без перехода — иначе подсветка улетает в угол, пока идёт скелетон.
       key: "market",
-      selector: '[data-tour="heat"]',
+      selector: '[data-tour="nav-market"]',
       nextRoute: `${at}/cabinet/team`,
-      prevRoute: `${at}/cabinet/queue`,
     },
     {
       key: "team",
       selector: '[data-tour="team"]',
-      prevRoute: `${at}/cabinet/market`,
+      prevRoute: `${at}/cabinet/queue`,
     },
     {
       key: "feedback",

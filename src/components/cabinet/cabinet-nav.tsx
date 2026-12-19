@@ -44,6 +44,7 @@ export function CabinetNav({
         <li key={s.key} className="min-w-0">
           <Link
             href={s.href}
+            data-tour={`nav-${s.key}`}
             onClick={() => setPicked(s.key)}
             aria-current={s.key === active ? "page" : undefined}
             className={`relative flex min-h-13 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-2 text-[10px] font-bold leading-tight transition-colors lg:min-h-0 lg:flex-row lg:justify-start lg:gap-2.5 lg:px-3.5 lg:py-2.5 lg:text-sm ${
