@@ -4,9 +4,13 @@ import { keptShare } from "@/server/ai/promise";
 import { hasEnoughCases } from "@/server/ratings/score";
 import { requestNow } from "@/server/public/time";
 import type { Locale } from "next-intl";
-import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import {
+  getFormatter,
+  getTranslations,
+  setRequestLocale,
+} from "next-intl/server";
 import { ComplaintCard } from "@/components/site/complaint-card";
-import { CountUp } from "@/components/motion";
+import { CompanyLogo } from "@/components/site/company-logo";
 import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
@@ -14,7 +18,9 @@ import { listPublicComplaints } from "@/server/public/complaints";
 import { getCompanyStats, getRatings } from "@/server/public/stats";
 import { getPublicCompanyMetrics } from "@/server/cabinet/dashboard";
 
-export default function CompanyPage({ params }: PageProps<"/[locale]/company/[slug]">) {
+export default function CompanyPage({
+  params,
+}: PageProps<"/[locale]/company/[slug]">) {
   return (
     <Suspense fallback={<BlockSkeleton lines={4} />}>
       <Company params={params} />
@@ -22,7 +28,11 @@ export default function CompanyPage({ params }: PageProps<"/[locale]/company/[sl
   );
 }
 
-async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]">["params"] }) {
+async function Company({
+  params,
+}: {
+  params: PageProps<"/[locale]/company/[slug]">["params"];
+}) {
   const { locale, slug } = await params;
   setRequestLocale(locale as Locale);
   const now = await requestNow();
@@ -37,62 +47,65 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
     getPublicCompanyMetrics(stats.id, stats.categoryId),
   ]);
   const rankIdx = best.findIndex((b) => b.id === stats.id);
-  const ranked = rankIdx >= 0 ? { place: rankIdx + 1, score: best[rankIdx].score } : null;
+  const ranked =
+    rankIdx >= 0 ? { place: rankIdx + 1, score: best[rankIdx].score } : null;
 
   const t = await getTranslations("web.company");
   const th = await getTranslations("web.home");
   const tu = await getTranslations("web.units");
   const format = await getFormatter();
-  const none = t("noData");
   // Описания из открытых данных пока только на русском.
-  const description = locale === "ru" ? stats.descriptionRu : (stats.descriptionUz ?? stats.descriptionRu);
+  const description =
+    locale === "ru"
+      ? stats.descriptionRu
+      : (stats.descriptionUz ?? stats.descriptionRu);
 
-  // Три главные доли — ответ на вопрос «держит ли банк слово», остальное — справка.
   const kept = keptShare(stats.promisesKept, stats.promisesBroken);
   const low = !hasEnoughCases(stats.complaints);
-  const primary: { label: string; share: number | null; low?: boolean }[] = [
-    { label: t("resolvedShare"), share: stats.complaints ? stats.resolved / stats.complaints : null, low },
-    { label: t("keptShare"), share: kept, low },
-    {
-      label: t("substantiveShare"),
-      share: stats.checkedReplies ? stats.substantiveReplies / stats.checkedReplies : null,
-    },
-  ];
-  const secondary = [
+  // Пока отзывов меньше трёх, показатели ничего не значат — говорим это прямо,
+  // одним текстом вместо десяти плиток «мало данных».
+  const lowNote = stats.complaints
+    ? t("fewReviews", { count: stats.complaints })
+    : t("noReviewsYet");
+
+  // Итог сверху: доля отзывов с ответом за 30 дней — число, которое компания меняет сама.
+  const answeredShare = metrics.answeredShare.value;
+
+  const pct = (v: number | null) =>
+    v === null ? null : format.number(v, { style: "percent" });
+  const hours = (v: number | null) =>
+    v === null ? null : formatDurationWith(tu, v * HOUR_MS);
+
+  // Справка под раскрытием: один токен пустоты на все строки — t("lowData").
+  const details: { label: string; value: string | null }[] = [
     { label: t("complaints"), value: format.number(stats.complaints) },
     {
-      label: t("medianResponse"),
-      value:
-        stats.medianResponseHours === null
-          ? none
-          : formatDurationWith(tu, stats.medianResponseHours * HOUR_MS),
+      label: t("resolvedShare"),
+      value: low
+        ? null
+        : pct(stats.complaints ? stats.resolved / stats.complaints : null),
     },
+    { label: t("keptShare"), value: low ? null : pct(kept) },
+    {
+      label: t("substantiveShare"),
+      value: pct(
+        stats.checkedReplies
+          ? stats.substantiveReplies / stats.checkedReplies
+          : null,
+      ),
+    },
+    { label: t("resolvedByClients"), value: pct(metrics.resolvedShare.value) },
+    { label: t("firstResponse"), value: hours(metrics.firstResponse.value) },
     {
       label: t("avgRating"),
       value:
         stats.avgRating === null
-          ? none
+          ? null
           : `${format.number(stats.avgRating, { maximumFractionDigits: 1 })} / 5`,
     },
-    { label: t("karma"), value: format.number(stats.karma) },
-  ];
-
-  // Облегчённый набор кабинета: доли и скорость за 30 дней и темы недели.
-  const recent: { label: string; value: string | null }[] = [
     {
-      label: t("answeredShare"),
-      value: metrics.answeredShare.value === null ? null : format.number(metrics.answeredShare.value, { style: "percent" }),
-    },
-    {
-      label: t("resolvedByClients"),
-      value: metrics.resolvedShare.value === null ? null : format.number(metrics.resolvedShare.value, { style: "percent" }),
-    },
-    {
-      label: t("firstResponse"),
-      value:
-        metrics.firstResponse.value === null
-          ? null
-          : formatDurationWith(tu, metrics.firstResponse.value * HOUR_MS),
+      label: t("karma"),
+      value: stats.complaints ? format.number(stats.karma) : null,
     },
   ];
   const topics = metrics.topics.map((tp) => ({
@@ -105,26 +118,9 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
   return (
     <SiteShell>
       <header className="in flex items-center gap-4">
-        {stats.logoUrl ? (
-          // Внешний favicon-сервис: next/image потребовал бы remotePatterns ради 64px картинки.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={stats.logoUrl}
-            alt=""
-            width={60}
-            height={60}
-            className="size-[60px] shrink-0 rounded-full border border-line bg-surface object-contain p-2"
-          />
-        ) : (
-          <span
-            aria-hidden
-            className="grid size-[60px] flex-none place-items-center rounded-full bg-petal text-2xl font-extrabold text-primary-ink"
-          >
-            {stats.name.charAt(0)}
-          </span>
-        )}
+        <CompanyLogo src={stats.logoUrl} name={stats.name} />
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-[28px] font-extrabold leading-[1.05] tracking-[-0.03em]">{stats.name}</h1>
+          <h1 className="h-page">{stats.name}</h1>
           <p className="text-[13.5px] text-ink-soft">
             {locale === "ru" ? stats.categoryRu : stats.categoryUz}
             {stats.legalName ? ` · ${stats.legalName}` : ""}
@@ -146,7 +142,8 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
                   rel="noopener noreferrer nofollow"
                   className="text-sm font-semibold text-accent hover:underline"
                 >
-                  {stats.website.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗
+                  {stats.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}{" "}
+                  ↗
                 </a>
               ) : null}
             </div>
@@ -155,14 +152,21 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
       </header>
 
       {ranked ? (
-        <section className="in in-d1 flex items-center gap-5 sm:gap-7">
+        <section className="in in-d1 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
           <span
             role="img"
             aria-label={`${t("indexLabel")}: ${format.number(ranked.score, { maximumFractionDigits: 0 })} / 100`}
             className="relative size-[148px] flex-none"
           >
             <svg width="148" height="148" viewBox="0 0 148 148" aria-hidden>
-              <circle cx="74" cy="74" r="64" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="14" />
+              <circle
+                cx="74"
+                cy="74"
+                r="64"
+                fill="none"
+                stroke="rgba(255,255,255,.08)"
+                strokeWidth="14"
+              />
               <circle
                 className="ring"
                 cx="74"
@@ -173,7 +177,12 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
                 strokeWidth="14"
                 strokeLinecap="round"
                 transform="rotate(-90 74 74)"
-                style={{ "--len": "402", "--off": String(Math.round(402 * (1 - ranked.score / 100))) } as CSSProperties}
+                style={
+                  {
+                    "--len": "402",
+                    "--off": String(Math.round(402 * (1 - ranked.score / 100))),
+                  } as CSSProperties
+                }
               />
               <defs>
                 <linearGradient id="haqgr" x1="0" y1="0" x2="1" y2="1">
@@ -182,117 +191,215 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
                 </linearGradient>
               </defs>
             </svg>
+            {/* Без CountUp: балл пересчитывается, пока отзыв ждёт ответа, и анимация
+                выдавала бы нестабильное число за окончательное. */}
             <span className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-[44px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
-                <CountUp
-                  value={ranked.score}
-                  text={format.number(ranked.score, { maximumFractionDigits: 0 })}
-                  locale={locale}
-                  options={{ maximumFractionDigits: 0 }}
-                />
+              <span className="text-[44px] font-extrabold leading-none tracking-[-0.035em]">
+                {format.number(ranked.score, { maximumFractionDigits: 0 })}
               </span>
-              <span className="text-xs font-bold text-ink-faint">{t("indexCaption")}</span>
+              <span className="text-xs font-bold text-ink-faint">
+                {t("indexCaption")}
+              </span>
             </span>
           </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-xl font-extrabold leading-tight tracking-[-0.02em]">
-              {t("rankIn", { n: ranked.place })}
-            </p>
-            <p className="mt-1 text-[13px] text-ink-soft">{th("casesCount", { count: stats.complaints })}</p>
-            {low ? <p className="mt-1 text-[13px] font-semibold text-warn">{t("lowData")}</p> : null}
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <div>
+              <p className="text-xl font-extrabold leading-tight tracking-[-0.02em]">
+                {t("indexLabel")}
+              </p>
+              <p className="mt-0.5 text-[13px] text-ink-soft">
+                {t("rankIn", { n: ranked.place })} ·{" "}
+                {th("casesCount", { count: stats.complaints })}
+              </p>
+              <p className="mt-1 text-[13px] text-ink-faint">
+                {t("indexLive")}
+              </p>
+              <Link
+                href="/stats"
+                className="mt-1 inline-block text-[13px] font-bold text-accent hover:underline"
+              >
+                {t("indexHow")} →
+              </Link>
+            </div>
+            {/* Итог в двух числах, которые компания может изменить своими руками.
+                Когда обоих нет, две пустые ячейки заменяет одна честная строка. */}
+            {answeredShare === null && stats.medianResponseHours === null ? (
+              <p className="border-t border-line pt-3 text-sm text-ink-soft">
+                {lowNote}
+              </p>
+            ) : (
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-3">
+                <div className="min-w-0">
+                  <dt className="text-[13px] text-ink-faint">
+                    {t("summaryAnswered")}
+                  </dt>
+                  <dd className="text-2xl font-extrabold tracking-[-0.02em]">
+                    {answeredShare === null ? (
+                      <span className="text-sm font-semibold text-ink-faint">
+                        {t("lowData")}
+                      </span>
+                    ) : (
+                      format.number(answeredShare, { style: "percent" })
+                    )}
+                  </dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-[13px] text-ink-faint">
+                    {t("summaryTime")}
+                  </dt>
+                  <dd className="text-2xl font-extrabold tracking-[-0.02em]">
+                    {stats.medianResponseHours === null ? (
+                      <span className="text-sm font-semibold text-ink-faint">
+                        {t("lowData")}
+                      </span>
+                    ) : (
+                      formatDurationWith(
+                        tu,
+                        stats.medianResponseHours * HOUR_MS,
+                      )
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            )}
           </div>
         </section>
       ) : null}
 
-      {description ? <p className="max-w-3xl text-pretty text-ink-soft">{description}</p> : null}
+      {/* Дверь для самой компании: она приходит сюда по ссылке на свою страницу. */}
+      <aside className="in in-d2 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4">
+        <div className="min-w-0">
+          <p className="font-bold">{t("ownerTitle", { name: stats.name })}</p>
+          <p className="text-sm text-ink-soft">{t("ownerLead")}</p>
+        </div>
+        <Link
+          href="/business#request"
+          className="pr inline-flex h-11 flex-none items-center rounded-full bg-surface-soft px-5 text-sm font-bold hover:bg-white/[0.14]"
+        >
+          {t("ownerCta")} →
+        </Link>
+      </aside>
 
-      <dl className="in in-d2 grid grid-cols-3 gap-2">
-        {primary.map((tile, i) => (
-          <div
-            key={tile.label}
-            style={{ "--i": i } as CSSProperties}
-            className="rz st lift glass flex flex-col-reverse rounded-[20px] p-3 sm:p-4"
-          >
-            <dt className="mt-1.5 text-xs text-ink-soft">{tile.label}</dt>
-            <dd className="text-xl font-extrabold leading-none tabular-nums tracking-[-0.03em] sm:text-2xl">
-              {tile.low ? (
-                <span className="text-sm font-semibold text-ink-faint">{t("lowData")}</span>
-              ) : tile.share === null ? (
-                none
-              ) : (
-                format.number(tile.share, { style: "percent" })
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {secondary.map((tile, i) => (
-          <div
-            key={tile.label}
-            style={{ "--i": i } as CSSProperties}
-            className="rz st lift flex flex-col-reverse rounded-[20px] bg-surface p-3.5"
-          >
-            <dt className="mt-0.5 text-xs text-ink-soft">{tile.label}</dt>
-            <dd className="text-lg font-bold tabular-nums tracking-[-0.02em]">{tile.value}</dd>
-          </div>
-        ))}
-      </dl>
+      {description ? (
+        <p className="max-w-3xl text-pretty text-ink-soft">{description}</p>
+      ) : null}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">{t("last30")}</h2>
-        <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {recent.map((tile, i) => (
-            <div
-              key={tile.label}
-              style={{ "--i": i } as CSSProperties}
-              className="rv st lift flex flex-col-reverse rounded-[20px] bg-surface p-4"
-            >
-              <dt className="mt-1 text-xs text-ink-soft">{tile.label}</dt>
-              <dd className="text-2xl font-extrabold leading-none tabular-nums tracking-[-0.03em]">
-                {tile.value === null ? (
-                  <span className="text-sm font-semibold text-ink-faint">{t("lowData")}</span>
-                ) : (
-                  tile.value
-                )}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {topics.length ? (
-          <>
-            <h3 className="mt-2 text-sm font-bold text-ink-soft">{t("weekTopics")}</h3>
-            <ul className="flex flex-col gap-2">
-            {topics.map((tp) => (
-              <li
-                key={tp.key}
-                style={{ "--i": tp.count } as CSSProperties}
-                className="rv st flex items-center gap-3 rounded-[20px] bg-surface px-4 py-3"
-              >
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold">{tp.name}</span>
-                <span
-                  aria-hidden
-                  className="grow h-2 rounded-full bg-brand-strong"
-                  style={{ width: `${Math.round((tp.count / topicMax) * 40) + 8}%` }}
-                />
-                <span className="w-8 text-right text-sm font-extrabold tabular-nums">{tp.count}</span>
-              </li>
+      {/*
+       * Подробные показатели убраны под раскрытие: при двух отзывах десять плиток
+       * «мало данных» подряд читаются как обвинение без доказательств.
+       */}
+      <details className="in in-d3 group rounded-2xl border border-line bg-surface">
+        <summary className="pr flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0">
+            <span className="block font-bold">{t("detailsOpen")}</span>
+            <span className="block text-sm text-ink-soft">
+              {t("detailsHint")}
+            </span>
+          </span>
+          <span
+            aria-hidden
+            className="flex-none text-ink-faint transition group-open:rotate-180"
+          >
+            <svg viewBox="0 0 16 16" fill="none" className="size-4">
+              <path
+                d="m3.5 6 4.5 4.5L12.5 6"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+        </summary>
+        <div className="flex flex-col gap-4 border-t border-line px-5 py-5">
+          {low ? (
+            <p className="text-sm font-semibold text-warn">{lowNote}</p>
+          ) : null}
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3">
+            {details.map((tile) => (
+              <div key={tile.label} className="min-w-0">
+                <dt className="text-[13px] text-ink-faint">{tile.label}</dt>
+                <dd className="mt-0.5 text-xl font-extrabold tabular-nums tracking-[-0.02em]">
+                  {tile.value === null ? (
+                    <span className="text-sm font-semibold text-ink-faint">
+                      {t("lowData")}
+                    </span>
+                  ) : (
+                    tile.value
+                  )}
+                </dd>
+              </div>
             ))}
-            </ul>
-          </>
-        ) : null}
-      </section>
+          </dl>
+          {topics.length ? (
+            <div className="flex flex-col gap-2 border-t border-line pt-4">
+              <h3 className="text-sm font-bold text-ink-soft">
+                {t("weekTopics")}
+              </h3>
+              <ul className="flex flex-col gap-2.5">
+                {topics.map((tp, i) => (
+                  <li
+                    key={tp.key}
+                    style={{ "--i": i } as CSSProperties}
+                    className="st flex flex-col gap-1"
+                  >
+                    <span className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="min-w-0 truncate font-semibold">
+                        {tp.name}
+                      </span>
+                      <span className="flex-none font-extrabold tabular-nums">
+                        {tp.count}
+                      </span>
+                    </span>
+                    {/* Ширина — доля от самой частой темы, 0..100%. */}
+                    <span
+                      aria-hidden
+                      className="h-1.5 overflow-hidden rounded-full bg-white/10"
+                    >
+                      <span
+                        className="grow block h-full rounded-full bg-gradient-to-r from-orchid to-accent"
+                        style={{
+                          width: `${Math.round((tp.count / topicMax) * 100)}%`,
+                        }}
+                      />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
+      </details>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">{t("recent")}</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">
+            {t("recent")}
+          </h2>
+          <Link
+            href={`/new?company=${encodeURIComponent(stats.slug)}`}
+            className="text-sm font-bold text-accent hover:underline"
+          >
+            {t("writeCta")} →
+          </Link>
+        </div>
         {items.length ? (
           items.map((c, i) => (
-            <ComplaintCard key={c.number} complaint={c} now={now} showCompany={false} index={i} />
+            <ComplaintCard
+              key={c.number}
+              complaint={c}
+              now={now}
+              showCompany={false}
+              index={i}
+            />
           ))
         ) : (
-          <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-stone-300 p-8 text-center">
+          <div className="flex flex-col items-start gap-3 rounded-3xl border border-line bg-surface p-8">
             <p className="text-ink-soft">{t("emptyFirst")}</p>
-            <Link href="/new" className="pr rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-ink">
+            <Link
+              href={`/new?company=${encodeURIComponent(stats.slug)}`}
+              className="pr inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-bold text-primary-ink"
+            >
               {t("emptyCta")} →
             </Link>
           </div>

@@ -9,7 +9,6 @@ import {
   loadOffer,
   offerPdfPath,
   OFFER_AUDIENCES,
-  OFFER_VERSION,
   type OfferAudience,
   type OfferLang,
 } from "@/server/offer";
@@ -43,8 +42,6 @@ async function Offer({ params, searchParams }: Props) {
   const lang: OfferLang = isOfferLang(langQuery) ? langQuery : (locale as OfferLang);
 
   const t = await getTranslations("web.offer");
-  // Версия — дата: показываем её как дату, а не ISO-строкой.
-  const version = OFFER_VERSION.split("-").reverse().join(".");
   const doc = await loadOffer(audience, lang);
   const href = (next: { for?: OfferAudience; lang?: OfferLang }) => {
     const params = new URLSearchParams();
@@ -76,9 +73,9 @@ async function Offer({ params, searchParams }: Props) {
               </Link>
             ))}
           </div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{doc.title}</h1>
+          <h1 className="h-page">{doc.title}</h1>
           {doc.lead.map((line) => (
-            <p key={line} className="text-pretty text-ink-soft">
+            <p key={line} className="lead-page">
               {line}
             </p>
           ))}
@@ -87,29 +84,31 @@ async function Offer({ params, searchParams }: Props) {
               href={offerPdfPath(audience, lang)}
               target="_blank"
               rel="noopener noreferrer"
-              className="pr font-bold text-brand hover:underline"
+              className="pr font-bold text-accent hover:underline"
             >
               {t("pdf")}
             </a>
             {lang === "en" ? (
-              <Link href={href({ lang: locale as OfferLang })} className="pr font-semibold text-ink-soft hover:text-foreground">
+              <Link href={href({ lang: locale as OfferLang })} className="pr font-semibold text-ink-soft underline hover:text-foreground">
                 {t("backToLocale")}
               </Link>
             ) : (
-              <Link href={href({ lang: "en" })} className="pr font-semibold text-ink-soft hover:text-foreground">
+              <Link href={href({ lang: "en" })} className="pr font-semibold text-ink-soft underline hover:text-foreground">
                 {t("english")}
               </Link>
             )}
-            <span className="text-ink-faint">{t("version", { version })}</span>
           </div>
         </header>
 
         <nav aria-label={t("contents")} className="rv rounded-3xl bg-surface-soft p-5">
           <h2 className="text-sm font-extrabold tracking-[-0.02em]">{t("contents")}</h2>
-          <ol className="mt-2 flex flex-col gap-1 text-sm">
+          <ol className="mt-1 flex flex-col text-sm">
             {doc.sections.map((section) => (
               <li key={section.id}>
-                <a href={`#${section.id}`} className="pr text-ink-soft hover:text-brand hover:underline">
+                <a
+                  href={`#${section.id}`}
+                  className="pr flex min-h-11 items-center text-ink-soft hover:text-accent hover:underline"
+                >
                   {section.title}
                 </a>
               </li>
@@ -122,7 +121,7 @@ async function Offer({ params, searchParams }: Props) {
             <h2 className="text-lg font-extrabold tracking-[-0.02em]">{section.title}</h2>
             {section.blocks.map((block, i) =>
               block.kind === "list" ? (
-                <ul key={i} className="flex list-disc flex-col gap-1.5 pl-5 text-ink-soft">
+                <ul key={i} className="flex max-w-[72ch] list-disc flex-col gap-1.5 pl-5 text-ink-soft">
                   {block.items.map((item) => (
                     <li key={item} className="leading-relaxed">
                       {item}
@@ -130,7 +129,7 @@ async function Offer({ params, searchParams }: Props) {
                   ))}
                 </ul>
               ) : (
-                <p key={i} className="leading-relaxed text-ink-soft">
+                <p key={i} className="max-w-[72ch] leading-relaxed text-ink-soft">
                   {block.text}
                 </p>
               ),

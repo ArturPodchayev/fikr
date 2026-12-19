@@ -27,7 +27,7 @@ export default function NewComplaintPage(props: Props) {
 }
 
 /** Форма нового отзыва на сайте и в Mini App: вход по номеру обязателен. */
-async function New({ params }: Props) {
+async function New({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   await connection();
@@ -42,9 +42,26 @@ async function New({ params }: Props) {
   if (!user || !user.verifiedAt) {
     return (
       <SiteShell hideComplain>
-        <section className="in mx-auto flex w-full max-w-md flex-col gap-4 rounded-3xl bg-surface p-6 text-center">
+        <section className="in mx-auto flex w-full max-w-md flex-col gap-4 rounded-3xl bg-surface p-6">
           <h1 className="text-2xl font-extrabold tracking-[-0.03em]">{t("title")}</h1>
+          {/* Логин без причины — стена. Поэтому сначала причина, потом кнопка. */}
           <p className="text-pretty text-ink-soft">{user ? t("verifyLead") : t("loginLead")}</p>
+          <ul className="flex flex-col gap-2 border-y border-line py-4 text-sm text-ink-soft">
+            {[t("promise1"), t("promise2"), t("promise3")].map((line) => (
+              <li key={line} className="flex items-start gap-2.5">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden className="mt-0.5 size-4 flex-none text-accent">
+                  <path
+                    d="M3.5 8.4 6.6 11.5 12.5 5"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span className="text-pretty">{line}</span>
+              </li>
+            ))}
+          </ul>
           {user ? null : (
             <LoginButtons
               locale={locale}
@@ -63,7 +80,7 @@ async function New({ params }: Props) {
             />
           )}
           {bot ? (
-            <a href={bot} className="text-sm font-semibold text-accent hover:underline">
+            <a href={bot} className="w-fit text-sm font-semibold text-accent hover:underline">
               {t("openBot")}
             </a>
           ) : null}
@@ -73,6 +90,11 @@ async function New({ params }: Props) {
   }
 
   const catalog = await getCatalog();
+  // Со страницы компании приходит ?company=<slug>: поле заполняется сразу.
+  const askedSlug = (await searchParams).company;
+  const preset = catalog.companies.find(
+    (c) => c.slug === (Array.isArray(askedSlug) ? askedSlug[0] : askedSlug),
+  );
 
   return (
     <SiteShell hideComplain>
@@ -95,6 +117,7 @@ async function New({ params }: Props) {
                 }
           }
           companies={catalog.companies.map((c) => ({ slug: c.slug, name: c.name }))}
+          preset={preset ? { slug: preset.slug, name: preset.name } : null}
           botUrl={bot ?? "https://t.me/"}
           labels={{
             company: t("company"),
@@ -113,6 +136,7 @@ async function New({ params }: Props) {
             photoClear: t("photoClear"),
             submit: t("submit"),
             sending: t("sending"),
+            beforeSubmit: t("beforeSubmit"),
             errors: {
               unauthorized: t("errors.unauthorized"),
               short: t("errors.short"),

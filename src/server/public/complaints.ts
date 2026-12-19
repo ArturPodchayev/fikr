@@ -117,22 +117,66 @@ function cardsQuery(where: SQL | undefined, sort: FeedSort) {
 /** fresh — хронология (вся лента), weight — по весу дела с затуханием (главная). */
 export type FeedSort = "fresh" | "weight";
 
+/** Фильтр ленты: всё / ждут ответа / компания ответила / автор отметил решение. */
+export const FEED_FILTERS = ["all", "waiting", "answered", "resolved"] as const;
+export type FeedFilter = (typeof FEED_FILTERS)[number];
+
+/** Читает ?filter= из адреса; что угодно постороннее — это «all». */
+export function parseFeedFilter(value: string | string[] | undefined): FeedFilter {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return (FEED_FILTERS as readonly string[]).includes(raw ?? "") ? (raw as FeedFilter) : "all";
+}
+
+function filterSql(filter: FeedFilter): SQL | undefined {
+  switch (filter) {
+    // Ждут ответа: компания ещё не отвечала и дело не закрыто автором.
+    case "waiting":
+      return and(isNull(c.firstResponseAt), ne(c.status, "resolved"));
+    case "answered":
+      return sql`${c.firstResponseAt} is not null`;
+    case "resolved":
+      return eq(c.status, "resolved");
+    default:
+      return undefined;
+  }
+}
+
 /** Лента: страница `page` (с 1). hasNext — есть ли следующая страница. */
 export async function listPublicComplaints(opts: {
   page?: number;
   perPage?: number;
   companyId?: string;
   sort?: FeedSort;
+  filter?: FeedFilter;
 }): Promise<{ items: PublicComplaintCard[]; hasNext: boolean }> {
   const perPage = opts.perPage ?? 20;
   const page = Math.max(1, opts.page ?? 1);
   const rows = await cardsQuery(
-    opts.companyId ? eq(c.companyId, opts.companyId) : undefined,
+    and(opts.companyId ? eq(c.companyId, opts.companyId) : undefined, filterSql(opts.filter ?? "all")),
     opts.sort ?? "fresh",
   )
     .limit(perPage + 1)
     .offset((page - 1) * perPage);
   return { items: rows.slice(0, perPage).map(toCard), hasNext: rows.length > perPage };
+}
+
+/** Сколько отзывов в каждом состоянии — для подписей на чипах фильтра. */
+export async function feedFilterCounts(): Promise<Record<FeedFilter, number>> {
+  const [row] = await getDb()
+    .select({
+      all: count(),
+      waiting: sql<number>`count(*) filter (where ${c.firstResponseAt} is null and ${c.status} <> 'resolved')`,
+      answered: sql<number>`count(*) filter (where ${c.firstResponseAt} is not null)`,
+      resolved: sql<number>`count(*) filter (where ${c.status} = 'resolved')`,
+    })
+    .from(c)
+    .where(and(isNull(c.hiddenAt), ne(c.kind, "signal")));
+  return {
+    all: Number(row?.all ?? 0),
+    waiting: Number(row?.waiting ?? 0),
+    answered: Number(row?.answered ?? 0),
+    resolved: Number(row?.resolved ?? 0),
+  };
 }
 
 export interface PublicMessage {

@@ -125,7 +125,7 @@ async function Demo({ params }: { params: PageProps<"/[locale]/demo">["params"] 
 
         {reply?.check ? (
           <Step n={++n} caption={t("s4")}>
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand-strong">
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-accent">
               <Check className="size-4" />
               {tc(reply.check.verdict)}
             </p>
@@ -141,7 +141,7 @@ async function Demo({ params }: { params: PageProps<"/[locale]/demo">["params"] 
                     <Star
                       key={i}
                       filled={i < (complaint.resolution?.rating ?? 0)}
-                      className="size-4 text-brand"
+                      className="size-4 text-accent"
                     />
                   ))}
                 </span>
@@ -160,7 +160,7 @@ async function Demo({ params }: { params: PageProps<"/[locale]/demo">["params"] 
           {t("open")} →
         </Link>
         {bot && botName ? (
-          <a href={bot} className="text-sm font-medium text-brand hover:underline">
+          <a href={bot} className="text-sm font-medium text-accent hover:underline">
             {t("bot")}
           </a>
         ) : null}

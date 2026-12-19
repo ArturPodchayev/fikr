@@ -139,7 +139,7 @@ export function Tile({
   tone?: "plain" | "brand" | "danger";
 }) {
   const color =
-    tone === "brand" ? "text-brand" : tone === "danger" ? "text-danger" : "text-foreground";
+    tone === "brand" ? "text-accent" : tone === "danger" ? "text-danger" : "text-foreground";
   return (
     <div
       style={{ "--i": Math.min(index, 8) } as CSSProperties}

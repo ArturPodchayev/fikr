@@ -5,7 +5,7 @@ import { Check, Clock, Cross } from "./icons";
 const TONE: Record<PromiseState, string> = {
   pending: "text-stone-700",
   overdue: "text-warn font-medium",
-  kept: "text-brand-strong",
+  kept: "text-accent",
   broken: "text-danger font-medium",
 };
 

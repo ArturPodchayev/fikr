@@ -112,7 +112,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
           <div className="flex flex-wrap items-center gap-2 text-sm text-ink-faint">
             <Link
               href={`/company/${complaint.companySlug}`}
-              className="font-semibold text-stone-900 hover:text-brand"
+              className="font-semibold text-stone-900 hover:text-accent"
             >
               {complaint.companyName}
             </Link>
@@ -186,7 +186,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                   ) : null}
                 </div>
               ) : null}
-              <Link href="/#now" className="text-sm font-medium text-brand hover:underline">
+              <Link href="/#now" className="text-sm font-medium text-accent hover:underline">
                 {t("signal.nowLink")} →
               </Link>
             </section>
@@ -215,7 +215,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                           href={complaint.source.url}
                           rel="nofollow noopener noreferrer"
                           target="_blank"
-                          className="font-medium text-brand hover:underline"
+                          className="font-medium text-accent hover:underline"
                         >
                           {tSource("link")}
                         </a>
@@ -258,7 +258,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                   {replies.map((m) => (
                     <div key={m.id} className="rounded-2xl border border-emerald-100 bg-brand-soft/60 p-5 shadow-card">
                       <div className="mb-1.5 flex items-center justify-between gap-3 text-xs text-ink-faint">
-                        <span className="font-medium text-brand-strong">
+                        <span className="font-medium text-accent">
                           {complaint.companyName} · {t("companyRep")}
                         </span>
                         <time dateTime={m.createdAt.toISOString()}>{dateTime(m.createdAt)}</time>
@@ -294,7 +294,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                     <p
                       className={
                         complaint.resolution.resolved
-                          ? "font-medium text-brand-strong"
+                          ? "font-medium text-accent"
                           : "font-medium text-danger"
                       }
                     >

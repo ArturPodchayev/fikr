@@ -403,7 +403,7 @@
       "silentHint": "Javobsiz fikrlar eng ko'p.",
       "silentEmpty": "Barcha banklar fikrlarga javob berdi.",
       "unanswered": "{count} ta javobsiz",
-      "score": "ball",
+      "score": "Haq",
       "feedTitle": "Jonli lenta",
       "feedAll": "Butun lenta",
       "trendsTitle": "Hafta mavzulari",
@@ -899,6 +899,37 @@
       "ownerOnly": "Taklif qilish va bekor qilish kabinet administratori qo'lida.",
       "pendingEmpty": "Qabul qilinmagan takliflar yo'q."
     },
+    "tour": {
+      "of": "{total} qadamdan {n}-si",
+      "back": "Orqaga",
+      "next": "Keyingi",
+      "done": "Tayyor",
+      "skip": "O'tkazib yuborish",
+      "again": "Turni qayta ko'rsatish",
+      "againHint": "Kabinet bo'ylab besh qadam: navbat qayerda, bozor bilan taqqoslash qayerda va hamkasblarni qanday chaqirish kerak.",
+      "steps": {
+        "overview": {
+          "title": "Umumiy ko'rinish",
+          "text": "30 kunlik to'rtta ko'rsatkich va oldingi davrga nisbatan farq. Pastda — hozir javob kutayotgan fikrlar."
+        },
+        "queue": {
+          "title": "Fikrlar",
+          "text": "Yuqorida yonayotganlari: ular bo'yicha taymer allaqachon ketyapti. Fikrni oching — javob kompaniya nomidan chiqadi, muallifga xabar boradi."
+        },
+        "market": {
+          "title": "Raqobatchilar",
+          "text": "Bozordan yomon bo'lgan mavzular. Katakni bosing — pastda shu bo'yicha haqiqiy fikrlarni ko'rsatamiz."
+        },
+        "team": {
+          "title": "Jamoa",
+          "text": "Taklif havolasi 72 soat yashaydi va bir marta ishlaydi. Har bir xodimning o'z kirishi bor."
+        },
+        "feedback": {
+          "title": "Fikr-mulohaza",
+          "text": "Kabinetda nima yetishmayapti — shu yerga yozing. Hammasini o'qiymiz."
+        }
+      }
+    },
     "feedback": {
       "button": "Fikr-mulohaza",
       "title": "Kabinet sizga qanday?",
@@ -1166,6 +1197,15 @@
           "telecom": "Ilova bahosi bo'yicha {banks} kompaniyadan #{place}-o'rindasiz · salbiy {own} (bozorda {market})"
         },
         "more": "Batafsil"
+      },
+      "sinceVisit": {
+        "title": "O'tgan tashrifdan beri",
+        "when": "siz {when} kirgan edingiz",
+        "created": "yangi fikr",
+        "unanswered": "javob kutmoqda",
+        "burning": "bir kundan ortiq yonmoqda",
+        "alerts": "mavzu portlashi",
+        "open": "Fikrlarni ochish"
       },
       "needsAnswer": "Hozir javob kutmoqda",
       "needsAnswerEmpty": "Yonayotgan fikrlar yo'q: hammasiga javob berilgan.",

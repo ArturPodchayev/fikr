@@ -30,6 +30,7 @@ export interface NewFormLabels {
   photoClear: string;
   submit: string;
   sending: string;
+  beforeSubmit: string;
   errors: Record<string, string>;
   needs: Record<string, string>;
   blocked: Record<string, string>;
@@ -59,12 +60,15 @@ function matchCompanies(query: string, companies: CompanyOption[]): CompanyOptio
 export function NewForm({
   locale,
   companies,
+  preset,
   labels,
   botUrl,
   offer,
 }: {
   locale: "uz" | "ru";
   companies: CompanyOption[];
+  /** Компания со страницы которой пришли (?company=): поле заполнено сразу. */
+  preset?: CompanyOption | null;
   labels: NewFormLabels;
   botUrl: string;
   /** Галочка согласия с офертой. null — пользователь текущую редакцию уже принял. */
@@ -72,9 +76,9 @@ export function NewForm({
 }) {
   const [state, action, pending] = useActionState<NewComplaintState, FormData>(submitReviewAction, {});
   const [text, setText] = useState(state.text ?? "");
-  const [query, setQuery] = useState(state.companyQuery ?? "");
-  const [slug, setSlug] = useState(state.companySlug ?? "");
-  const [picked, setPicked] = useState(Boolean(state.companySlug));
+  const [query, setQuery] = useState(state.companyQuery ?? preset?.name ?? "");
+  const [slug, setSlug] = useState(state.companySlug ?? preset?.slug ?? "");
+  const [picked, setPicked] = useState(Boolean(state.companySlug ?? preset));
   const [photoName, setPhotoName] = useState("");
   const photoRef = useRef<HTMLInputElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
@@ -172,6 +176,16 @@ export function NewForm({
           placeholder={labels.textPlaceholder}
           className="rounded-2xl border border-line bg-surface p-4 text-base leading-relaxed outline-none focus:border-accent"
         />
+        {/* Показываем предел заранее, иначе клавиатура однажды просто перестаёт отвечать. */}
+        {text.length > MAX_TEXT_LENGTH * 0.8 ? (
+          <span
+            className={`self-end text-xs tabular-nums ${
+              text.length > MAX_TEXT_LENGTH * 0.95 ? "font-bold text-warn" : "text-ink-faint"
+            }`}
+          >
+            {text.length} / {MAX_TEXT_LENGTH}
+          </span>
+        ) : null}
       </label>
       <VoiceInput
         value={text}
@@ -274,7 +288,7 @@ export function NewForm({
               href={offer.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="pr font-bold text-brand underline"
+              className="pr font-bold text-accent underline"
             >
               {offer.link}
             </a>{" "}
@@ -284,11 +298,13 @@ export function NewForm({
       ) : null}
       {state.error === "offer" && offer ? <p className="text-sm text-danger">{offer.required}</p> : null}
 
+      <p className="text-pretty text-[13px] text-ink-faint">{labels.beforeSubmit}</p>
+
       {isTma ? null : (
         <button
           type="submit"
           disabled={pending}
-          className="pr inline-flex h-[52px] w-fit items-center gap-2 rounded-full bg-primary px-6 text-base font-bold text-primary-ink disabled:opacity-60"
+          className="pr inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-base font-bold text-primary-ink disabled:opacity-60 sm:w-fit"
         >
           {pending ? labels.sending : labels.submit}
         </button>

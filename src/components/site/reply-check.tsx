@@ -12,7 +12,7 @@ const TONE = {
 } as const;
 
 const ICON = {
-  substantive: <Check className="size-4 text-brand" />,
+  substantive: <Check className="size-4 text-accent" />,
   clarification: <Question className="size-4 text-stone-500" />,
   formal: <Minus className="size-4 text-warn" />,
   data_request: <Cross className="size-4 text-danger" />,

@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { listActiveIncidents } from "@/server/incidents";
 import { countResolvedToday, listPublicComplaints, topicTrends } from "@/server/public/complaints";
+import { getPlatformStats } from "@/server/public/platform";
 import { getRatings } from "@/server/public/stats";
 import { hasEnoughCases } from "@/server/ratings/score";
 
@@ -24,25 +25,38 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
     <SiteShell>
       <section className="grid gap-8 pt-2 md:grid-cols-[1.45fr_1fr] md:items-start md:gap-10">
         <div className="in flex min-w-0 flex-col gap-5">
-          <h1 className="max-w-xl text-balance text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[2.75rem]">
-            {t("title")}
-          </h1>
+          <h1 className="h-page max-w-xl sm:text-[2.75rem]">{t("title")}</h1>
           <p className="max-w-xl text-pretty text-lg leading-relaxed text-ink-soft">{t("lead")}</p>
-          <div className="flex flex-col gap-2">
+
+          {/* Две двери: клиенту — оставить отзыв, компании — кабинет. */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
             <Link
               href="/new"
-              className="pr inline-flex h-[52px] w-fit items-center gap-2 rounded-full bg-primary px-6 text-base font-bold text-primary-ink shadow-[0_8px_24px_rgba(138,28,124,0.45)]"
+              className="pr lift flex min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-2xl bg-primary px-5 py-4 text-primary-ink shadow-[0_8px_24px_rgba(138,28,124,0.45)]"
             >
-              {t("cta")}
-              <ArrowRight className="size-4" />
+              <span className="flex items-center gap-2 text-base font-extrabold">
+                {t("cta")}
+                <ArrowRight className="size-4" />
+              </span>
+              <span className="text-[13px] font-medium text-primary-ink/65">{t("ctaHint")}</span>
             </Link>
-            <span className="text-sm text-ink-faint">{t("ctaHint")}</span>
-            {bot ? (
-              <a href={bot} className="w-fit text-sm font-semibold text-accent hover:underline">
-                {t("ctaBot")}
-              </a>
-            ) : null}
+            <Link
+              href="/business"
+              className="pr lift flex min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-2xl border border-line bg-surface px-5 py-4 hover:bg-surface-soft"
+            >
+              <span className="flex items-center gap-2 text-base font-extrabold">
+                {t("forBusiness")}
+                <ArrowRight className="size-4" />
+              </span>
+              <span className="text-[13px] text-ink-faint">{t("forBusinessHint")}</span>
+            </Link>
           </div>
+          {bot ? (
+            <a href={bot} className="-mt-2 w-fit text-sm font-semibold text-accent hover:underline">
+              {t("ctaBot")}
+            </a>
+          ) : null}
+
           <div className="max-w-md pt-1">
             <CompanySearchForm />
           </div>
@@ -50,7 +64,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
         <div className="flex min-w-0 flex-col gap-4">
           <Suspense fallback={<BlockSkeleton lines={1} />}>
-            <ResolvedToday />
+            <LiveNumbers />
           </Suspense>
           {/* Якорь «Что сломалось сейчас»: на него ссылаются страницы сигналов (/#now). */}
           <section id="now" className="in in-d2 flex scroll-mt-24 flex-col gap-3">
@@ -112,22 +126,52 @@ function Empty({ children }: { children: ReactNode }) {
   return <p className="text-sm text-ink-soft">{children}</p>;
 }
 
-/** Герой-счётчик «решено сегодня» — главная цифра дня (RHome). */
-async function ResolvedToday() {
+/**
+ * Живые цифры площадки — та же выборка, что на /stats.
+ * Крупной идёт не «решено сегодня» (в тихий день это ноль во весь экран),
+ * а «отзывов всего»; решённые и ждущие ответа стоят строкой рядом.
+ */
+async function LiveNumbers() {
   await connection();
-  const [n, t] = await Promise.all([countResolvedToday(), getTranslations("web.home")]);
+  const [stats, today, t] = await Promise.all([
+    getPlatformStats(),
+    countResolvedToday(),
+    getTranslations("web.home"),
+  ]);
+  const waiting = Math.max(0, stats.complaints - stats.answered);
   return (
-    <section className="in in-d1 px-1">
-      <p className="text-[15px] font-semibold text-ink-soft">{t("todayVia")}</p>
-      <div className="mt-1 flex items-baseline gap-3">
-        <span className="text-7xl font-extrabold leading-[0.95] tracking-[-0.03em] tabular-nums sm:text-[84px]">
-          {n}
+    <section className="in in-d1 flex flex-col gap-3 rounded-3xl border border-line bg-surface p-5">
+      <div>
+        <span className="block text-[56px] font-extrabold leading-[0.95] tracking-[-0.035em]">
+          {stats.complaints}
         </span>
-        <span className="max-w-[180px] text-[17px] font-bold leading-tight">
-          {t("resolvedShort", { count: n })}
+        <span className="mt-0.5 block text-[15px] font-bold text-ink-soft">
+          {t("totalReviews", { count: stats.complaints })}
         </span>
       </div>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-3">
+        <Stat label={t("statResolved")} value={stats.resolved} />
+        <Stat label={t("statWaiting")} value={waiting} tone="warn" />
+      </dl>
+      <p className="text-[13px] text-ink-faint">
+        {today > 0 ? t("todayResolved", { count: today }) : t("statsNote")}
+      </p>
     </section>
+  );
+}
+
+function Stat({ label, value, tone }: { label: string; value: number; tone?: "warn" }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[13px] text-ink-faint">{label}</dt>
+      <dd
+        className={`text-2xl font-extrabold tracking-[-0.02em] ${
+          tone === "warn" ? "text-warn" : "text-foreground"
+        }`}
+      >
+        {value}
+      </dd>
+    </div>
   );
 }
 
@@ -235,14 +279,15 @@ async function RatingBlocks() {
                       <span className="whitespace-nowrap text-sm text-ink-faint">{t("lowData")}</span>
                     )}
                   </div>
-                  <div className="h-2 overflow-hidden rounded-[4px] bg-white/10" aria-hidden>
-                    {hasEnoughCases(c.complaints) ? (
+                  {/* Дорожку рисуем только когда есть что налить: пустая читается как «решено 0%». */}
+                  {hasEnoughCases(c.complaints) ? (
+                    <div className="h-2 overflow-hidden rounded-[4px] bg-white/10" aria-hidden>
                       <div
                         className="grow h-full rounded-[4px] bg-gradient-to-r from-orchid to-accent"
                         style={{ width: `${Math.round((c.resolved / c.complaints) * 100)}%` }}
                       />
-                    ) : null}
-                  </div>
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ol>
@@ -302,7 +347,7 @@ async function LiveFeed() {
   ]);
   if (!items.length) {
     return (
-      <p className="rounded-3xl border border-dashed border-stone-300 p-8 text-center text-ink-soft">
+      <p className="rounded-3xl border border-line bg-surface p-8 text-center text-ink-soft">
         {t("empty")}
       </p>
     );

@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
 import type { Locale } from "next-intl";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { Chip } from "@/components/site/chip";
 import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
@@ -25,9 +26,12 @@ export default async function BanksPage({ params, searchParams }: PageProps<"/[l
   return (
     <SiteShell>
       <header className="in flex flex-col gap-3">
-        <h1 className="text-3xl font-extrabold tracking-[-0.03em]">{t("title")}</h1>
-        <p className="max-w-2xl text-pretty text-ink-soft">{t("lead")}</p>
-        <Link href="/new" className="pr w-fit rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-ink">
+        <h1 className="h-page">{t("title")}</h1>
+        <p className="lead-page max-w-2xl">{t("lead")}</p>
+        <Link
+          href="/new"
+          className="pr inline-flex h-11 w-fit items-center rounded-full bg-primary px-5 text-sm font-bold text-primary-ink"
+        >
           {t("complain")} →
         </Link>
       </header>
@@ -54,25 +58,30 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
   const podium = best.length >= 3 ? [best[1], best[0], best[2]] : null;
   const podiumStyle = [
     {
-      col: "pu pu-2 h-[120px] bg-white/10 sm:h-[150px]",
+      col: "pu pu-2 bg-surface-soft",
       avatar: "size-12 shadow-[0_0_0_3px_var(--ink-faint)] sm:size-14",
       rank: 2,
     },
     {
-      col: "pu h-[156px] bg-gradient-to-b from-[#c04bb0] via-orchid to-[#3b0f3a] sm:h-[190px]",
+      col: "pu bg-gradient-to-b from-[#c04bb0] via-orchid to-[#3b0f3a]",
       avatar: "size-14 shadow-[0_0_0_3px_var(--accent)] sm:size-[68px]",
       rank: 1,
     },
     {
-      col: "pu pu-3 h-[100px] bg-white/[0.07] sm:h-[124px]",
+      col: "pu pu-3 bg-surface",
       avatar: "size-11 shadow-[0_0_0_3px_var(--orchid)] sm:size-[52px]",
       rank: 3,
     },
   ];
+  /** Высота колонны — от балла, а не от места: одинаковый балл даёт одинаковый столбец. */
+  const podiumHeight = (score: number) => `${Math.round(96 + Math.max(0, Math.min(100, score)) * 0.9)}px`;
 
   return (
     <>
-      <nav className="flex flex-wrap gap-2" aria-label={t("filterLabel")}>
+      <nav
+        aria-label={t("filterLabel")}
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         <Chip href="/banks" active={!flag}>
           {t("all")}
         </Chip>
@@ -83,6 +92,11 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
         ))}
       </nav>
 
+      {podium === null ? (
+        <p className="rounded-2xl border border-line bg-surface px-5 py-4 text-sm text-ink-soft">
+          {t("podiumFew")}
+        </p>
+      ) : null}
       {podium ? (
         <section className="mx-auto grid w-full max-w-xl grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)] items-end gap-2">
           {podium.map((c, i) => (
@@ -97,13 +111,14 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
                 {c.name}
               </span>
               <span
+                style={{ height: podiumHeight(c.score) }}
                 className={`flex w-full flex-col items-center justify-end rounded-t-3xl rounded-b-[10px] p-3 text-center ${podiumStyle[i].col}`}
               >
-                <span className="text-[26px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
+                <span className="text-[26px] font-extrabold leading-none tracking-[-0.035em]">
                   {format.number(c.score, { maximumFractionDigits: 0 })}
                 </span>
-                <span className="text-[11.5px] font-bold opacity-85">{t("scoreUnit")}</span>
-                <span className="mt-1.5 text-[13px] font-bold opacity-75">#{podiumStyle[i].rank}</span>
+                <span className="text-[11.5px] font-bold">{t("scoreUnit")}</span>
+                <span className="mt-1.5 text-[13px] font-bold">#{podiumStyle[i].rank}</span>
               </span>
             </Link>
           ))}
@@ -191,7 +206,7 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
         </Panel>
       </section>
 
-      <div className="flex items-center gap-3 rounded-3xl bg-surface p-4">
+      <Link href="/stats" className="pr lift flex items-center gap-3 rounded-3xl bg-surface p-4 hover:bg-surface-soft">
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden className="flex-none text-accent">
           <path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5" stroke="currentColor" strokeWidth="2" fill="none" />
         </svg>
@@ -199,7 +214,8 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
           <span className="block text-[15px] font-bold">{t("methodTitle")}</span>
           <span className="text-[12.5px] text-ink-soft">{t("methodSub")}</span>
         </p>
-      </div>
+        <span aria-hidden className="flex-none text-ink-faint">→</span>
+      </Link>
 
       <section className="flex flex-col gap-3">
         <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">{t("directory", { count: banks.length })}</h2>
@@ -225,20 +241,6 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
         </ul>
       </section>
     </>
-  );
-}
-
-function Chip({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={`pr rounded-full px-3.5 py-1.5 text-sm font-bold transition ${
-        active ? "bg-primary text-primary-ink" : "bg-white/[0.08] text-foreground hover:bg-white/[0.14]"
-      }`}
-    >
-      {children}
-    </Link>
   );
 }
 

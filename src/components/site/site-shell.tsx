@@ -43,6 +43,9 @@ export function SiteShell({ children, hideComplain }: { children: ReactNode; hid
             <Link href="/search" className="hover:text-stone-900">
               {t("nav.search")}
             </Link>
+            <Link href="/business" className="hover:text-stone-900">
+              {t("nav.business")}
+            </Link>
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <Link
@@ -55,7 +58,7 @@ export function SiteShell({ children, hideComplain }: { children: ReactNode; hid
             {hideComplain ? null : (
               <Link
                 href="/new"
-                className="pr rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-ink"
+                className="pr hidden rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-ink md:inline-block"
               >
                 {t("nav.complain")}
               </Link>
@@ -72,15 +75,23 @@ export function SiteShell({ children, hideComplain }: { children: ReactNode; hid
         writeLabel={t("nav.complain")}
       />
       <footer className="site-footer border-t border-line">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-stone-500">
-          <p>{t("footer")}</p>
-          <div className="flex items-center gap-4">
-            <Link href="/offer" className="hover:text-stone-900">
-              {t("offer.footerLink")}
-            </Link>
-            <Link href="/stats" className="hover:text-stone-900">
-              {t("footerStats")}
-            </Link>
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-6 text-sm text-stone-500">
+          <p className="max-w-[60ch] text-pretty">{t("footer")}</p>
+          {/* Высота 44px: ссылки подвала — такие же цели касания, как всё остальное. */}
+          <div className="-mx-2 flex flex-wrap items-center">
+            {[
+              { href: "/offer" as const, label: t("offer.footerLink") },
+              { href: "/stats" as const, label: t("footerStats") },
+              { href: "/business" as const, label: t("nav.business") },
+            ].map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="flex min-h-11 items-center px-2 hover:text-stone-900"
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
         </div>
       </footer>
