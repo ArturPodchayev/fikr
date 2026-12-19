@@ -344,7 +344,9 @@
     "search": {
       "title": "Kompaniyalarni qidirish",
       "empty": "«{query}» bo'yicha hech narsa topilmadi.",
-      "hint": "Kompaniya nomidan kamida ikki harf kiriting."
+      "hint": "Kompaniya nomidan kamida ikki harf kiriting.",
+      "emptyCta": "Topilmadimi? Botga yozing — bank nomini tavsifdan o'zi aniqlaydi",
+      "emptyCtaButton": "Telegramda shikoyat qilish"
     },
     "company": {
       "complaints": "Shikoyatlar",

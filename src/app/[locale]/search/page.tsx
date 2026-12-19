@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import type { Locale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CompanySearchForm } from "@/components/site/company-search-form";
-import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
+import { BlockSkeleton, botStartUrl, SiteShell } from "@/components/site/site-shell";
 import { Link } from "@/i18n/navigation";
 import { getCatalog, searchCompanies } from "@/server/companies/catalog";
 
@@ -27,6 +27,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/[locale]/se
   const q = (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, 100) ?? "";
   await connection();
   const t = await getTranslations("web.search");
+  const bot = botStartUrl();
   const results = q.length >= 2 ? searchCompanies(q, await getCatalog(), 20) : [];
 
   return (
@@ -49,7 +50,18 @@ async function Results({ searchParams }: { searchParams: PageProps<"/[locale]/se
           ))}
         </ul>
       ) : (
-        <p className="text-stone-500">{t("empty", { query: q })}</p>
+        <div className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-surface p-5 shadow-card">
+          <p className="text-ink-soft">{t("empty", { query: q })}</p>
+          <p className="text-sm text-ink-faint">{t("emptyCta")}</p>
+          {bot ? (
+            <a
+              href={bot}
+              className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
+            >
+              {t("emptyCtaButton")} →
+            </a>
+          ) : null}
+        </div>
       )}
     </div>
   );
