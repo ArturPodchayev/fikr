@@ -69,8 +69,8 @@ export function TmaBridge({ botUrl, mainLabel }: { botUrl: string | null; mainLa
     withWebApp((tg) => {
       tg.ready();
       tg.expand();
-      tg.setHeaderColor?.("#f8f8f6");
-      tg.setBackgroundColor?.("#f8f8f6");
+      tg.setHeaderColor?.("#140818");
+      tg.setBackgroundColor?.("#140818");
 
       const isHome = /^(\/ru)?\/me\/?$/.test(pathname);
       const onBack = () => window.history.back();

@@ -25,8 +25,8 @@ export function TmaLogin() {
       const tg = getWebApp();
       tg?.ready();
       tg?.expand();
-      tg?.setHeaderColor?.("#f8f8f6");
-      tg?.setBackgroundColor?.("#f8f8f6");
+      tg?.setHeaderColor?.("#140818");
+      tg?.setBackgroundColor?.("#140818");
       const initData = readInitData();
       if (!initData) return setFailed(true);
       const res = await fetch("/api/auth/tma", {
@@ -47,17 +47,25 @@ export function TmaLogin() {
 
   return (
     <main
-      className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background p-6 text-center"
+      className="relative flex min-h-dvh flex-col items-center justify-center gap-5 overflow-hidden bg-background p-6 text-center"
       style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <p className="text-2xl">
+      <div
+        aria-hidden
+        className="glowb pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[480px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(138,28,124,0.55),transparent)]"
+      />
+      <p className="in relative text-3xl">
         <BrandLogo />
       </p>
       {failed ? (
-        <p className="max-w-xs text-pretty text-sm text-ink-soft">{t("failed")}</p>
+        <p className="relative max-w-xs text-pretty text-sm text-ink-soft">{t("failed")}</p>
       ) : (
-        <p className="flex items-center gap-2 text-sm text-ink-soft">
-          <span className="inline-block size-2 animate-pulse rounded-full bg-brand" aria-hidden />
+        <p className="in in-d1 relative flex items-center gap-4 text-sm text-ink-soft">
+          <span aria-hidden className="relative grid size-6 place-items-center text-accent">
+            <span className="rip" />
+            <span className="rip rip-2" />
+            <span className="size-2 rounded-full bg-accent" />
+          </span>
           {t("loading")}
         </p>
       )}
