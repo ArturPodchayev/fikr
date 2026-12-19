@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BrandLogo } from "@/components/brand-logo";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentMember } from "@/server/cabinet/auth";
@@ -35,13 +35,8 @@ async function CabinetOffer({ params, searchParams }: PageProps<"/[locale]/cabin
   const query = await searchParams;
   const failed = Boolean(Array.isArray(query.error) ? query.error[0] : query.error);
   const t = await getTranslations("cabinet.offer");
-  const format = await getFormatter();
-  const version = format.dateTime(new Date(`${OFFER_VERSION}T00:00:00Z`), {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  // Версия — дата: показываем её как дату, а не ISO-строкой.
+  const version = OFFER_VERSION.split("-").reverse().join(".");
   const again = Boolean(member.offerVersion);
 
   return (
