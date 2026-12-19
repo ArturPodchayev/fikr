@@ -33,7 +33,7 @@ export const BANK_MAP: Record<string, { slug: string; aliases: string[] }> = {
   "poytaxt-bank": { slug: "poytaxt-bank", aliases: ["Poytaxt Bank", "Poytaxt bank", "Пойтахт банк"] },
   "tayanch-bank": { slug: "tayanch-bank", aliases: ["Tayanch Bank", "Tayanch bank", "Таянч банк", "Таянч"] },
   infinbank: { slug: "infinbank", aliases: ["InfinBank", "Infin bank", "Инфинбанк", "Инфин банк", "Invest Finance Bank"] },
-  "ipak-yo‘li-bank": {
+  "ipak-yo'li-bank": {
     slug: "ipak-yoli",
     aliases: ["Ipak Yo'li Bank", "Ipak Yo'li", "Ipak Yuli", "Ipak Yoli", "Ипак Йули", "Ипак Йўли", "Ипак Йули банк"],
   },

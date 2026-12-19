@@ -6,6 +6,7 @@ import {
   categoryGaps,
   closestBy,
   comparable,
+  DEFAULT_PERIOD,
   insightsOf,
   lastMonths,
   median,
@@ -308,10 +309,12 @@ export async function getMarketView(
 
 /**
  * Короткая плашка для дашборда: место по оценке и негатив против рынка.
- * Считаем за короткий период, а если за него данных мало — за год.
+ * Период — тот же, что открывается по умолчанию; данных мало — берём второй.
  */
 export async function getMarketPlaque(companySlug: string, segment: Segment): Promise<MarketPlaque | null> {
-  return (await plaqueFor(companySlug, segment, "recent")) ?? plaqueFor(companySlug, segment, "year");
+  const first = DEFAULT_PERIOD[segment];
+  const second: Period = first === "recent" ? "year" : "recent";
+  return (await plaqueFor(companySlug, segment, first)) ?? plaqueFor(companySlug, segment, second);
 }
 
 async function plaqueFor(

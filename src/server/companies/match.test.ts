@@ -8,6 +8,7 @@ const catalog: Catalog = {
     { id: "3", slug: "uzum-market", name: "Uzum Market", category: "services", aliases: ["Uzum Market", "Uzum"] },
     { id: "4", slug: "click", name: "Click", category: "payments", aliases: ["Click", "Клик"] },
     { id: "5", slug: "kapitalbank", name: "Kapitalbank", category: "bank", aliases: ["Kapitalbank", "Капиталбанк"] },
+    { id: "6", slug: "ipak-yoli", name: "Ipak Yo'li Bank", category: "bank", aliases: ["Ipak Yo'li", "Ипак Йули"] },
   ],
   topics: [],
 };
@@ -40,5 +41,12 @@ describe("searchCompanies", () => {
     expect(searchCompanies("uzum", catalog).map((c) => c.slug)).toEqual(["uzum-market", "uzum-bank"]);
     expect(searchCompanies("тбс", catalog).map((c) => c.slug)).toEqual(["tbc-bank"]);
     expect(searchCompanies("x", catalog)).toEqual([]);
+  });
+
+  // В открытых данных апостроф приходит четырьмя разными символами.
+  it("finds a name whatever apostrophe is typed", () => {
+    for (const q of ["Ipak Yo'li", "Ipak Yo\u2018li", "Ipak Yo\u02BBli", "Ipak Yo\u2019li"]) {
+      expect(searchCompanies(q, catalog).map((c) => c.slug), q).toEqual(["ipak-yoli"]);
+    }
   });
 });

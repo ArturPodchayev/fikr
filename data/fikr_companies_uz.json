@@ -221,10 +221,10 @@
     "checked": "2026-12-18"
   },
   {
-    "id": "ipak-yo‘li-bank",
+    "id": "ipak-yo'li-bank",
     "category": "Банк",
     "subcategory": "Коммерческий банк",
-    "brand": "Ipak Yo‘li Bank",
+    "brand": "Ipak Yo'li Bank",
     "legal_name": "АИКБ «Ipak Yuli»",
     "website": "https://ipakyulibank.uz",
     "logo_url": "https://www.google.com/s2/favicons?domain=ipakyulibank.uz&sz=128",
@@ -576,7 +576,7 @@
     "category": "Финтех",
     "subcategory": "Транспортные платежи",
     "brand": "ATTO",
-    "legal_name": "AO «Avtomatlashtirilgan transport to‘lov tizimi operatori»",
+    "legal_name": "AO «Avtomatlashtirilgan transport to'lov tizimi operatori»",
     "website": "https://atto.uz",
     "logo_url": "https://www.google.com/s2/favicons?domain=atto.uz&sz=128",
     "description": "Оплата проезда в общественном транспорте.",
@@ -988,11 +988,11 @@
     "checked": "2026-12-18"
   },
   {
-    "id": "o‘zbekiston-pochtasi",
+    "id": "o'zbekiston-pochtasi",
     "category": "Финтех",
     "subcategory": "Платёжная организация",
-    "brand": "O‘Zbekiston Pochtasi",
-    "legal_name": "AO «O‘ZBEKISTON POCHTASI»",
+    "brand": "O'Zbekiston Pochtasi",
+    "legal_name": "AO «O'ZBEKISTON POCHTASI»",
     "website": "",
     "logo_url": "",
     "description": "Платёжная организация с лицензией ЦБ. Публичный бренд в реестре не указан.",

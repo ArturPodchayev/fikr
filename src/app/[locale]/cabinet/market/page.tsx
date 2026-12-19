@@ -7,7 +7,7 @@ import { MarketSwitch } from "@/components/cabinet/market-switch";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { CountUp } from "@/components/motion";
 import { defaultSegment, getMarketView } from "@/server/cabinet/market";
-import { PERIODS, SEGMENTS, type Period, type Segment } from "@/server/cabinet/market-metrics";
+import { DEFAULT_PERIOD, PERIODS, SEGMENTS, type Period, type Segment } from "@/server/cabinet/market-metrics";
 import { requireMember, toLocale } from "../guard";
 
 type Props = PageProps<"/[locale]/cabinet/market">;
@@ -37,7 +37,7 @@ async function Market({ params, searchParams }: Props) {
 
   const query = await searchParams;
   const segment: Segment = pick(query.seg, SEGMENTS) ?? (await defaultSegment(member.companySlug));
-  const period: Period = pick(query.period, PERIODS) ?? "recent";
+  const period: Period = pick(query.period, PERIODS) ?? DEFAULT_PERIOD[segment];
   const data = await getMarketView(member.companySlug, segment, period);
 
   const t = await getTranslations("cabinet.market");
@@ -47,8 +47,12 @@ async function Market({ params, searchParams }: Props) {
   const monthLabel = (month: string) =>
     format.dateTime(new Date(`${month}-01T00:00:00Z`), { month: "short", timeZone: "UTC" });
 
+  // Смена сегмента возвращает его период по умолчанию: у бизнеса и розницы
+  // разная плотность данных, и переносить чужой период смысла нет.
   const href = (next: { seg?: Segment; period?: Period }) =>
-    `/cabinet/market?seg=${next.seg ?? segment}&period=${next.period ?? period}`;
+    next.seg
+      ? `/cabinet/market?seg=${next.seg}&period=${DEFAULT_PERIOD[next.seg]}`
+      : `/cabinet/market?seg=${segment}&period=${next.period ?? period}`;
 
   const switches = (
     <div className="rz flex flex-wrap items-end gap-x-5 gap-y-3">

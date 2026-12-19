@@ -20,6 +20,12 @@ export const PERIOD_RANGE: Record<Period, { from: string; to: string }> = {
 /** Меньше этого числа отзывов за период — банк в сравнение не идёт, пишем «мало данных». */
 export const MIN_REVIEWS: Record<Period, number> = { recent: 10, year: 20 };
 
+/**
+ * Период по умолчанию. В рознице отзывов тысячи, и за полтора месяца их хватает.
+ * В бизнес-сегменте за тот же срок у банка 10–15 отзывов: доли скачут, поэтому год.
+ */
+export const DEFAULT_PERIOD: Record<Segment, Period> = { business: "year", retail: "recent" };
+
 /** Порог по умолчанию: год данных. */
 export const MIN_MARKET_REVIEWS = MIN_REVIEWS.year;
 
