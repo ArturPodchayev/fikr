@@ -88,7 +88,7 @@ async function FeedList({ searchParams }: { searchParams: PageProps<"/[locale]/f
         <>
           {/* Заголовок текущей выборки: он же недостающая ступень после h1. */}
           <h2 className="sr-only">{chips.find((c) => c.key === filter)?.label}</h2>
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col border-t-2 border-foreground">
             {items.map((c, i) => (
               <ComplaintCard key={c.number} complaint={c} now={now} index={i} />
             ))}
@@ -98,7 +98,7 @@ async function FeedList({ searchParams }: { searchParams: PageProps<"/[locale]/f
               {page > 1 ? (
                 <Link
                   href={feedHref(filter, page - 1)}
-                  className="pr inline-flex h-11 items-center rounded-full bg-surface px-5 text-sm font-bold hover:bg-surface-soft"
+                  className="pr inline-flex h-11 items-center rounded-full border border-line px-5 text-sm font-bold hover:bg-surface"
                 >
                   ← {t("prev")}
                 </Link>
@@ -109,7 +109,7 @@ async function FeedList({ searchParams }: { searchParams: PageProps<"/[locale]/f
               {hasNext ? (
                 <Link
                   href={feedHref(filter, page + 1)}
-                  className="pr inline-flex h-11 items-center rounded-full bg-surface px-5 text-sm font-bold hover:bg-surface-soft"
+                  className="pr inline-flex h-11 items-center rounded-full border border-line px-5 text-sm font-bold hover:bg-surface"
                 >
                   {t("next")} →
                 </Link>
@@ -120,11 +120,11 @@ async function FeedList({ searchParams }: { searchParams: PageProps<"/[locale]/f
           ) : null}
         </>
       ) : (
-        <div className="flex flex-col items-start gap-3 rounded-3xl border border-line bg-surface p-8">
+        <div className="flex flex-col items-start gap-3 border-t-2 border-foreground pt-4">
           <p className="text-ink-soft">{filter === "all" ? t("empty") : t("filterEmpty")}</p>
           {filter === "all" ? null : (
-            <Link href="/feed" className="text-sm font-bold text-accent hover:underline">
-              {t("filterReset")} →
+            <Link href="/feed" className="text-sm font-bold text-accent underline-offset-4 hover:underline">
+              {t("filterReset")}
             </Link>
           )}
         </div>

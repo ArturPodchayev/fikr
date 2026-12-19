@@ -117,33 +117,29 @@ async function Company({
 
   return (
     <SiteShell>
-      <header className="in flex items-center gap-4">
+      <header className="flex items-center gap-4">
         <CompanyLogo src={stats.logoUrl} name={stats.name} />
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="h-page">{stats.name}</h1>
-          <p className="text-[13.5px] text-ink-soft">
-            {locale === "ru" ? stats.categoryRu : stats.categoryUz}
-            {stats.legalName ? ` · ${stats.legalName}` : ""}
+          <p className="text-pretty text-sm text-ink-soft">
+            {[
+              locale === "ru" ? stats.categoryRu : stats.categoryUz,
+              stats.legalName,
+              ...stats.flags.map((flag) => (isFlag(flag) ? t(`flags.${flag}`) : flag)),
+            ]
+              .filter(Boolean)
+              .join(", ")}
           </p>
-          {stats.flags.length || stats.website ? (
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              {stats.flags.map((flag) => (
-                <span
-                  key={flag}
-                  className="glass rounded-full px-2.5 py-0.5 text-xs font-semibold text-ink-soft"
-                >
-                  {isFlag(flag) ? t(`flags.${flag}`) : flag}
-                </span>
-              ))}
+          {stats.website ? (
+            <div className="flex flex-wrap items-center gap-2">
               {stats.website ? (
                 <a
                   href={stats.website}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  className="text-sm font-semibold text-accent hover:underline"
+                  className="text-sm font-semibold text-accent underline-offset-4 hover:underline"
                 >
-                  {stats.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}{" "}
-                  ↗
+                  {stats.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
                 </a>
               ) : null}
             </div>
@@ -152,7 +148,7 @@ async function Company({
       </header>
 
       {ranked ? (
-        <section className="in in-d1 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
+        <section className="flex flex-col gap-5 border-t-2 border-foreground pt-5 sm:flex-row sm:items-center sm:gap-7">
           <span
             role="img"
             aria-label={`${t("indexLabel")}: ${format.number(ranked.score, { maximumFractionDigits: 0 })} / 100`}
@@ -165,7 +161,7 @@ async function Company({
                 r="64"
                 fill="none"
                 stroke="rgba(255,255,255,.08)"
-                strokeWidth="14"
+                strokeWidth="10"
               />
               <circle
                 className="ring"
@@ -173,8 +169,8 @@ async function Company({
                 cy="74"
                 r="64"
                 fill="none"
-                stroke="url(#haqgr)"
-                strokeWidth="14"
+                stroke="var(--accent)"
+                strokeWidth="10"
                 strokeLinecap="round"
                 transform="rotate(-90 74 74)"
                 style={
@@ -184,12 +180,6 @@ async function Company({
                   } as CSSProperties
                 }
               />
-              <defs>
-                <linearGradient id="haqgr" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#E9A9DE" />
-                  <stop offset="1" stopColor="#8A1C7C" />
-                </linearGradient>
-              </defs>
             </svg>
             {/* Без CountUp: балл пересчитывается, пока отзыв ждёт ответа, и анимация
                 выдавала бы нестабильное число за окончательное. */}
@@ -207,8 +197,8 @@ async function Company({
               <p className="text-xl font-extrabold leading-tight tracking-[-0.02em]">
                 {t("indexLabel")}
               </p>
-              <p className="mt-0.5 text-[13px] text-ink-soft">
-                {t("rankIn", { n: ranked.place })} ·{" "}
+              <p className="mt-0.5 text-sm text-ink-soft">
+                {t("rankIn", { n: ranked.place })},{" "}
                 {th("casesCount", { count: stats.complaints })}
               </p>
               <p className="mt-1 text-[13px] text-ink-faint">
@@ -216,9 +206,9 @@ async function Company({
               </p>
               <Link
                 href="/stats"
-                className="mt-1 inline-block text-[13px] font-bold text-accent hover:underline"
+                className="mt-1 inline-block text-sm font-bold text-accent underline-offset-4 hover:underline"
               >
-                {t("indexHow")} →
+                {t("indexHow")}
               </Link>
             </div>
             {/* Итог в двух числах, которые компания может изменить своими руками.
@@ -267,7 +257,7 @@ async function Company({
       ) : null}
 
       {/* Дверь для самой компании: она приходит сюда по ссылке на свою страницу. */}
-      <aside className="in in-d2 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4">
+      <aside className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3.5 sm:px-5">
         <div className="min-w-0">
           <p className="font-bold">{t("ownerTitle", { name: stats.name })}</p>
           <p className="text-sm text-ink-soft">{t("ownerLead")}</p>
@@ -276,7 +266,7 @@ async function Company({
           href="/business#request"
           className="pr inline-flex h-11 flex-none items-center rounded-full bg-surface-soft px-5 text-sm font-bold hover:bg-white/[0.14]"
         >
-          {t("ownerCta")} →
+          {t("ownerCta")}
         </Link>
       </aside>
 
@@ -288,7 +278,7 @@ async function Company({
        * Подробные показатели убраны под раскрытие: при двух отзывах десять плиток
        * «мало данных» подряд читаются как обвинение без доказательств.
        */}
-      <details className="in in-d3 group rounded-2xl border border-line bg-surface">
+      <details className="group rounded-xl border border-line">
         <summary className="pr flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0">
             <span className="block font-bold">{t("detailsOpen")}</span>
@@ -354,10 +344,10 @@ async function Company({
                     {/* Ширина — доля от самой частой темы, 0..100%. */}
                     <span
                       aria-hidden
-                      className="h-1.5 overflow-hidden rounded-full bg-white/10"
+                      className="block h-[3px] bg-white/10"
                     >
                       <span
-                        className="grow block h-full rounded-full bg-gradient-to-r from-orchid to-accent"
+                        className="block h-full bg-accent"
                         style={{
                           width: `${Math.round((tp.count / topicMax) * 100)}%`,
                         }}
@@ -371,36 +361,38 @@ async function Company({
         </div>
       </details>
 
-      <section className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">
+      <section className="flex flex-col">
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3 border-t-2 border-foreground pt-2.5">
+          <h2 className="text-2xl font-extrabold tracking-[-0.025em]">
             {t("recent")}
           </h2>
           <Link
             href={`/new?company=${encodeURIComponent(stats.slug)}`}
-            className="text-sm font-bold text-accent hover:underline"
+            className="text-sm font-bold text-accent underline-offset-4 hover:underline"
           >
-            {t("writeCta")} →
+            {t("writeCta")}
           </Link>
         </div>
         {items.length ? (
-          items.map((c, i) => (
-            <ComplaintCard
-              key={c.number}
-              complaint={c}
-              now={now}
-              showCompany={false}
-              index={i}
-            />
-          ))
+          <div className="flex flex-col">
+            {items.map((c, i) => (
+              <ComplaintCard
+                key={c.number}
+                complaint={c}
+                now={now}
+                showCompany={false}
+                index={i}
+              />
+            ))}
+          </div>
         ) : (
-          <div className="flex flex-col items-start gap-3 rounded-3xl border border-line bg-surface p-8">
+          <div className="flex flex-col items-start gap-3 py-3">
             <p className="text-ink-soft">{t("emptyFirst")}</p>
             <Link
               href={`/new?company=${encodeURIComponent(stats.slug)}`}
               className="pr inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-bold text-primary-ink"
             >
-              {t("emptyCta")} →
+              {t("emptyCta")}
             </Link>
           </div>
         )}

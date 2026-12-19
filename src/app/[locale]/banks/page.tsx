@@ -32,7 +32,7 @@ export default async function BanksPage({ params, searchParams }: PageProps<"/[l
           href="/new"
           className="pr inline-flex h-11 w-fit items-center rounded-full bg-primary px-5 text-sm font-bold text-primary-ink"
         >
-          {t("complain")} →
+          {t("complain")}
         </Link>
       </header>
       <Suspense fallback={<BlockSkeleton lines={6} />}>
@@ -59,17 +59,17 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
   const podiumStyle = [
     {
       col: "pu pu-2 bg-surface-soft",
-      avatar: "size-12 shadow-[0_0_0_3px_var(--ink-faint)] sm:size-14",
+      avatar: "size-12 sm:size-14",
       rank: 2,
     },
     {
-      col: "pu bg-gradient-to-b from-[#c04bb0] via-orchid to-[#3b0f3a]",
-      avatar: "size-14 shadow-[0_0_0_3px_var(--accent)] sm:size-[68px]",
+      col: "pu bg-orchid",
+      avatar: "size-14 sm:size-[68px]",
       rank: 1,
     },
     {
       col: "pu pu-3 bg-surface",
-      avatar: "size-11 shadow-[0_0_0_3px_var(--orchid)] sm:size-[52px]",
+      avatar: "size-11 sm:size-[52px]",
       rank: 3,
     },
   ];
@@ -93,12 +93,12 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
       </nav>
 
       {podium === null ? (
-        <p className="rounded-2xl border border-line bg-surface px-5 py-4 text-sm text-ink-soft">
+        <p className="border-l-2 border-line pl-3 text-[15px] text-ink-soft">
           {t("podiumFew")}
         </p>
       ) : null}
       {podium ? (
-        <section className="mx-auto grid w-full max-w-xl grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)] items-end gap-2">
+        <section className="grid w-full max-w-xl grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)] items-end gap-1.5 border-b-2 border-foreground">
           {podium.map((c, i) => (
             <Link key={c.id} href={`/company/${c.slug}`} className="pr flex min-w-0 flex-col items-center gap-2">
               <span
@@ -112,7 +112,7 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
               </span>
               <span
                 style={{ height: podiumHeight(c.score) }}
-                className={`flex w-full flex-col items-center justify-end rounded-t-3xl rounded-b-[10px] p-3 text-center ${podiumStyle[i].col}`}
+                className={`flex w-full flex-col items-center justify-end rounded-t-xl p-3 text-center ${podiumStyle[i].col}`}
               >
                 <span className="text-[26px] font-extrabold leading-none tracking-[-0.035em]">
                   {format.number(c.score, { maximumFractionDigits: 0 })}
@@ -125,47 +125,43 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
         </section>
       ) : null}
 
-      <section className="grid gap-6 md:grid-cols-2">
+      <section className="grid gap-9 md:grid-cols-2 md:gap-12">
         <Panel title={t("bestTitle")} hint={t("bestHint")}>
           {best.length ? (
             <ol className="flex flex-col">
               {best.map((c, i) => (
-                <li key={c.id} className="flex flex-col gap-2.5 border-t border-line py-3 first:border-t-0">
-                  <div className="flex items-center gap-3">
-                    <span className="w-5 text-center text-[15px] font-bold tabular-nums text-ink-faint">
-                      {i + 1}
-                    </span>
-                    <span
-                      aria-hidden
-                      className="grid size-10 flex-none place-items-center rounded-full bg-surface-soft font-extrabold"
-                    >
-                      {c.name.charAt(0)}
-                    </span>
+                <li key={c.id} className="relative flex flex-col gap-2 border-t border-line py-2.5 first:border-t-0">
+                  <div className="flex items-baseline gap-3">
+                    <span className="w-5 flex-none text-sm font-bold tabular-nums text-ink-faint">{i + 1}</span>
                     <span className="min-w-0 flex-1">
-                      <Link href={`/company/${c.slug}`} className="block truncate font-semibold hover:text-accent">
+                      <Link href={`/company/${c.slug}`} className="block truncate font-bold after:absolute after:inset-0 hover:text-accent">
                         {c.name}
                       </Link>
-                      <span className="text-[12.5px] text-ink-faint">
+                      <span className="block text-[13px] text-ink-soft">
                         {th("casesCount", { count: c.complaints })}
                         {hasEnoughCases(c.complaints)
-                          ? ` · ${th("resolvedShare", {
+                          ? `, ${th("resolvedShare", {
                               pct: format.number(c.resolved / c.complaints, { style: "percent" }),
                             })}`
-                          : ` · ${t("lowData")}`}
+                          : `, ${t("lowData")}`}
                       </span>
                     </span>
-                    <span className="text-xl font-extrabold tabular-nums tracking-[-0.03em]">
-                      {format.number(c.score, { maximumFractionDigits: 0 })}
+                    <span className="flex-none text-right leading-none">
+                      <span className="block text-[22px] font-extrabold tracking-[-0.03em]">
+                        {format.number(c.score, { maximumFractionDigits: 0 })}
+                      </span>
+                      <span className="text-[11px] font-bold text-ink-faint">{t("scoreUnit")}</span>
                     </span>
                   </div>
-                  <div className="ml-8 h-1.5 overflow-hidden rounded-[3px] bg-white/10" aria-hidden>
-                    {hasEnoughCases(c.complaints) ? (
+                  {/* Дорожку рисуем только когда есть что налить: пустая читается как «решено 0%». */}
+                  {hasEnoughCases(c.complaints) ? (
+                    <div className="ml-8 h-[3px] bg-white/10" aria-hidden>
                       <div
-                        className="grow h-full rounded-[3px] bg-gradient-to-r from-orchid to-accent"
+                        className="h-full bg-accent"
                         style={{ width: `${Math.round((c.resolved / c.complaints) * 100)}%` }}
                       />
-                    ) : null}
-                  </div>
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ol>
@@ -177,24 +173,18 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
           {silent.length ? (
             <ol className="flex flex-col">
               {silent.map((c) => (
-                <li key={c.id} className="flex items-center gap-3 border-t border-line py-3 first:border-t-0">
-                  <span
-                    aria-hidden
-                    className="grid size-10 flex-none place-items-center rounded-full bg-surface-soft font-extrabold text-ink-soft"
-                  >
-                    {c.name.charAt(0)}
-                  </span>
+                <li key={c.id} className="relative flex items-baseline gap-3 border-t border-line py-2.5 first:border-t-0">
                   <span className="min-w-0 flex-1">
-                    <Link href={`/company/${c.slug}`} className="block truncate font-semibold hover:text-accent">
+                    <Link href={`/company/${c.slug}`} className="block truncate font-bold after:absolute after:inset-0 hover:text-accent">
                       {c.name}
                     </Link>
                     {c.medianWaitHours !== null ? (
-                      <span className="text-[12.5px] text-ink-faint">
+                      <span className="block text-[13px] text-ink-soft">
                         {formatDurationWith(tu, c.medianWaitHours * HOUR_MS)}
                       </span>
                     ) : null}
                   </span>
-                  <span className="whitespace-nowrap text-sm font-bold text-danger">
+                  <span className="flex-none whitespace-nowrap text-[15px] font-bold text-danger">
                     {t("unanswered", { count: c.unanswered })}
                   </span>
                 </li>
@@ -206,35 +196,34 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
         </Panel>
       </section>
 
-      <Link href="/stats" className="pr lift flex items-center gap-3 rounded-3xl bg-surface p-4 hover:bg-surface-soft">
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden className="flex-none text-accent">
-          <path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5" stroke="currentColor" strokeWidth="2" fill="none" />
-        </svg>
-        <p className="min-w-0 flex-1">
-          <span className="block text-[15px] font-bold">{t("methodTitle")}</span>
-          <span className="text-[12.5px] text-ink-soft">{t("methodSub")}</span>
-        </p>
-        <span aria-hidden className="flex-none text-ink-faint">→</span>
-      </Link>
+      <p className="border-l-2 border-line pl-3 text-[15px] text-ink-soft">
+        <Link href="/stats" className="font-bold text-accent underline-offset-4 hover:underline">
+          {t("methodTitle")}
+        </Link>
+        . {t("methodSub")}.
+      </p>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">{t("directory", { count: banks.length })}</h2>
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="flex flex-col">
+        <h2 className="border-t-2 border-foreground pt-2.5 text-xl font-extrabold tracking-[-0.025em]">
+          {t("directory", { count: banks.length })}
+        </h2>
+        {/* Справочник — плотный список в колонках, как телефонная книга, а не плитки. */}
+        <ul className="mt-1 grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {banks.map((b) => (
-            <li key={b.slug} className="min-w-0">
+            <li key={b.slug} className="min-w-0 border-b border-line">
               <Link
                 href={`/company/${b.slug}`}
-                className="flex items-center gap-3 rounded-2xl bg-surface p-3 transition duration-150 hover:bg-surface-soft"
+                className="flex min-h-11 items-center gap-2.5 py-2 hover:text-accent"
               >
                 {b.logoUrl ? (
                   // Внешний favicon-сервис, см. страницу компании.
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={b.logoUrl} alt="" width={28} height={28} loading="lazy" className="h-7 w-7 rounded-full object-contain" />
+                  <img src={b.logoUrl} alt="" width={20} height={20} loading="lazy" className="size-5 flex-none rounded object-contain" />
                 ) : (
-                  <span className="h-7 w-7 rounded-full bg-surface-soft" />
+                  <span className="size-5 flex-none rounded bg-surface-soft" />
                 )}
-                <span className="flex-1 truncate font-semibold">{b.name}</span>
-                <span className="whitespace-nowrap text-xs tabular-nums text-ink-faint">{t("complaints", { count: b.complaints })}</span>
+                <span className="min-w-0 flex-1 truncate font-semibold">{b.name}</span>
+                <span className="flex-none whitespace-nowrap text-[13px] text-ink-faint">{t("complaints", { count: b.complaints })}</span>
               </Link>
             </li>
           ))}
@@ -246,10 +235,10 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
 
 function Panel({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
-    <section className="flex h-fit flex-col gap-3 rounded-3xl border border-line bg-surface p-5">
-      <div>
-        <h2 className="text-lg font-bold tracking-[-0.02em]">{title}</h2>
-        <p className="mt-0.5 text-sm text-ink-faint">{hint}</p>
+    <section className="flex h-fit min-w-0 flex-col">
+      <div className="mb-2 border-t-2 border-foreground pt-2.5">
+        <h2 className="text-xl font-extrabold tracking-[-0.025em]">{title}</h2>
+        <p className="mt-1 text-pretty text-sm leading-snug text-ink-soft">{hint}</p>
       </div>
       {children}
     </section>
@@ -257,5 +246,5 @@ function Panel({ title, hint, children }: { title: string; hint: string; childre
 }
 
 function Empty({ children }: { children: ReactNode }) {
-  return <p className="text-sm text-stone-500">{children}</p>;
+  return <p className="py-2 text-[15px] text-ink-soft">{children}</p>;
 }
