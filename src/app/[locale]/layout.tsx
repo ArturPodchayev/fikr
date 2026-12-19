@@ -21,7 +21,14 @@ export async function generateMetadata({
   const { locale: raw } = await params;
   const locale = hasLocale(routing.locales, raw) ? raw : routing.defaultLocale;
   const t = await getTranslations({ locale, namespace: "meta" });
-  return { title: t("title"), description: t("description") };
+  const title = t("title");
+  const description = t("description");
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://fikr-mu.vercel.app"),
+    title,
+    description,
+    openGraph: { siteName: "fikr.uz", title, description, type: "website" },
+  };
 }
 
 export default async function LocaleLayout({

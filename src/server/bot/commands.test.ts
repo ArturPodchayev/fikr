@@ -21,7 +21,7 @@ describe("botCommands", () => {
     };
     await setupCommands(api as never, "https://fikr-mu.vercel.app");
     expect(calls[0]).toEqual({
-      menu_button: { type: "web_app", text: "Открыть fikr", web_app: { url: "https://fikr-mu.vercel.app/tma" } },
+      menu_button: { type: "web_app", text: "Открыть fikr.uz", web_app: { url: "https://fikr-mu.vercel.app/tma" } },
     });
   });
 

@@ -8,7 +8,7 @@ export const ALLOWED_UPDATES = ["message", "callback_query", "inline_query", "my
 const COMMANDS = ["new", "my", "now", "app", "help", "lang"] as const;
 
 /** Текст кнопки меню (одна на всех: у кнопки меню нет языковых вариантов). */
-export const MENU_BUTTON_TEXT = "Открыть fikr";
+export const MENU_BUTTON_TEXT = "Открыть fikr.uz";
 
 /** Mini App: только https (Telegram не открывает http и localhost). */
 export function miniAppUrl(baseUrl: string | undefined): string | null {
@@ -23,7 +23,7 @@ export function botCommands(lang: BotLang): BotCommand[] {
 
 /**
  * Меню команд («/»): по умолчанию — узбекский, для клиентов Telegram на русском — русский.
- * Кнопка меню — Web App «Открыть fikr» (/tma), если передан https-URL деплоя; иначе — команды.
+ * Кнопка меню — Web App «Открыть fikr.uz» (/tma), если передан https-URL деплоя; иначе — команды.
  */
 export async function setupCommands(api: Api<RawApi>, baseUrl?: string): Promise<void> {
   await api.setMyCommands(botCommands("uz"));
