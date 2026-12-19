@@ -1,6 +1,7 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { track } from "@/server/analytics";
+import { memberLabel } from "@/server/cabinet/auth";
 import { getDb, schema } from "@/server/db";
 import { OFFER_VERSION, type OfferAudience } from "./document";
 
@@ -13,6 +14,19 @@ import { OFFER_VERSION, type OfferAudience } from "./document";
 
 export function accepted(version: string | null | undefined): boolean {
   return version === OFFER_VERSION;
+}
+
+/**
+ * Пускать ли сотрудника в кабинет. Оферту для компаний принимает юридическое
+ * лицо, а не каждый работник: если текущую редакцию принял любой сотрудник
+ * компании, остальным экран акцепта не показываем. Личная запись акцепта
+ * (offer_version, offer_accepted_at) остаётся у каждого — для аудита.
+ */
+export function cabinetOfferAccepted(member: {
+  offerVersion: string | null;
+  companyOfferAccepted: boolean;
+}): boolean {
+  return accepted(member.offerVersion) || member.companyOfferAccepted;
 }
 
 /** Текущая редакция принята пользователем. */
@@ -57,12 +71,35 @@ export async function acceptOfferForMember(memberId: string): Promise<void> {
   await record("companies", memberId, "web");
 }
 
-/** Когда сотрудник принял оферту. Для раздела «Оферта» в настройках. */
-export async function memberOfferAcceptedAt(memberId: string): Promise<Date | null> {
-  const [row] = await getDb()
-    .select({ at: schema.businessMembers.offerAcceptedAt })
-    .from(schema.businessMembers)
-    .where(eq(schema.businessMembers.id, memberId))
-    .limit(1);
-  return row?.at ?? null;
+export interface OfferAcceptance {
+  at: Date;
+  /** Кто принял: сам сотрудник (mine) или коллега — тогда его подпись. */
+  mine: boolean;
+  by: string;
+}
+
+/**
+ * Кто и когда принял текущую редакцию за компанию. Свой акцепт важнее: его и
+ * показываем. Иначе берём самый ранний акцепт коллеги — им кабинет и открыт.
+ */
+export async function cabinetOfferAcceptance(
+  memberId: string,
+  companyId: string,
+): Promise<OfferAcceptance | null> {
+  const m = schema.businessMembers;
+  const rows = await getDb()
+    .select({
+      id: m.id,
+      at: m.offerAcceptedAt,
+      name: m.name,
+      email: m.email,
+      telegramUserId: m.telegramUserId,
+    })
+    .from(m)
+    .where(and(eq(m.companyId, companyId), isNull(m.revokedAt), eq(m.offerVersion, OFFER_VERSION)))
+    .orderBy(asc(m.offerAcceptedAt));
+  const own = rows.find((r) => r.id === memberId);
+  const row = own ?? rows[0];
+  if (!row?.at) return null;
+  return { at: row.at, mine: Boolean(own), by: memberLabel(row) };
 }

@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BrandLogo } from "@/components/brand-logo";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentMember } from "@/server/cabinet/auth";
-import { accepted } from "@/server/offer/consent";
+import { cabinetOfferAccepted } from "@/server/offer/consent";
 import { offerPdfPath, OFFER_VERSION, type OfferLang } from "@/server/offer/document";
 import { toLocale } from "../guard";
 import { acceptOfferAction } from "./actions";
@@ -30,7 +30,7 @@ async function CabinetOffer({ params, searchParams }: PageProps<"/[locale]/cabin
   await connection();
   const member = await getCurrentMember();
   if (!member) return redirect({ href: "/cabinet/login", locale });
-  if (accepted(member.offerVersion)) return redirect({ href: "/cabinet", locale });
+  if (cabinetOfferAccepted(member)) return redirect({ href: "/cabinet", locale });
 
   const query = await searchParams;
   const failed = Boolean(Array.isArray(query.error) ? query.error[0] : query.error);

@@ -1417,7 +1417,8 @@
       "submit": "Ofertani qabul qilaman",
       "who": "Aksept {email} nomiga yoziladi.",
       "settings": "Kompaniyalar uchun oferta",
-      "settingsAccepted": "{date} da qabul qilingan, {version} tahriri"
+      "settingsAccepted": "{date} da qabul qilingan, {version} tahriri",
+      "settingsAcceptedBy": "{date}da {who} qabul qilgan, {version}-tahrir"
     }
   },
   "media": {

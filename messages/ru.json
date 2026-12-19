@@ -1417,7 +1417,8 @@
       "submit": "Принимаю оферту",
       "who": "Акцепт будет записан на {email}.",
       "settings": "Оферта для компаний",
-      "settingsAccepted": "Принята {date}, редакция {version}"
+      "settingsAccepted": "Принята {date}, редакция {version}",
+      "settingsAcceptedBy": "Принята {date} сотрудником {who}, редакция {version}"
     }
   },
   "media": {

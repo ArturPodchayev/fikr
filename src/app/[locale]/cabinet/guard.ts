@@ -3,7 +3,7 @@ import { hasLocale, type Locale } from "next-intl";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getCurrentMember, type CabinetMember } from "@/server/cabinet/auth";
-import { accepted } from "@/server/offer/consent";
+import { cabinetOfferAccepted } from "@/server/offer/consent";
 
 export function toLocale(value: unknown): Locale {
   return hasLocale(routing.locales, value) ? value : routing.defaultLocale;
@@ -11,12 +11,13 @@ export function toLocale(value: unknown): Locale {
 
 /**
  * Для страниц кабинета: без сессии — на страницу входа, без принятой оферты
- * текущей редакции — на экран акцепта. Кабинет до акцепта не открывается.
+ * текущей редакции — на экран акцепта. Оферту принимает компания: если её принял
+ * любой сотрудник, кабинет открыт всем, кого компания в него пустила.
  */
 export async function requireMember(locale: Locale): Promise<CabinetMember> {
   const member = await getCurrentMember();
   if (!member) return redirect({ href: "/cabinet/login", locale });
-  if (!accepted(member.offerVersion)) return redirect({ href: "/cabinet/offer", locale });
+  if (!cabinetOfferAccepted(member)) return redirect({ href: "/cabinet/offer", locale });
   return member;
 }
 
@@ -24,7 +25,7 @@ export async function requireMember(locale: Locale): Promise<CabinetMember> {
 export async function memberForAction(): Promise<CabinetMember> {
   const member = await getCurrentMember();
   if (!member) throw new Error("unauthorized");
-  if (!accepted(member.offerVersion)) throw new Error("offer");
+  if (!cabinetOfferAccepted(member)) throw new Error("offer");
   return member;
 }
 

@@ -19,7 +19,7 @@ import {
   updateTemplateAction,
 } from "../actions";
 import { Link } from "@/i18n/navigation";
-import { memberOfferAcceptedAt } from "@/server/offer/consent";
+import { cabinetOfferAcceptance } from "@/server/offer/consent";
 import { offerPdfPath, OFFER_VERSION, type OfferLang } from "@/server/offer/document";
 import { restartTourAction } from "../tour-actions";
 import { requireMember, toLocale } from "../guard";
@@ -48,7 +48,7 @@ async function Settings({ params, searchParams }: Props) {
   const to = await getTranslations("cabinet.offer");
   const tt = await getTranslations("cabinet.tour");
   const format = await getFormatter();
-  const acceptedAt = await memberOfferAcceptedAt(member.id);
+  const acceptance = await cabinetOfferAcceptance(member.id, member.companyId);
 
   const settings = await getCompanySettings(member.companyId);
   const templates = await listTemplates(member.companyId);
@@ -185,10 +185,11 @@ async function Settings({ params, searchParams }: Props) {
         <section className={card}>
           <h2 className="text-lg font-extrabold tracking-[-0.02em]">{to("settings")}</h2>
           <p className="text-sm text-ink-soft">
-            {acceptedAt
-              ? to("settingsAccepted", {
-                  date: format.dateTime(acceptedAt, { day: "numeric", month: "long", year: "numeric" }),
-                  version: (member.offerVersion ?? OFFER_VERSION).split("-").reverse().join("."),
+            {acceptance
+              ? to(acceptance.mine ? "settingsAccepted" : "settingsAcceptedBy", {
+                  date: format.dateTime(acceptance.at, { day: "numeric", month: "long", year: "numeric" }),
+                  version: OFFER_VERSION.split("-").reverse().join("."),
+                  who: acceptance.by,
                 })
               : to("version", { version: OFFER_VERSION.split("-").reverse().join(".") })}
           </p>

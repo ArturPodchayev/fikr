@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { track } from "@/server/analytics";
@@ -7,6 +7,7 @@ import { sessionSecret } from "@/server/auth/secret";
 import { hashPassword, verifyPassword } from "@/server/auth/password";
 import { SESSION_TTL_SECONDS, signSession, verifySession } from "@/server/auth/tokens";
 import { getDb, schema } from "@/server/db";
+import { OFFER_VERSION } from "@/server/offer/document";
 
 /**
  * Вход сотрудников компаний в кабинет. Основной путь — личное приглашение
@@ -36,6 +37,14 @@ export interface CabinetMember {
   categoryId: number;
   /** Принятая сотрудником редакция оферты для компаний. null — ещё не принимал. */
   offerVersion: string | null;
+  /**
+   * Текущую редакцию оферты уже принял кто-то из компании (может быть и сам
+   * сотрудник). Оферту подписывает юридическое лицо, поэтому второй раз её у
+   * коллег не спрашиваем; личная запись акцепта при этом остаётся у каждого.
+   */
+  companyOfferAccepted: boolean;
+  /** Сегмент клиента, с которым работает сотрудник. null — все отзывы. */
+  defaultAudience: "retail" | "business" | null;
   /** Онбординг-тур показан. null — сотрудник его ещё не видел. */
   tourSeenAt: Date | null;
 }
@@ -68,6 +77,12 @@ async function loadMember(
       companyKarma: schema.companies.karma,
       categoryId: schema.companies.categoryId,
       offerVersion: m.offerVersion,
+      companyOfferAccepted: sql<boolean>`exists (
+        select 1 from business_members o
+        where o.company_id = ${m.companyId} and o.revoked_at is null
+          and o.offer_version = ${OFFER_VERSION}
+      )`,
+      defaultAudience: m.defaultAudience,
       tourSeenAt: m.tourSeenAt,
     })
     .from(m)
