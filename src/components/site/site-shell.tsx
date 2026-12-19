@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { TmaBridge } from "@/components/site/tma-bridge";
 import { clientEnv } from "@/env";
 import { Link } from "@/i18n/navigation";
 
@@ -18,7 +19,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-20 border-b border-line bg-background/90 backdrop-blur">
+      <TmaBridge botUrl={bot} mainLabel={t("nav.complain")} />
+      <header className="site-header sticky top-0 z-20 border-b border-line bg-background/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-5xl items-center gap-4 px-4 py-3">
           <Link href="/" className="text-lg font-bold tracking-tight">
             fikr<span className="text-brand">.uz</span>
@@ -53,7 +55,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-6 sm:gap-14 sm:py-12">
         {children}
       </main>
-      <footer className="border-t border-line">
+      <footer className="site-footer border-t border-line">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-stone-500">
           <p>{t("footer")}</p>
           <Link href="/stats" className="hover:text-stone-900">

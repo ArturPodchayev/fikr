@@ -63,6 +63,20 @@ td[data-num] {
   font-variant-numeric: tabular-nums;
 }
 
+/* Внутри Telegram Mini App (класс ставит TmaBridge): компактный хром приложения. */
+.tma .site-footer {
+  display: none;
+}
+.tma .site-header {
+  padding-top: env(safe-area-inset-top);
+}
+.tma .site-header a[href*="t.me"] {
+  display: none; /* CTA дублирует нативный MainButton Telegram */
+}
+.tma main {
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
