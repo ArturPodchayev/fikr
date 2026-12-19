@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
 import { Link } from "@/i18n/navigation";
 import {
@@ -43,6 +43,14 @@ async function Offer({ params, searchParams }: Props) {
   const lang: OfferLang = isOfferLang(langQuery) ? langQuery : (locale as OfferLang);
 
   const t = await getTranslations("web.offer");
+  const format = await getFormatter();
+  // Версия хранится как дата ISO — показываем её словами, а не 2026-12-20.
+  const version = format.dateTime(new Date(`${OFFER_VERSION}T00:00:00Z`), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
   const doc = await loadOffer(audience, lang);
   const href = (next: { for?: OfferAudience; lang?: OfferLang }) => {
     const params = new URLSearchParams();
@@ -98,7 +106,7 @@ async function Offer({ params, searchParams }: Props) {
                 {t("english")}
               </Link>
             )}
-            <span className="text-ink-faint">{t("version", { version: OFFER_VERSION })}</span>
+            <span className="text-ink-faint">{t("version", { version })}</span>
           </div>
         </header>
 

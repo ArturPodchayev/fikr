@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { BrandLogo } from "@/components/brand-logo";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentMember } from "@/server/cabinet/auth";
@@ -35,6 +35,13 @@ async function CabinetOffer({ params, searchParams }: PageProps<"/[locale]/cabin
   const query = await searchParams;
   const failed = Boolean(Array.isArray(query.error) ? query.error[0] : query.error);
   const t = await getTranslations("cabinet.offer");
+  const format = await getFormatter();
+  const version = format.dateTime(new Date(`${OFFER_VERSION}T00:00:00Z`), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
   const again = Boolean(member.offerVersion);
 
   return (
@@ -59,7 +66,7 @@ async function CabinetOffer({ params, searchParams }: PageProps<"/[locale]/cabin
         >
           {t("pdf")}
         </a>
-        <span className="text-xs text-ink-faint">{t("version", { version: OFFER_VERSION })}</span>
+        <span className="text-xs text-ink-faint">{t("version", { version })}</span>
       </div>
 
       <form action={acceptOfferAction} className="flex flex-col gap-4">

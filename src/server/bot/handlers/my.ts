@@ -137,7 +137,7 @@ export async function showApp(ctx: BotContext): Promise<void> {
 
 /** /offer — короткий пересказ оферты и кнопка на полный текст. */
 export async function showOffer(ctx: BotContext): Promise<void> {
-  await ctx.reply(ctx.t("offer.intro", { version: OFFER_VERSION }), {
+  await ctx.reply(ctx.t("offer.intro", { version: OFFER_VERSION.split("-").reverse().join(".") }), {
     reply_markup: new InlineKeyboard().url(ctx.t("btn.openOffer"), offerUrl(ctx.lang)),
     link_preview_options: { is_disabled: true },
   });

@@ -157,9 +157,9 @@ async function Settings({ params, searchParams }: Props) {
             {acceptedAt
               ? to("settingsAccepted", {
                   date: format.dateTime(acceptedAt, { day: "numeric", month: "long", year: "numeric" }),
-                  version: member.offerVersion ?? OFFER_VERSION,
+                  version: (member.offerVersion ?? OFFER_VERSION).split("-").reverse().join("."),
                 })
-              : to("version", { version: OFFER_VERSION })}
+              : to("version", { version: OFFER_VERSION.split("-").reverse().join(".") })}
           </p>
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <Link href="/offer?for=companies" target="_blank" className="pr font-bold text-brand hover:underline">
