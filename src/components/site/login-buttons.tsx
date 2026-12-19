@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { detectTelegramInApp } from "@/lib/telegram-webview";
+
+/** Признак не меняется за время жизни страницы — подписка ничего не слушает. */
+const subscribeNever = () => () => undefined;
 
 /**
  * Экран входа. Во встроенном браузере Telegram OIDC-кнопку не показываем вовсе:
@@ -26,8 +29,7 @@ export function LoginButtons({
 }) {
   // До гидратации показываем безопасный вариант (кнопки для Telegram), чтобы
   // внутри Telegram не мигала нерабочая OIDC-кнопка.
-  const [inApp, setInApp] = useState(true);
-  useEffect(() => setInApp(detectTelegramInApp()), []);
+  const inApp = useSyncExternalStore(subscribeNever, detectTelegramInApp, () => true);
 
   if (!bot) {
     return <p className="text-sm text-stone-500">{labels.soon}</p>;

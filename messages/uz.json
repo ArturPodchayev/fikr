@@ -570,6 +570,14 @@
         "retry": "Qayta urinib ko'rish",
         "toProfile": "Profilga"
       }
+    },
+    "voice": {
+      "start": "Ovoz bilan yozish",
+      "stop": "To'xtatish",
+      "recognizing": "Tinglayapman…",
+      "recognized": "🎙 Matnga o'girdim, tekshiring",
+      "denied": "Brauzer sozlamalarida mikrofonga ruxsat bering.",
+      "failed": "Eshitolmadim. Yana urinib ko'ring yoki matn yozing."
     }
   },
   "cabinet": {
