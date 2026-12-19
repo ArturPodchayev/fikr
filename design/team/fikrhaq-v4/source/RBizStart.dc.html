@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Подключение компании · fikrhaq</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Onest,-apple-system,system-ui,sans-serif;color:#2A1033;-webkit-font-smoothing:antialiased;background:#FBF5F8}
+a{color:inherit;text-decoration:none}
+.sc{scrollbar-width:none}.sc::-webkit-scrollbar{display:none}
+.t{letter-spacing:-0.03em}
+.mut{color:#BFAFC6}
+.s1{background:#22102A;border-radius:24px}
+.glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.pr{transition:transform .18s cubic-bezier(.2,.9,.3,1.2),opacity .18s ease}.pr:active{transform:scale(.95);opacity:.9}
+.pill{height:52px;border:0;border-radius:999px;font:700 16px Onest,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 22px}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:999px;border:0;font:700 14px Onest,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.act{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#fff}
+.act>span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center}
+.tabs{position:absolute;left:12px;right:12px;bottom:20px;height:64px;border-radius:32px;display:flex;align-items:center;padding:0 6px;background:rgba(34,16,42,.82);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.tab{flex:1;height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:700;color:#BFAFC6}
+.tab.on{background:rgba(233,169,222,.14);color:#fff}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.in{animation:rise .5s cubic-bezier(.2,.9,.3,1) both}
+.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}.d4{animation-delay:.24s}.d5{animation-delay:.3s}
+@keyframes ripple{from{transform:scale(.4);opacity:.7}to{transform:scale(2.4);opacity:0}}
+.rip{position:absolute;inset:0;border-radius:50%;border:2px solid currentColor;animation:ripple 2.4s ease-out infinite}
+.rip2{animation-delay:1.2s}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+.draw{stroke-dasharray:var(--len);animation:draw 1.1s cubic-bezier(.6,0,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.grow{transform-origin:left;animation:grow .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes glow{0%,100%{opacity:.55}50%{opacity:.9}}
+.glowb{animation:glow 5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.in,.rip,.draw,.grow,.glowb{animation:none}.pr{transition:none}}
+.card{background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(42,16,51,.06)}
+.lb{display:block;font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#6E5F75;margin:0 0 8px}
+.fld{width:100%;box-sizing:border-box;height:52px;border-radius:16px;border:1px solid #EBDDE6;background:#fff;padding:0 16px;font:600 16px Onest,sans-serif;color:#2A1033;outline:0}
+.fld:focus{border-color:#8A1C7C;box-shadow:0 0 0 3px #F3D9EA}
+.opt{border:2px solid #EBDDE6;background:#fff;border-radius:20px;padding:16px;cursor:pointer;font-family:Onest,sans-serif;color:#2A1033;text-align:left;display:flex;gap:12px;align-items:flex-start}
+.btnp{height:52px;padding:0 24px;border:0;border-radius:999px;background:#8A1C7C;color:#fff;font:700 16px Onest,sans-serif;cursor:pointer}
+.btng{height:52px;padding:0 20px;border:1px solid #EBDDE6;border-radius:999px;background:#fff;color:#2A1033;font:700 15px Onest,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width:100%;min-height:1000px;display:flex;flex-wrap:wrap;background:#FBF5F8">
+<aside style="flex:1 1 380px;max-width:520px;min-height:1000px;background:#140818;color:#fff;padding:40px;box-sizing:border-box;position:relative;overflow:hidden;display:flex;flex-direction:column">
+<div aria-hidden="true" class="glowb" style="position:absolute;left:-200px;bottom:-200px;width:640px;height:600px;background:radial-gradient(closest-side,rgba(138,28,124,.8),rgba(138,28,124,0))"></div>
+<div style="position:relative;display:flex;align-items:center;gap:10px"><span class="t" style="white-space:nowrap;font-weight:800;font-size:26px;line-height:1;letter-spacing:-0.035em" role="img" aria-label="fikrhaq"><span>fikr</span><span style="color:#E9A9DE">ha</span><svg viewBox="0 0 920 1000" aria-hidden="true" style="display:inline-block;width:.92em;height:1em;vertical-align:-.25em;margin-left:.01em;overflow:visible"><circle cx="300" cy="485" r="198" fill="none" stroke="#E9A9DE" stroke-width="146"/><path class="draw" style="--len:1200" d="M501 293V868L820 549" fill="none" stroke="#E9A9DE" stroke-width="152" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mut" style="font-size:14px">для бизнеса</span></div>
+<h1 class="t in" style="position:relative;margin:64px 0 0;font-size:46px;line-height:1.02;font-weight:800">Отвечайте клиентам там, где о вас уже пишут</h1>
+<p class="mut in d1" style="position:relative;margin:16px 0 0;font-size:16px;line-height:1.55;max-width:400px">Отвечать на отзывы — бесплатно и навсегда. Платные тарифы дают инструменты, но не меняют место в рейтинге.</p>
+<div class="in d2" style="position:relative;margin-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div class="glass" style="border-radius:22px;padding:16px"><b class="t" style="display:block;font-size:34px">{{found.reviews}}</b><span class="mut" style="font-size:13px">отзывов о {{found.name}} уже на fikrhaq</span></div>
+<div class="glass" style="border-radius:22px;padding:16px"><b class="t" style="display:block;font-size:34px;color:#FF8A8A">{{found.silent}}</b><span class="mut" style="font-size:13px">без ответа дольше 3 дней</span></div>
+</div>
+<div class="in d3" style="position:relative;margin-top:auto;padding:18px;border-radius:22px;background:#F3D9EA;color:#140818"><b style="display:block;font-size:16px">Бесплатный разбор 200 отзывов</b><span style="font-size:14px;line-height:1.45">Три главные темы, где вы проигрываете соседу, и что починить первым. Придёт в Telegram за 24 часа.</span></div>
+</aside>
+
+<main style="flex:999 1 560px;min-width:0;padding:40px;box-sizing:border-box;max-width:860px">
+<ol aria-label="Шаги подключения" style="list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap">
+<sc-for list="{{steps}}" as="x" hint-placeholder-count="5"><li><button onClick="{{x.pick}}" aria-current="{{x.cur}}" style="height:38px;padding:0 14px;border-radius:999px;border:0;background:{{x.bg}};color:{{x.fg}};font:700 13.5px Onest,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:50%;background:{{x.nb}};color:{{x.nf}};display:grid;place-items:center;font-size:12px">{{x.i}}</span>{{x.n}}</button></li></sc-for>
+</ol>
+
+<sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+<section class="in" style="margin-top:32px">
+<h2 class="t" style="margin:0;font-size:34px;font-weight:800">Найдите свою компанию</h2>
+<p style="margin:8px 0 0;font-size:15.5px;color:#6E5F75">Карточка уже есть, если о вас писали. Нет — создадим новую.</p>
+<label class="lb" for="cs" style="margin-top:24px">Название или ИНН</label>
+<input id="cs" class="fld" value="{{q}}" onInput="{{onQ}}" placeholder="Например, Kapitalbank или 203 456 789">
+<div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{results}}" as="r" hint-placeholder-count="3">
+<button onClick="{{r.pick}}" aria-pressed="{{r.on}}" class="opt" style="border-color:{{r.bd}};align-items:center"><span style="width:44px;height:44px;flex:none;border-radius:50%;background:{{r.c}};color:{{r.i}};display:grid;place-items:center;font-weight:800">{{r.ini}}</span><span style="flex:1"><b style="display:block;font-size:16px">{{r.n}}</b><span style="font-size:13px;color:#6E5F75">{{r.m}}</span></span><span style="height:28px;padding:0 10px;border-radius:999px;background:{{r.tb}};color:{{r.tf}};font-size:12px;font-weight:800;display:grid;place-items:center">{{r.tag}}</span></button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+<section class="in" style="margin-top:32px">
+<h2 class="t" style="margin:0;font-size:34px;font-weight:800">Подтвердите, что вы из {{found.name}}</h2>
+<p style="margin:8px 0 0;font-size:15.5px;color:#6E5F75">Без подтверждения нельзя отвечать официально. Это защищает компанию от самозванцев.</p>
+<div style="margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+<sc-for list="{{methods}}" as="m" hint-placeholder-count="3">
+<button onClick="{{m.pick}}" role="radio" aria-checked="{{m.on}}" class="opt" style="flex-direction:column;border-color:{{m.bd}};background:{{m.bg}}"><b style="font-size:16px">{{m.n}}</b><span style="font-size:13.5px;line-height:1.45;color:#6E5F75">{{m.s}}</span><span style="font-size:12.5px;font-weight:800;color:#8A1C7C">{{m.t}}</span></button>
+</sc-for>
+</div>
+<div class="card" style="margin-top:16px;padding:20px">
+<label class="lb" for="em">{{mLabel}}</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="em" class="fld" style="flex:1 1 260px" value="{{mValue}}"><button onClick="{{sendCode}}" class="btnp">{{codeBtn}}</button></div>
+<sc-if value="{{codeSent}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#E2F4EA;color:#0F4D2E;font-size:14px">Подтверждено. Вы — официальный представитель {{found.name}}.</p></sc-if>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+<section class="in" style="margin-top:32px">
+<div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap"><div style="flex:1 1 300px"><h2 class="t" style="margin:0;font-size:34px;font-weight:800">Выберите тариф</h2><p style="margin:8px 0 0;font-size:15.5px;color:#6E5F75">Первым партнёрам — Pro бесплатно 3 месяца.</p></div>
+<div style="display:flex;gap:4px;padding:4px;border-radius:999px;background:#F3EAF0" role="tablist" aria-label="Период оплаты"><sc-for list="{{periods}}" as="p" hint-placeholder-count="2"><button role="tab" aria-selected="{{p.on}}" onClick="{{p.pick}}" style="height:38px;padding:0 16px;border:0;border-radius:999px;background:{{p.bg}};color:#2A1033;font:700 13.5px Onest,sans-serif;cursor:pointer;box-shadow:{{p.sh}}">{{p.n}}</button></sc-for></div></div>
+<div style="margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+<sc-for list="{{plans}}" as="p" hint-placeholder-count="4">
+<button onClick="{{p.pick}}" role="radio" aria-checked="{{p.on}}" class="opt" style="flex-direction:column;gap:8px;border-color:{{p.bd}};background:{{p.bg}};color:{{p.fg}};position:relative">
+<sc-if value="{{p.hot}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-12px;left:16px;height:24px;padding:0 10px;border-radius:12px;background:#2A1033;color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center">3 мес. бесплатно</span></sc-if>
+<b style="font-size:18px">{{p.n}}</b><b class="t" style="font-size:32px;line-height:1">{{p.price}}<span style="font-size:14px;font-weight:600;opacity:.75">{{p.per}}</span></b><span style="font-size:13px;opacity:.8">{{p.who}}</span>
+<ul style="margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.55"><sc-for list="{{p.f}}" as="x" hint-placeholder-count="4"><li>{{x.n}}</li></sc-for></ul>
+</button>
+</sc-for>
+</div>
+<p style="margin:14px 0 0;padding:14px 16px;border-radius:16px;background:#2A1033;color:#fff;font-size:14px;line-height:1.5"><b>Тариф не влияет на рейтинг.</b> <span style="color:#E5D3E0">Ни одна компания не может удалить отзыв или купить место. Деньги — за удобство, знание и данные.</span></p>
+</section>
+</sc-if>
+
+<sc-if value="{{s4}}" hint-placeholder-val="{{ false }}">
+<section class="in" style="margin-top:32px">
+<h2 class="t" style="margin:0;font-size:34px;font-weight:800">Позовите команду</h2>
+<p style="margin:8px 0 0;font-size:15.5px;color:#6E5F75">Сервисом пользуются сразу пять команд. Каждой — свой доступ.</p>
+<div class="card" style="margin-top:20px;padding:8px 20px">
+<sc-for list="{{invites}}" as="m" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:12px;padding:14px 0;border-top:{{m.line}};flex-wrap:wrap"><span style="width:40px;height:40px;border-radius:50%;background:{{m.c}};color:#fff;display:grid;place-items:center;font-weight:800">{{m.ini}}</span><span style="flex:1 1 200px"><b style="display:block;font-size:15px">{{m.n}}</b><span style="font-size:13px;color:#6E5F75">{{m.e}}</span></span><span style="height:32px;padding:0 12px;border-radius:999px;background:#F3D9EA;font-size:13px;font-weight:700;display:grid;place-items:center">{{m.r}}</span></div>
+</sc-for>
+<div style="display:flex;gap:8px;padding:14px 0;border-top:1px solid #F5ECF1;flex-wrap:wrap"><input class="fld" style="flex:1 1 260px" placeholder="email@kapitalbank.uz" aria-label="Почта сотрудника"><select class="fld" style="flex:0 1 180px" aria-label="Роль"><option>Служба заботы</option><option>Продукт</option><option>Маркетинг</option><option>PR</option><option>Аналитик</option></select><button class="btng">Пригласить</button></div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{s5}}" hint-placeholder-val="{{ false }}">
+<section class="in" style="margin-top:32px">
+<span style="width:84px;height:84px;border-radius:50%;background:#8A1C7C;display:grid;place-items:center;box-shadow:0 16px 40px rgba(138,28,124,.35)"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path class="draw" style="--len:30" d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<h2 class="t" style="margin:20px 0 0;font-size:38px;font-weight:800">Готово. Первые 24 часа решают</h2>
+<p style="margin:8px 0 0;font-size:15.5px;color:#6E5F75">Клиент видит «прочитано» и ответ по делу — и злость превращается в доверие.</p>
+<div class="card" style="margin-top:20px;padding:8px 20px">
+<sc-for list="{{todo}}" as="x" hint-placeholder-count="4">
+<label style="display:flex;align-items:center;gap:12px;padding:14px 0;border-top:{{x.line}};cursor:pointer"><input type="checkbox" checked="{{x.on}}" onChange="{{x.pick}}" style="width:22px;height:22px;accent-color:#8A1C7C"><span style="flex:1"><b style="display:block;font-size:15px">{{x.n}}</b><span style="font-size:13px;color:#6E5F75">{{x.s}}</span></span><span style="font-size:13px;font-weight:800;color:#8A1C7C">{{x.t}}</span></label>
+</sc-for>
+</div>
+<a href="RBiz.dc.html" class="btnp" style="margin-top:20px;display:inline-flex;align-items:center">Открыть кабинет</a>
+</section>
+</sc-if>
+
+<div style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap">
+<sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}"><button onClick="{{back}}" class="btng">Назад</button></sc-if>
+<sc-if value="{{canNext}}" hint-placeholder-val="{{ true }}"><button onClick="{{next}}" aria-disabled="{{dis}}" class="btnp" style="background:{{nBg}};color:{{nFg}}">{{nextLabel}}</button></sc-if>
+</div>
+<p style="margin:24px 0 0;font-size:12px;color:#6E5F75">Прототип. Цифры условные.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 1, co: 'kap', q: 'Kapit', m: 'mail', code: false, per: 'm', plan: 'pro', todo: { a: false, b: false, c: true, d: false } }; }
+  renderVals() {
+    const s = this.state;
+    const C = { kap: ['Kapitalbank','K','#00A651','#fff','Банк · 48 офисов','1 204','18%','Есть карточка'], kpay: ['Kapital Pay','K','#0B8F5A','#fff','Платёжный сервис','86','41%','Есть карточка'], newc: ['Создать новую карточку','+','#8A1C7C','#fff','Если о вас ещё не писали','0','—','Новая'] };
+    const steps = ['Компания','Подтверждение','Тариф','Команда','Готово'];
+    const yr = s.per === 'y';
+    const P = [
+      ['free','Базовый','0','','Любая компания',['Официальные ответы','1 пользователь','Уведомления в Telegram','Публичная страница']],
+      ['pro','Pro', yr ? '$200' : '$250','/мес','Служба заботы',['Темы и всплески','Шаблоны ответов','До 5 пользователей','Виджет рейтинга']],
+      ['biz','Business', yr ? '$560' : '$700','/мес','Банки, операторы',['Сравнение с рынком','Рейтинг филиалов','Jira, Bitrix24, amoCRM, API','Без лимита пользователей']],
+      ['ent','Enterprise','от $2 000','/мес','Группы компаний',['Несколько брендов','Персональный менеджер','Квартальные разборы','Выгрузка данных']]
+    ];
+    const f = C[s.co];
+    const go = (n) => this.setState({ step: Math.max(1, Math.min(5, n)) });
+    const ok = s.step === 2 ? s.code : true;
+    return {
+      found: { name: f[0] === 'Создать новую карточку' ? 'вашей компании' : f[0], reviews: f[5], silent: f[6] },
+      steps: steps.map((n, i) => { const k = i + 1, on = k === s.step, done = k < s.step; return { n, i: done ? '✓' : k, cur: on ? 'step' : 'false', bg: on ? '#2A1033' : (done ? '#F3D9EA' : '#fff'), fg: on ? '#fff' : '#2A1033', nb: on ? '#E9A9DE' : (done ? '#8A1C7C' : '#F3EAF0'), nf: on ? '#2A1033' : (done ? '#fff' : '#6E5F75'), pick: () => { if (k <= s.step) go(k); } }; }),
+      s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4, s5: s.step === 5,
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value }),
+      results: Object.keys(C).map(k => { const c = C[k], on = s.co === k; return { n: c[0], ini: c[1], c: c[2], i: c[3], m: c[4] + (k !== 'newc' ? ` · ${c[5]} отзывов` : ''), tag: c[7], tb: k === 'newc' ? '#F1EEF2' : '#E2F4EA', tf: k === 'newc' ? '#6E5F75' : '#0F6B3F', on: on ? 'true' : 'false', bd: on ? '#8A1C7C' : '#EBDDE6', pick: () => this.setState({ co: k }) }; }),
+      methods: [['mail','Корпоративная почта','Код придёт на адрес в домене компании','1 минута'],['oneid','OneID и ЭЦП','Подпись руководителя или доверенного лица','3 минуты'],['doc','Доверенность','Загрузите скан, проверим вручную','до 1 рабочего дня']].map(([k,n,sub,t]) => { const on = s.m === k; return { n, s: sub, t, on: on ? 'true' : 'false', bd: on ? '#8A1C7C' : '#EBDDE6', bg: on ? '#FDF0F7' : '#fff', pick: () => this.setState({ m: k, code: false }) }; }),
+      mLabel: s.m === 'mail' ? 'Рабочая почта' : (s.m === 'oneid' ? 'ИНН компании' : 'Файл доверенности'), mValue: s.m === 'mail' ? 'malika.r@kapitalbank.uz' : (s.m === 'oneid' ? '203 456 789' : 'doverennost_cx.pdf'),
+      codeBtn: s.code ? 'Подтверждено' : (s.m === 'mail' ? 'Отправить код' : (s.m === 'oneid' ? 'Подписать в OneID' : 'Загрузить')), codeSent: s.code, sendCode: () => this.setState({ code: true }),
+      periods: [['m','Помесячно'],['y','За год −20%']].map(([k,n]) => { const on = s.per === k; return { n, on: on ? 'true' : 'false', bg: on ? '#fff' : 'transparent', sh: on ? '0 1px 3px rgba(42,16,51,.12)' : 'none', pick: () => this.setState({ per: k }) }; }),
+      plans: P.map(p => { const on = s.plan === p[0]; return { n: p[1], price: p[2], per: p[3], who: p[4], f: p[5].map(n => ({ n })), hot: p[0] === 'pro', on: on ? 'true' : 'false', bd: on ? '#8A1C7C' : '#EBDDE6', bg: on ? '#8A1C7C' : '#fff', fg: on ? '#fff' : '#2A1033', pick: () => this.setState({ plan: p[0] }) }; }),
+      invites: [['Малика Р.','malika.r@kapitalbank.uz','Служба заботы · админ','#8A1C7C'],['Шерзод А.','sherzod.a@kapitalbank.uz','Служба заботы','#2A1033'],['Диана К.','diana.k@kapitalbank.uz','Продукт','#0072FF'],['Нигора С.','nigora.s@kapitalbank.uz','PR','#E30613']].map((m, i) => ({ n: m[0], e: m[1], r: m[2], c: m[3], ini: m[0][0], line: i ? '1px solid #F5ECF1' : '0' })),
+      todo: [['a','Ответьте на 5 последних отзывов','Медиана ответа партнёров — 1 ч 50 мин','5 мин'],['b','Закажите QR-наклейки в офисы','Клиент сканирует — офис уже выбран','2 мин'],['c','Подключите Telegram-алерты','Всплески и горящие таймеры — в чат команды','готово'],['d','Включите Jira','Задача из всплеска в один клик','Business']].map(([k,n,sub,t], i) => ({ n, s: sub, t, on: !!s.todo[k], line: i ? '1px solid #F5ECF1' : '0', pick: () => this.setState({ todo: { ...s.todo, [k]: !s.todo[k] } }) })),
+      canBack: s.step > 1 && s.step < 5, back: () => go(s.step - 1), canNext: s.step < 5,
+      dis: ok ? 'false' : 'true', nBg: ok ? '#8A1C7C' : '#EBDDE6', nFg: ok ? '#fff' : '#6E5F75',
+      nextLabel: s.step === 2 && !s.code ? 'Сначала подтвердите' : (s.step === 3 ? (s.plan === 'free' ? 'Продолжить бесплатно' : 'Начать бесплатный период') : (s.step === 4 ? 'Завершить' : 'Дальше')),
+      next: () => { if (ok) go(s.step + 1); }
+    };
+  }
+}
+</script>
+</body>
+</html>

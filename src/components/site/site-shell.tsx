@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { TmaBridge } from "@/components/site/tma-bridge";
 import { clientEnv } from "@/env";
@@ -22,8 +23,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <TmaBridge botUrl={bot} mainLabel={t("nav.complain")} />
       <header className="site-header sticky top-0 z-20 border-b border-line bg-background/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-5xl items-center gap-4 px-4 py-3">
-          <Link href="/" className="text-lg font-bold tracking-tight">
-            fikr<span className="text-brand">.uz</span>
+          <Link href="/" className="text-lg">
+            <BrandLogo />
           </Link>
           <nav className="flex items-center gap-4 text-sm font-medium text-stone-600">
             <Link href="/banks" className="hover:text-stone-900">

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yangi fikr · fikrhaq</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Onest,-apple-system,system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;background:#140818}
+a{color:inherit;text-decoration:none}
+.sc{scrollbar-width:none}.sc::-webkit-scrollbar{display:none}
+.t{letter-spacing:-0.03em}
+.mut{color:#BFAFC6}
+.s1{background:#22102A;border-radius:24px}
+.glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.pr{transition:transform .18s cubic-bezier(.2,.9,.3,1.2),opacity .18s ease}.pr:active{transform:scale(.95);opacity:.9}
+.pill{height:52px;border:0;border-radius:999px;font:700 16px Onest,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 22px}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:999px;border:0;font:700 14px Onest,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.act{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#fff}
+.act>span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center}
+.tabs{position:absolute;left:12px;right:12px;bottom:20px;height:64px;border-radius:32px;display:flex;align-items:center;padding:0 6px;background:rgba(34,16,42,.82);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.tab{flex:1;height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:700;color:#BFAFC6}
+.tab.on{background:rgba(233,169,222,.14);color:#fff}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.in{animation:rise .5s cubic-bezier(.2,.9,.3,1) both}
+.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}.d4{animation-delay:.24s}.d5{animation-delay:.3s}
+@keyframes ripple{from{transform:scale(.4);opacity:.7}to{transform:scale(2.4);opacity:0}}
+.rip{position:absolute;inset:0;border-radius:50%;border:2px solid currentColor;animation:ripple 2.4s ease-out infinite}
+.rip2{animation-delay:1.2s}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+.draw{stroke-dasharray:var(--len);animation:draw 1.1s cubic-bezier(.6,0,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.grow{transform-origin:left;animation:grow .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes glow{0%,100%{opacity:.55}50%{opacity:.9}}
+.glowb{animation:glow 5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.in,.rip,.draw,.grow,.glowb{animation:none}.pr{transition:none}}
+.lbl{display:block;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#BFAFC6;margin:0 0 10px}
+.fld{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:#22102A;font:600 15px Onest,sans-serif;color:#fff;padding:0 14px;height:50px;outline:0}
+.fld:focus,textarea:focus{border-color:#E9A9DE;box-shadow:0 0 0 3px rgba(233,169,222,.2)}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:none}}.pop{animation:pop .35s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes wave{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}.wv{transform-origin:center;animation:wave .9s ease-in-out infinite}
+@keyframes conf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.cf{position:absolute;left:50%;top:38%;width:10px;height:14px;border-radius:3px;animation:conf 1.4s cubic-bezier(.1,.7,.3,1) both}
+@keyframes recp{0%,100%{box-shadow:0 0 0 0 rgba(255,138,138,.5)}50%{box-shadow:0 0 0 16px rgba(255,138,138,0)}}.recp{animation:recp 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pop,.wv,.cf,.recp{animation:none}.cf{display:none}}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+
+<div style="width:390px;height:844px;position:relative;background:#140818;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;left:-140px;bottom:-220px;width:560px;height:520px;background:radial-gradient(closest-side,rgba(138,28,124,.6),rgba(138,28,124,0));pointer-events:none"></div>
+<template data-sc="if" value="{{notDone}}" hint-placeholder-val="{{ true }}">
+<header style="position:absolute;top:0;left:0;right:0;z-index:2;padding:12px 16px 12px;background:linear-gradient(#140818 70%,rgba(20,8,24,0))">
+<div style="display:flex;align-items:center;gap:8px">
+<button onClick="{{back}}" aria-label="{{t.back}}" class="pr glass" style="width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div style="flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="{{stepN}}" aria-label="{{stepLabel}}"><template data-sc="for" list="{{progress}}" as="p" hint-placeholder-count="3"><span style="height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden"><span style="display:block;height:100%;width:{{p.w}};background:#E9A9DE;border-radius:3px;transition:width .4s ease"></span></span></template></div>
+<button class="pr glass" onClick="{{toggleLang}}" aria-label="Til / Язык" style="height:42px;padding:0 12px;border-radius:21px;font:800 13px Onest,sans-serif;color:#fff;cursor:pointer">{{langLabel}}</button>
+</div>
+</header>
+</template>
+
+<main class="sc" style="position:absolute;inset:0;overflow-y:auto;padding:80px 16px 130px">
+<template data-sc="if" value="{{s1}}" hint-placeholder-val="{{ true }}">
+<div class="in">
+<p class="mut" style="margin:8px 4px 0;font-size:14px;font-weight:700">{{stepLabel}}</p>
+<h1 class="t" style="margin:4px 4px 0;font-size:34px;line-height:1.05;font-weight:800">{{t.h1}}</h1>
+<div class="s1" style="margin-top:18px;padding:12px;display:flex;align-items:center;gap:12px">
+<span style="width:44px;height:44px;flex:none;border-radius:50%;background:#00A651;display:grid;place-items:center;font-weight:800;font-size:18px">K</span>
+<span style="flex:1;min-width:0"><b style="display:block;font-size:16px">Kapitalbank</b><span style="font-size:12.5px;color:#E9A9DE;font-weight:700">{{t.qr}}</span></span>
+<button class="chip" style="background:rgba(255,255,255,.08);color:#fff">{{t.change}}</button>
+</div>
+<div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<template data-sc="for" list="{{kinds}}" as="k" hint-placeholder-count="2">
+<button onClick="{{k.pick}}" aria-pressed="{{k.on}}" class="pr" style="height:132px;border-radius:26px;border:2px solid {{k.bd}};background:{{k.bg}};color:{{k.fg}};display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:16px;cursor:pointer;font-family:Onest,sans-serif;text-align:left"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="{{k.d}}" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b class="t" style="display:block;font-size:21px">{{k.n}}</b><span style="font-size:12.5px;opacity:.8">{{k.s}}</span></span></button>
+</template>
+</div>
+<p class="lbl" style="margin-top:24px">{{t.starsQ}}</p>
+<div style="display:flex;justify-content:space-between" role="radiogroup" aria-label="{{t.starsQ}}">
+<template data-sc="for" list="{{stars}}" as="x" hint-placeholder-count="5">
+<button role="radio" aria-checked="{{x.on}}" aria-label="{{x.n}}" onClick="{{x.pick}}" style="width:62px;height:62px;border:0;border-radius:20px;background:{{x.bg}};cursor:pointer;display:grid;place-items:center"><svg class="{{x.cls}}" width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="{{x.f}}" stroke="{{x.s}}" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+</template>
+</div>
+<p class="t" style="margin:14px 4px 0;font-size:22px;font-weight:800;color:#E9A9DE;min-height:28px">{{starWord}}</p>
+</div>
+</template>
+
+<template data-sc="if" value="{{s2}}" hint-placeholder-val="{{ false }}">
+<div class="in">
+<p class="mut" style="margin:8px 4px 0;font-size:14px;font-weight:700">{{stepLabel}}</p>
+<h1 class="t" style="margin:4px 4px 0;font-size:34px;line-height:1.05;font-weight:800">{{t.h2}}</h1>
+<p class="mut" style="margin:8px 4px 0;font-size:14.5px;line-height:1.45">{{t.h2sub}}</p>
+
+<section style="margin-top:18px;padding:18px;border-radius:26px;background:{{recBg}};display:flex;align-items:center;gap:14px">
+<button onClick="{{toggleRec}}" aria-pressed="{{recOn}}" aria-label="{{recLabel}}" class="pr {{recCls}}" style="width:64px;height:64px;flex:none;border-radius:50%;border:0;background:{{recBtn}};display:grid;place-items:center;cursor:pointer"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="{{recIcon}}" fill="{{recIc}}"/></svg></button>
+<span style="flex:1;min-width:0">
+<template data-sc="if" value="{{recording}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:3px;height:34px" aria-hidden="true"><template data-sc="for" list="{{wave}}" as="w" hint-placeholder-count="22"><span class="wv" style="width:4px;border-radius:2px;background:#fff;height:{{w.h}};animation-delay:{{w.d}}"></span></template></span><b style="display:block;margin-top:4px;font-size:13px">{{t.recNow}} · 0:{{recSec}}</b></template>
+<template data-sc="if" value="{{notRecording}}" hint-placeholder-val="{{ true }}"><b style="display:block;font-size:16px">{{t.voiceT}}</b><span style="font-size:13px;color:#BFAFC6">{{t.voiceS}}</span></template>
+</span>
+</section>
+
+<p class="lbl" style="margin-top:20px">{{t.topicQ}}</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><template data-sc="for" list="{{tags}}" as="g" hint-placeholder-count="6"><button onClick="{{g.pick}}" aria-pressed="{{g.on}}" class="chip pr" style="height:40px;background:{{g.bg}};color:{{g.fg}}">{{g.n}}</button></template></div>
+<template data-sc="if" value="{{praise}}" hint-placeholder-val="{{ false }}"><label class="lbl" for="who" style="margin-top:20px">{{t.whoHelped}}</label><input id="who" class="fld" value="Gulnora"></template>
+<label class="lbl" for="txt" style="margin-top:20px">{{t.whatQ}}</label>
+<div class="s1" style="padding:4px">
+<textarea id="txt" onInput="{{onText}}" value="{{text}}" placeholder="{{t.ph}}" style="width:100%;box-sizing:border-box;height:118px;border:0;border-radius:20px;resize:none;padding:12px;font:500 15.5px/1.45 Onest,sans-serif;color:#fff;outline:0;background:transparent"></textarea>
+<span class="mut" style="display:block;text-align:right;padding:0 12px 8px;font-size:12px">{{count}}</span>
+</div>
+<template data-sc="if" value="{{rude}}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top:8px;padding:14px;border-radius:18px;background:rgba(255,197,107,.12);color:#FFE1AE;font-size:13.5px;line-height:1.45"><b style="color:#fff">{{t.rudeT}}</b> {{t.rudeS}}</div></template>
+<template data-sc="if" value="{{masked}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:8px 0 0;padding:12px 14px;border-radius:16px;background:rgba(124,227,166,.12);color:#7CE3A6;font-size:13px;line-height:1.4">{{t.maskT}}</p></template>
+<template data-sc="if" value="{{problem}}" hint-placeholder-val="{{ true }}"><div style="margin-top:12px;padding:14px;border-radius:20px;background:#311A3A"><b style="font-size:14px;color:#E9A9DE">{{t.simT}}</b><p style="margin:6px 0 0;font-size:13.5px;line-height:1.45">{{t.simS}}</p></div></template>
+<p class="lbl" style="margin-top:20px;display:flex">{{t.facts}}<span style="margin-left:auto;color:#7CE3A6">+10</span></p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input class="fld" value="17.12.2026" aria-label="{{t.date}}"><input class="fld" value="{{t.amountV}}" aria-label="{{t.amount}}"></div>
+<button onClick="{{toggleReceipt}}" aria-pressed="{{receiptOn}}" class="pr" style="margin-top:8px;width:100%;min-height:64px;border-radius:20px;border:1.5px dashed {{rBd}};background:{{rBg}};display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;font-family:Onest,sans-serif;text-align:left;color:#fff"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" stroke="#E9A9DE" stroke-width="2" fill="none" stroke-linejoin="round"/></svg><span style="flex:1"><b style="display:block;font-size:15px">{{rTitle}}</b><span class="mut" style="font-size:12.5px">{{t.receiptSub}}</span></span><b style="color:#7CE3A6">+20</b></button>
+</div>
+</template>
+
+<template data-sc="if" value="{{s3}}" hint-placeholder-val="{{ false }}">
+<div class="in">
+<p class="mut" style="margin:8px 4px 0;font-size:14px;font-weight:700">{{stepLabel}}</p>
+<h1 class="t" style="margin:4px 4px 0;font-size:34px;line-height:1.05;font-weight:800">{{t.h3}}</h1>
+<template data-sc="if" value="{{problem}}" hint-placeholder-val="{{ true }}">
+<p class="lbl" style="margin-top:20px">{{t.visQ}}</p>
+<div style="display:flex;flex-direction:column;gap:8px"><template data-sc="for" list="{{vis}}" as="v" hint-placeholder-count="2"><button onClick="{{v.pick}}" role="radio" aria-checked="{{v.on}}" class="pr" style="display:flex;align-items:center;gap:12px;padding:16px;border-radius:22px;border:2px solid {{v.bd}};background:{{v.bg}};cursor:pointer;font-family:Onest,sans-serif;color:#fff;text-align:left"><span style="flex:1"><b style="display:block;font-size:16px">{{v.n}}</b><span class="mut" style="font-size:13px;line-height:1.4">{{v.s}}</span></span><span style="width:24px;height:24px;flex:none;border-radius:50%;border:2px solid {{v.bd}};display:grid;place-items:center"><span style="width:12px;height:12px;border-radius:50%;background:{{v.dot}}"></span></span></button></template></div>
+</template>
+<p class="lbl" style="margin-top:20px">{{t.asWho}}</p>
+<div style="display:flex;gap:4px;padding:4px;border-radius:999px;background:#22102A"><template data-sc="for" list="{{modes}}" as="m" hint-placeholder-count="2"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="flex:1;height:42px;border:0;border-radius:999px;background:{{m.bg}};color:{{m.fg}};font:700 14px Onest,sans-serif;cursor:pointer">{{m.n}}</button></template></div>
+<p style="margin:10px 4px 0;font-size:13px;line-height:1.5;color:#BFAFC6">{{t.whoSeesT}}</p>
+<p class="lbl" style="margin-top:20px">{{t.notify}}</p>
+<div style="display:flex;gap:8px"><template data-sc="for" list="{{chans}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" class="chip pr" style="flex:1;justify-content:center;height:44px;background:{{c.bg}};color:{{c.fg}}">{{c.n}}</button></template></div>
+<div class="s1" style="margin-top:20px;padding:16px">
+<p class="lbl">{{t.preview}}</p>
+<div style="display:flex;align-items:center;gap:8px"><b style="font-size:15px">{{authorName}}</b><span class="chip" style="height:26px;padding:0 10px;font-size:12px;background:{{kindBg}};color:{{kindFg}}">{{kindName}}</span><span style="margin-left:auto;color:#E9A9DE;letter-spacing:1px">{{starStr}}</span></div>
+<p style="margin:8px 0 0;font-size:14.5px;line-height:1.45">{{previewText}}</p>
+</div>
+</div>
+</template>
+
+<template data-sc="if" value="{{done}}" hint-placeholder-val="{{ false }}">
+<div style="position:relative;min-height:600px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+<template data-sc="for" list="{{confetti}}" as="c" hint-placeholder-count="18"><span class="cf" aria-hidden="true" style="background:{{c.c}};--x:{{c.x}};--y:{{c.y}};--r:{{c.r}};animation-delay:{{c.d}}"></span></template>
+<span class="pop" style="width:112px;height:112px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 20px 50px rgba(138,28,124,.6)"><svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><path class="draw" style="--len:30" d="M5 12.5l4.5 4.5L19 7.5" stroke="#8A1C7C" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<b class="t in d2" style="margin-top:26px;font-size:64px;line-height:1;color:#E9A9DE">+{{pts}}</b>
+<span class="in d3" style="font-size:14px;font-weight:700;color:#BFAFC6">{{t.ptsL}}</span>
+<h1 class="t in d3" style="margin:18px 0 0;font-size:30px;font-weight:800">{{doneTitle}}</h1>
+<p class="mut in d4" style="margin:8px 0 0;font-size:15px;line-height:1.5;max-width:300px">{{doneText}}</p>
+<div class="s1 in d5" style="margin-top:22px;width:100%;padding:16px;text-align:left"><template data-sc="for" list="{{plan}}" as="p" hint-placeholder-count="3"><div style="display:flex;gap:12px;padding:6px 0"><span style="width:28px;height:28px;flex:none;border-radius:50%;background:{{p.bg}};color:{{p.fg}};display:grid;place-items:center;font-size:13px;font-weight:800">{{p.n}}</span><span><b style="display:block;font-size:14.5px">{{p.t}}</b><span class="mut" style="font-size:13px">{{p.s}}</span></span></div></template></div>
+<a href="RTrack.dc.html" class="pill pr" style="margin-top:16px;width:100%;box-sizing:border-box;background:#fff;color:#140818">{{t.track}}</a>
+<button onClick="{{again}}" style="margin-top:6px;border:0;background:none;padding:12px;font:700 15px Onest,sans-serif;color:#E9A9DE;cursor:pointer">{{t.share}}</button>
+</div>
+</template>
+</main>
+<template data-sc="if" value="{{notDone}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:0;right:0;bottom:0;padding:14px 16px 28px;background:linear-gradient(rgba(20,8,24,0),#140818 35%)">
+<button onClick="{{next}}" aria-disabled="{{dis}}" class="pill pr" style="width:100%;background:{{nBg}};color:{{nFg}}">{{nextLabel}}</button>
+</div>
+</template>
+</div>
+</template>
+<script src="runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { lang: (() => { try { return localStorage.getItem('fikrhaq.lang') || 'uz'; } catch (e) { return 'uz'; } })(), step: 1, kind: 'complain', stars: 0, tags: ['pay'], text: '', receipt: false, mode: 'pseud', ch: 'tg', vis: 'priv', rec: false, sec: 0 }; }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    const UZ = this.state.lang === 'uz', s = this.state;
+    const T = UZ ? {
+      back:'Orqaga', step:'qadam', h1:'Kim haqida va qanday?', qr:'QR: Amir Temur 14 ofisi', change:'Oʻzgartirish',
+      praise:'Rahmat', praiseS:'Xodim yoki xizmat yoqdi', complain:'Muammo', complainS:'Hal qilish kerak', starsQ:'Umumiy baho', sw:['','Juda yomon','Yomon','Oʻrtacha','Yaxshi','Aʼlo!'],
+      h2:'Nima boʻldi?', h2sub:'Faktlar bilan — kompaniya tezroq hal qiladi, fikringiz himoyalangan.', voiceT:'Ovoz bilan aytib bering', voiceS:'Matnga oʻzimiz aylantiramiz', recNow:'Yozilmoqda',
+      recStart:'Ovoz yozishni boshlash', recStop:'Yozishni toʻxtatish', transcript:'Ilovada internet uchun 89 000 soʻm toʻladim, ikki marta yechildi. Qaytarishlarini soʻrayman.',
+      topicQ:'Mavzu', tg:{pay:'Toʻlov yechildi',card:'Karta',app:'Ilova',staff:'Xodimlar',queue:'Navbat',credit:'Kredit'}, whoHelped:'Kim yordam berdi?',
+      whatQ:'Batafsil', ph:'Masalan: 17-dekabr kuni ilovada toʻladim…', chars:'belgi',
+      rudeT:'Tajriba haqida, odam haqida emas.', rudeS:'Haqoratli fikr chop etilmaydi va sizga muammo tugʻdirishi mumkin.', maskT:'Karta raqami yashirildi: •••• 4821',
+      simT:'Oʻxshash holatlar', simS:'Ikki marta yechilgan pulni odatda 1–5 kunda qaytarishadi. Ilovadagi chat orqali tezroq.',
+      facts:'Faktlar', date:'Sana', amount:'Summa', amountV:'89 000 soʻm', receipt:'Chek qoʻshish', receiptOk:'Chek qoʻshildi', receiptSub:'Faqat moderator koʻradi',
+      h3:'Kim koʻradi?', visQ:'Koʻrinish', priv:'Avval shaxsan', privS:'3 kun faqat kompaniya koʻradi, keyin ochiq', pub:'Darhol hammaga', pubS:'Fikr va taymer hozir koʻrinadi',
+      asWho:'Muallif', pseud:'Taxallus', named:'Ismim', whoSeesT:'Raqamingizni hech kim koʻrmaydi — na kompaniya, na boshqalar.',
+      notify:'Javob haqida xabar', preview:'Shunday koʻrinadi', next:'Davom etish', send:'Yuborish', pickStars:'Bahoni tanlang', ptsL:'ochko · «Ekspert» ga yaqinlashdingiz',
+      doneP:'Rahmat yetkazildi', doneC:'Fikr yuborildi', donePT:'Kapitalbank kimni maqtaganingizni koʻradi.', doneCT:'Kapitalbank odatda 2 soatda javob beradi. Javob Telegramga keladi.',
+      pl:[['Hozir','Kompaniyaga yuborildi'],['~2 soat','Kompaniya javob beradi'],['Siz','«Hal boʻldi» ni belgilaysiz']], track:'Fikrimni kuzatish', share:'Telegramda ulashish',
+      defText:'Ilovada internet uchun 89 000 soʻm toʻladim, ikki marta yechildi.'
+    } : {
+      back:'Назад', step:'шаг', h1:'О ком и как?', qr:'QR: офис на Амира Темура, 14', change:'Изменить',
+      praise:'Спасибо', praiseS:'Понравился сотрудник или сервис', complain:'Проблема', complainS:'Нужно решить', starsQ:'Общая оценка', sw:['','Очень плохо','Плохо','Нормально','Хорошо','Отлично!'],
+      h2:'Что случилось?', h2sub:'Факты — и компания решит быстрее, а ваш отзыв защищён.', voiceT:'Расскажите голосом', voiceS:'Сами переведём в текст', recNow:'Идёт запись',
+      recStart:'Начать запись голоса', recStop:'Остановить запись', transcript:'Оплатила интернет в приложении, 89 000 сум списались дважды. Прошу вернуть.',
+      topicQ:'Тема', tg:{pay:'Списание',card:'Карта',app:'Приложение',staff:'Сотрудники',queue:'Очередь',credit:'Кредит'}, whoHelped:'Кто помог?',
+      whatQ:'Подробно', ph:'Например: 17 декабря оплатил в приложении…', chars:'знаков',
+      rudeT:'Про опыт, а не про человека.', rudeS:'Отзыв с оскорблениями не опубликуют, и он может создать вам проблемы.', maskT:'Номер карты скрыт: •••• 4821',
+      simT:'Похожие случаи', simS:'Двойное списание обычно возвращают за 1–5 дней. Через чат в приложении быстрее.',
+      facts:'Факты', date:'Дата', amount:'Сумма', amountV:'89 000 сум', receipt:'Добавить чек', receiptOk:'Чек добавлен', receiptSub:'Видит только модератор',
+      h3:'Кто увидит?', visQ:'Видимость', priv:'Сначала лично', privS:'3 дня видит только компания, потом публично', pub:'Сразу всем', pubS:'Отзыв и таймер видны сразу',
+      asWho:'Автор', pseud:'Псевдоним', named:'Моё имя', whoSeesT:'Ваш номер не видит никто — ни компания, ни другие люди.',
+      notify:'Сообщить об ответе', preview:'Так это будет выглядеть', next:'Дальше', send:'Отправить', pickStars:'Выберите оценку', ptsL:'очков · вы ближе к «Эксперту»',
+      doneP:'Спасибо доставлено', doneC:'Отзыв отправлен', donePT:'Kapitalbank увидит, кого вы похвалили.', doneCT:'Kapitalbank обычно отвечает за 2 часа. Ответ придёт в Telegram.',
+      pl:[['Сейчас','Отправлено в компанию'],['~2 часа','Компания ответит'],['Вы','Отмечаете «решено»']], track:'Следить за отзывом', share:'Поделиться в Telegram',
+      defText:'Оплатила интернет в приложении, 89 000 сум списались дважды.'
+    };
+    const go = (n) => this.setState({ step: n });
+    const praise = s.kind === 'praise', text = s.text;
+    const rude = /ahmoq|firibgar|axmoq|дурак|мошенн|идиот|tentak|урод/i.test(text);
+    const masked = /\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{4}/.test(text);
+    const canNext = s.step === 1 ? s.stars > 0 : s.step === 2 ? !rude : true;
+    const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+    const toggleRec = () => {
+      if (s.rec) { clearInterval(this.iv); this.setState({ rec: false, text: T.transcript }); return; }
+      this.setState({ rec: true, sec: 0 });
+      if (!reduce) this.iv = setInterval(() => this.setState({ sec: Math.min(59, this.state.sec + 1) }), 1000);
+    };
+    const seg = (on) => ({ bg: on ? '#fff' : 'transparent', fg: on ? '#140818' : '#fff' });
+    const cols = ['#E9A9DE','#8A1C7C','#F3D9EA','#7CE3A6','#FFC56B','#fff'];
+    return {
+      t: T, langLabel: UZ ? 'UZ' : 'RU', toggleLang: () => { const l = UZ ? 'ru' : 'uz'; try { localStorage.setItem('fikrhaq.lang', l); } catch (e) {} this.setState({ lang: l }); },
+      notDone: s.step < 4, s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, done: s.step === 4,
+      stepN: Math.min(s.step, 3), stepLabel: `${Math.min(s.step, 3)} / 3 ${T.step}`,
+      progress: [1,2,3].map(i => ({ w: i <= s.step ? '100%' : '0%' })),
+      back: () => { if (s.step > 1) go(s.step - 1); },
+      kinds: [['praise',T.praise,T.praiseS,'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z','#F3D9EA','#140818'],['complain',T.complain,T.complainS,'M12 8v5M12 16.5v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z','linear-gradient(140deg,#B23AA2,#8A1C7C 55%,#3B0F3A)','#fff']].map(([k,n,sub,d,bg,fg]) => { const on = s.kind === k; return { n, s: sub, d, bg: on ? bg : '#22102A', fg: on ? fg : '#fff', bd: on ? '#fff' : 'transparent', on: on ? 'true' : 'false', pick: () => this.setState({ kind: k }) }; }),
+      stars: [1,2,3,4,5].map(n => { const on = n <= s.stars; return { n, on: n === s.stars ? 'true' : 'false', f: on ? '#E9A9DE' : 'none', s: on ? '#E9A9DE' : 'rgba(255,255,255,.3)', bg: n === s.stars ? 'rgba(233,169,222,.14)' : '#22102A', cls: on ? 'pop' : '', pick: () => this.setState({ stars: n }) }; }),
+      starWord: T.sw[s.stars],
+      recording: s.rec, notRecording: !s.rec, recOn: s.rec ? 'true' : 'false', recLabel: s.rec ? T.recStop : T.recStart, recCls: s.rec ? 'recp' : '',
+      recBg: s.rec ? 'linear-gradient(140deg,#5A0E26,#2A0A1C)' : '#22102A', recBtn: s.rec ? '#FF8A8A' : '#fff', recIc: '#140818',
+      recIcon: s.rec ? 'M7 7h10v10H7z' : 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0zM11 18h2v3h-2z',
+      recSec: String(s.sec).padStart(2, '0'), toggleRec,
+      wave: [10,18,26,14,30,22,12,28,34,18,10,24,30,16,22,32,14,20,28,12,18,24].map((h, i) => ({ h: h + 'px', d: (i * 0.07).toFixed(2) + 's' })),
+      tags: ['pay','card','app','staff','queue','credit'].map(k => { const on = s.tags.includes(k); return { n: T.tg[k], on: on ? 'true' : 'false', bg: on ? '#fff' : '#22102A', fg: on ? '#140818' : '#fff', pick: () => this.setState({ tags: on ? s.tags.filter(x => x !== k) : [...s.tags, k] }) }; }),
+      praise, problem: !praise, text, onText: (e) => this.setState({ text: e.target.value }), count: `${text.length} / 1000 ${T.chars}`, rude, masked,
+      receiptOn: s.receipt ? 'true' : 'false', toggleReceipt: () => this.setState({ receipt: !s.receipt }), rTitle: s.receipt ? T.receiptOk : T.receipt, rBd: s.receipt ? '#7CE3A6' : 'rgba(255,255,255,.25)', rBg: s.receipt ? 'rgba(124,227,166,.1)' : 'transparent',
+      vis: [['priv',T.priv,T.privS],['pub',T.pub,T.pubS]].map(([k,n,sub]) => { const on = s.vis === k; return { n, s: sub, on: on ? 'true' : 'false', bd: on ? '#E9A9DE' : 'rgba(255,255,255,.1)', bg: on ? 'rgba(233,169,222,.08)' : '#22102A', dot: on ? '#E9A9DE' : 'transparent', pick: () => this.setState({ vis: k }) }; }),
+      modes: [['pseud',T.pseud],['named',T.named]].map(([k,n]) => { const on = s.mode === k; return { n, on: on ? 'true' : 'false', ...seg(on), pick: () => this.setState({ mode: k }) }; }),
+      chans: [['tg','Telegram'],['push','Push'],['sms','SMS']].map(([k,n]) => { const on = s.ch === k; return { n, on: on ? 'true' : 'false', bg: on ? '#fff' : '#22102A', fg: on ? '#140818' : '#fff', pick: () => this.setState({ ch: k }) }; }),
+      authorName: s.mode === 'pseud' ? (UZ ? 'Mijoz #4821' : 'Клиент #4821') : 'Dilnoza R.',
+      kindName: praise ? T.praise : T.complain, kindBg: praise ? 'rgba(124,227,166,.16)' : 'rgba(233,169,222,.16)', kindFg: praise ? '#7CE3A6' : '#E9A9DE',
+      starStr: '★★★★★'.slice(0, s.stars) + '☆☆☆☆☆'.slice(0, 5 - s.stars),
+      previewText: (text || T.defText).replace(/\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?(\d{4})/g, '•••• $1'),
+      dis: canNext ? 'false' : 'true', nBg: canNext ? '#fff' : 'rgba(255,255,255,.12)', nFg: canNext ? '#140818' : '#BFAFC6',
+      nextLabel: s.step === 1 && !s.stars ? T.pickStars : (s.step === 3 ? T.send : T.next), next: () => { if (canNext) go(s.step + 1); },
+      pts: 10 + (s.receipt ? 20 : 0) + (praise ? 10 : 0) + (s.text ? 10 : 0),
+      confetti: Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2; const r = 120 + (i % 3) * 50; return { c: cols[i % cols.length], x: Math.round(Math.cos(a) * r) + 'px', y: Math.round(Math.sin(a) * r - 60) + 'px', r: (i * 47 % 360) + 'deg', d: (i % 4 * 0.04).toFixed(2) + 's' }; }),
+      doneTitle: praise ? T.doneP : T.doneC, doneText: praise ? T.donePT : T.doneCT,
+      plan: T.pl.map((p, i) => ({ n: i + 1, t: p[0], s: p[1], bg: i === 0 ? '#E9A9DE' : 'rgba(255,255,255,.1)', fg: i === 0 ? '#140818' : '#fff' })),
+      again: () => this.setState({ step: 1, stars: 0, text: '', receipt: false, rec: false })
+    };
+  }
+}
+
+window.__dcStart(Component);
+</script>
+</body>
+</html>

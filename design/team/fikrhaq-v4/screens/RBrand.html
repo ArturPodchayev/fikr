@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бренд fikrhaq v4</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Onest,-apple-system,system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;background:#140818}
+a{color:inherit;text-decoration:none}
+.sc{scrollbar-width:none}.sc::-webkit-scrollbar{display:none}
+.t{letter-spacing:-0.03em}
+.mut{color:#BFAFC6}
+.s1{background:#22102A;border-radius:24px}
+.glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.pr{transition:transform .18s cubic-bezier(.2,.9,.3,1.2),opacity .18s ease}.pr:active{transform:scale(.95);opacity:.9}
+.pill{height:52px;border:0;border-radius:999px;font:700 16px Onest,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 22px}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:999px;border:0;font:700 14px Onest,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.act{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#fff}
+.act>span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center}
+.tabs{position:absolute;left:12px;right:12px;bottom:20px;height:64px;border-radius:32px;display:flex;align-items:center;padding:0 6px;background:rgba(34,16,42,.82);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.tab{flex:1;height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:700;color:#BFAFC6}
+.tab.on{background:rgba(233,169,222,.14);color:#fff}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.in{animation:rise .5s cubic-bezier(.2,.9,.3,1) both}
+.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}.d4{animation-delay:.24s}.d5{animation-delay:.3s}
+@keyframes ripple{from{transform:scale(.4);opacity:.7}to{transform:scale(2.4);opacity:0}}
+.rip{position:absolute;inset:0;border-radius:50%;border:2px solid currentColor;animation:ripple 2.4s ease-out infinite}
+.rip2{animation-delay:1.2s}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+.draw{stroke-dasharray:var(--len);animation:draw 1.1s cubic-bezier(.6,0,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.grow{transform-origin:left;animation:grow .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes glow{0%,100%{opacity:.55}50%{opacity:.9}}
+.glowb{animation:glow 5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.in,.rip,.draw,.grow,.glowb{animation:none}.pr{transition:none}}
+.cap{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#BFAFC6}
+.box{background:#22102A;border-radius:28px;padding:34px;box-sizing:border-box}
+.sw{height:86px;border-radius:18px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+
+<div style="width:1440px;min-height:1500px;box-sizing:border-box;background:#140818;color:#fff;padding:56px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:min-content;gap:20px;position:relative;overflow:hidden">
+<div aria-hidden="true" class="glowb" style="position:absolute;left:200px;top:-300px;width:1000px;height:800px;background:radial-gradient(closest-side,rgba(138,28,124,.55),rgba(138,28,124,0))"></div>
+
+<div style="grid-column:1 / 13;position:relative;display:flex;align-items:flex-end;gap:24px">
+<div style="flex:1"><span class="cap">Бренд v4 · смело, ярко, живо</span><h1 class="t" style="margin:8px 0 0;font-size:48px;font-weight:800;line-height:1">Логотип, который ставит галочку</h1></div>
+<p class="mut" style="margin:0;max-width:520px;font-size:15px;line-height:1.55">Доработки: «q» нарисована по меркам Onest, хвост-галочка дорисовывается при появлении знака, иконка получила градиент как у банковских карт. В слове два цвета — так проще прочитать «fikr·haq».</p>
+</div>
+
+<div style="grid-column:1 / 9;position:relative;min-height:420px;border-radius:32px;padding:44px;box-sizing:border-box;background:linear-gradient(140deg,#C04BB0 0%,#8A1C7C 40%,#2E0B2F 100%);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 30px 70px rgba(138,28,124,.45)">
+<span class="cap" style="color:#fff">Основной знак · анимированный</span>
+<div><span role="img" aria-label="fikrhaq" class="t" style="white-space:nowrap;font-weight:800;font-size:168px;line-height:1;letter-spacing:-0.035em"><span style="color:#fff">fikr</span><span style="color:#F3D9EA">ha</span><svg viewBox="0 0 920 1000" aria-hidden="true" style="display:inline-block;width:.92em;height:1em;vertical-align:-.25em;margin-left:.01em;overflow:visible"><circle cx="300" cy="485" r="198" fill="none" stroke="#F3D9EA" stroke-width="146"/><path class="draw" style="--len:1200" d="M501 293V868L820 549" fill="none" stroke="#F3D9EA" stroke-width="152" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+<p style="margin:0;font-size:16px;line-height:1.55;max-width:640px">При загрузке хвост «q» дорисовывается за 1,1 с — как будто кто-то ставит отметку «решено». Этот же жест повторяется в интерфейсе: в кнопке «решено», на экране «Отзыв отправлен», в значке для сайта.</p>
+</div>
+
+<div style="grid-column:9 / 13;position:relative;display:grid;grid-template-rows:1fr 1fr;gap:20px">
+<div class="box" style="display:flex;flex-direction:column;justify-content:center;gap:12px;background:#fff;color:#140818"><span class="cap" style="color:#6E5F75">На светлом</span><div><span role="img" aria-label="fikrhaq" class="t" style="white-space:nowrap;font-weight:800;font-size:64px;line-height:1;letter-spacing:-0.035em"><span style="color:#2A1033">fikr</span><span style="color:#8A1C7C">ha</span><svg viewBox="0 0 920 1000" aria-hidden="true" style="display:inline-block;width:.92em;height:1em;vertical-align:-.25em;margin-left:.01em;overflow:visible"><circle cx="300" cy="485" r="198" fill="none" stroke="#8A1C7C" stroke-width="146"/><path d="M501 293V868L820 549" fill="none" stroke="#8A1C7C" stroke-width="152" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>
+<div class="box" style="display:flex;align-items:center;justify-content:space-around;padding:24px">
+<div style="text-align:center"><svg width="96" height="96" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gi96" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C04BB0"/><stop offset=".5" stop-color="#8A1C7C"/><stop offset="1" stop-color="#2E0B2F"/></linearGradient></defs><rect width="32" height="32" rx="26" fill="url(#gi96)"/><g transform="translate(5.6 7.5) scale(0.0242) translate(-31 -213)"><circle cx="300" cy="485" r="198" fill="none" stroke="#fff" stroke-width="146"/><path d="M501 293V868L820 549" fill="none" stroke="#fff" stroke-width="152" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span class="mut" style="display:block;margin-top:8px;font-size:12px">iOS / Android</span></div>
+<div style="text-align:center"><span style="display:inline-block;border-radius:50%;overflow:hidden;line-height:0"><svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gi64" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C04BB0"/><stop offset=".5" stop-color="#8A1C7C"/><stop offset="1" stop-color="#2E0B2F"/></linearGradient></defs><rect width="32" height="32" rx="32" fill="url(#gi64)"/><g transform="translate(5.6 7.5) scale(0.0242) translate(-31 -213)"><circle cx="300" cy="485" r="198" fill="none" stroke="#fff" stroke-width="146"/><path d="M501 293V868L820 549" fill="none" stroke="#fff" stroke-width="152" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span><span class="mut" style="display:block;margin-top:8px;font-size:12px">Telegram</span></div>
+<div style="text-align:center"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gi32" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C04BB0"/><stop offset=".5" stop-color="#8A1C7C"/><stop offset="1" stop-color="#2E0B2F"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#gi32)"/><g transform="translate(5.6 7.5) scale(0.0242) translate(-31 -213)"><circle cx="300" cy="485" r="198" fill="none" stroke="#fff" stroke-width="146"/><path d="M501 293V868L820 549" fill="none" stroke="#fff" stroke-width="152" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span class="mut" style="display:block;margin-top:8px;font-size:12px">32 px</span></div>
+<div style="text-align:center"><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="#8A1C7C"/><g transform="translate(5.6 7.5) scale(0.0242) translate(-31 -213)"><circle cx="300" cy="485" r="198" fill="none" stroke="#fff" stroke-width="146"/><path d="M501 293V868L820 549" fill="none" stroke="#fff" stroke-width="152" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span class="mut" style="display:block;margin-top:8px;font-size:12px">16 px</span></div>
+</div>
+</div>
+
+<div class="box" style="grid-column:1 / 7;position:relative">
+<span class="cap">Связки</span>
+<div style="margin-top:20px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;align-items:center;gap:14px"><svg width="52" height="52" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gi52" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C04BB0"/><stop offset=".5" stop-color="#8A1C7C"/><stop offset="1" stop-color="#2E0B2F"/></linearGradient></defs><rect width="32" height="32" rx="15" fill="url(#gi52)"/><g transform="translate(5.6 7.5) scale(0.0242) translate(-31 -213)"><circle cx="300" cy="485" r="198" fill="none" stroke="#fff" stroke-width="146"/><path d="M501 293V868L820 549" fill="none" stroke="#fff" stroke-width="152" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span role="img" aria-label="fikrhaq" class="t" style="white-space:nowrap;font-weight:800;font-size:44px;line-height:1;letter-spacing:-0.035em"><span style="color:#fff">fikr</span><span style="color:#E9A9DE">ha</span><svg viewBox="0 0 920 1000" aria-hidden="true" style="display:inline-block;width:.92em;height:1em;vertical-align:-.25em;margin-left:.01em;overflow:visible"><circle cx="300" cy="485" r="198" fill="none" stroke="#E9A9DE" stroke-width="146"/><path d="M501 293V868L820 549" fill="none" stroke="#E9A9DE" stroke-width="152" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+<div style="display:flex;align-items:center;gap:14px"><span role="img" aria-label="fikrhaq" class="t" style="white-space:nowrap;font-weight:800;font-size:32px;line-height:1;letter-spacing:-0.035em"><span style="color:#fff">fikr</span><span style="color:#E9A9DE">ha</span><svg viewBox="0 0 920 1000" aria-hidden="true" style="display:inline-block;width:.92em;height:1em;vertical-align:-.25em;margin-left:.01em;overflow:visible"><circle cx="300" cy="485" r="198" fill="none" stroke="#E9A9DE" stroke-width="146"/><path d="M501 293V868L820 549" fill="none" stroke="#E9A9DE" stroke-width="152" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mut" style="font-size:22px;font-weight:600">для бизнеса</span></div>
+<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:999px;background:#fff;color:#140818;width:max-content"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="14" fill="#8A1C7C"/><g transform="translate(5.6 7.5) scale(0.0242) translate(-31 -213)"><circle cx="300" cy="485" r="198" fill="none" stroke="#fff" stroke-width="146"/><path d="M501 293V868L820 549" fill="none" stroke="#fff" stroke-width="152" stroke-linecap="round" stroke-linejoin="round"/></g></svg><b style="font-size:15px">Bu yerda fikrhaqʼga javob berishadi</b></div>
+</div>
+<p class="mut" style="margin:18px 0 0;font-size:13.5px;line-height:1.5">Иконка + слово — шапка сайта и кабинета. Слово + «для бизнеса» — лендинг для компаний. Плашка-пилюля — наклейка в офисе.</p>
+</div>
+
+<div class="box" style="grid-column:7 / 13;position:relative">
+<span class="cap">Тёмная палитра приложения</span>
+<div style="margin-top:18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;font-size:12.5px;line-height:1.4">
+<div><div class="sw" style="background:#140818;border:1px solid rgba(255,255,255,.12)"></div><b>Ночь</b><br><span class="mut">#140818 · фон</span></div>
+<div><div class="sw" style="background:#22102A"></div><b>Карточка</b><br><span class="mut">#22102A</span></div>
+<div><div class="sw" style="background:#311A3A"></div><b>Вложенная</b><br><span class="mut">#311A3A</span></div>
+<div><div class="sw" style="background:#8A1C7C"></div><b>Орхидея</b><br><span class="mut">#8A1C7C · блоки</span></div>
+<div><div class="sw" style="background:#E9A9DE"></div><b>Свет орхидеи</b><br><span class="mut">#E9A9DE · акцент 10:1</span></div>
+<div><div class="sw" style="background:#F3D9EA"></div><b>Лепесток</b><br><span class="mut">#F3D9EA · плашки</span></div>
+<div><div class="sw" style="background:#fff"></div><b>Белый</b><br><span class="mut">главная кнопка</span></div>
+<div><div class="sw" style="background:#BFAFC6"></div><b>Приглушённый</b><br><span class="mut">#BFAFC6 · 9:1</span></div>
+</div>
+<div style="margin-top:14px;display:flex;gap:8px"><span class="chip" style="background:rgba(124,227,166,.16);color:#7CE3A6">Решено #7CE3A6</span><span class="chip" style="background:rgba(255,197,107,.14);color:#FFC56B">Ждёт #FFC56B</span><span class="chip" style="background:rgba(255,138,138,.14);color:#FF8A8A">Сбой #FF8A8A</span></div>
+<p class="mut" style="margin:14px 0 0;font-size:13px;line-height:1.5">Орхидея на ночи даёт только 2,4:1, поэтому она — для больших блоков с белым текстом. Текст-акцент — светлая орхидея, главная кнопка — белая.</p>
+</div>
+
+<div class="box" style="grid-column:1 / 13;position:relative">
+<span class="cap">Движение</span>
+<div style="margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;font-size:14px;line-height:1.5">
+<div style="padding:16px;border-radius:20px;background:#311A3A"><b class="t" style="display:block;font-size:28px;color:#E9A9DE">0 → 37</b><b>Счётчики</b><br><span class="mut">Главные числа набегают за 1,1 с, кривая ease-out cubic</span></div>
+<div style="padding:16px;border-radius:20px;background:#311A3A"><b class="t" style="display:block;font-size:28px;color:#E9A9DE">◯ 90</b><b>Кольцо индекса</b><br><span class="mut">Рисуется за 1,3 с при открытии компании</span></div>
+<div style="padding:16px;border-radius:20px;background:#311A3A"><b class="t" style="display:block;font-size:28px;color:#FF8A8A">((•))</b><b>Радар</b><br><span class="mut">Две волны по 2,4 с; при сбое — красные</span></div>
+<div style="padding:16px;border-radius:20px;background:#311A3A"><b class="t" style="display:block;font-size:28px;color:#7CE3A6">✓ +15</b><b>Награда</b><br><span class="mut">Галочка, конфетти 1,2–1,4 с, очки крупно</span></div>
+</div>
+<p class="mut" style="margin:14px 0 0;font-size:13px">Нажатие — scale .95 за 180 мс с лёгкой пружиной. Карточки появляются снизу на 14 px с шагом 60 мс. При «уменьшить движение» всё стоит на месте, числа сразу итоговые.</p>
+</div>
+</div>
+</template>
+<script src="runtime.js"></script>
+<script>
+
+class Component extends DCLogic { renderVals() { return {}; } }
+
+window.__dcStart(Component);
+</script>
+</body>
+</html>

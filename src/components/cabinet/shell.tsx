@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { logoutAction } from "@/app/[locale]/cabinet/actions";
+import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Link } from "@/i18n/navigation";
 import type { CabinetMember } from "@/server/cabinet/auth";
@@ -27,13 +28,11 @@ export function CabinetShell({
   ];
 
   return (
-    <div className="flex flex-1 flex-col bg-background">
+    <div className="light flex flex-1 flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-line bg-surface">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link href="/cabinet" className="flex items-baseline gap-2">
-            <span className="text-lg font-bold tracking-tight">
-              fikr<span className="text-brand">.uz</span>
-            </span>
+            <BrandLogo className="text-lg" />
             <span className="text-sm font-semibold text-stone-700">{member.companyName}</span>
           </Link>
           <nav className="flex items-center gap-1 text-sm font-medium">

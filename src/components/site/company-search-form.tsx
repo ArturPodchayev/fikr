@@ -20,7 +20,7 @@ export function CompanySearchForm({ defaultValue = "" }: { defaultValue?: string
       />
       <button
         type="submit"
-        className="rounded-xl bg-stone-900 px-4 py-2.5 font-medium text-white transition-colors hover:bg-stone-700"
+        className="pr rounded-xl bg-primary px-4 py-2.5 font-semibold text-primary-ink"
       >
         {t("searchButton")}
       </button>

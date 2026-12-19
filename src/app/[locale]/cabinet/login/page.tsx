@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { BrandLogo } from "@/components/brand-logo";
 import { LoginForm } from "@/components/cabinet/login-form";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentMember } from "@/server/cabinet/auth";
@@ -8,7 +9,7 @@ import { toLocale } from "../guard";
 
 export default function LoginPage({ params }: PageProps<"/[locale]/cabinet/login">) {
   return (
-    <div className="flex flex-1 items-center justify-center bg-stone-50 px-4 py-12">
+    <div className="light flex flex-1 items-center justify-center bg-background px-4 py-12 text-foreground">
       <Suspense>
         <Login params={params} />
       </Suspense>
@@ -26,8 +27,8 @@ async function Login({ params }: { params: PageProps<"/[locale]/cabinet/login">[
   return (
     <div className="flex w-full max-w-sm flex-col gap-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
       <div className="flex flex-col gap-2">
-        <Link href="/" className="text-lg font-bold tracking-tight">
-          fikr<span className="text-brand">.uz</span>
+        <Link href="/" className="text-lg">
+          <BrandLogo />
         </Link>
         <h1 className="text-xl font-bold">{t("title")}</h1>
         <p className="text-sm text-stone-600">{t("lead")}</p>

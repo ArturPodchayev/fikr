@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>fikrhaq bot · Telegram v4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Onest,-apple-system,system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.sc{scrollbar-width:none}.sc::-webkit-scrollbar{display:none}
+.in{align-self:flex-start;max-width:290px;background:#22102A;border-radius:18px 18px 18px 6px;padding:10px 12px;font-size:15px;line-height:1.42;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.out{align-self:flex-end;max-width:290px;background:#8A1C7C;border-radius:18px 18px 6px 18px;padding:10px 12px;font-size:15px;line-height:1.42}
+.tm{display:block;text-align:right;font-size:11px;color:#BFAFC6;margin-top:2px}
+.kb{display:grid;gap:6px;margin-top:6px;max-width:300px}
+.kbb{height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.1);font:700 14px Onest,sans-serif;color:#E9A9DE;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.a{animation:in .25s ease}
+@media (prefers-reduced-motion:reduce){.a{animation:none}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;background:#140818;overflow:hidden">
+<header style="position:absolute;top:0;left:0;right:0;z-index:2;height:64px;background:#22102A;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid rgba(255,255,255,.08)">
+<a href="RHome.dc.html" aria-label="{{t.back}}" style="width:40px;height:40px;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="16" fill="#8A1C7C"/><g transform="translate(5.6 7.5) scale(0.0242) translate(-31 -213)"><circle cx="300" cy="485" r="198" fill="none" stroke="#fff" stroke-width="146"/><path d="M501 293V868L820 549" fill="none" stroke="#fff" stroke-width="152" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+<span style="flex:1;min-width:0"><b style="display:block;font-size:16px">fikrhaq</b><span style="font-size:12.5px;color:#BFAFC6">{{t.botSub}}</span></span>
+<button onClick="{{toggleLang}}" aria-label="Til / Язык" style="height:34px;padding:0 10px;border-radius:17px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);font:800 12px Onest,sans-serif;color:#fff;cursor:pointer">{{langLabel}}</button>
+</header>
+
+<main class="sc" style="position:absolute;top:64px;left:0;right:0;bottom:72px;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px">
+<span style="align-self:center;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);font-size:12px;font-weight:700">{{t.today}}</span>
+<div class="out a" style="display:flex;align-items:center;gap:10px;min-width:220px">
+<span style="width:36px;height:36px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#8A1C7C"/></svg></span>
+<span aria-hidden="true" style="flex:1;display:flex;align-items:center;gap:2px;height:24px"><sc-for list="{{wave}}" as="w" hint-placeholder-count="24"><span style="width:3px;border-radius:2px;background:#fff;height:{{w.h}}"></span></sc-for></span>
+<span style="font-size:12px;color:#BFAFC6">0:18</span>
+</div>
+<div class="in a"><span style="font-size:12px;font-weight:800;color:#E9A9DE">{{t.heard}}</span><br>{{t.transcript}}<span class="tm">14:02</span></div>
+<div class="in a"><b>{{t.foundT}}</b><br>{{t.found}}<span class="tm">14:02</span></div>
+<sc-if value="{{s0}}" hint-placeholder-val="{{ true }}">
+<div class="kb a" style="grid-template-columns:1fr 1fr"><button class="kbb" onClick="{{priv}}">{{t.priv}}</button><button class="kbb" onClick="{{pub}}">{{t.pub}}</button><button class="kbb" style="grid-column:1 / 3" onClick="{{priv}}">{{t.addReceipt}}</button></div>
+</sc-if>
+<sc-if value="{{s1}}" hint-placeholder-val="{{ false }}">
+<div class="out a">{{choice}}<span class="tm">14:03 ✓✓</span></div>
+<div class="in a">{{t.sent}}<div style="margin-top:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px" aria-hidden="true"><span style="height:4px;border-radius:2px;background:#E9A9DE"></span><span style="height:4px;border-radius:2px;background:{{b2}}"></span><span style="height:4px;border-radius:2px;background:{{b3}}"></span><span style="height:4px;border-radius:2px;background:{{b4}}"></span></div><span class="tm">14:03</span></div>
+<div class="in a" style="background:#fff"><span style="font-size:12px;font-weight:800;color:#BFAFC6">✓ {{t.read}}</span><span class="tm">14:11</span></div>
+<div class="in a"><b style="display:block">{{t.ansT}}</b>{{t.ans}}<span class="tm">15:52</span></div>
+<sc-if value="{{askSolved}}" hint-placeholder-val="{{ true }}">
+<div class="kb a" style="grid-template-columns:1fr 1fr"><button class="kbb" onClick="{{yes}}">{{t.yes}}</button><button class="kbb" onClick="{{no}}">{{t.no}}</button></div>
+</sc-if>
+<sc-if value="{{solved}}" hint-placeholder-val="{{ false }}">
+<div class="out a">{{t.yes}}<span class="tm">15:55 ✓✓</span></div>
+<div class="in a">{{t.thanks}}<span class="tm">15:55</span></div>
+<div class="kb a" style="grid-template-columns:1fr"><button class="kbb" onClick="{{reset}}">{{t.again}}</button></div>
+</sc-if>
+<sc-if value="{{notSolved}}" hint-placeholder-val="{{ false }}">
+<div class="out a">{{t.no}}<span class="tm">15:55 ✓✓</span></div>
+<div class="in a">{{t.noT}}<span class="tm">15:55</span></div>
+<div class="kb a" style="grid-template-columns:1fr"><button class="kbb" onClick="{{reset}}">{{t.again}}</button></div>
+</sc-if>
+</sc-if>
+</main>
+
+<div style="position:absolute;left:0;right:0;bottom:0;height:72px;background:#22102A;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:8px;padding:0 10px 10px">
+<a href="RWrite.dc.html" style="height:40px;padding:0 12px;border-radius:12px;background:#fff;color:#140818;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" stroke="#140818" stroke-width="2" fill="none"/><path d="M4 9h16" stroke="#140818" stroke-width="2"/></svg>{{t.app}}</a>
+<label style="flex:1;height:40px;border-radius:20px;background:#311A3A;display:flex;align-items:center;padding:0 14px"><span style="position:absolute;left:-9999px">{{t.msg}}</span><input placeholder="{{t.msg}}" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font:500 15px Onest,sans-serif;color:#fff"></label>
+<button aria-label="{{t.rec}}" style="width:44px;height:44px;border-radius:50%;border:0;background:#8A1C7C;display:grid;place-items:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { lang: (() => { try { return localStorage.getItem('fikrhaq.lang') || 'uz'; } catch (e) { return 'uz'; } })(), step: 0, mode: 'priv', res: null }; }
+  renderVals() {
+    const UZ = this.state.lang === 'uz', s = this.state;
+    const T = UZ ? {
+      back:'Orqaga', botSub:'bot · odatda bir necha soniyada javob beradi', today:'Bugun', heard:'Ovozdan matnga',
+      transcript:'«Kapitalbank ilovasida internet uchun 89 000 soʻm toʻladim, ikki marta yechildi. Qaytarishlarini xohlayman.»',
+      foundT:'Tushundim: Kapitalbank · ikki marta yechilgan toʻlov', found:'Avval faqat bankka yuboraymi? 3 kun ichida hal qilmasa, fikr oʻzi ochiq boʻladi.',
+      priv:'Avval shaxsan', pub:'Darhol ochiq', addReceipt:'Chek qoʻshish', sentPriv:'Avval shaxsan', sentPub:'Darhol ochiq',
+      sent:'Yuborildi. Holatni shu yerda koʻrsataman: yuborildi → oʻqildi → javob → hal boʻldi.', read:'Kapitalbank oʻqidi · 8 daqiqada',
+      ansT:'Kapitalbank javob berdi (rasmiy)', ans:'Ikki marta yechilganini topdik, 89 000 soʻm kartangizga qaytarildi.',
+      yes:'Ha, hal boʻldi', no:'Hali yoʻq', thanks:'Ajoyib! «Hal boʻldi» belgisi Kapitalbank Haq indeksiga qoʻshildi. Ofis xodimiga rahmat aytmoqchimisiz?',
+      noT:'Bankka yetkazdim. Yana 3 kun kutamiz, keyin Markaziy bankka tayyor murojaatni bir bosishda yuborish mumkin.',
+      again:'Yangi fikr', app:'Ilova', msg:'Xabar yoki ovoz…', rec:'Ovozli xabar yozish'
+    } : {
+      back:'Назад', botSub:'бот · обычно отвечает за секунды', today:'Сегодня', heard:'Голос в текст',
+      transcript:'«Оплатила интернет в приложении Kapitalbank, 89 000 сум списались два раза. Хочу, чтобы вернули.»',
+      foundT:'Понятно: Kapitalbank · двойное списание', found:'Отправить сначала только банку? Если за 3 дня не решат, отзыв опубликуется сам.',
+      priv:'Сначала лично', pub:'Сразу публично', addReceipt:'Добавить чек', sentPriv:'Сначала лично', sentPub:'Сразу публично',
+      sent:'Отправлено. Буду показывать статус здесь: отправлено → прочитано → ответ → решено.', read:'Kapitalbank прочитал · через 8 минут',
+      ansT:'Kapitalbank ответил (официально)', ans:'Нашли двойное списание, вернули 89 000 сум на вашу карту.',
+      yes:'Да, решено', no:'Ещё нет', thanks:'Отлично! Отметка «решено» добавлена в индекс Haq у Kapitalbank. Хотите поблагодарить сотрудника офиса?',
+      noT:'Передал банку. Ждём ещё 3 дня, потом готовое обращение в Центробанк можно отправить в одно нажатие.',
+      again:'Новый отзыв', app:'Приложение', msg:'Сообщение или голос…', rec:'Записать голосовое'
+    };
+    const hs = [6,10,16,12,20,14,8,18,22,12,9,15,20,11,7,14,18,10,6,12,16,9,6,4];
+    const r = s.res;
+    return {
+      t: T, langLabel: UZ ? 'UZ' : 'RU',
+      toggleLang: () => { const l = UZ ? 'ru' : 'uz'; try { localStorage.setItem('fikrhaq.lang', l); } catch (e) {} this.setState({ lang: l }); },
+      wave: hs.map(h => ({ h: h + 'px' })),
+      s0: s.step === 0, s1: s.step === 1,
+      priv: () => this.setState({ step: 1, mode: 'priv' }), pub: () => this.setState({ step: 1, mode: 'pub' }),
+      choice: s.mode === 'priv' ? T.sentPriv : T.sentPub,
+      b2: '#E9A9DE', b3: '#E9A9DE', b4: r === 'yes' ? '#E9A9DE' : 'rgba(255,255,255,.15)',
+      askSolved: !r, solved: r === 'yes', notSolved: r === 'no',
+      yes: () => this.setState({ res: 'yes' }), no: () => this.setState({ res: 'no' }),
+      reset: () => this.setState({ step: 0, res: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

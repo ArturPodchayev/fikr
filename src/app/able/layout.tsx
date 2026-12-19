@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "../globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin", "cyrillic"] });
+const onest = localFont({ variable: "--font-onest", src: "../../fonts/onest-var.ttf", weight: "400 800" });
 
 /**
  * Статические страницы результата Able ID живут вне [locale]: их URL прописывает
@@ -11,7 +11,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin", "cyrillic"] }
  */
 export default function AbleLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="uz" className={`${inter.variable} h-full antialiased`}>
+    <html lang="uz" className={`${onest.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fikrhaq · Asosiy</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Onest,-apple-system,system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;background:#140818}
+a{color:inherit;text-decoration:none}
+.sc{scrollbar-width:none}.sc::-webkit-scrollbar{display:none}
+.t{letter-spacing:-0.03em}
+.mut{color:#BFAFC6}
+.s1{background:#22102A;border-radius:24px}
+.glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.pr{transition:transform .18s cubic-bezier(.2,.9,.3,1.2),opacity .18s ease}.pr:active{transform:scale(.95);opacity:.9}
+.pill{height:52px;border:0;border-radius:999px;font:700 16px Onest,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 22px}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:999px;border:0;font:700 14px Onest,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.act{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#fff}
+.act>span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center}
+.tabs{position:absolute;left:12px;right:12px;bottom:20px;height:64px;border-radius:32px;display:flex;align-items:center;padding:0 6px;background:rgba(34,16,42,.82);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.tab{flex:1;height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:700;color:#BFAFC6}
+.tab.on{background:rgba(233,169,222,.14);color:#fff}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.in{animation:rise .5s cubic-bezier(.2,.9,.3,1) both}
+.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}.d4{animation-delay:.24s}.d5{animation-delay:.3s}
+@keyframes ripple{from{transform:scale(.4);opacity:.7}to{transform:scale(2.4);opacity:0}}
+.rip{position:absolute;inset:0;border-radius:50%;border:2px solid currentColor;animation:ripple 2.4s ease-out infinite}
+.rip2{animation-delay:1.2s}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+.draw{stroke-dasharray:var(--len);animation:draw 1.1s cubic-bezier(.6,0,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.grow{transform-origin:left;animation:grow .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes glow{0%,100%{opacity:.55}50%{opacity:.9}}
+.glowb{animation:glow 5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.in,.rip,.draw,.grow,.glowb{animation:none}.pr{transition:none}}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>span{display:block;height:100%;border-radius:4px}
+.story{flex:none;width:236px;height:150px;border-radius:24px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+
+<div style="width:390px;height:844px;position:relative;background:#140818;overflow:hidden">
+<div aria-hidden="true" class="glowb" style="position:absolute;left:-120px;top:-160px;width:560px;height:520px;background:radial-gradient(closest-side,rgba(138,28,124,.85),rgba(138,28,124,0));pointer-events:none"></div>
+<main class="sc" style="position:absolute;inset:0;overflow-y:auto;padding:0 0 110px">
+
+<header style="position:relative;padding:14px 16px 0;display:flex;align-items:center;gap:10px">
+<a href="RTrack.dc.html" class="pr" aria-label="{{t.profile}}" style="position:relative;width:42px;height:42px;border-radius:50%;background:conic-gradient(#E9A9DE 230deg,rgba(255,255,255,.15) 0);display:grid;place-items:center"><span style="width:36px;height:36px;border-radius:50%;background:#311A3A;display:grid;place-items:center;font-weight:800">#</span></a>
+<label class="glass" style="flex:1;height:42px;border-radius:21px;display:flex;align-items:center;gap:8px;padding:0 14px">
+<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#BFAFC6" stroke-width="2.4" fill="none"/><path d="M20 20l-4-4" stroke="#BFAFC6" stroke-width="2.4" stroke-linecap="round"/></svg>
+<span style="position:absolute;left:-9999px">{{t.search}}</span>
+<input placeholder="{{t.searchPh}}" onInput="{{onQ}}" value="{{q}}" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font:600 15px Onest,sans-serif;color:#fff">
+</label>
+<button class="pr glass" onClick="{{toggleLang}}" aria-label="Til / Язык" style="height:42px;padding:0 12px;border-radius:21px;font:800 13px Onest,sans-serif;color:#fff;cursor:pointer">{{langLabel}}</button>
+</header>
+<template data-sc="if" value="{{hasQ}}" hint-placeholder-val="{{ false }}">
+<div class="s1" style="position:relative;margin:8px 16px 0;padding:6px">
+<template data-sc="for" list="{{sugg}}" as="g" hint-placeholder-count="3"><a href="RCompany.dc.html" class="pr" style="display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:16px"><span style="width:38px;height:38px;border-radius:50%;background:{{g.c}};color:{{g.i}};display:grid;place-items:center;font-weight:800">{{g.ini}}</span><b style="font-size:15px">{{g.n}}</b><span class="mut" style="margin-left:auto;font-size:13px">{{g.idx}}</span></a></template>
+</div>
+</template>
+
+<section class="in" style="position:relative;padding:28px 20px 0">
+<p class="mut" style="margin:0;font-size:15px;font-weight:600">{{t.today}}</p>
+<div style="display:flex;align-items:baseline;gap:10px;margin-top:2px"><b class="t" style="font-size:84px;line-height:.95;font-weight:800">{{count}}</b><span style="font-size:17px;font-weight:700;line-height:1.2;max-width:170px">{{t.solvedS}}</span></div>
+<p style="margin:10px 0 0;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;background:rgba(124,227,166,.14);color:#7CE3A6;font-size:13px;font-weight:800">▲ {{t.vsYday}}</p>
+</section>
+
+<section class="in d1" style="position:relative;margin:24px 16px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+<a href="RWrite.dc.html" class="act pr"><span style="background:#fff"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" stroke="#140818" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg></span>{{t.write}}</a>
+<a href="RWrite.dc.html" class="act pr"><span class="glass"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#fff" stroke-width="2" fill="none"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>{{t.voice}}</a>
+<a href="RBot.dc.html" class="act pr"><span class="glass"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/></svg></span>Telegram</a>
+<a href="RWrite.dc.html" class="act pr"><span class="glass"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z" stroke="#fff" stroke-width="2" fill="none"/></svg></span>{{t.qr}}</a>
+</section>
+
+<template data-sc="if" value="{{calm}}" hint-placeholder-val="{{ true }}">
+<a href="RPulse.dc.html" class="in d2 s1 pr" style="position:relative;margin:24px 16px 0;padding:16px;display:flex;align-items:center;gap:14px">
+<span style="position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;color:#7CE3A6"><span class="rip"></span><span class="rip rip2"></span><span style="width:14px;height:14px;border-radius:50%;background:#7CE3A6"></span></span>
+<span style="flex:1;min-width:0"><b style="display:block;font-size:16px">{{t.calmT}}</b><span class="mut" style="font-size:13px">{{t.calmS}}</span></span>
+<span style="font-size:13px;font-weight:800;color:#E9A9DE">{{t.pulse}} →</span>
+</a>
+<button onClick="{{simulate}}" style="position:relative;margin:8px 20px 0;border:0;background:none;padding:6px 0;font:700 12.5px Onest,sans-serif;color:#BFAFC6;cursor:pointer">{{t.sim}}</button>
+</template>
+<template data-sc="if" value="{{hot}}" hint-placeholder-val="{{ false }}">
+<section role="{{hotRole}}" style="position:relative;margin:24px 16px 0;padding:18px;border-radius:24px;background:linear-gradient(135deg,#5A0E26,#2A0A1C);border:1px solid rgba(255,138,138,.35);overflow:hidden">
+<div style="display:flex;align-items:center;gap:12px">
+<span style="position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;color:#FF8A8A"><span class="rip"></span><span class="rip rip2"></span><span style="width:40px;height:40px;border-radius:50%;background:#0072FF;display:grid;place-items:center;font-weight:800;color:#fff">C</span></span>
+<span style="flex:1;min-width:0"><span style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#FF8A8A">{{hotTag}}</span><b style="display:block;font-size:16.5px;line-height:1.25;margin-top:2px">{{t.alarmT}}</b></span>
+</div>
+<div style="margin-top:14px;display:flex;align-items:flex-end;gap:3px;height:44px" aria-hidden="true"><template data-sc="for" list="{{spark}}" as="b" hint-placeholder-count="18"><span style="flex:1;border-radius:3px;height:{{b.h}};background:{{b.c}};transition:height .3s ease"></span></template></div>
+<p style="margin:10px 0 0;font-size:14px;color:#FFD9D9"><b class="t" style="font-size:22px;color:#fff">{{simCount}}</b> {{t.alarmS}}</p>
+<div style="margin-top:12px;display:flex;gap:8px">
+<button onClick="{{meToo}}" aria-pressed="{{meOn}}" class="pill pr" style="flex:1;height:46px;background:{{meBg}};color:{{meFg}}">{{meLabel}}</button>
+<button onClick="{{stopSim}}" class="pill pr glass" style="height:46px;padding:0 16px;color:#fff">{{t.stop}}</button>
+</div>
+</section>
+</template>
+
+<section class="in d3" style="position:relative;margin:24px 0 0">
+<div style="display:flex;align-items:baseline;padding:0 20px"><h2 class="t" style="margin:0;font-size:22px;font-weight:800">{{t.mine}}</h2></div>
+<div class="sc" style="margin-top:12px;display:flex;gap:12px;overflow-x:auto;padding:0 16px">
+<a href="RTrack.dc.html" class="pr" style="flex:none;width:300px;height:176px;border-radius:26px;padding:18px;box-sizing:border-box;background:linear-gradient(140deg,#B23AA2 0%,#8A1C7C 45%,#3B0F3A 100%);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 40px rgba(138,28,124,.4)">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:36px;height:36px;border-radius:50%;background:#00A651;display:grid;place-items:center;font-weight:800">K</span><b style="font-size:15px">Kapitalbank</b><span style="margin-left:auto;height:26px;padding:0 10px;border-radius:13px;background:rgba(255,255,255,.18);font-size:12px;font-weight:800;display:grid;place-items:center">+15</span></div>
+<b class="t" style="font-size:20px;line-height:1.2">{{t.trackTitle}}</b>
+<div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px" aria-hidden="true"><span style="height:4px;border-radius:2px;background:#fff"></span><span style="height:4px;border-radius:2px;background:#fff"></span><span style="height:4px;border-radius:2px;background:#fff"></span><span style="height:4px;border-radius:2px;background:rgba(255,255,255,.3)"></span></div><span style="display:block;margin-top:6px;font-size:12.5px;font-weight:700">{{t.trackStep}}</span></div>
+</a>
+<a href="RWrite.dc.html" class="pr" style="flex:none;width:150px;height:176px;border-radius:26px;padding:18px;box-sizing:border-box;border:1.5px dashed rgba(255,255,255,.25);display:flex;flex-direction:column;justify-content:space-between"><span style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span><b style="font-size:15px;line-height:1.25">{{t.newOne}}</b></a>
+</div>
+</section>
+
+<section class="in d4" style="position:relative;margin:28px 16px 0">
+<div style="display:flex;align-items:baseline;padding:0 4px"><h2 class="t" style="margin:0;font-size:22px;font-weight:800">{{t.bestT}}</h2><a href="RRank.dc.html" style="margin-left:auto;font-size:14px;font-weight:700;color:#E9A9DE;padding:8px 0">{{t.all}}</a></div>
+<div class="sc" role="tablist" aria-label="{{t.cats}}" style="margin-top:10px;display:flex;gap:8px;overflow-x:auto">
+<template data-sc="for" list="{{tabs}}" as="c" hint-placeholder-count="3"><button role="tab" aria-selected="{{c.on}}" onClick="{{c.pick}}" class="chip pr" style="background:{{c.bg}};color:{{c.fg}}">{{c.label}}</button></template>
+</div>
+<div class="s1" style="margin-top:12px;padding:6px 14px">
+<template data-sc="for" list="{{best}}" as="r" hint-placeholder-count="3">
+<a href="RCompany.dc.html" class="pr" style="display:block;padding:12px 0;border-top:{{r.line}}">
+<span style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;flex:none;border-radius:50%;background:{{r.color}};color:{{r.ink}};display:grid;place-items:center;font-weight:800">{{r.ini}}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15.5px">{{r.name}}</b><span class="mut" style="font-size:12.5px">{{r.lvl}} · {{r.meta}}</span></span><b class="t" style="font-size:24px">{{r.solved}}<span style="font-size:14px;color:#BFAFC6">%</span></b></span>
+<span class="bar" style="display:block;margin-top:10px"><span class="grow" style="width:{{r.w}};background:linear-gradient(90deg,#8A1C7C,#E9A9DE)"></span></span>
+</a>
+</template>
+</div>
+</section>
+
+<section class="in d5" style="position:relative;margin:28px 16px 0">
+<div style="display:flex;align-items:baseline;padding:0 4px"><h2 class="t" style="margin:0;font-size:22px;font-weight:800">{{t.silentT}}</h2><span class="mut" style="margin-left:auto;font-size:12px">{{t.upd}}</span></div>
+<div class="s1" style="margin-top:12px;padding:6px 14px">
+<template data-sc="for" list="{{silent}}" as="r" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:{{r.line}}"><span style="width:40px;height:40px;flex:none;border-radius:50%;background:#311A3A;color:#BFAFC6;display:grid;place-items:center;font-weight:800">{{r.ini}}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px">{{r.n}}</b><span class="mut" style="font-size:12.5px">{{r.m}}</span></span><b class="t" style="font-size:20px;color:#FF8A8A">{{r.p}}</b></div>
+</template>
+<p class="mut" style="margin:0;padding:10px 0 12px;border-top:1px solid rgba(255,255,255,.06);font-size:12.5px;line-height:1.45">{{t.silentNote}} <a href="RRank.dc.html" style="color:#E9A9DE;font-weight:700">{{t.method}}</a></p>
+</div>
+</section>
+
+<section style="position:relative;margin:28px 0 0">
+<h2 class="t" style="margin:0;padding:0 20px;font-size:22px;font-weight:800">{{t.storiesT}}</h2>
+<div class="sc" style="margin-top:12px;display:flex;gap:12px;overflow-x:auto;padding:0 16px">
+<template data-sc="for" list="{{stories}}" as="s" hint-placeholder-count="3">
+<a href="RCompany.dc.html" class="story pr" style="background:{{s.bg}};color:{{s.fg}}"><span style="font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase">{{s.co}}</span><b class="t" style="font-size:24px;line-height:1.05">{{s.h}}</b><span style="font-size:13px;line-height:1.35">{{s.p}}</span></a>
+</template>
+</div>
+</section>
+
+<section style="position:relative;margin:28px 16px 0;padding:18px;border-radius:24px;background:#F3D9EA;color:#140818;display:flex;gap:14px;align-items:center">
+<span style="width:56px;height:56px;flex:none;border-radius:50%;background:#8A1C7C;color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px">G</span>
+<span style="flex:1;min-width:0"><span style="font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#8A1C7C">{{t.thanksT}}</span><b style="display:block;font-size:17px">{{t.thName}}</b><span style="font-size:13px">{{t.thWhere}}</span></span>
+<b class="t" style="font-size:30px;color:#8A1C7C">23</b>
+</section>
+
+<section style="position:relative;margin:28px 16px 0">
+<h2 class="t" style="margin:0 4px;font-size:22px;font-weight:800">{{t.feedT}}</h2>
+<div style="margin-top:12px;display:flex;flex-direction:column;gap:10px">
+<template data-sc="for" list="{{feed}}" as="f" hint-placeholder-count="2">
+<article class="s1" style="padding:16px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:36px;height:36px;border-radius:50%;background:{{f.av}};color:#140818;display:grid;place-items:center;font-weight:800;font-size:13px">{{f.ini}}</span><span style="flex:1;min-width:0"><b style="font-size:14.5px">{{f.who}}</b> <span style="height:18px;padding:0 6px;border-radius:6px;background:rgba(255,255,255,.1);font-size:10.5px;font-weight:800;color:#BFAFC6;display:inline-grid;place-items:center;vertical-align:1px">{{f.lvl}}</span><span class="mut" style="display:block;font-size:12.5px">{{f.company}} · {{f.when}}</span></span><span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:{{f.kbg}};color:{{f.kfg}}">{{f.kind}}</span></div>
+<p style="margin:10px 0 0;font-size:15px;line-height:1.45">{{f.text}}</p>
+<template data-sc="if" value="{{f.hasAns}}" hint-placeholder-val="{{ true }}">
+<div style="margin-top:10px;padding:12px;border-radius:16px;background:#311A3A;font-size:14px;line-height:1.45"><b>{{f.company}}</b> <span class="mut">· {{f.ansT}}</span><br>{{f.answer}}</div>
+<button onClick="{{f.good}}" aria-pressed="{{f.goodOn}}" class="chip pr" style="margin-top:10px;background:{{f.goodBg}};color:{{f.goodFg}}">{{t.goodAns}} · {{f.goodN}}</button>
+</template>
+<template data-sc="if" value="{{f.waiting}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="background:rgba(255,138,138,.14);color:#FF8A8A">{{f.timer}}</span><button onClick="{{f.same}}" aria-pressed="{{f.sameOn}}" class="chip pr" style="background:{{f.sameBg}};color:{{f.sameFg}}">{{t.same}} · {{f.sameN}}</button></div>
+</template>
+</article>
+</template>
+</div>
+</section>
+
+<p class="mut" style="position:relative;margin:16px 20px 0;font-size:12px">{{t.proto}}</p>
+</main>
+<nav class="tabs" aria-label="{{t.menu}}">
+<a href="RHome.dc.html" class="tab on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>{{t.nHome}}</a>
+<a href="RRank.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7" stroke="#BFAFC6" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>{{t.nRank}}</a>
+<a href="RWrite.dc.html" class="pr" aria-label="{{t.nWrite}}" style="flex:none;width:52px;height:52px;margin:0 4px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(138,28,124,.55)"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#140818" stroke-width="2.8" stroke-linecap="round"/></svg></a>
+<a href="RPulse.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6" stroke="#BFAFC6" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>{{t.nLive}}</a>
+<a href="RTrack.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" stroke="#BFAFC6" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>{{t.nMe}}</a>
+</nav>
+</div>
+</template>
+<script src="runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { lang: (() => { try { return localStorage.getItem('fikrhaq.lang') || 'uz'; } catch (e) { return 'uz'; } })(), tab: 'bank', sim: 0, me: false, good: {}, same: {}, q: '', n: 0 }; }
+  componentDidMount() {
+    const target = 37, reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+    if (reduce) { this.setState({ n: target }); return; }
+    const t0 = performance.now();
+    const step = (t) => { const k = Math.min(1, (t - t0) / 1100); const e = 1 - Math.pow(1 - k, 3); this.setState({ n: Math.round(target * e) }); if (k < 1) this.raf = requestAnimationFrame(step); };
+    this.raf = requestAnimationFrame(step);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); clearInterval(this.iv); }
+  renderVals() {
+    const UZ = this.state.lang === 'uz', s = this.state;
+    const T = UZ ? {
+      profile:'Profil · 3-daraja', search:'Qidiruv', searchPh:'Bank, toʻlov, operator', today:'Bugun fikrhaq orqali', solvedS:'ta muammo hal boʻldi', vsYday:'kechagidan 12 ta koʻp',
+      write:'Yozish', voice:'Ovoz', qr:'QR', calmT:'Hammasi tinch', calmS:'Nosozlik yoʻq · 14:02 da tekshirildi', sim:'Demo: nosozlikni koʻrsatish', pulse:'Puls',
+      alarmT:'Click: oʻtkazmalarda ommaviy muammo', alarmS:'ta fikr bir soatda — 4 baravar koʻp', rising:'Fikrlar koʻpaymoqda', mass:'Ommaviy muammo', meOff:'Menda ham', meOnL:'Siz belgiladingiz', stop:'Toʻxtatish',
+      mine:'Mening fikrlarim', trackTitle:'Pul qaytarildi. Hal boʻldimi?', trackStep:'Javob berdi · tasdiqlash qoldi', newOne:'Yangi fikr qoldirish',
+      bestT:'Kim yaxshiroq hal qiladi', all:'Hammasi', cats:'Sohalar', bank:'Banklar', pay:'Toʻlovlar', tel:'Aloqa', resp:'javob',
+      silentT:'Kim jim', upd:'19-dek', silentNote:'3 kundan ortiq javobsiz fikrlar ulushi, 50+ fikrli kompaniyalar.', method:'Usul →',
+      storiesT:'Qanday hal boʻldi', thanksT:'Haftaning rahmati', thName:'Gulnora · 23 rahmat', thWhere:'Kapitalbank, Amir Temur 14',
+      feedT:'Jonli lenta', goodAns:'Shunday javob kerak', same:'Menda ham', cmp:'Ikki bankni solishtirish', cmpS:'Tezlik, hal qilish, mavzular',
+      proto:'Prototip. Raqamlar shartli; «Namuna» — namuna kompaniyalar.', menu:'Menyu', nHome:'Asosiy', nRank:'Reyting', nWrite:'Fikr qoldirish', nLive:'Puls', nMe:'Men',
+      lv:['Ishtirokchi','Javob beruvchi','Hal qiluvchi','Namunali','Yetakchi'], ul:['Yangi','Guvoh','Tasdiqlangan','Ekspert','Posbon']
+    } : {
+      profile:'Профиль · уровень 3', search:'Поиск', searchPh:'Банк, платёжка, оператор', today:'Сегодня через fikrhaq', solvedS:'проблем решено', vsYday:'на 12 больше, чем вчера',
+      write:'Написать', voice:'Голосом', qr:'QR', calmT:'Всё спокойно', calmS:'Сбоев нет · проверено в 14:02', sim:'Демо: показать сбой', pulse:'Пульс',
+      alarmT:'Click: массовая проблема с переводами', alarmS:'отзывов за час — в 4 раза больше', rising:'Отзывов становится больше', mass:'Массовая проблема', meOff:'У меня тоже', meOnL:'Вы отметились', stop:'Стоп',
+      mine:'Мои отзывы', trackTitle:'Деньги вернули. Вопрос решён?', trackStep:'Ответили · осталось подтвердить', newOne:'Оставить новый отзыв',
+      bestT:'Кто решает лучше всего', all:'Все', cats:'Отрасли', bank:'Банки', pay:'Платежи', tel:'Связь', resp:'ответ',
+      silentT:'Кто молчит', upd:'19 дек', silentNote:'Доля отзывов без ответа дольше 3 дней, компании от 50 отзывов.', method:'Методика →',
+      storiesT:'Как решили', thanksT:'Спасибо недели', thName:'Гульнора · 23 спасибо', thWhere:'Kapitalbank, Амира Темура, 14',
+      feedT:'Живая лента', goodAns:'Так надо отвечать', same:'У меня так же', cmp:'Сравнить два банка', cmpS:'Скорость, решаемость, темы',
+      proto:'Прототип. Цифры условные; «Namuna» — примеры компаний.', menu:'Меню', nHome:'Главная', nRank:'Рейтинг', nWrite:'Оставить отзыв', nLive:'Пульс', nMe:'Я',
+      lv:['Участник','Отвечающий','Решающий','Образцовый','Лидер'], ul:['Новичок','Свидетель','Проверенный','Эксперт','Хранитель']
+    };
+    const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+    const simulate = () => { clearInterval(this.iv); if (reduce) { this.setState({ sim: 214 }); return; } this.setState({ sim: 12 }); this.iv = setInterval(() => { const n = Math.min(214, this.state.sim + 14); this.setState({ sim: n }); if (n >= 214) clearInterval(this.iv); }, 220); };
+    const D = {
+      bank: [['TBC Bank','T','#00A3E0','#140818',88,'40 daq',4],['Kapitalbank','K','#00A651','#fff',84,'1 s 50 d',3],['Hamkorbank','H','#00703C','#fff',79,'3 soat',3]],
+      pay: [['Payme','P','#00B8C7','#140818',90,'25 daq',4],['Click','C','#0072FF','#fff',82,'2 soat',3],['Paynet','P','#F7A400','#140818',69,'5 soat',2]],
+      tel: [['Ucell','U','#7B2CBF','#fff',67,'5 soat',2],['Beeline','B','#FFC800','#140818',64,'7 soat',2],['Mobiuz','M','#E30613','#fff',61,'9 soat',2]]
+    };
+    const tr = (x) => UZ ? x : x.replace('daq','мин').replace('soat','ч').replace(' s ',' ч ').replace(' d',' м');
+    const q = s.q.trim().toLowerCase();
+    const cos = [['Kapitalbank','K','#00A651','#fff',90],['Click','C','#0072FF','#fff',89],['Uzum Bank','U','#7000FF','#fff',86],['TBC Bank','T','#00A3E0','#140818',92],['Payme','P','#00B8C7','#140818',93]];
+    const sim = s.sim, hot = sim > 0;
+    const sparkBase = [5,6,5,7,6,6,8,7,6,7,9,8];
+    const extraBars = Math.min(6, Math.floor(sim / 36));
+    const spark = sparkBase.concat([12,20,30,38,42,44].slice(0, extraBars)).concat(Array(6 - extraBars).fill(0)).map((v, i) => ({ h: Math.max(3, v) + 'px', c: i >= 12 ? '#FF8A8A' : 'rgba(255,255,255,.18)' }));
+    const feedRaw = [
+      { id:1, who:'Aziz', lvl:T.ul[2], company:'Kapitalbank', ini:'A', av:'#F3D9EA', when: UZ ? '12 daq oldin' : '12 мин назад', kind: UZ ? 'Rahmat' : 'Спасибо', kbg:'rgba(124,227,166,.16)', kfg:'#7CE3A6', text: UZ ? 'Gulnora kartani 15 daqiqada qayta rasmiylashtirdi.' : 'Гульнора за 15 минут переоформила карту.', answer: UZ ? 'Rahmat, Aziz! Gulnoraga yetkazdik.' : 'Спасибо, Азиз! Передали Гульноре.', ansT: UZ ? '20 daqiqada' : 'за 20 мин', hasAns:true, g:112 },
+      { id:2, who: UZ ? 'Mijoz #7310' : 'Клиент #7310', lvl:T.ul[1], company:'Namuna Pay', ini:'#', av:'#E9A9DE', when: UZ ? '1 kun oldin' : '1 день назад', kind: UZ ? 'Muammo' : 'Проблема', kbg:'rgba(233,169,222,.16)', kfg:'#E9A9DE', text: UZ ? 'Oʻtkazma 1 200 000 soʻm yetib bormadi.' : 'Перевод на 1 200 000 сум не дошёл.', hasAns:false, timer: UZ ? 'Javobsiz 1 k 6 s' : 'Без ответа 1 д 6 ч', sn:46 }
+    ];
+    return {
+      t: T, langLabel: UZ ? 'UZ' : 'RU', toggleLang: () => { const l = UZ ? 'ru' : 'uz'; try { localStorage.setItem('fikrhaq.lang', l); } catch (e) {} this.setState({ lang: l }); },
+      count: s.n,
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value }), hasQ: q.length > 0,
+      sugg: cos.filter(c => c[0].toLowerCase().includes(q)).slice(0, 3).map(c => ({ n: c[0], ini: c[1], c: c[2], i: c[3], idx: 'Haq ' + c[4] })),
+      calm: !hot, hot, hotRole: sim >= 120 ? 'alert' : 'status', hotTag: sim >= 120 ? T.mass : T.rising, simCount: sim + (s.me ? 1 : 0), spark,
+      simulate, stopSim: () => { clearInterval(this.iv); this.setState({ sim: 0, me: false }); },
+      meOn: s.me ? 'true' : 'false', meLabel: s.me ? T.meOnL : T.meOff, meBg: s.me ? 'rgba(255,255,255,.14)' : '#fff', meFg: s.me ? '#fff' : '#140818', meToo: () => this.setState({ me: !s.me }),
+      tabs: [['bank',T.bank],['pay',T.pay],['tel',T.tel]].map(([k, label]) => { const on = k === s.tab; return { label, on: on ? 'true' : 'false', bg: on ? '#fff' : 'rgba(255,255,255,.08)', fg: on ? '#140818' : '#fff', pick: () => this.setState({ tab: k }) }; }),
+      best: D[s.tab].map((d, i) => ({ name: d[0], ini: d[1], color: d[2], ink: d[3], solved: d[4], w: d[4] + '%', lvl: T.lv[d[6]], meta: `${T.resp} ${tr(d[5])}`, line: i ? '1px solid rgba(255,255,255,.06)' : '0' })),
+      silent: [['Namuna Bank','N','38%', UZ ? 'kutish 4 kun' : 'ожидание 4 дня'],['Namuna Telecom','N','31%', UZ ? 'kutish 3 kun' : 'ожидание 3 дня'],['Namuna Market','N','24%', UZ ? 'kutish 2 kun' : 'ожидание 2 дня']].map((r, i) => ({ n: r[0], ini: r[1], p: r[2], m: r[3], line: i ? '1px solid rgba(255,255,255,.06)' : '0' })),
+      stories: (UZ ? [['Uzum Bank','1,2 mln 5 kunda qaytdi','Chek skrinshoti va oʻtkazma raqami yordam berdi','#8A1C7C','#fff'],['Ucell','Ortiqcha tarif 1 kunda oʻchdi','Tarif nomi va ulangan sana yordam berdi','#F3D9EA','#140818'],['Payme','Ikki marta yechilgan pul 2 soatda','Toʻlov raqami fikrda koʻrsatilgan','#7CE3A6','#140818']] : [['Uzum Bank','1,2 млн вернули за 5 дней','Помогли скриншот чека и номер перевода','#8A1C7C','#fff'],['Ucell','Лишний тариф сняли за день','Помогли название тарифа и дата','#F3D9EA','#140818'],['Payme','Двойное списание — за 2 часа','В отзыве был номер платежа','#7CE3A6','#140818']]).map(x => ({ co: x[0], h: x[1], p: x[2], bg: x[3], fg: x[4] })),
+      feed: feedRaw.map(f => { const g = !!s.good[f.id], m = !!s.same[f.id]; return { ...f, waiting: !f.hasAns, goodOn: g ? 'true' : 'false', goodN: (f.g || 0) + (g ? 1 : 0), goodBg: g ? '#E9A9DE' : 'rgba(255,255,255,.08)', goodFg: g ? '#140818' : '#fff', good: () => this.setState({ good: { ...s.good, [f.id]: !g } }), sameOn: m ? 'true' : 'false', sameN: (f.sn || 0) + (m ? 1 : 0), sameBg: m ? '#E9A9DE' : 'rgba(255,255,255,.08)', sameFg: m ? '#140818' : '#fff', same: () => this.setState({ same: { ...s.same, [f.id]: !m } }) }; })
+    };
+  }
+}
+
+window.__dcStart(Component);
+</script>
+</body>
+</html>

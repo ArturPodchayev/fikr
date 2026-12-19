@@ -1,21 +1,127 @@
 @import "tailwindcss";
 
-/* Токены дизайн-системы — см. DESIGN.md («гроссбух доверия»). */
+/*
+ * Токены дизайна fikrhaq v4 (design/team/fikrhaq-v4/tokens.json).
+ * Сайт и Mini App — тёмная тема (:root), кабинет компании — светлая (.light).
+ * Палитра stone-* переопределена под темы: старые классы читаемы без правки каждого.
+ */
 :root {
-  --background: #f8f8f6;
+  --background: #140818;
+  --surface: #22102a;
+  --surface-soft: #311a3a;
+  --foreground: #ffffff;
+  --ink-soft: #bfafc6;
+  --ink-faint: #9d8ba7;
+  --line: rgba(255, 255, 255, 0.09);
+  /* Заливки с белым текстом — орхидея; текстовый акцент — #E9A9DE (орхидея на тёмном не читается). */
+  --brand: #8a1c7c;
+  --brand-strong: #a62694;
+  --brand-soft: rgba(233, 169, 222, 0.14);
+  --accent: #e9a9de;
+  --petal: #f3d9ea;
+  --orchid: #8a1c7c;
+  --glass: rgba(255, 255, 255, 0.07);
+  --primary: #ffffff;
+  --primary-ink: #140818;
+  --ok: #7ce3a6;
+  --warn: #ffc56b;
+  --warn-soft: rgba(255, 197, 107, 0.16);
+  --danger: #ff8a8a;
+  --danger-soft: rgba(255, 138, 138, 0.14);
+
+  --stone-50: #22102a;
+  --stone-100: #311a3a;
+  --stone-200: #3e2749;
+  --stone-300: #553b61;
+  --stone-400: #8e7a99;
+  --stone-500: #bfafc6;
+  --stone-600: #d4c6da;
+  --stone-700: #e5dae9;
+  --stone-800: #f1eaf4;
+  --stone-900: #ffffff;
+  --stone-950: #ffffff;
+
+  --emerald-100: rgba(124, 227, 166, 0.22);
+  --emerald-200: rgba(124, 227, 166, 0.3);
+  --emerald-500: #35b57a;
+  --emerald-600: #0f8a52;
+  --emerald-700: #7ce3a6;
+  --emerald-900: #d9f7e6;
+  --amber-100: rgba(255, 197, 107, 0.18);
+  --amber-200: rgba(255, 197, 107, 0.28);
+  --amber-300: rgba(255, 197, 107, 0.45);
+  --amber-400: #ffc56b;
+  --amber-700: #ffc56b;
+  --amber-800: #ffd694;
+  --amber-900: #ffe3b3;
+  --red-50: rgba(255, 138, 138, 0.12);
+  --red-100: rgba(255, 138, 138, 0.22);
+  --red-200: rgba(255, 138, 138, 0.3);
+  --red-600: #e5484d;
+  --red-700: #ff8a8a;
+  --rose-700: #ff8a8a;
+
+  --shadow-card-v: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 36px -14px rgb(0 0 0 / 0.55);
+  --shadow-raised-v: 0 2px 4px rgb(0 0 0 / 0.35), 0 18px 44px -14px rgb(0 0 0 / 0.6);
+}
+
+/* Светлая тема кабинета компании (tokens.json → color.light). */
+.light {
+  --background: #fbf5f8;
   --surface: #ffffff;
-  --surface-soft: #f4f4f2;
-  --foreground: #1c1917;
-  --ink-soft: #57534e;
-  --ink-faint: #78716c; /* stone-500: мелкий текст должен держать 4.5:1 */
-  --line: #e7e5e4;
-  --brand: #047857;
-  --brand-strong: #065f46;
-  --brand-soft: #ecfdf5;
-  --warn: #b45309;
-  --warn-soft: #fffbeb;
-  --danger: #b91c1c;
-  --danger-soft: #fef2f2;
+  --surface-soft: #f5ecf1;
+  --foreground: #2a1033;
+  --ink-soft: #6e5f75;
+  --ink-faint: #7d6c87;
+  --line: #ebdde6;
+  --brand: #8a1c7c;
+  --brand-strong: #6b1460;
+  --brand-soft: #f3d9ea;
+  --accent: #8a1c7c;
+  --petal: #f3d9ea;
+  --glass: rgba(42, 16, 51, 0.05);
+  --primary: #8a1c7c;
+  --primary-ink: #ffffff;
+  --ok: #0f6b3f;
+  --warn: #7a4b00;
+  --warn-soft: #fff6e0;
+  --danger: #a3122a;
+  --danger-soft: #fff1f1;
+
+  --stone-50: #fbf5f8;
+  --stone-100: #f5ecf1;
+  --stone-200: #ebdde6;
+  --stone-300: #d9c9d4;
+  --stone-400: #a292ac;
+  --stone-500: #7d6c87;
+  --stone-600: #5c4d66;
+  --stone-700: #443353;
+  --stone-800: #33203f;
+  --stone-900: #2a1033;
+  --stone-950: #1d0a26;
+
+  --emerald-100: #e2f4ea;
+  --emerald-200: #c3e8d4;
+  --emerald-500: #2f9e6e;
+  --emerald-600: #0f6b3f;
+  --emerald-700: #0f6b3f;
+  --emerald-900: #0a4a2c;
+  --amber-100: #fff6e0;
+  --amber-200: #ffecc2;
+  --amber-300: #ffd98f;
+  --amber-400: #d98f1f;
+  --amber-700: #7a4b00;
+  --amber-800: #6b4100;
+  --amber-900: #573500;
+  --red-50: #fff1f1;
+  --red-100: #ffe1e1;
+  --red-200: #ffc9c9;
+  --red-600: #c21337;
+  --red-700: #a3122a;
+  --rose-700: #a3122a;
+
+  --shadow-card-v: 0 1px 2px rgb(42 16 51 / 0.05), 0 8px 24px -12px rgb(42 16 51 / 0.12);
+  --shadow-raised-v: 0 2px 4px rgb(42 16 51 / 0.06), 0 12px 32px -12px rgb(42 16 51 / 0.16);
 }
 
 @theme inline {
@@ -29,30 +135,73 @@
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-petal: var(--petal);
+  --color-orchid: var(--orchid);
+  --color-glass: var(--glass);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: var(--font-inter);
-  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 8px 24px -12px rgb(28 25 23 / 0.12);
-  --shadow-raised: 0 2px 4px rgb(28 25 23 / 0.05), 0 12px 32px -12px rgb(28 25 23 / 0.16);
+
+  --color-stone-50: var(--stone-50);
+  --color-stone-100: var(--stone-100);
+  --color-stone-200: var(--stone-200);
+  --color-stone-300: var(--stone-300);
+  --color-stone-400: var(--stone-400);
+  --color-stone-500: var(--stone-500);
+  --color-stone-600: var(--stone-600);
+  --color-stone-700: var(--stone-700);
+  --color-stone-800: var(--stone-800);
+  --color-stone-900: var(--stone-900);
+  --color-stone-950: var(--stone-950);
+
+  --color-emerald-100: var(--emerald-100);
+  --color-emerald-200: var(--emerald-200);
+  --color-emerald-500: var(--emerald-500);
+  --color-emerald-600: var(--emerald-600);
+  --color-emerald-700: var(--emerald-700);
+  --color-emerald-900: var(--emerald-900);
+  --color-amber-100: var(--amber-100);
+  --color-amber-200: var(--amber-200);
+  --color-amber-300: var(--amber-300);
+  --color-amber-400: var(--amber-400);
+  --color-amber-700: var(--amber-700);
+  --color-amber-800: var(--amber-800);
+  --color-amber-900: var(--amber-900);
+  --color-red-50: var(--red-50);
+  --color-red-100: var(--red-100);
+  --color-red-200: var(--red-200);
+  --color-red-600: var(--red-600);
+  --color-red-700: var(--red-700);
+  --color-rose-700: var(--rose-700);
+
+  --font-sans: var(--font-onest);
+  --shadow-card: var(--shadow-card-v);
+  --shadow-raised: var(--shadow-raised-v);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-onest), "Onest", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Выделение и фокус — от бренда, не браузерные по умолчанию. */
+/* Выделение и фокус — от акцента темы. */
 ::selection {
-  background: #d1fae5;
+  background: rgba(233, 169, 222, 0.35);
+}
+.light ::selection {
+  background: #f3d9ea;
 }
 
 :focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -61,6 +210,100 @@ body {
 time,
 td[data-num] {
   font-variant-numeric: tabular-nums;
+}
+
+/* --- Движение fikrhaq v4 (tokens.json → motion). Reduced-motion глушит всё ниже. --- */
+
+/* Нажатие: scale .95. */
+.pr {
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    opacity 0.18s ease;
+}
+.pr:active {
+  transform: scale(0.95);
+  opacity: 0.9;
+}
+
+/* Появление снизу на 14px, каскад 60мс. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.in {
+  animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.in-d1 { animation-delay: 0.06s; }
+.in-d2 { animation-delay: 0.12s; }
+.in-d3 { animation-delay: 0.18s; }
+.in-d4 { animation-delay: 0.24s; }
+.in-d5 { animation-delay: 0.3s; }
+
+/* Радар: две волны. */
+@keyframes ripple {
+  from {
+    transform: scale(0.4);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+.rip {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  animation: ripple 2.4s ease-out infinite;
+}
+.rip-2 {
+  animation-delay: 1.2s;
+}
+
+/* Полосы долей растут слева. */
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+.grow {
+  transform-origin: left;
+  animation: grow 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/* Дышащее свечение фона героя. */
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+.glowb {
+  animation: glow 5s ease-in-out infinite;
+}
+
+/* Стеклянная поверхность макета. */
+.glass {
+  background: var(--glass);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.light .glass {
+  border-color: var(--line);
 }
 
 /* Внутри Telegram Mini App (класс ставит TmaBridge): компактный хром приложения. */

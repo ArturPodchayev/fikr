@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кабинет компании v4 · fikrhaq</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Onest,-apple-system,system-ui,sans-serif;color:#2A1033;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.t{letter-spacing:-0.02em}
+.card{background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(42,16,51,.06)}
+.nav{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px;border:0;border-radius:12px;font:700 14.5px Onest,sans-serif;cursor:pointer;text-align:left}
+.chip{height:36px;padding:0 12px;border-radius:999px;border:1px solid #EBDDE6;font:700 13px Onest,sans-serif;cursor:pointer}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.btn{height:44px;padding:0 16px;border:0;border-radius:14px;font:700 14px Onest,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.kpi b{display:block;font-size:28px;letter-spacing:-0.02em}
+.kpi span{font-size:13px;color:#6E5F75}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#6E5F75;padding:10px 12px;border-bottom:1px solid #EBDDE6}
+td{padding:12px;border-bottom:1px solid #F5ECF1}
+.cap{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6E5F75}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,16,46,.5)}70%{box-shadow:0 0 0 7px rgba(200,16,46,0)}100%{box-shadow:0 0 0 0 rgba(200,16,46,0)}}.live{animation:pulse 2s infinite}
+@media (prefers-reduced-motion:reduce){.live{animation:none}}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+
+<div style="width:100%;min-height:1100px;background:#FBF5F8;box-sizing:border-box">
+<header style="height:64px;background:#2A1033;color:#fff;display:flex;align-items:center;gap:14px;padding:0 24px;flex-wrap:wrap">
+<span style="display:flex;align-items:center;gap:8px"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8A1C7C"/><g transform="translate(5.6 7.5) scale(0.0242) translate(-31 -213)"><circle cx="300" cy="485" r="198" fill="none" stroke="#fff" stroke-width="146"/><path d="M501 293V868L820 549" fill="none" stroke="#fff" stroke-width="152" stroke-linecap="round" stroke-linejoin="round"/></g></svg><b class="t" style="font-size:20px">fikr<span style="color:#D9A2D0">ha</span><svg viewBox="0 0 920 1000" aria-hidden="true" style="display:inline-block;width:.92em;height:1em;vertical-align:-.25em;margin-left:.01em;overflow:visible"><circle cx="300" cy="485" r="198" fill="none" stroke="#D9A2D0" stroke-width="146"/><path d="M501 293V868L820 549" fill="none" stroke="#D9A2D0" stroke-width="152" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span style="font-size:13px;color:#E5D3E0">для бизнеса</span></span>
+<span style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px"><span style="width:32px;height:32px;border-radius:10px;background:#00A651;display:grid;place-items:center;font-weight:800">K</span><b>Kapitalbank</b><span class="pill" style="background:#8A1C7C;color:#fff">Образцовый · 4/5</span><span style="color:#E5D3E0">Малика · CX</span></span>
+</header>
+
+<template data-sc="if" value="{{spike}}" hint-placeholder-val="{{ true }}">
+<div role="alert" style="margin:16px 24px 0;padding:14px 16px;border-radius:16px;background:#FFF1F1;border:1px solid #F2B8B8;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<span class="live" style="width:10px;height:10px;border-radius:50%;background:#C8102E"></span>
+<span style="flex:1 1 420px;font-size:14.5px;line-height:1.4"><b>Всплеск: 38 отзывов за 2 часа после релиза приложения 5.12.</b> Тема «Не проходит перевод по номеру телефона». Сигнал уже ушёл в Telegram команде.</span>
+<button onClick="{{jira}}" class="btn" style="background:#2A1033;color:#fff">{{jiraLabel}}</button>
+<button onClick="{{hideSpike}}" class="btn" style="background:#fff;color:#2A1033;border:1px solid #EBDDE6">Скрыть</button>
+</div>
+</template>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;padding:20px 24px 40px;align-items:flex-start">
+<nav aria-label="Разделы кабинета" style="flex:1 1 220px;max-width:260px;display:flex;flex-direction:column;gap:4px">
+<a href="RBizStart.dc.html" class="nav" style="background:#F3D9EA;color:#2A1033;margin-bottom:8px">Подключение компании →</a>
+<template data-sc="for" list="{{tabs}}" as="x" hint-placeholder-count="8">
+<button onClick="{{x.pick}}" aria-current="{{x.cur}}" class="nav" style="background:{{x.bg}};color:{{x.fg}}"><span style="flex:1">{{x.n}}</span><template data-sc="if" value="{{x.hasN}}" hint-placeholder-val="{{ false }}"><span class="pill" style="background:{{x.nb}};color:{{x.nf}}">{{x.c}}</span></template></button>
+</template>
+<div class="card" style="margin-top:12px;padding:14px">
+<span class="cap">Ачивки компании</span>
+<div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.35">
+<span><b>Не молчит</b><br><span style="color:#6E5F75">0 отзывов без ответа &gt; 3 дней в ноябре</span></span>
+<span><b>Спасибо от клиентов</b><br><span style="color:#6E5F75">312 благодарностей сотрудникам</span></span>
+<span style="color:#6E5F75"><b style="color:#2A1033">Человеческий ответ</b><br>ещё 46 отметок до рекорда</span>
+</div>
+</div>
+</nav>
+
+<main style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+<div class="card kpi" style="padding:16px"><b>96%</b><span>отзывов с ответом · цель 70%</span></div>
+<div class="card kpi" style="padding:16px"><b>1 ч 50</b><span>медиана ответа</span></div>
+<div class="card kpi" style="padding:16px"><b style="color:#8A1C7C">84%</b><span>решено по словам клиентов</span></div>
+<div class="card kpi" style="padding:16px"><b>2 / 24</b><span>место среди банков · индекс 90</span></div>
+</div>
+
+<template data-sc="if" value="{{isQ}}" hint-placeholder-val="{{ true }}">
+<section class="card" style="padding:16px">
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<template data-sc="for" list="{{statuses}}" as="f" hint-placeholder-count="5"><button onClick="{{f.pick}}" aria-pressed="{{f.on}}" class="chip" style="background:{{f.bg}};color:{{f.fg}};border-color:{{f.bd}}">{{f.n}} · {{f.c}}</button></template>
+<span style="flex:1"></span>
+<label style="font-size:13px;color:#6E5F75">Продукт <select style="height:36px;border-radius:10px;border:1px solid #EBDDE6;font:600 13px Onest,sans-serif;padding:0 8px;color:#2A1033"><option>Все</option><option>Переводы</option><option>Карты</option><option>Кредиты</option><option>Приложение</option></select></label>
+<label style="font-size:13px;color:#6E5F75">Срочность <select style="height:36px;border-radius:10px;border:1px solid #EBDDE6;font:600 13px Onest,sans-serif;padding:0 8px;color:#2A1033"><option>Сначала горящие</option><option>Сначала новые</option></select></label>
+</div>
+<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:16px">
+<div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:8px">
+<template data-sc="for" list="{{queue}}" as="q" hint-placeholder-count="5">
+<button onClick="{{q.pick}}" aria-pressed="{{q.on}}" style="text-align:left;border:2px solid {{q.bd}};background:{{q.bg}};border-radius:16px;padding:12px 14px;cursor:pointer;font-family:Onest,sans-serif;color:#2A1033">
+<span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:14.5px">{{q.who}}</b><span style="font-size:12.5px;color:#6E5F75">{{q.prod}} · {{q.office}}</span><span style="margin-left:auto" class="pill"><span style="color:{{q.tc}}">{{q.timer}}</span></span></span>
+<span style="display:block;margin-top:6px;font-size:14px;line-height:1.4">{{q.text}}</span>
+<span style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="pill" style="background:{{q.sbg}};color:{{q.sfg}}">{{q.status}}</span><template data-sc="for" list="{{q.risks}}" as="r" hint-placeholder-count="1"><span class="pill" style="background:#FFF1F1;color:#A3122A">{{r.n}}</span></template></span>
+</button>
+</template>
+</div>
+<div style="flex:1 1 320px;min-width:0;background:#FBF5F8;border-radius:16px;padding:16px">
+<span class="cap">Ответ клиенту</span>
+<p style="margin:8px 0 0;font-size:14.5px;line-height:1.45"><b>{{cur.who}}:</b> {{cur.text}}</p>
+<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px">
+<template data-sc="for" list="{{templates}}" as="tp" hint-placeholder-count="3"><button onClick="{{tp.pick}}" class="chip" style="background:#fff;color:#2A1033">{{tp.n}}</button></template>
+</div>
+<label style="display:block;margin-top:10px"><span style="position:absolute;left:-9999px">Текст ответа</span>
+<textarea onInput="{{onReply}}" value="{{reply}}" style="width:100%;box-sizing:border-box;height:120px;border:1px solid #EBDDE6;border-radius:14px;padding:12px;font:500 14.5px/1.45 Onest,sans-serif;color:#2A1033;resize:vertical;background:#fff"></textarea></label>
+<p style="margin:6px 0 0;font-size:12.5px;color:#6E5F75">Ответ публикуется с меткой «официально». Номера карт и договоров не пишите в ответе — запросите данные лично.</p>
+<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px">
+<button onClick="{{send}}" class="btn" style="background:#8A1C7C;color:#fff">{{sendLabel}}</button>
+<button class="btn" style="background:#fff;color:#2A1033;border:1px solid #EBDDE6">Запросить данные лично</button>
+<button class="btn" style="background:#fff;color:#2A1033;border:1px solid #EBDDE6">Передать в офис</button>
+<button onClick="{{jira}}" class="btn" style="background:#fff;color:#2A1033;border:1px solid #EBDDE6">Задача в Jira</button>
+</div>
+</div>
+</div>
+</section>
+</template>
+
+<template data-sc="if" value="{{isT}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:20px">
+<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 class="t" style="margin:0;font-size:20px">Динамика тем</h2><span style="font-size:13px;color:#6E5F75">отзывов в неделю · 12 недель</span>
+<span style="margin-left:auto;display:flex;gap:6px"><template data-sc="for" list="{{periods}}" as="p" hint-placeholder-count="2"><button onClick="{{p.pick}}" aria-pressed="{{p.on}}" class="chip" style="background:{{p.bg}};color:{{p.fg}};border-color:{{p.bd}}">{{p.n}}</button></template></span></div>
+<div style="margin-top:14px;position:relative">
+<svg viewBox="0 0 720 240" width="100%" height="240" role="img" aria-label="График тем по неделям с отметками релиза, смены тарифа и акции" preserveAspectRatio="none">
+<line x1="0" y1="200" x2="720" y2="200" stroke="#EBDDE6"/><line x1="0" y1="140" x2="720" y2="140" stroke="#F5ECF1"/><line x1="0" y1="80" x2="720" y2="80" stroke="#F5ECF1"/><line x1="0" y1="20" x2="720" y2="20" stroke="#F5ECF1"/>
+<line x1="490" y1="10" x2="490" y2="200" stroke="#2A1033" stroke-dasharray="4 4"/><line x1="260" y1="10" x2="260" y2="200" stroke="#6E5F75" stroke-dasharray="4 4"/><line x1="610" y1="10" x2="610" y2="200" stroke="#6E5F75" stroke-dasharray="4 4"/>
+<polyline points="{{l1}}" fill="none" stroke="#8A1C7C" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="{{l2}}" fill="none" stroke="#2A1033" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="{{l3}}" fill="none" stroke="#B98BB0" stroke-width="3" stroke-dasharray="6 4" stroke-linejoin="round"/>
+</svg>
+<span class="pill" style="position:absolute;top:0;left:calc(68% - 4px);background:#2A1033;color:#fff">Релиз 5.12</span>
+<span class="pill" style="position:absolute;top:0;left:calc(36% - 4px);background:#F1EEF2;color:#2A1033">Смена тарифа</span>
+<span class="pill" style="position:absolute;top:28px;left:calc(85% - 4px);background:#F1EEF2;color:#2A1033">Акция</span>
+</div>
+<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:16px;font-size:13.5px">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:18px;height:3px;background:#8A1C7C"></span>Завис перевод <b style="color:#A3122A">+38%</b></span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:18px;height:3px;background:#2A1033"></span>Навязали страховку <b style="color:#A3122A">+21%</b></span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:18px;height:3px;background:#B98BB0"></span>Очередь в офисе <b style="color:#0F6B3F">−15%</b></span>
+</div>
+</section>
+</template>
+
+<template data-sc="if" value="{{isS}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:20px;overflow-x:auto">
+<h2 class="t" style="margin:0 0 4px;font-size:20px">Решаемость по темам</h2>
+<p style="margin:0 0 12px;font-size:13.5px;color:#6E5F75">Доля отзывов, которые клиент сам отметил «решено». Показывает, где банк помогает, а где только отвечает.</p>
+<table><thead><tr><th>Тема</th><th>Отзывов</th><th>Ответили</th><th style="min-width:200px">Решено клиентом</th><th>Время до решения</th></tr></thead><tbody>
+<template data-sc="for" list="{{solv}}" as="r" hint-placeholder-count="5"><tr><td><b>{{r.n}}</b></td><td>{{r.c}}</td><td>{{r.a}}%</td><td><span style="display:flex;align-items:center;gap:8px"><span style="flex:1;height:8px;border-radius:4px;background:#F3EAF0;overflow:hidden"><span style="display:block;height:100%;width:{{r.w}};background:{{r.col}}"></span></span><b style="width:40px">{{r.s}}%</b></span></td><td>{{r.t}}</td></tr></template>
+</tbody></table>
+<p style="margin:12px 0 0;padding:12px;border-radius:12px;background:#FFF6E0;font-size:13.5px;line-height:1.45"><b>Разрыв «ответили, но не решили»</b> больше всего у темы «Навязали страховку»: 93% ответов и только 41% решено.</p>
+</section>
+</template>
+
+<template data-sc="if" value="{{isR}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:20px">
+<h2 class="t" style="margin:0 0 4px;font-size:20px">Повторяющиеся причины</h2>
+<p style="margin:0 0 12px;font-size:13.5px;color:#6E5F75">Темы, по которым клиенты пишут второй и третий раз. Материал для продуктовой команды.</p>
+<template data-sc="for" list="{{rep}}" as="r" hint-placeholder-count="3">
+<div style="display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid #F5ECF1;flex-wrap:wrap">
+<b class="t" style="font-size:26px;color:#8A1C7C;width:64px">{{r.p}}</b>
+<span style="flex:1 1 300px"><b style="display:block;font-size:15.5px">{{r.n}}</b><span style="font-size:13.5px;line-height:1.45;color:#6E5F75">{{r.why}}</span></span>
+<button onClick="{{jira}}" class="btn" style="background:#fff;color:#2A1033;border:1px solid #EBDDE6">В Jira с примерами</button>
+</div>
+</template>
+</section>
+</template>
+
+<template data-sc="if" value="{{isB}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:20px;overflow-x:auto">
+<h2 class="t" style="margin:0 0 12px;font-size:20px">Филиалы и регионы</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-bottom:14px">
+<template data-sc="for" list="{{regs}}" as="g" hint-placeholder-count="6"><div style="padding:10px;border-radius:12px;background:{{g.bg}};color:{{g.fg}}"><span style="font-size:12px;font-weight:700">{{g.n}}</span><b style="display:block;font-size:20px">{{g.v}}</b></div></template>
+</div>
+<table><thead><tr><th>Отделение</th><th>Регион</th><th>Отзывов</th><th>Решено</th><th>Ответ</th><th>Спасибо</th><th>Балл</th></tr></thead><tbody>
+<template data-sc="for" list="{{brs}}" as="b" hint-placeholder-count="5"><tr><td><b>{{b.n}}</b></td><td>{{b.r}}</td><td>{{b.c}}</td><td>{{b.s}}%</td><td>{{b.t}}</td><td>{{b.th}}</td><td><span class="pill" style="background:{{b.bg}};color:{{b.fg}}">{{b.v}}</span></td></tr></template>
+</tbody></table>
+<button class="btn" style="margin-top:14px;background:#2A1033;color:#fff">Заказать QR-наклейки для отделений</button>
+</section>
+</template>
+
+<template data-sc="if" value="{{isM}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:20px;overflow-x:auto">
+<h2 class="t" style="margin:0 0 4px;font-size:20px">Сравнение с рынком</h2>
+<p style="margin:0 0 12px;font-size:13.5px;color:#6E5F75">Только агрегированные данные по 24 банкам. Отзывы других компаний не показываются.</p>
+<table><thead><tr><th>Тема</th><th>Ваше место</th><th style="min-width:220px">Решено: вы и медиана рынка</th><th>Ответ: вы / рынок</th></tr></thead><tbody>
+<template data-sc="for" list="{{mkt}}" as="m" hint-placeholder-count="5"><tr><td><b>{{m.n}}</b></td><td><span class="pill" style="background:{{m.pbg}};color:{{m.pfg}}">{{m.place}} из 24</span></td><td><span style="position:relative;display:block;height:10px;border-radius:5px;background:#F3EAF0"><span style="position:absolute;left:0;top:0;bottom:0;width:{{m.you}};background:#8A1C7C;border-radius:5px"></span><span style="position:absolute;top:-4px;bottom:-4px;width:2px;left:{{m.med}};background:#2A1033"></span></span><span style="font-size:12px;color:#6E5F75">{{m.lbl}}</span></td><td>{{m.t}}</td></tr></template>
+</tbody></table>
+</section>
+</template>
+
+<template data-sc="if" value="{{isC}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:20px">
+<div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:10px"><h2 class="t" style="margin:0;font-size:20px">Причины ухода</h2><span style="font-size:13.5px;color:#6E5F75">47 отзывов за месяц со словами «ухожу», «закрываю карту», «перехожу в другой банк»</span></div>
+<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">
+<span class="pill" style="height:30px;background:#F3D9EA;color:#2A1033">Страховка при кредите · 18</span><span class="pill" style="height:30px;background:#F3D9EA;color:#2A1033">Комиссия за переводы · 12</span><span class="pill" style="height:30px;background:#F3D9EA;color:#2A1033">Очередь в офисе · 9</span><span class="pill" style="height:30px;background:#F3D9EA;color:#2A1033">Другое · 8</span>
+</div>
+<template data-sc="for" list="{{churn}}" as="c" hint-placeholder-count="3">
+<div style="padding:14px 0;border-top:1px solid #F5ECF1;margin-top:12px"><span style="font-size:12.5px;color:#6E5F75">{{c.m}}</span><p style="margin:4px 0 0;font-size:15px;line-height:1.45">{{c.a}}<mark style="background:#F3D9EA;color:#2A1033;padding:0 3px;border-radius:4px;font-weight:700">{{c.h}}</mark>{{c.b}}</p></div>
+</template>
+</section>
+</template>
+
+<template data-sc="if" value="{{isO}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:28px">
+<div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:10px"><h2 class="t" style="margin:0;font-size:24px">Отчёт для руководства · ноябрь 2026</h2><span style="margin-left:auto;display:flex;gap:8px"><button class="btn" style="background:#2A1033;color:#fff">Скачать PDF</button><button class="btn" style="background:#fff;color:#2A1033;border:1px solid #EBDDE6">Выгрузить в BI</button></span></div>
+<div style="margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+<div style="padding:16px;border-radius:16px;background:#FBF5F8"><span class="cap">Что изменилось</span><ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px;line-height:1.6"><li>Решено клиентом: 79% → 84%</li><li>Медиана ответа: 3 ч → 1 ч 50</li><li>Место среди банков: 4 → 2</li><li>Обращений в ЦБ из fikrhaq: 11 → 4</li></ul></div>
+<div style="padding:16px;border-radius:16px;background:#FFF1F1"><span class="cap">Три главные проблемы</span><ol style="margin:8px 0 0;padding-left:18px;font-size:14.5px;line-height:1.6"><li>Переводы по номеру после релиза 5.12</li><li>Страховка при кредите — 41% решено</li><li>Очереди в Юнусабаде</li></ol></div>
+<div style="padding:16px;border-radius:16px;background:#E2F4EA"><span class="cap">Что улучшилось</span><ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px;line-height:1.6"><li>Карты: −22% отзывов о блокировках</li><li>Ачивка «Не молчит» получена</li><li>Офис Амира Темура, 14 — «Топ fikrhaq»</li></ul></div>
+</div>
+</section>
+</template>
+
+<template data-sc="if" value="{{isTeam}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:20px;overflow-x:auto">
+<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 class="t" style="margin:0;font-size:20px">Команда</h2><span style="font-size:13.5px;color:#6E5F75">6 человек · SLA: первый ответ 1 ч, решение 3 дня</span><button class="btn" style="margin-left:auto;background:#8A1C7C;color:#fff">Пригласить</button></div>
+<table style="margin-top:12px"><thead><tr><th>Сотрудник</th><th>Роль</th><th style="min-width:180px">Нагрузка · отзывов в работе</th><th>Медиана ответа</th><th>В срок SLA</th></tr></thead><tbody>
+<template data-sc="for" list="{{team}}" as="m" hint-placeholder-count="6"><tr><td><span style="display:flex;align-items:center;gap:10px"><span style="width:32px;height:32px;border-radius:50%;background:{{m.c}};color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px">{{m.ini}}</span><b>{{m.n}}</b></span></td><td>{{m.r}}</td><td><template data-sc="if" value="{{m.agent}}" hint-placeholder-val="{{ true }}"><span style="display:flex;align-items:center;gap:8px"><span style="flex:1;height:8px;border-radius:4px;background:#F3EAF0;overflow:hidden"><span style="display:block;height:100%;width:{{m.lw}};background:#8A1C7C"></span></span><b style="width:28px">{{m.load}}</b></span></template></td><td>{{m.t}}</td><td>{{m.sla}}</td></tr></template>
+</tbody></table>
+</section>
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<section class="card" style="flex:1 1 420px;padding:20px;overflow-x:auto">
+<h2 class="t" style="margin:0 0 12px;font-size:18px">Права по ролям</h2>
+<table><thead><tr><th>Что можно</th><th>CX</th><th>Продукт</th><th>Маркетинг</th><th>PR</th><th>Аналитик</th></tr></thead><tbody>
+<template data-sc="for" list="{{perms}}" as="r" hint-placeholder-count="6"><tr><td>{{r.n}}</td><template data-sc="for" list="{{r.c}}" as="c" hint-placeholder-count="5"><td style="font-weight:800;color:{{c.col}}">{{c.v}}</td></template></tr></template>
+</tbody></table>
+</section>
+<section class="card" style="flex:1 1 360px;padding:20px">
+<h2 class="t" style="margin:0 0 4px;font-size:18px">Кому назначать</h2>
+<p style="margin:0 0 10px;font-size:13.5px;color:#6E5F75">Новый отзыв сразу попадает к нужному человеку.</p>
+<template data-sc="for" list="{{routes}}" as="r" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #F5ECF1;flex-wrap:wrap"><span style="flex:1 1 180px;font-size:14px">{{r.a}}</span><span style="font-size:13px;font-weight:700;color:#8A1C7C">→ {{r.b}}</span></div></template>
+<button class="btn" style="margin-top:10px;background:#fff;color:#2A1033;border:1px solid #EBDDE6">Добавить правило</button>
+</section>
+</div>
+</template>
+
+<template data-sc="if" value="{{isW}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<section class="card" style="flex:1 1 420px;padding:20px">
+<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h2 class="t" style="margin:0;font-size:18px">Значок для сайта</h2><span style="margin-left:auto;display:flex;gap:6px"><template data-sc="for" list="{{wThemes}}" as="w" hint-placeholder-count="2"><button onClick="{{w.pick}}" aria-pressed="{{w.on}}" class="chip" style="background:{{w.bg}};color:{{w.fg}}">{{w.n}}</button></template></span></div>
+<div style="margin-top:16px;padding:28px;border-radius:18px;background:#F3EAF0;display:grid;place-items:center">
+<template data-sc="if" value="{{wLight}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:18px;background:#fff;box-shadow:0 6px 20px rgba(42,16,51,.12)"><span style="width:56px;height:56px;border-radius:50%;background:conic-gradient(#8A1C7C 324deg,#F3D9EA 0);display:grid;place-items:center"><span style="width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:18px">90</span></span><span><b style="display:block;font-size:15px">Индекс Haq · Образцовый</b><span style="font-size:13px;color:#6E5F75">Решено 84% · ответ 1 ч 50 · fikrhaq</span></span></div></template>
+<template data-sc="if" value="{{wDark}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:18px;background:#140818;color:#fff;box-shadow:0 6px 20px rgba(42,16,51,.25)"><span style="width:56px;height:56px;border-radius:50%;background:conic-gradient(#E9A9DE 324deg,rgba(255,255,255,.12) 0);display:grid;place-items:center"><span style="width:44px;height:44px;border-radius:50%;background:#140818;display:grid;place-items:center;font-weight:800;font-size:18px">90</span></span><span><b style="display:block;font-size:15px">Индекс Haq · Образцовый</b><span style="font-size:13px;color:#BFAFC6">Решено 84% · ответ 1 ч 50 · fikrhaq</span></span></div></template>
+</div>
+<label style="display:block;margin-top:14px"><span class="cap">Код для вставки</span><textarea readonly style="margin-top:8px;width:100%;box-sizing:border-box;height:74px;border:1px solid #EBDDE6;border-radius:14px;padding:12px;font:500 13px ui-monospace,Menlo,monospace;color:#2A1033;background:#FBF5F8;resize:none">&lt;script src="https://fikrhaq.uz/badge.js" data-company="kapitalbank" data-theme="light"&gt;&lt;/script&gt;</textarea></label>
+<p style="margin:8px 0 0;font-size:12.5px;color:#6E5F75">Цифры на значке обновляются сами и всегда совпадают с публичной страницей.</p>
+</section>
+<section class="card" style="flex:1 1 420px;padding:20px">
+<h2 class="t" style="margin:0 0 4px;font-size:18px">QR-наклейки в офисы</h2>
+<p style="margin:0 0 12px;font-size:13.5px;color:#6E5F75">Клиент сканирует — компания и офис уже выбраны, отзыв за минуту.</p>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><template data-sc="for" list="{{qrOffices}}" as="o" hint-placeholder-count="4"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" class="chip" style="background:{{o.bg}};color:{{o.fg}}">{{o.n}}</button></template></div>
+<div style="margin-top:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+<div style="width:180px;height:180px;flex:none;border-radius:50%;background:#8A1C7C;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 30px rgba(138,28,124,.35)"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase">Rahmat yoki muammo?</span><span style="width:78px;height:78px;border-radius:12px;background:#fff;display:grid;place-items:center"><svg width="62" height="62" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM5 5h3v3H5zM16 5h3v3h-3zM5 16h3v3H5z" fill="#2A1033"/></svg></span><b style="font-size:13px">fikrhaq</b></div>
+<div style="flex:1 1 200px">
+<b style="display:block;font-size:15px">{{qrName}}</b>
+<span style="font-size:13px;color:#6E5F75">Круглая на дверь · стойка на кассу</span>
+<div style="margin-top:12px;display:flex;align-items:center;gap:8px"><button onClick="{{qtyMinus}}" aria-label="Меньше" class="chip" style="width:40px;justify-content:center;background:#fff">−</button><b style="font-size:18px;width:48px;text-align:center">{{qty}}</b><button onClick="{{qtyPlus}}" aria-label="Больше" class="chip" style="width:40px;justify-content:center;background:#fff">+</button><span style="font-size:13px;color:#6E5F75">шт.</span></div>
+<button class="btn" style="margin-top:12px;background:#2A1033;color:#fff">Заказать наклейки</button>
+</div>
+</div>
+</section>
+</div>
+<section class="card" style="padding:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+<div style="flex:1 1 380px"><h2 class="t" style="margin:0 0 4px;font-size:18px">Пригласить клиентов оставить отзыв</h2><p style="margin:0;font-size:13.5px;line-height:1.5;color:#6E5F75">SMS или Telegram после визита: «Как вас обслужили в офисе на Амира Темура?» Без подарков и бонусов за отзыв — иначе он не попадёт в индекс.</p></div>
+<button onClick="{{sendInv}}" class="btn" style="background:#8A1C7C;color:#fff">{{invLabel}}</button>
+</section>
+</template>
+
+<template data-sc="if" value="{{isI}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:20px">
+<h2 class="t" style="margin:0 0 12px;font-size:20px">Интеграции</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+<template data-sc="for" list="{{integr}}" as="x" hint-placeholder-count="6"><div style="padding:16px;border-radius:18px;border:1px solid #EBDDE6;display:flex;flex-direction:column;gap:10px"><span style="display:flex;align-items:center;gap:10px"><span style="width:40px;height:40px;border-radius:12px;background:{{x.c}};color:#fff;display:grid;place-items:center;font-weight:800">{{x.ini}}</span><b style="font-size:15.5px">{{x.n}}</b></span><span style="font-size:13.5px;line-height:1.45;color:#6E5F75;flex:1">{{x.s}}</span><button class="btn" style="height:38px;background:{{x.sbg}};color:{{x.sfg}};border:1px solid {{x.sbd}}">{{x.st}}</button></div></template>
+</div>
+</section>
+<section class="card" style="padding:20px">
+<h2 class="t" style="margin:0 0 4px;font-size:20px">Алерты</h2>
+<p style="margin:0 0 8px;font-size:13.5px;color:#6E5F75">О чём сообщать сразу, а что ждёт ежедневной сводки.</p>
+<template data-sc="for" list="{{alerts}}" as="a" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid #F5ECF1;flex-wrap:wrap">
+<span style="flex:1 1 260px"><b style="display:block;font-size:15px">{{a.n}}</b><span style="font-size:13px;color:#6E5F75">{{a.s}}</span></span>
+<span style="font-size:13px;font-weight:700;color:#8A1C7C">{{a.ch}}</span>
+<button role="switch" aria-checked="{{a.on}}" aria-label="{{a.n}}" onClick="{{a.pick}}" style="width:48px;height:28px;border:0;border-radius:14px;background:{{a.tb}};position:relative;cursor:pointer;transition:background .2s ease"><span style="position:absolute;top:2px;left:{{a.kx}};width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s ease"></span></button>
+</div>
+</template>
+</section>
+</template>
+
+<template data-sc="if" value="{{isP}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<section style="flex:1 1 380px;padding:24px;border-radius:22px;background:linear-gradient(140deg,#B23AA2,#8A1C7C 50%,#2E0B2F);color:#fff;box-shadow:0 14px 36px rgba(138,28,124,.35)">
+<span style="font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.85">Текущий тариф</span>
+<b class="t" style="display:block;margin-top:6px;font-size:36px">Pro · пробный</b>
+<span style="font-size:14px;opacity:.85">Осталось 54 дня бесплатно, затем 250 $ в месяц</span>
+<div style="margin-top:18px;display:flex;flex-direction:column;gap:10px"><template data-sc="for" list="{{usage}}" as="u" hint-placeholder-count="3"><div><div style="display:flex;font-size:13px;font-weight:700"><span>{{u.n}}</span><span style="margin-left:auto;opacity:.85">{{u.v}}</span></div><div style="margin-top:4px;height:6px;border-radius:3px;background:rgba(255,255,255,.22)"><span style="display:block;height:100%;width:{{u.w}};background:#fff;border-radius:3px"></span></div></div></template></div>
+</section>
+<section class="card" style="flex:1 1 380px;padding:24px">
+<b style="display:block;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6E5F75">Business даст ещё</b>
+<ul style="margin:10px 0 0;padding-left:18px;font-size:14.5px;line-height:1.7"><li>Сравнение с рынком по каждой теме</li><li>Рейтинг филиалов и регионов</li><li>Jira, Bitrix24, amoCRM и API</li><li>Пользователей без лимита</li></ul>
+<button class="btn" style="margin-top:14px;background:#2A1033;color:#fff">Перейти на Business · 700 $</button>
+<p style="margin:10px 0 0;font-size:12.5px;color:#6E5F75">Тариф не меняет место в рейтинге и не убирает отзывы.</p>
+</section>
+</div>
+<section class="card" style="padding:20px;overflow-x:auto">
+<h2 class="t" style="margin:0 0 8px;font-size:18px">Счета</h2>
+<table><thead><tr><th>Период</th><th>Тариф</th><th>Сумма</th><th>Оплата</th></tr></thead><tbody><template data-sc="for" list="{{bills}}" as="b" hint-placeholder-count="2"><tr><td><b>{{b.m}}</b></td><td>{{b.p}}</td><td>{{b.a}}</td><td>{{b.h}}</td></tr></template></tbody></table>
+</section>
+</template>
+<p style="margin:0;font-size:12px;color:#6E5F75">Прототип. Цифры условные.</p>
+</main>
+</div>
+</div>
+</template>
+<script src="runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { al: { pulse: true, spike: true, reg: true, timer: true, churn: false }, wTheme: 'light', qrOffice: 0, qty: 50, inv: false, tab: 'q', st: 'all', sel: 1, reply: '', sent: {}, jira: false, spike: true, per: 'w' }; }
+  renderVals() {
+    const s = this.state;
+    const tabsD = [['q','Очередь отзывов',12],['t','Динамика тем',0],['s','Решаемость',0],['r','Повторяющиеся причины',3],['b','Филиалы и регионы',0],['m','Сравнение с рынком',0],['c','Причины ухода',47],['o','Отчёт для руководства',0],['team','Команда и роли',0],['w','Виджеты и QR',0],['i','Интеграции и алерты',2],['p','Тариф и счета',0]];
+    const Q = [
+      { id:1, who:'Клиент #7310', prod:'Переводы', office:'Онлайн', text:'Перевод на 1 200 000 сум не дошёл, деньги не вернулись. Если не решите, пишу в ЦБ.', timer:'осталось 4 ч из 3 дней', tc:'#A3122A', st:'new', risks:['Сумма > 1 млн','Упомянут регулятор'] },
+      { id:2, who:'Дилноза Р.', prod:'Переводы', office:'Онлайн', text:'После обновления 5.12 не проходит перевод по номеру телефона.', timer:'2 ч 10 мин', tc:'#7A4B00', st:'new', risks:['Всплеск'] },
+      { id:3, who:'Клиент #2219', prod:'Карты', office:'Чиланзар', text:'Пришло SMS о списании, которого я не делал. Похоже на мошенничество.', timer:'40 мин', tc:'#7A4B00', st:'work', risks:['Мошенничество'] },
+      { id:4, who:'Азиз', prod:'Офис', office:'Амира Темура, 14', text:'Гульнора за 15 минут переоформила карту. Спасибо!', timer:'Спасибо', tc:'#0F6B3F', st:'ans', risks:[] },
+      { id:5, who:'Малика', prod:'Кредиты', office:'Юнусабад', text:'Заявка на ипотеку висит три недели.', timer:'решено клиентом', tc:'#0F6B3F', st:'done', risks:[] }
+    ];
+    const stL = { new:['Новый','#F3D9EA','#8A1C7C'], work:['В работе','#FFF6E0','#7A4B00'], ans:['Ответили','#F1EEF2','#2A1033'], done:['Решено клиентом','#E2F4EA','#0F6B3F'] };
+    const list = Q.filter(q => s.st === 'all' || q.st === s.st);
+    const cur = Q.find(q => q.id === s.sel) || Q[0];
+    const pts = (arr) => arr.map((v, i) => `${i * 65},${200 - v * 1.8}`).join(' ');
+    const isM = s.per === 'm';
+    const L1 = isM ? [30,34,40,62,88,96,99,100,100,100,100,100] : [22,24,21,25,23,27,26,30,58,92,86,64];
+    const L2 = isM ? [20,24,30,38,42,48,50,52,54,56,58,60] : [18,20,22,30,34,36,35,38,40,44,46,44];
+    const L3 = isM ? [60,58,54,50,46,44,40,38,36,34,30,28] : [40,42,38,36,35,32,33,30,28,27,26,24];
+    return {
+      tabs: tabsD.map(([k, n, c]) => { const on = s.tab === k; return { n, c, hasN: c > 0, cur: on ? 'page' : 'false', bg: on ? '#2A1033' : 'transparent', fg: on ? '#fff' : '#2A1033', nb: on ? '#8A1C7C' : '#F3D9EA', nf: on ? '#fff' : '#8A1C7C', pick: () => this.setState({ tab: k }) }; }),
+      isQ: s.tab === 'q', isT: s.tab === 't', isS: s.tab === 's', isR: s.tab === 'r', isB: s.tab === 'b', isM: s.tab === 'm', isC: s.tab === 'c', isO: s.tab === 'o', isTeam: s.tab === 'team', isW: s.tab === 'w', isI: s.tab === 'i', isP: s.tab === 'p',
+      team: [['Малика Р.','Служба заботы · админ','#8A1C7C',38,'52 мин',96],['Шерзод А.','Служба заботы','#2A1033',61,'1 ч 40',91],['Камола Т.','Служба заботы','#0F6B3F',44,'2 ч 05',88],['Диана К.','Продукт','#0072FF',0,'—',0],['Отабек Н.','Маркетинг','#7A4B00',0,'—',0],['Нигора С.','PR','#A3122A',0,'—',0]].map((m, i) => ({ n: m[0], r: m[1], c: m[2], ini: m[0][0], load: m[3], lw: Math.min(100, m[3] / 0.7) + '%', t: m[4], sla: m[5] ? m[5] + '%' : '—', agent: m[3] > 0 })),
+      perms: [['Отвечать официально',1,0,0,0,0],['Видеть очередь и таймеры',1,1,1,1,0],['Темы и всплески',1,1,1,1,1],['Причины ухода',1,1,1,0,1],['Сравнение с рынком',0,1,1,1,1],['Выгрузка и отчёты',0,1,1,1,1]].map(r => ({ n: r[0], c: r.slice(1).map(v => ({ v: v ? '✓' : '—', col: v ? '#0F6B3F' : '#C9B7C4' })) })),
+      routes: [['Тема «Переводы», «Приложение»','Шерзод А.'],['Офисы Ташкента','Руководитель офиса'],['Сумма > 1 млн или упомянут ЦБ','Малика Р. · сразу'],['Спасибо сотрудникам','Камола Т. · шаблон «передали»']].map(r => ({ a: r[0], b: r[1] })),
+      wDark: s.wTheme === 'dark', wLight: s.wTheme !== 'dark', wThemes: [['light','Светлый'],['dark','Тёмный']].map(([k, n]) => { const on = s.wTheme === k; return { n, on: on ? 'true' : 'false', bg: on ? '#2A1033' : '#fff', fg: on ? '#fff' : '#2A1033', pick: () => this.setState({ wTheme: k }) }; }),
+      qrOffices: ['Амира Темура, 14','Чиланзар, 9 кв.','Юнусабад','Регистан, Самарканд'].map((n, i) => { const on = s.qrOffice === i; return { n, on: on ? 'true' : 'false', bg: on ? '#8A1C7C' : '#fff', fg: on ? '#fff' : '#2A1033', pick: () => this.setState({ qrOffice: i }) }; }),
+      qrName: ['Амира Темура, 14','Чиланзар, 9 кв.','Юнусабад','Регистан, Самарканд'][s.qrOffice], qty: s.qty, qtyMinus: () => this.setState({ qty: Math.max(10, s.qty - 10) }), qtyPlus: () => this.setState({ qty: s.qty + 10 }),
+      invSent: s.inv, sendInv: () => this.setState({ inv: true }), invLabel: s.inv ? 'Отправлено 120 клиентам' : 'Отправить приглашения',
+      integr: [['Jira','Задача из всплеска с примерами отзывов, статус синхронизируется',1,'#0052CC'],['Telegram','Алерты в чат команды и личные уведомления',1,'#229ED9'],['Bitrix24','Отзыв становится сделкой или обращением',0,'#2FC6F6'],['amoCRM','Карточка клиента с историей отзывов',0,'#3A7BD5'],['Helpdesk / Zendesk','Тикет в вашей службе поддержки',0,'#03363D'],['API и вебхуки','Свои системы и BI',0,'#2A1033']].map(x => ({ n: x[0], s: x[1], on: !!x[2], c: x[3], ini: x[0][0], st: x[2] ? 'Подключено' : 'Подключить', sbg: x[2] ? '#E2F4EA' : '#fff', sfg: x[2] ? '#0F6B3F' : '#2A1033', sbd: x[2] ? '#E2F4EA' : '#EBDDE6' })),
+      alerts: [['pulse','Массовый сбой у вас','Пульс fikrhaq видит всплеск раньше соцсетей — сигнал в течение минуты, подтвердите сбой одной кнопкой','Telegram · дежурный'],['spike','Всплеск темы','В 3 раза больше отзывов за час, чем обычно','Telegram · #cx-alerts'],['reg','Упомянут регулятор или мошенничество','Сразу, в любое время суток','Telegram · Малика'],['timer','Горит таймер','Осталось меньше 4 часов до 3 дней','Назначенному сотруднику'],['churn','Клиент уходит','Слова «ухожу», «закрываю карту»','Почта · маркетинг']].map(([k, n, sub, ch]) => { const on = !!s.al[k]; return { n, s: sub, ch, on: on ? 'true' : 'false', tb: on ? '#8A1C7C' : '#EBDDE6', kx: on ? '22px' : '2px', pick: () => this.setState({ al: { ...s.al, [k]: !on } }) }; }),
+      usage: [['Пользователи','4 из 5',80],['Приглашения клиентов','340 из 500',68],['Темы и сигналы','без лимита',100]].map(u => ({ n: u[0], v: u[1], w: u[2] + '%' })),
+      bills: [['Декабрь 2026','Pro · пробный период','0 $','Бесплатно'],['Март 2027','Pro','250 $','Payme, Click или перечисление']].map(b => ({ m: b[0], p: b[1], a: b[2], h: b[3] })),
+      spike: s.spike, hideSpike: () => this.setState({ spike: false }),
+      jira: () => this.setState({ jira: true }), jiraLabel: s.jira ? 'Задача FIN-482 создана · 38 отзывов' : 'Создать задачу в Jira',
+      statuses: [['all','Все',Q.length],['new','Новые',2],['work','В работе',1],['ans','Ответили',1],['done','Решено клиентом',1]].map(([k, n, c]) => { const on = s.st === k; return { n, c, on: on ? 'true' : 'false', bg: on ? '#2A1033' : '#fff', fg: on ? '#fff' : '#2A1033', bd: on ? '#2A1033' : '#EBDDE6', pick: () => this.setState({ st: k }) }; }),
+      queue: list.map(q => { const on = q.id === cur.id; const l = stL[q.st]; return { ...q, status: s.sent[q.id] ? 'Ответили' : l[0], sbg: s.sent[q.id] ? '#F1EEF2' : l[1], sfg: s.sent[q.id] ? '#2A1033' : l[2], risks: q.risks.map(n => ({ n })), on: on ? 'true' : 'false', bd: on ? '#8A1C7C' : '#F5ECF1', bg: on ? '#FDF0F7' : '#fff', pick: () => this.setState({ sel: q.id, reply: '' }) }; }),
+      cur,
+      templates: [['Нашли и вернули','Нашли причину и вернули деньги на вашу карту. Проверьте, пожалуйста, и отметьте «решено».'],['Нужны данные лично','Чтобы найти операцию, напишите нам в личный чат fikrhaq номер перевода. Публично данные не указывайте.'],['Передали в офис','Передали руководителю офиса, он свяжется с вами сегодня до 18:00.']].map(([n, txt]) => ({ n, pick: () => this.setState({ reply: txt }) })),
+      reply: s.reply, onReply: (e) => this.setState({ reply: e.target.value }),
+      send: () => { if (s.reply) this.setState({ sent: { ...s.sent, [cur.id]: true }, reply: '' }); }, sendLabel: s.sent[cur.id] ? 'Отправлено официально' : 'Ответить официально',
+      periods: [['w','Недели'],['m','Месяцы']].map(([k, n]) => { const on = s.per === k; return { n, on: on ? 'true' : 'false', bg: on ? '#2A1033' : '#fff', fg: on ? '#fff' : '#2A1033', bd: on ? '#2A1033' : '#EBDDE6', pick: () => this.setState({ per: k }) }; }),
+      l1: pts(L1), l2: pts(L2), l3: pts(L3),
+      solv: [['Переводы',412,98,88,'1,4 дня'],['Карты',286,97,86,'1 день'],['Приложение',190,95,72,'2,8 дня'],['Кредиты',164,96,64,'5 дней'],['Навязали страховку',96,93,41,'9 дней']].map(r => ({ n:r[0], c:r[1], a:r[2], s:r[3], w:r[3] + '%', col: r[3] >= 70 ? '#8A1C7C' : '#8A1C7C', t:r[4] })),
+      rep: [['32%','Перевод по номеру после 5.12','Клиенту отвечают «повторите позже», но ошибка на стороне приложения. Возвращаются через 1–2 дня.'],['27%','Страховка при кредите','Отключают по звонку, но через месяц списание снова. Нет одного места, где это фиксируется.'],['18%','Блокировка карты за границей','Разблокируют, но правило антифрода срабатывает снова при следующей покупке.']].map(r => ({ p:r[0], n:r[1], why:r[2] })),
+      regs: [['Ташкент',91],['Самарканд',88],['Андижан',84],['Бухара',83],['Фергана',79],['Сурхандарья',65]].map(g => ({ n:g[0], v:g[1], bg: g[1] >= 86 ? '#2A1033' : g[1] >= 80 ? '#8A1C7C' : g[1] >= 74 ? '#8A1C7C' : '#F3D9EA', fg: g[1] >= 74 ? '#fff' : '#2A1033' })),
+      brs: [['Амира Темура, 14','Ташкент',128,92,'40 мин',64,94],['Регистан','Самарканд',212,90,'55 мин',51,92],['Чиланзар, 9 кв.','Ташкент',86,81,'2 ч',22,86],['Юнусабад','Ташкент',64,70,'4 ч',8,74],['Термез, центр','Сурхандарья',41,58,'9 ч',3,61]].map(b => ({ n:b[0], r:b[1], c:b[2], s:b[3], t:b[4], th:b[5], v:b[6], bg: b[6] >= 85 ? '#E2F4EA' : b[6] >= 70 ? '#FFF6E0' : '#FFF1F1', fg: b[6] >= 85 ? '#0F6B3F' : b[6] >= 70 ? '#7A4B00' : '#A3122A' })),
+      mkt: [['Переводы',2,88,74,'1 ч / 3 ч'],['Карты',1,86,70,'40 мин / 2 ч'],['Приложение',6,72,68,'2 ч / 4 ч'],['Кредиты',9,64,66,'5 ч / 6 ч'],['Страховка',17,41,55,'1 д / 1 д']].map(m => ({ n:m[0], place:m[1], you:m[2] + '%', med:m[3] + '%', lbl:`вы ${m[2]}% · рынок ${m[3]}%`, t:m[4], pbg: m[1] <= 3 ? '#E2F4EA' : m[1] <= 10 ? '#FFF6E0' : '#FFF1F1', pfg: m[1] <= 3 ? '#0F6B3F' : m[1] <= 10 ? '#7A4B00' : '#A3122A' })),
+      churn: [['Кредиты · Юнусабад · 3 дня назад','Третий раз отключаю страховку, ',' и перехожу в другой банк','.'],['Переводы · онлайн · вчера','Комиссия выросла без предупреждения. ','Закрываю карту',', буду пользоваться другой.'],['Офис · Чиланзар · 5 дней назад','Час в очереди ради справки. ','Ухожу',', честно.']].map(c => ({ m:c[0], a:c[1], h:c[2], b:c[3] }))
+    };
+  }
+}
+
+window.__dcStart(Component);
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reyting · fikrhaq</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Onest,-apple-system,system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;background:#140818}
+a{color:inherit;text-decoration:none}
+.sc{scrollbar-width:none}.sc::-webkit-scrollbar{display:none}
+.t{letter-spacing:-0.03em}
+.mut{color:#BFAFC6}
+.s1{background:#22102A;border-radius:24px}
+.glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.pr{transition:transform .18s cubic-bezier(.2,.9,.3,1.2),opacity .18s ease}.pr:active{transform:scale(.95);opacity:.9}
+.pill{height:52px;border:0;border-radius:999px;font:700 16px Onest,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 22px}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:999px;border:0;font:700 14px Onest,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.act{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#fff}
+.act>span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center}
+.tabs{position:absolute;left:12px;right:12px;bottom:20px;height:64px;border-radius:32px;display:flex;align-items:center;padding:0 6px;background:rgba(34,16,42,.82);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.tab{flex:1;height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:700;color:#BFAFC6}
+.tab.on{background:rgba(233,169,222,.14);color:#fff}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.in{animation:rise .5s cubic-bezier(.2,.9,.3,1) both}
+.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}.d4{animation-delay:.24s}.d5{animation-delay:.3s}
+@keyframes ripple{from{transform:scale(.4);opacity:.7}to{transform:scale(2.4);opacity:0}}
+.rip{position:absolute;inset:0;border-radius:50%;border:2px solid currentColor;animation:ripple 2.4s ease-out infinite}
+.rip2{animation-delay:1.2s}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+.draw{stroke-dasharray:var(--len);animation:draw 1.1s cubic-bezier(.6,0,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.grow{transform-origin:left;animation:grow .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes glow{0%,100%{opacity:.55}50%{opacity:.9}}
+.glowb{animation:glow 5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.in,.rip,.draw,.grow,.glowb{animation:none}.pr{transition:none}}
+.pod{border-radius:24px 24px 10px 10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:12px 6px;box-sizing:border-box;text-align:center}
+@keyframes podup{from{transform:scaleY(0)}to{transform:none}}.pu{transform-origin:bottom;animation:podup .8s cubic-bezier(.2,.9,.3,1.1) both}
+@media (prefers-reduced-motion:reduce){.pu{animation:none}}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+
+<div style="width:390px;height:844px;position:relative;background:#140818;overflow:hidden">
+<div aria-hidden="true" class="glowb" style="position:absolute;left:-60px;top:-160px;width:520px;height:480px;background:radial-gradient(closest-side,rgba(138,28,124,.75),rgba(138,28,124,0));pointer-events:none"></div>
+<main class="sc" style="position:absolute;inset:0;overflow-y:auto;padding:0 0 110px">
+<header style="position:relative;padding:14px 16px 0;display:flex;align-items:center">
+<h1 class="t" style="margin:0;font-size:30px;font-weight:800">{{t.h1}}</h1>
+<button class="pr glass" onClick="{{toggleLang}}" aria-label="Til / Язык" style="margin-left:auto;height:42px;padding:0 12px;border-radius:21px;font:800 13px Onest,sans-serif;color:#fff;cursor:pointer">{{langLabel}}</button>
+</header>
+<p class="mut" style="position:relative;margin:4px 20px 0;font-size:14px">{{t.sub}}</p>
+<div class="sc" role="tablist" aria-label="{{t.cats}}" style="position:relative;margin-top:14px;display:flex;gap:8px;overflow-x:auto;padding:0 16px">
+<template data-sc="for" list="{{cats}}" as="c" hint-placeholder-count="4"><button role="tab" aria-selected="{{c.on}}" onClick="{{c.pick}}" class="chip pr" style="background:{{c.bg}};color:{{c.fg}}">{{c.n}}</button></template>
+</div>
+<div role="tablist" aria-label="{{t.modeL}}" style="position:relative;margin:12px 16px 0;display:flex;gap:4px;padding:4px;border-radius:999px;background:#22102A">
+<template data-sc="for" list="{{modes}}" as="m" hint-placeholder-count="3"><button role="tab" aria-selected="{{m.on}}" onClick="{{m.pick}}" style="flex:1;height:38px;border:0;border-radius:999px;background:{{m.bg}};color:{{m.fg}};font:700 13px Onest,sans-serif;cursor:pointer">{{m.n}}</button></template>
+</div>
+
+<template data-sc="if" value="{{notSilent}}" hint-placeholder-val="{{ true }}">
+<section style="position:relative;margin:22px 16px 0;display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px">
+<template data-sc="for" list="{{podium}}" as="p" hint-placeholder-count="3">
+<a href="RCompany.dc.html" class="pr" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+<span style="width:{{p.sz}};height:{{p.sz}};border-radius:50%;background:{{p.c}};color:{{p.i}};display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 0 0 3px {{p.ring}}">{{p.ini}}</span>
+<b style="font-size:13.5px;text-align:center;line-height:1.2">{{p.n}}</b>
+<span class="pod pu" style="width:100%;height:{{p.h}};background:{{p.bg}};color:{{p.fg}};animation-delay:{{p.dl}}"><b class="t" style="font-size:28px;line-height:1">{{p.v}}</b><span style="font-size:11.5px;font-weight:700;opacity:.85">{{p.u}}</span><b style="margin-top:6px;font-size:13px;opacity:.75">#{{p.r}}</b></span>
+</a>
+</template>
+</section>
+<a href="RCompany.dc.html" class="pr" style="position:relative;margin:16px 16px 0;padding:16px;border-radius:22px;background:#F3D9EA;color:#140818;display:flex;align-items:center;gap:14px">
+<span style="width:48px;height:48px;flex:none;border-radius:16px;background:#8A1C7C;display:grid;place-items:center"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6 6.5 1-4.7 4.6 1.1 6.4L12 17l-5.9 3 1.1-6.4L2.5 9 9 8z" fill="#fff"/></svg></span>
+<span style="flex:1"><span style="font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#8A1C7C">{{t.topT}}</span><b style="display:block;font-size:16px">{{topName}}</b></span>
+</a>
+</template>
+
+<section class="s1" style="position:relative;margin:16px 16px 0;padding:4px 14px">
+<template data-sc="for" list="{{rows}}" as="r" hint-placeholder-count="5">
+<a href="RCompany.dc.html" class="pr" style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:{{r.line}}">
+<b style="width:20px;color:#BFAFC6;font-size:15px;text-align:center">{{r.rank}}</b>
+<span style="width:40px;height:40px;flex:none;border-radius:50%;background:{{r.c}};color:{{r.i}};display:grid;place-items:center;font-weight:800">{{r.ini}}</span>
+<span style="flex:1;min-width:0"><b style="display:block;font-size:15px">{{r.n}}</b><span class="mut" style="font-size:12.5px">{{r.m}}</span></span>
+<b class="t" style="font-size:20px;color:{{r.vc}}">{{r.v}}</b>
+</a>
+</template>
+</section>
+<p class="mut" style="position:relative;margin:12px 20px 0;font-size:12.5px;line-height:1.45">{{note}}</p>
+<a href="RCompany.dc.html" class="s1 pr" style="position:relative;margin:16px 16px 0;padding:16px;display:flex;align-items:center;gap:12px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5" stroke="#E9A9DE" stroke-width="2" fill="none"/></svg><span style="flex:1"><b style="display:block;font-size:15px">{{t.method}}</b><span class="mut" style="font-size:12.5px">{{t.methodS}}</span></span></a>
+</main>
+<nav class="tabs" aria-label="{{t.menu}}">
+<a href="RHome.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" stroke="#BFAFC6" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>{{t.nHome}}</a>
+<a href="RRank.dc.html" class="tab on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>{{t.nRank}}</a>
+<a href="RWrite.dc.html" class="pr" aria-label="{{t.nWrite}}" style="flex:none;width:52px;height:52px;margin:0 4px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(138,28,124,.55)"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#140818" stroke-width="2.8" stroke-linecap="round"/></svg></a>
+<a href="RPulse.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6" stroke="#BFAFC6" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>{{t.nLive}}</a>
+<a href="RTrack.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" stroke="#BFAFC6" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>{{t.nMe}}</a>
+</nav>
+</div>
+</template>
+<script src="runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { lang: (() => { try { return localStorage.getItem('fikrhaq.lang') || 'uz'; } catch (e) { return 'uz'; } })(), cat: 'bank', mode: 'best' }; }
+  renderVals() {
+    const UZ = this.state.lang === 'uz', s = this.state;
+    const T = UZ ? { h1:'Reyting', sub:'Dekabr · kim muammolarni hal qiladi', cats:'Sohalar', modeL:'Saralash', c:{bank:'Banklar',pay:'Toʻlovlar',tel:'Aloqa',shop:'Xaridlar'}, best:'Hal qiladi', fast:'Tezroq', silent:'Jim', solved:'hal', resp:'javob', reviews:'fikr', noans:'javobsiz', wait:'kutish',
+      topT:'Top fikrhaq · noyabr', method:'Reyting qanday hisoblanadi', methodS:'Formula ochiq, oʻrin sotilmaydi', noteBest:'Mijozning oʻzi «hal boʻldi» degan savollar ulushi. Kamida 50 ta fikr.', noteFast:'Birinchi rasmiy javobgacha oʻrtacha vaqt.', noteSilent:'3 kundan ortiq javobsiz fikrlar ulushi. «Namuna» — namuna kompaniyalar. Yangilandi 19-dek.', m:'daq', h:'soat', d:'kun', menu:'Menyu', nHome:'Asosiy', nRank:'Reyting', nWrite:'Fikr qoldirish', nLive:'Puls', nMe:'Men' }
+      : { h1:'Рейтинг', sub:'Декабрь · кто решает проблемы', cats:'Отрасли', modeL:'Сортировка', c:{bank:'Банки',pay:'Платежи',tel:'Связь',shop:'Покупки'}, best:'Решают', fast:'Быстрее', silent:'Молчат', solved:'решено', resp:'ответ', reviews:'отзывов', noans:'без ответа', wait:'ожидание',
+      topT:'Топ fikrhaq · ноябрь', method:'Как считается рейтинг', methodS:'Формула открыта, место не продаётся', noteBest:'Доля вопросов, которые клиент сам отметил «решено». От 50 отзывов.', noteFast:'Среднее время до первого официального ответа.', noteSilent:'Доля отзывов без ответа дольше 3 дней. «Namuna» — примеры компаний. Обновлено 19 дек.', m:'мин', h:'ч', d:'дн', menu:'Меню', nHome:'Главная', nRank:'Рейтинг', nWrite:'Оставить отзыв', nLive:'Пульс', nMe:'Я' };
+    const D = {
+      bank: [['TBC Bank','T','#00A3E0','#140818',88,40,2410],['Kapitalbank','K','#00A651','#fff',84,110,1204],['Hamkorbank','H','#00703C','#fff',79,180,986],['Anorbank','A','#E4002B','#fff',76,150,640],['Uzum Bank','U','#7000FF','#fff',74,120,1820]],
+      pay: [['Payme','P','#00B8C7','#140818',90,25,3120],['Click','C','#0072FF','#fff',82,120,2804],['Paynet','P','#F7A400','#140818',69,300,740],['Uzum Nasiya','U','#7000FF','#fff',66,240,1102]],
+      tel: [['Ucell','U','#7B2CBF','#fff',67,300,1920],['Beeline','B','#FFC800','#140818',64,420,2210],['Mobiuz','M','#E30613','#fff',61,540,1660],['Uzmobile','U','#0066B3','#fff',52,900,980]],
+      shop: [['Uzum Market','U','#7000FF','#fff',71,360,5400],['Texnomart','T','#E4002B','#fff',66,480,880],['Asaxiy','A','#0060B0','#fff',63,500,760]]
+    };
+    const fmt = (m) => m < 60 ? m + ' ' + T.m : Math.round(m / 60) + ' ' + T.h;
+    let rows = D[s.cat].slice();
+    if (s.mode === 'best') rows.sort((a, b) => b[4] - a[4]);
+    if (s.mode === 'fast') rows.sort((a, b) => a[5] - b[5]);
+    const silentRows = [['Namuna Bank','N',38,4],['Namuna Pay','N',33,3],['Namuna Telecom','N',31,3],['Namuna Market','N',24,2]];
+    const val = (r) => s.mode === 'fast' ? fmt(r[5]) : r[4] + '%';
+    const unit = s.mode === 'fast' ? T.resp : T.solved;
+    const order = [1, 0, 2];
+    const podStyle = [['rgba(255,255,255,.1)','#fff','150px','#BFAFC6','56px'],['linear-gradient(160deg,#C04BB0,#8A1C7C 60%,#3B0F3A)','#fff','190px','#E9A9DE','68px'],['rgba(255,255,255,.07)','#fff','124px','#8A1C7C','52px']];
+    const silent = s.mode === 'silent';
+    return {
+      t: T, langLabel: UZ ? 'UZ' : 'RU', toggleLang: () => { const l = UZ ? 'ru' : 'uz'; try { localStorage.setItem('fikrhaq.lang', l); } catch (e) {} this.setState({ lang: l }); },
+      cats: Object.keys(T.c).map(k => { const on = s.cat === k; return { n: T.c[k], on: on ? 'true' : 'false', bg: on ? '#fff' : 'rgba(255,255,255,.08)', fg: on ? '#140818' : '#fff', pick: () => this.setState({ cat: k }) }; }),
+      modes: [['best',T.best],['fast',T.fast],['silent',T.silent]].map(([k, n]) => { const on = s.mode === k; return { n, on: on ? 'true' : 'false', bg: on ? '#fff' : 'transparent', fg: on ? '#140818' : '#fff', pick: () => this.setState({ mode: k }) }; }),
+      notSilent: !silent,
+      podium: order.map((idx, pos) => { const r = rows[idx]; const st = podStyle[pos === 1 ? 1 : (pos === 0 ? 0 : 2)]; return { n: r[0], ini: r[1], c: r[2], i: r[3], v: val(r), u: unit, r: idx + 1, bg: st[0], fg: st[1], h: st[2], ring: st[3], sz: st[4], dl: (pos * 0.12).toFixed(2) + 's' }; }),
+      topName: rows[0][0],
+      rows: silent ? silentRows.map((r, i) => ({ rank: i + 1, n: r[0], ini: r[1], c: '#311A3A', i: '#BFAFC6', m: `${T.wait} ${r[3]} ${T.d}`, v: r[2] + '%', vc: '#FF8A8A', line: i ? '1px solid rgba(255,255,255,.06)' : '0' }))
+        : rows.slice(3).map((r, i) => ({ rank: i + 4, n: r[0], ini: r[1], c: r[2], i: r[3], m: `${r[6].toLocaleString('ru-RU')} ${T.reviews} · ${T.resp} ${fmt(r[5])}`, v: val(r), vc: '#fff', line: i ? '1px solid rgba(255,255,255,.06)' : '0' })),
+      note: silent ? T.noteSilent : (s.mode === 'fast' ? T.noteFast : T.noteBest)
+    };
+  }
+}
+
+window.__dcStart(Component);
+</script>
+</body>
+</html>
