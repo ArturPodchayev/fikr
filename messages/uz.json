@@ -422,6 +422,7 @@
       "forBusiness": "Kompaniyalar uchun",
       "forBusinessHint": "Kabinet, javoblar, bozor bilan taqqoslash",
       "totalReviews": "{count, plural, one {ta fikr maydonda} other {ta fikr maydonda}}",
+      "statTotal": "Jami fikrlar",
       "statResolved": "Hal qilindi",
       "statWaiting": "Javob kutyapti",
       "todayResolved": "Bugun {count, plural, one {# ta fikr hal qilindi} other {# ta fikr hal qilindi}}.",

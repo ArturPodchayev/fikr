@@ -422,6 +422,7 @@
       "forBusiness": "Для компаний",
       "forBusinessHint": "Кабинет, ответы, сравнение с рынком",
       "totalReviews": "{count, plural, one {отзыв на площадке} few {отзыва на площадке} many {отзывов на площадке} other {отзыва на площадке}}",
+      "statTotal": "Всего отзывов",
       "statResolved": "Решено",
       "statWaiting": "Ждут ответа",
       "todayResolved": "Сегодня {count, plural, one {решён # отзыв} few {решены # отзыва} many {решено # отзывов} other {решено # отзыва}}.",
