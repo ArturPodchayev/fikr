@@ -5,6 +5,8 @@ import {
   rankCompanies,
   smooth,
   speedScore,
+  hasEnoughCases,
+  MIN_CASES_FOR_SHARES,
 } from "./score";
 
 describe("speedScore", () => {
@@ -56,13 +58,19 @@ describe("companyScore", () => {
 });
 
 describe("rankCompanies", () => {
-  it("does not put a single lucky complaint above a consistently good company", () => {
+  it("sends companies with fewer than MIN_CASES_FOR_SHARES cases to the end", () => {
     const ranked = rankCompanies([
       { id: "lucky", complaints: 1, resolved: 1, medianWaitHours: 0.1 },
       { id: "solid", complaints: 30, resolved: 27, medianWaitHours: 2 },
       { id: "silent", complaints: 20, resolved: 1, medianWaitHours: 96 },
     ]);
-    expect(ranked.map((r) => r.id)).toEqual(["solid", "lucky", "silent"]);
+    // lucky с одной жалобой — в конец, даже если сглаженный score высокий.
+    expect(ranked.map((r) => r.id)).toEqual(["solid", "silent", "lucky"]);
+  });
+
+  it("hasEnoughCases draws the line at MIN_CASES_FOR_SHARES", () => {
+    expect(hasEnoughCases(MIN_CASES_FOR_SHARES - 1)).toBe(false);
+    expect(hasEnoughCases(MIN_CASES_FOR_SHARES)).toBe(true);
   });
 
   it("drops companies without complaints", () => {

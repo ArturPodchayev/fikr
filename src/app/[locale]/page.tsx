@@ -12,6 +12,7 @@ import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { listActiveIncidents } from "@/server/incidents";
 import { countResolvedToday, listPublicComplaints, topicTrends } from "@/server/public/complaints";
 import { getRatings } from "@/server/public/stats";
+import { hasEnoughCases } from "@/server/ratings/score";
 
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -176,11 +177,15 @@ async function RatingBlocks() {
                     <Link href={`/company/${c.slug}`} className="flex-1 font-medium hover:text-brand">
                       {c.name}
                     </Link>
-                    <span className="whitespace-nowrap text-sm tabular-nums text-ink-soft">
-                      {t("resolvedShare", {
-                        pct: format.number(c.resolved / c.complaints, { style: "percent" }),
-                      })}
-                    </span>
+                    {hasEnoughCases(c.complaints) ? (
+                      <span className="whitespace-nowrap text-sm tabular-nums text-ink-soft">
+                        {t("resolvedShare", {
+                          pct: format.number(c.resolved / c.complaints, { style: "percent" }),
+                        })}
+                      </span>
+                    ) : (
+                      <span className="whitespace-nowrap text-sm text-ink-faint">{t("lowData")}</span>
+                    )}
                     <span
                       className="w-12 rounded-lg bg-surface-soft px-2 py-0.5 text-center text-sm font-semibold tabular-nums text-stone-700"
                       title={t("score")}
@@ -189,10 +194,12 @@ async function RatingBlocks() {
                     </span>
                   </div>
                   <div className="ml-7 h-[3px] rounded-full bg-stone-100" aria-hidden>
-                    <div
-                      className="h-[3px] rounded-full bg-brand"
-                      style={{ width: `${Math.round((c.resolved / c.complaints) * 100)}%` }}
-                    />
+                    {hasEnoughCases(c.complaints) ? (
+                      <div
+                        className="h-[3px] rounded-full bg-brand"
+                        style={{ width: `${Math.round((c.resolved / c.complaints) * 100)}%` }}
+                      />
+                    ) : null}
                   </div>
                 </li>
               ))}

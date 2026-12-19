@@ -6,6 +6,7 @@ import { BlockSkeleton, botStartUrl, SiteShell } from "@/components/site/site-sh
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { getRatings, listCompanies } from "@/server/public/stats";
+import { hasEnoughCases } from "@/server/ratings/score";
 
 /** Фильтры страницы — подмножество бейджей банков. */
 const FILTERS = ["state", "digital", "foreign"] as const;
@@ -80,18 +81,24 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
                     <Link href={`/company/${c.slug}`} className="flex-1 font-medium hover:text-brand">
                       {c.name}
                     </Link>
-                    <span className="whitespace-nowrap text-sm tabular-nums text-ink-soft">
-                      {format.number(c.resolved / c.complaints, { style: "percent" })}
-                    </span>
+                    {hasEnoughCases(c.complaints) ? (
+                      <span className="whitespace-nowrap text-sm tabular-nums text-ink-soft">
+                        {format.number(c.resolved / c.complaints, { style: "percent" })}
+                      </span>
+                    ) : (
+                      <span className="whitespace-nowrap text-sm text-ink-faint">{t("lowData")}</span>
+                    )}
                     <span className="w-12 rounded-lg bg-surface-soft px-2 py-0.5 text-center text-sm font-semibold tabular-nums text-stone-700">
                       {format.number(c.score, { maximumFractionDigits: 0 })}
                     </span>
                   </div>
                   <div className="ml-7 h-[3px] rounded-full bg-stone-100" aria-hidden>
-                    <div
-                      className="h-[3px] rounded-full bg-brand"
-                      style={{ width: `${Math.round((c.resolved / c.complaints) * 100)}%` }}
-                    />
+                    {hasEnoughCases(c.complaints) ? (
+                      <div
+                        className="h-[3px] rounded-full bg-brand"
+                        style={{ width: `${Math.round((c.resolved / c.complaints) * 100)}%` }}
+                      />
+                    ) : null}
                   </div>
                 </li>
               ))}

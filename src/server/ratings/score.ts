@@ -8,6 +8,8 @@
 
 /** «Виртуальные» жалобы со средними по рынку показателями, добавляемые каждой компании. */
 export const PRIOR_WEIGHT = 5;
+/** Меньше этого числа дел — долям верить рано: UI пишет «мало данных», рейтинг уводит компанию в конец. */
+export const MIN_CASES_FOR_SHARES = 3;
 export const RESOLUTION_WEIGHT = 0.6;
 export const SPEED_WEIGHT = 0.4;
 /** При таком медианном времени ответа скорость оценивается в 0.5. */
@@ -61,11 +63,24 @@ export function companyScore(row: CompanyCounts, market: Market): number {
   return Math.round(1000 * (RESOLUTION_WEIGHT * resolution + SPEED_WEIGHT * speed)) / 10;
 }
 
-/** Сортирует компании по оценке (лучшие сверху). Компании без жалоб в рейтинг не попадают. */
+/** Долей ещё не показываем: дел меньше MIN_CASES_FOR_SHARES. */
+export function hasEnoughCases(complaints: number): boolean {
+  return complaints >= MIN_CASES_FOR_SHARES;
+}
+
+/**
+ * Сортирует компании по оценке (лучшие сверху). Компании без жалоб в рейтинг не попадают,
+ * компании с < MIN_CASES_FOR_SHARES дел идут в конце списка.
+ */
 export function rankCompanies<T extends CompanyCounts>(rows: T[]): (T & { score: number })[] {
   const active = rows.filter((r) => r.complaints > 0);
   const market = marketAverages(active);
   return active
     .map((r) => ({ ...r, score: companyScore(r, market) }))
-    .sort((a, b) => b.score - a.score || b.complaints - a.complaints);
+    .sort(
+      (a, b) =>
+        Number(hasEnoughCases(b.complaints)) - Number(hasEnoughCases(a.complaints)) ||
+        b.score - a.score ||
+        b.complaints - a.complaints,
+    );
 }

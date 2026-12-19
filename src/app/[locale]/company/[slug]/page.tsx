@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { keptShare } from "@/server/ai/promise";
+import { hasEnoughCases } from "@/server/ratings/score";
 import { requestNow } from "@/server/public/time";
 import type { Locale } from "next-intl";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
@@ -37,9 +38,10 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
 
   // Три главные доли — ответ на вопрос «держит ли банк слово», остальное — справка.
   const kept = keptShare(stats.promisesKept, stats.promisesBroken);
-  const primary: { label: string; share: number | null }[] = [
-    { label: t("resolvedShare"), share: stats.complaints ? stats.resolved / stats.complaints : null },
-    { label: t("keptShare"), share: kept },
+  const low = !hasEnoughCases(stats.complaints);
+  const primary: { label: string; share: number | null; low?: boolean }[] = [
+    { label: t("resolvedShare"), share: stats.complaints ? stats.resolved / stats.complaints : null, low },
+    { label: t("keptShare"), share: kept, low },
     {
       label: t("substantiveShare"),
       share: stats.checkedReplies ? stats.substantiveReplies / stats.checkedReplies : null,
@@ -113,10 +115,16 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
           <div key={tile.label} className="rounded-2xl border border-line bg-surface p-5 shadow-card">
             <dt className="text-[13px] font-medium text-ink-soft">{tile.label}</dt>
             <dd className="mt-1.5 text-[28px] font-semibold leading-none tabular-nums">
-              {tile.share === null ? none : format.number(tile.share, { style: "percent" })}
+              {tile.low ? (
+                <span className="text-lg font-medium text-ink-faint">{t("lowData")}</span>
+              ) : tile.share === null ? (
+                none
+              ) : (
+                format.number(tile.share, { style: "percent" })
+              )}
             </dd>
             <div className="mt-3 h-[3px] rounded-full bg-stone-100" aria-hidden>
-              {tile.share !== null ? (
+              {!tile.low && tile.share !== null ? (
                 <div
                   className="h-[3px] rounded-full bg-brand"
                   style={{ width: `${Math.round(tile.share * 100)}%` }}
