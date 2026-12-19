@@ -1,13 +1,13 @@
 import "server-only";
 import { botLog } from "../errors";
 import { track } from "@/server/analytics";
-import { classifyComplaint } from "@/server/ai/classify";
+
 import { extractWhenAsk } from "@/server/ai/clarify-answer";
-import { blockReason, decideKind, publishDecision, type Refusal } from "@/server/ai/complaint-kind";
+import { type Refusal } from "@/server/ai/complaint-kind";
 import type { Classification } from "@/server/ai/types";
 import { COMPANY_CONFIDENCE_THRESHOLD } from "@/server/ai/types";
 import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/catalog";
-import { createComplaint } from "@/server/complaints/create";
+import { analyzeComplaint, submitComplaint, type IntakeDecision } from "@/server/complaints/intake";
 import { countRecentComplaints } from "@/server/complaints/queries";
 import { complaintLimitHit, takeLlmBudget } from "../limits";
 import { similarStats, worthShowing, type SimilarStats } from "@/server/complaints/similar";
@@ -154,20 +154,22 @@ export async function processComplaintText(
   if (status) await status.update(ctx.t("intake.analyzing"));
   else status = await Status.start(ctx, ctx.t("intake.analyzing"));
   const catalog = await getCatalog();
-  const classification = await classifyComplaint(maskPii(draft.text).text, catalog, {
+  const analyzed = await analyzeComplaint({
+    text: draft.text,
+    catalog,
     useLlm: takeLlmBudget(ctx.session, Date.now()),
+    companySlug: draft.companySlug,
+    companyPickedByUser: draft.companyPickedByUser,
+    ask: draft.ask,
+    incidentDate: draft.answeredDate,
+    askedMissing: draft.askedMissing,
+    fromImage: draft.fromImage,
   });
+  const classification = analyzed.classification;
   // Тему, выбранную пользователем вручную, тоже сохраняем.
   if (draft.topicPickedByUser && draft.classification) classification.topicSlug = draft.classification.topicSlug;
-  mergeAnswer(draft, classification);
   draft.classification = classification;
-  // Компанию, выбранную пользователем вручную, классификация не перезаписывает.
-  if (!draft.companyPickedByUser) {
-    draft.companySlug =
-      classification.companyConfidence >= COMPANY_CONFIDENCE_THRESHOLD
-        ? classification.companySlug
-        : null;
-  }
+  draft.companySlug = analyzed.companySlug;
   await track({
     name: "complaint_classified",
     userId: ctx.user?.id,
@@ -181,7 +183,7 @@ export async function processComplaintText(
     },
   });
 
-  await afterClassification(ctx, draft, catalog, status);
+  await afterDecision(ctx, draft, analyzed.decision, catalog, status);
 }
 
 /** Ответ на уточнение уже лежит в черновике — учитываем его при повторной классификации. */
@@ -202,30 +204,42 @@ async function applyWhenAskAnswer(ctx: BotContext, draft: Draft, text: string, s
   const answer = await extractWhenAsk(text, { useLlm: takeLlmBudget(ctx.session, Date.now()) });
   if (answer.incidentDate) draft.answeredDate = answer.incidentDate;
   if (answer.ask) draft.ask = answer.ask;
-  mergeAnswer(draft, draft.classification!);
   await track({
     name: "complaint_clarification_answered",
     userId: ctx.user?.id,
     source: "bot",
     props: { has_date: Boolean(answer.incidentDate), has_ask: Boolean(answer.ask) },
   });
-  await afterClassification(ctx, draft, await getCatalog(), status);
+  const catalog = await getCatalog();
+  const analyzed = await analyzeComplaint({
+    text: draft.text,
+    catalog,
+    useLlm: false,
+    companySlug: draft.companySlug,
+    companyPickedByUser: draft.companyPickedByUser,
+    ask: draft.ask,
+    incidentDate: draft.answeredDate,
+    askedMissing: draft.askedMissing,
+    fromImage: draft.fromImage,
+  });
+  draft.classification = { ...analyzed.classification, topicSlug: draft.classification!.topicSlug };
+  draft.companySlug = analyzed.companySlug;
+  await afterDecision(ctx, draft, analyzed.decision, catalog, status);
 }
 
-async function afterClassification(ctx: BotContext, draft: Draft, catalog: Catalog, status: Status): Promise<void> {
-  const classification = draft.classification!;
-  // Не хватает события или «когда / чего хотите» — переспрашиваем один раз про этот пункт.
-  // Компанию не проверяем: её спросит выбор компании ниже.
-  const features = classification.features;
-  // «Реклама» — только по тексту автора: текст со скриншота (SMS банка, акция) так не блокируем.
-  if (features?.blocked === "ad" && draft.fromImage) features.blocked = null;
-  // Оскорбления, частное лицо, реклама — не публикуем никогда; черновик остаётся у автора.
-  // Частное лицо без компании — отказ сразу, а не «напишите название компании».
-  const companyKnown = Boolean(draft.companySlug) || Boolean(features?.hasCompany);
-  const blocked = blockReason(features, companyKnown, draft.text);
-  if (blocked) return refuseDraft(ctx, blocked, status);
-  const decision = decideKind(features ? { ...features, hasCompany: true } : null);
-  if ("missing" in decision && !draft.askedMissing?.includes(decision.missing)) {
+/** Показ решения арбитра: вопрос, мягкий отказ, выбор компании или карточка. */
+async function afterDecision(
+  ctx: BotContext,
+  draft: Draft,
+  decision: IntakeDecision,
+  catalog: Catalog,
+  status: Status,
+): Promise<void> {
+  if (decision.status === "blocked") return refuseDraft(ctx, decision.reason, status);
+  if (decision.status === "need") {
+    if (decision.missing === "event" && draft.askedMissing?.includes("event")) {
+      return refuseDraft(ctx, "event", status);
+    }
     draft.askedMissing = [...(draft.askedMissing ?? []), decision.missing];
     // Ответ про событие — это и есть текст жалобы; «когда / чего хотите» — отдельные поля.
     draft.pendingQuestion = decision.missing === "when_or_ask" ? "when_or_ask" : undefined;
@@ -235,8 +249,6 @@ async function afterClassification(ctx: BotContext, draft: Draft, catalog: Catal
     );
     return;
   }
-  // Уже переспросили, а события так и нет — не публикуем, ждём дописанный текст.
-  if ("missing" in decision && decision.missing === "event") return refuseDraft(ctx, "event", status);
 
   if (!draft.companySlug) {
     await showCompanyChooser(ctx, catalog, status);
@@ -672,19 +684,6 @@ export async function onPublish(ctx: BotContext): Promise<void> {
     return;
   }
 
-  if (await refuseOverLimit(ctx)) {
-    await ctx.answerCallbackQuery();
-    return;
-  }
-
-  // Последняя проверка: без события, с оскорблениями и т. п. — не публикуем.
-  const decision = publishDecision(draft.classification.features, true);
-  if ("refuse" in decision) {
-    await ctx.answerCallbackQuery();
-    await ctx.editMessageReplyMarkup().catch(() => undefined);
-    return refuseDraft(ctx, decision.refuse);
-  }
-
   // Снимаем кнопки сразу, чтобы двойное нажатие не создало две жалобы.
   ctx.session.draft = undefined;
   ctx.session.step = "idle";
@@ -693,7 +692,7 @@ export async function onPublish(ctx: BotContext): Promise<void> {
 
   const topic = catalog.topics.find((t) => t.slug === draft.classification!.topicSlug);
   // Сбой записи — черновик возвращаем, чтобы «Попробовать ещё раз» не потеряло текст.
-  const created = await createComplaint({
+  const result = await submitComplaint({
     authorId: ctx.user!.id,
     companyId: company.id,
     topicId: topic?.id ?? null,
@@ -704,13 +703,26 @@ export async function onPublish(ctx: BotContext): Promise<void> {
     voice: draft.voice,
     photos: draft.photos,
     classification: draft.classification,
-    kind: decision.kind,
     ask: draft.ask ?? null,
   }).catch((error: unknown) => {
     ctx.session.draft = draft;
     ctx.session.step = "confirm";
     throw error;
   });
+
+  // Лимит или отказ арбитра: черновик возвращаем, человек ничего не теряет.
+  if (result.status !== "published") {
+    ctx.session.draft = draft;
+    ctx.session.step = "confirm";
+    if (result.status === "limit") {
+      await track({ name: "complaint_rate_limited", userId: ctx.user!.id, source: "bot", props: { window: result.window } });
+      await ctx.reply(ctx.t(result.window === "day" ? "limits.complaintsDay" : "limits.complaintsHour"));
+      return;
+    }
+    if (result.status === "blocked") return refuseDraft(ctx, result.reason);
+    return refuseDraft(ctx, result.missing);
+  }
+  const created = result.complaint;
 
 
   // Одно сообщение на месте карточки: ссылка и два следующих шага.
