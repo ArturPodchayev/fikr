@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import { keptShare } from "@/server/ai/promise";
 import { hasEnoughCases } from "@/server/ratings/score";
@@ -9,7 +9,7 @@ import { ComplaintCard } from "@/components/site/complaint-card";
 import { BlockSkeleton, botStartUrl, SiteShell } from "@/components/site/site-shell";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { listPublicComplaints } from "@/server/public/complaints";
-import { getCompanyStats } from "@/server/public/stats";
+import { getCompanyStats, getRatings } from "@/server/public/stats";
 
 export default function CompanyPage({ params }: PageProps<"/[locale]/company/[slug]">) {
   return (
@@ -26,9 +26,16 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
 
   const stats = await getCompanyStats(decodeURIComponent(slug));
   if (!stats) notFound();
-  const { items } = await listPublicComplaints({ companyId: stats.id, perPage: 20 });
+  const [{ items }, { best }] = await Promise.all([
+    listPublicComplaints({ companyId: stats.id, perPage: 20 }),
+    // Тот же рейтинг, что на /banks: кольцо Haq и место в категории.
+    getRatings(999, { category: stats.categorySlug }),
+  ]);
+  const rankIdx = best.findIndex((b) => b.id === stats.id);
+  const ranked = rankIdx >= 0 ? { place: rankIdx + 1, score: best[rankIdx].score } : null;
 
   const t = await getTranslations("web.company");
+  const th = await getTranslations("web.home");
   const tu = await getTranslations("web.units");
   const format = await getFormatter();
   const none = t("noData");
@@ -68,28 +75,37 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
 
   return (
     <SiteShell>
-      <header className="flex items-start gap-4">
+      <header className="in flex items-center gap-4">
         {stats.logoUrl ? (
           // Внешний favicon-сервис: next/image потребовал бы remotePatterns ради 64px картинки.
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={stats.logoUrl}
             alt=""
-            width={56}
-            height={56}
-            className="h-14 w-14 shrink-0 rounded-2xl border border-line bg-surface object-contain p-1.5 shadow-card"
+            width={60}
+            height={60}
+            className="size-[60px] shrink-0 rounded-full border border-line bg-surface object-contain p-2"
           />
-        ) : null}
+        ) : (
+          <span
+            aria-hidden
+            className="grid size-[60px] flex-none place-items-center rounded-full bg-petal text-2xl font-extrabold text-primary-ink"
+          >
+            {stats.name.charAt(0)}
+          </span>
+        )}
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-sm text-ink-faint">{locale === "ru" ? stats.categoryRu : stats.categoryUz}</p>
-          <h1 className="text-3xl font-bold tracking-tight">{stats.name}</h1>
-          {stats.legalName ? <p className="text-sm text-ink-faint">{stats.legalName}</p> : null}
+          <h1 className="text-[28px] font-extrabold leading-[1.05] tracking-[-0.03em]">{stats.name}</h1>
+          <p className="text-[13.5px] text-ink-soft">
+            {locale === "ru" ? stats.categoryRu : stats.categoryUz}
+            {stats.legalName ? ` · ${stats.legalName}` : ""}
+          </p>
           {stats.flags.length || stats.website ? (
             <div className="mt-1 flex flex-wrap items-center gap-2">
               {stats.flags.map((flag) => (
                 <span
                   key={flag}
-                  className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-700"
+                  className="glass rounded-full px-2.5 py-0.5 text-xs font-semibold text-ink-soft"
                 >
                   {isFlag(flag) ? t(`flags.${flag}`) : flag}
                 </span>
@@ -99,7 +115,7 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
                   href={stats.website}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  className="text-sm font-medium text-brand hover:underline"
+                  className="text-sm font-semibold text-accent hover:underline"
                 >
                   {stats.website.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗
                 </a>
@@ -108,53 +124,88 @@ async function Company({ params }: { params: PageProps<"/[locale]/company/[slug]
           ) : null}
         </div>
       </header>
+
+      {ranked ? (
+        <section className="in in-d1 flex items-center gap-5 sm:gap-7">
+          <span
+            role="img"
+            aria-label={`${t("indexLabel")}: ${format.number(ranked.score, { maximumFractionDigits: 0 })} / 100`}
+            className="relative size-[148px] flex-none"
+          >
+            <svg width="148" height="148" viewBox="0 0 148 148" aria-hidden>
+              <circle cx="74" cy="74" r="64" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="14" />
+              <circle
+                className="ring"
+                cx="74"
+                cy="74"
+                r="64"
+                fill="none"
+                stroke="url(#haqgr)"
+                strokeWidth="14"
+                strokeLinecap="round"
+                transform="rotate(-90 74 74)"
+                style={{ "--len": "402", "--off": String(Math.round(402 * (1 - ranked.score / 100))) } as CSSProperties}
+              />
+              <defs>
+                <linearGradient id="haqgr" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#E9A9DE" />
+                  <stop offset="1" stopColor="#8A1C7C" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <span className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-[44px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
+                {format.number(ranked.score, { maximumFractionDigits: 0 })}
+              </span>
+              <span className="text-xs font-bold text-ink-faint">{t("indexCaption")}</span>
+            </span>
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xl font-extrabold leading-tight tracking-[-0.02em]">
+              {t("rankIn", { n: ranked.place })}
+            </p>
+            <p className="mt-1 text-[13px] text-ink-soft">{th("casesCount", { count: stats.complaints })}</p>
+            {low ? <p className="mt-1 text-[13px] font-semibold text-warn">{t("lowData")}</p> : null}
+          </div>
+        </section>
+      ) : null}
+
       {description ? <p className="max-w-3xl text-pretty text-ink-soft">{description}</p> : null}
 
-      <dl className="grid gap-3 sm:grid-cols-3">
+      <dl className="in in-d2 grid grid-cols-3 gap-2">
         {primary.map((tile) => (
-          <div key={tile.label} className="rounded-2xl border border-line bg-surface p-5 shadow-card">
-            <dt className="text-[13px] font-medium text-ink-soft">{tile.label}</dt>
-            <dd className="mt-1.5 text-[28px] font-semibold leading-none tabular-nums">
+          <div key={tile.label} className="glass flex flex-col-reverse rounded-[20px] p-3 sm:p-4">
+            <dt className="mt-1.5 text-xs text-ink-soft">{tile.label}</dt>
+            <dd className="text-xl font-extrabold leading-none tabular-nums tracking-[-0.03em] sm:text-2xl">
               {tile.low ? (
-                <span className="text-lg font-medium text-ink-faint">{t("lowData")}</span>
+                <span className="text-sm font-semibold text-ink-faint">{t("lowData")}</span>
               ) : tile.share === null ? (
                 none
               ) : (
                 format.number(tile.share, { style: "percent" })
               )}
             </dd>
-            <div className="mt-3 h-[3px] rounded-full bg-stone-100" aria-hidden>
-              {!tile.low && tile.share !== null ? (
-                <div
-                  className="h-[3px] rounded-full bg-brand"
-                  style={{ width: `${Math.round(tile.share * 100)}%` }}
-                />
-              ) : null}
-            </div>
           </div>
         ))}
       </dl>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {secondary.map((tile) => (
-          <div key={tile.label} className="rounded-2xl border border-line bg-surface p-4">
-            <dt className="text-xs text-ink-soft">{tile.label}</dt>
-            <dd className="mt-1 text-xl font-semibold tabular-nums">{tile.value}</dd>
+          <div key={tile.label} className="flex flex-col-reverse rounded-[20px] bg-surface p-3.5">
+            <dt className="mt-0.5 text-xs text-ink-soft">{tile.label}</dt>
+            <dd className="text-lg font-bold tabular-nums tracking-[-0.02em]">{tile.value}</dd>
           </div>
         ))}
       </dl>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">{t("recent")}</h2>
+        <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">{t("recent")}</h2>
         {items.length ? (
           items.map((c) => <ComplaintCard key={c.number} complaint={c} now={now} showCompany={false} />)
         ) : (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-stone-300 p-8 text-center">
-            <p className="text-stone-600">{t("emptyFirst")}</p>
+          <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-stone-300 p-8 text-center">
+            <p className="text-ink-soft">{t("emptyFirst")}</p>
             {bot ? (
-              <a
-                href={bot}
-                className="rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
-              >
+              <a href={bot} className="pr rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-ink">
                 {t("emptyCta")} →
               </a>
             ) : null}

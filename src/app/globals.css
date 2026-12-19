@@ -282,6 +282,21 @@ td[data-num] {
 }
 
 /* Дышащее свечение фона героя. */
+/* Кольцо индекса Haq (RCompany): дуга дорисовывается до --off. */
+@keyframes ringd {
+  from {
+    stroke-dashoffset: var(--len);
+  }
+  to {
+    stroke-dashoffset: var(--off);
+  }
+}
+.ring {
+  stroke-dasharray: var(--len);
+  stroke-dashoffset: var(--off);
+  animation: ringd 1.3s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
 @keyframes glow {
   0%,
   100% {

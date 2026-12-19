@@ -380,7 +380,10 @@
       "emptyCta": "Telegramda yozish",
       "substantiveShare": "Mazmunli javoblar",
       "keptShare": "So'zida turadi",
-      "lowData": "ma'lumot kam"
+      "lowData": "ma'lumot kam",
+      "rankIn": "Reytingda {n}-o'rin",
+      "indexLabel": "Haq indeksi",
+      "indexCaption": "Haq · 100"
     },
     "complaint": {
       "heading": "Fikr №{number}",

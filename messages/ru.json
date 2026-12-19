@@ -380,7 +380,10 @@
       "emptyCta": "Рассказать в Telegram",
       "substantiveShare": "Ответов по делу",
       "keptShare": "Держит слово",
-      "lowData": "мало данных"
+      "lowData": "мало данных",
+      "rankIn": "{n}-е место в рейтинге",
+      "indexLabel": "Индекс Haq",
+      "indexCaption": "Haq · 100"
     },
     "complaint": {
       "heading": "Отзыв №{number}",
