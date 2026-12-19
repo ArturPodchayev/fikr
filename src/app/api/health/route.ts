@@ -28,6 +28,8 @@ export async function GET() {
       db,
       bot: Boolean(env.TELEGRAM_BOT_TOKEN),
       analytics: Boolean(env.POSTHOG_API_KEY),
+      // Распознавание речи: есть ключ Kotib — голос принимаем, нет — кнопки нет.
+      stt: Boolean(env.KOTIB_API_KEY),
       // Диагностика Able ID: только признаки «ключ задан», без значений.
       able: {
         enabled: Boolean(able),
