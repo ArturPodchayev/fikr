@@ -877,3 +877,30 @@ async function cardQuotes(companySlug: string): Promise<MarketQuote[]> {
     source: r.source,
   }));
 }
+
+/** Отзывы о компании из сторов для вкладки «Отзывы»: свежие сверху, с маской ПДн. */
+export async function getStoreReviews(companyId: string, limit = 50): Promise<MarketQuote[]> {
+  const result = await rows<{
+    text: string;
+    rating: number | null;
+    bank_name: string;
+    reviewed_on: string;
+    url: string | null;
+    source: string;
+  }>(sql`
+    select m.text as text, m.rating as rating, m.bank_name as bank_name,
+           to_char(m.reviewed_on, 'YYYY-MM-DD') as reviewed_on, m.url as url, m.source as source
+    from market_reviews m
+    where m.company_id = ${companyId}
+      and length(coalesce(m.text, '')) >= ${SHORT_TEXT}
+    order by m.reviewed_on desc
+    limit ${limit}`);
+  return result.map((r) => ({
+    text: shorten(maskPii(r.text).text),
+    rating: r.rating,
+    bankName: r.bank_name,
+    reviewedOn: r.reviewed_on,
+    url: r.url,
+    source: r.source,
+  }));
+}

@@ -1,6 +1,8 @@
 import { Suspense, type CSSProperties } from "react";
 import { connection } from "next/server";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { QuoteList } from "@/components/cabinet/market-blocks";
+import { getStoreReviews } from "@/server/cabinet/market";
 import { RiskBadges, StatusPill } from "@/components/cabinet/badges";
 import { LiveTimer } from "@/components/cabinet/live-timer";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
@@ -50,7 +52,14 @@ async function Queue({ params, searchParams }: Props) {
     page: Math.max(1, Number(sp.page) || 1),
     audience,
   };
-  const queue = await getQueue(member.companyId, filters);
+  const [queue, storeReviews] = await Promise.all([
+    getQueue(member.companyId, filters),
+    getStoreReviews(member.companyId),
+  ]);
+  const tm = await getTranslations("cabinet.market");
+  const format = await getFormatter();
+  const fullDay = (date: string) =>
+    format.dateTime(new Date(`${date}T00:00:00Z`), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
   const t = await getTranslations("cabinet");
   const now = await requestNow();
@@ -209,6 +218,16 @@ async function Queue({ params, searchParams }: Props) {
           </nav>
         ) : null}
       </section>
+      {storeReviews.length ? (
+        <section className="rv flex flex-col gap-3 rounded-[12px] border border-line bg-surface px-5 py-4">
+          <h2 className="flex items-center justify-between text-lg font-semibold tracking-[-0.02em]">
+            {t("queue.storeTitle")}
+            <span className="text-xs font-semibold text-ink-soft">{t("queue.count", { count: storeReviews.length })}</span>
+          </h2>
+          <p className="text-sm text-ink-soft">{t("queue.storeNote")}</p>
+          <QuoteList quotes={storeReviews} empty="" openLabel={tm("openInStore")} dateOf={fullDay} />
+        </section>
+      ) : null}
     </CabinetShell>
   );
 }
