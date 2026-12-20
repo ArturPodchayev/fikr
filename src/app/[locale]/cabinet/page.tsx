@@ -20,6 +20,7 @@ import { Card, Metric, SectionTitle } from "@/components/cabinet/ui";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { mediaCompanySlugs } from "@/server/admin/access";
+import type { CabinetMember } from "@/server/cabinet/auth";
 import { cardSystemOf } from "@/server/cabinet/cards";
 import { getCompanyDashboard, type Metric as MetricValue } from "@/server/cabinet/dashboard";
 import { defaultSegment, getMarketOverview, getMarketWide } from "@/server/cabinet/market";
@@ -59,11 +60,12 @@ const HEAT_ROWS_SHOWN = 5;
  * показывает рынок её сегмента. Пустых карточек «мало данных» нет: блок без
  * данных не рисуется.
  */
-async function Dashboard({ params, searchParams }: Props) {
+/** publicMember — открытый кабинет без входа (/open/<slug>), см. open/[slug]/page.tsx. */
+export async function Dashboard({ params, searchParams, publicMember }: Props & { publicMember?: CabinetMember }) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   await connection();
-  const member = await requireMember(locale);
+  const member = publicMember ?? (await requireMember(locale));
   const query = await searchParams;
   const audience = audienceFromQuery(query.aud, member.defaultAudience);
 
@@ -86,7 +88,7 @@ async function Dashboard({ params, searchParams }: Props) {
     getOverview(member.companyId, now, audience),
     getQueue(member.companyId, { page: 1, audience }),
     requestNow(),
-    visit(member.id, member.companyId, audience),
+    publicMember ? Promise.resolve(null) : visit(member.id, member.companyId, audience),
   ]);
   // О компании в сторах нет отзывов для сравнения — показываем рынок её сегмента.
   const wide = market ? null : await getMarketWide(member.companySlug, segment);

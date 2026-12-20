@@ -95,6 +95,18 @@ async function loadMember(
   return { member: { ...rest, displayName: memberLabel(rest) }, passwordHash };
 }
 
+/** Первый действующий вход компании: открытый кабинет без входа (/open/<slug>). */
+export async function memberOfCompany(slug: string): Promise<CabinetMember | null> {
+  const [row] = await getDb()
+    .select({ id: schema.businessMembers.id })
+    .from(schema.businessMembers)
+    .innerJoin(schema.companies, eq(schema.companies.id, schema.businessMembers.companyId))
+    .where(and(eq(schema.companies.slug, slug), isNull(schema.businessMembers.revokedAt)))
+    .orderBy(schema.businessMembers.createdAt)
+    .limit(1);
+  return row ? memberById(row.id) : null;
+}
+
 /** Сотрудник по id, если доступ не отозван. */
 export async function memberById(id: string): Promise<CabinetMember | null> {
   return (await loadMember(eq(schema.businessMembers.id, id)))?.member ?? null;
