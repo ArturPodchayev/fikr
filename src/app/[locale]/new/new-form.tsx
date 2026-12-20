@@ -2,7 +2,7 @@
 
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { VoiceInput, type VoiceInputLabels } from "@/components/site/voice-input";
-import { getWebApp } from "@/components/site/tma-bridge";
+import { getWebApp, TMA_FROM_NEW } from "@/components/site/tma-bridge";
 import { haptic, useIsTma, useTmaBackButton, useTmaMainButton } from "@/components/site/tma-main";
 import { compressImage, formatBytes, type CompressedImage } from "@/lib/image-compress";
 import { submitReviewAction } from "./actions";
@@ -167,7 +167,14 @@ export function NewForm({
   }
 
   useEffect(() => {
-    if (state.error || state.need || state.blocked) haptic("error");
+    if (!(state.error || state.need || state.blocked)) return;
+    haptic("error");
+    // Отзыв не ушёл — страница отзыва потом откроется не из формы.
+    try {
+      sessionStorage.removeItem(TMA_FROM_NEW);
+    } catch {
+      // Приватный режим.
+    }
   }, [state]);
 
   useEffect(() => {
@@ -264,17 +271,19 @@ export function NewForm({
   useTmaBackButton(isTma && step > 0 && !pending ? back : null);
 
   const onPhoto = async (file: File | undefined) => {
-    if (photoRef.current) photoRef.current.value = "";
     if (!file) return;
     setPhotoBad(false);
     setPhotoBusy(true);
     const ready = await compressImage(file);
     setPhotoBusy(false);
     if (!ready) {
+      if (photoRef.current) photoRef.current.value = "";
       setPhotoBad(true);
       haptic("error");
       return;
     }
+    // Поле очищаем после чтения: тот же файл можно выбрать снова.
+    if (photoRef.current) photoRef.current.value = "";
     setPhoto(ready);
     haptic("success");
   };
@@ -284,6 +293,11 @@ export function NewForm({
     form.delete("photo");
     if (photo) form.set("photo", photo.file);
     haptic("medium");
+    try {
+      sessionStorage.setItem(TMA_FROM_NEW, "1");
+    } catch {
+      // Без флага «назад» просто вернёт в форму.
+    }
     dispatch(form);
   };
 
@@ -537,14 +551,6 @@ export function NewForm({
 
       {/* Шаг 3: детали и отправка. */}
       <section hidden={step !== 2} className="flex flex-col gap-4">
-        <input
-          ref={photoRef}
-          type="file"
-          accept="image/*"
-          tabIndex={-1}
-          onChange={(e) => void onPhoto(e.target.files?.[0])}
-          className="sr-only"
-        />
         {photo ? (
           <div className="flex items-center gap-3 rounded-[14px] border border-line bg-surface p-2.5">
             {/* Превью — локальный object URL, оптимизатору картинок тут делать нечего. */}
@@ -568,12 +574,26 @@ export function NewForm({
             </button>
           </div>
         ) : (
-          <button
-            type="button"
-            disabled={photoBusy}
-            onClick={() => photoRef.current?.click()}
-            className="pr flex min-h-[76px] items-center gap-3.5 rounded-[14px] border border-dashed border-line-strong bg-surface px-4 text-left"
+          /*
+           * Системный выбор фото открывает настоящее касание по самому <input type=file>:
+           * он прозрачный и лежит поверх плитки. Программный input.click() в WebView
+           * Telegram на iPhone открывает лист и тут же его закрывает.
+           */
+          <label
+            data-file-pick
+            className={`relative flex min-h-[76px] items-center gap-3.5 overflow-hidden rounded-[14px] border border-dashed border-line-strong bg-surface px-4 text-left ${
+              photoBusy ? "pointer-events-none" : ""
+            }`}
           >
+            <input
+              ref={photoRef}
+              type="file"
+              accept="image/*"
+              aria-label={s.photoAdd}
+              onClick={() => (document.activeElement as HTMLElement | null)?.blur?.()}
+              onChange={(e) => void onPhoto(e.target.files?.[0])}
+              className="absolute inset-0 z-10 cursor-pointer opacity-0"
+            />
             <span aria-hidden className="grid size-11 flex-none place-items-center rounded-full bg-brand-soft text-accent">
               {photoBusy ? (
                 <span className="size-4 animate-spin rounded-full border-2 border-accent/30 border-t-accent" />
@@ -585,11 +605,11 @@ export function NewForm({
                 </svg>
               )}
             </span>
-            <span className="flex min-w-0 flex-col">
+            <span aria-hidden className="flex min-w-0 flex-col">
               <span className="text-[15px] font-semibold">{photoBusy ? s.photoPreparing : s.photoAdd}</span>
               <span className="text-[13px] text-ink-faint">{s.photoAddHint}</span>
             </span>
-          </button>
+          </label>
         )}
         {photoBad ? <p className="-mt-2 text-sm text-danger">{s.photoUnreadable}</p> : null}
         <p className="-mt-2 text-pretty text-[13px] text-ink-faint">{labels.photoHint}</p>
