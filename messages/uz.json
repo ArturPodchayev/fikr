@@ -1708,6 +1708,113 @@
       "system": "Tizimdagidek"
     }
   },
+  "newsroom": {
+    "title": "Butun bozor",
+    "subtitle": "Tahririyat uchun sharh · {analyzed} ta sharh tahlil qilindi",
+    "sourceLine": "Google Play, App Store va 2GIS dagi sharhlar · {period}",
+    "noData": "«{segment}» segmentida hozircha davr ichida {min} va undan ko'p sharhga ega kompaniya yo'q. Boshqa segment yoki davrni tanlang.",
+    "copy": "Nusxa olish",
+    "copied": "Nusxa olindi",
+    "share": "Ulashish",
+    "downloadPng": "PNG yuklab olish",
+    "kpi": {
+      "reviews": "Sharhlar: {segment}",
+      "reviewsHint": "Tanlovda {companies} ta kompaniya",
+      "rating": "Mediana baho",
+      "ratingHint": "Segmentdagi odatiy kompaniyaning o'rtacha bahosi",
+      "negative": "Salbiy ulushi",
+      "negativeHint": "Segment kompaniyalari bo'yicha mediana",
+      "answered": "Salbiyga javoblar",
+      "answeredHint": "Google Play dagi salbiy sharhlardan kompaniya javob berganlari ulushi"
+    },
+    "facts": {
+      "title": "Material uchun raqamlar",
+      "hint": "Yangi ma'lumotlar bo'yicha tayyor jumlalar. Manba bilan birga nusxalanadi.",
+      "source": "Manba: fikrhaq.uz, Google Play, App Store va 2GIS dagi sharhlar, {period}",
+      "liveSource": "Manba: fikrhaq.uz, platformadagi mijozlar sharhlari, hozirgi ma'lumot",
+      "topic": "{segment}: hafta davomida salbiyning asosiy mavzusi — «{topic}», {n} ta sharh (o'tgan haftaga nisbatan {delta}).",
+      "rating": "«{segment}» segmentida eng yuqori o'rtacha baho — {best} ({bestRating}), eng pasti — {worst} ({worstRating}).",
+      "answers": "Google Play da salbiyga eng ko'p {best} javob beradi ({bestShare}), eng kam — {worst} ({worstShare}).",
+      "spike": "{bank}: {week} dan boshlangan haftada salbiy ulushi odatdagi {usual} o'rniga {value} gacha oshdi.",
+      "live": "Hozir fikrhaq da {waiting} ta sharh bank javobini kutmoqda. Eng uzoq {bank} jim: {time}."
+    },
+    "rating": {
+      "title": "Reyting: {segment}",
+      "hint": "Do'konlardagi o'rtacha baho bo'yicha. Reytingda davr ichida {min} va undan ko'p sharhga ega kompaniyalar. Qizil — salbiy bozor medianasidan yuqori.",
+      "aside": "{n} ta kompaniya",
+      "company": "Kompaniya",
+      "rating": "Baho",
+      "negative": "Salbiy",
+      "answers": "Javoblar",
+      "reviews": "Sharhlar",
+      "more": "Yana {n} ta — to'liq kesimda va CSV da."
+    },
+    "live": {
+      "title": "Hozir kim jim",
+      "hint": "fikrhaq dagi mijozlarning jonli sharhlari: bank sharh oldi, lekin hali javob bermadi. Taymer — javobsiz eng eski sharhdan.",
+      "aside": "fikrhaq, hozir",
+      "ours": "fikrhaq dagi sharhlar",
+      "waiting": "javob kutmoqda",
+      "answered": "bank javob bergan",
+      "open": "{n} ta javobsiz",
+      "allAnswered": "Hozir barcha banklar sharhlarga javob bergan.",
+      "latest": "Yangi sharhlar",
+      "replied": "bank javob berdi",
+      "noReply": "{time} javobsiz",
+      "pulse": "«Bozor pulsi»ni ochish →"
+    },
+    "trend": {
+      "title": "Haftalar bo'yicha salbiy",
+      "hint": "Tanlangan segmentdagi salbiy sharhlar ulushi barcha segmentlarga nisbatan. 10 tadan kam sharhli haftalar tashlab ketilgan.",
+      "aside": "segment va bozor",
+      "market": "Butun bozor",
+      "bucket": "haftalar bo'yicha",
+      "point": "{from} — {to}: segment {own}, bozor {market}"
+    },
+    "segments": {
+      "title": "Segmentlarni solishtirish",
+      "hint": "Har bir segment bo'yicha o'z davri uchun salbiy ulushi, o'rtacha baho va javoblar. Ochish uchun segmentni bosing.",
+      "meta": "{companies} ta kompaniya · {reviews} ta sharh · {period}",
+      "rating": "baho {value}",
+      "answered": "javoblar {value}",
+      "topic": "asosiy muammo: {topic}"
+    },
+    "heat": {
+      "title": "Nimadan shikoyat qilishadi: mavzular × kompaniyalar",
+      "hint": "Mavzu bo'yicha salbiy sharhlarning kompaniyaning barcha sharhlaridagi ulushi. Katak qancha yorqin bo'lsa, shuncha ko'p. Katakni bosing — pastda iqtiboslar chiqadi.",
+      "aside": "segmentdagi eng yirik kompaniyalar",
+      "cell": "{bank} · {topic}: {share}, {n} ta sharh",
+      "legend": "Yorqinroq — mavzu bo'yicha salbiy ulushi ko'proq. Katak iqtiboslarni ochadi."
+    },
+    "quotes": {
+      "title": "Material uchun iqtiboslar",
+      "cellTitle": "Iqtiboslar: {bank} · {topic}",
+      "hint": "Do'konlardagi yangi salbiy sharhlar, har kompaniyadan bittadan. Shaxsiy ma'lumotlar yashirilgan, havola asl nusxaga olib boradi.",
+      "aside": "yangi salbiy, har kompaniyadan bittadan",
+      "reset": "Barcha kompaniyalar",
+      "empty": "Davr uchun mos iqtibos yo'q.",
+      "open": "Asl nusxa"
+    },
+    "topics": {
+      "title": "Hafta mavzulari",
+      "hint": "So'nggi {days} kundagi salbiy sharhlar mavzular bo'yicha, yonida — bir hafta oldingi. Grafikni nashr uchun rasm qilib yuklab olish mumkin.",
+      "aside": "{date} gacha hafta",
+      "chartTitle": "Nimadan shikoyat qilishadi: {segment}, {date} gacha hafta",
+      "chartCaption": "Hafta davomidagi salbiy sharhlar",
+      "chartSource": "Manba: fikrhaq.uz · Google Play, App Store va 2GIS dagi sharhlar · {period}",
+      "chartPrev": "bir hafta oldin"
+    },
+    "alerts": {
+      "title": "Salbiy to'lqinlari",
+      "empty": "G'ayrioddiy haftalar topilmadi: hammada salbiy odatdagi chegarada."
+    },
+    "export": {
+      "title": "Ma'lumotlarni yuklab olish",
+      "hint": "Tanlangan segment bo'yicha reyting, hafta mavzulari va to'lqinlar bilan CSV. Sharh matnlari yuklanmaga kirmaydi.",
+      "csv": "CSV yuklab olish",
+      "full": "To'liq kesim"
+    }
+  },
   "media": {
     "title": "Bozor kesimi",
     "subtitle": "{segment} · {period} · {n, plural, other {# ta fikr}}",

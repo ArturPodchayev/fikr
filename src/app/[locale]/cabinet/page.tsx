@@ -12,12 +12,14 @@ import {
   WeeklyBars,
 } from "@/components/cabinet/overview-blocks";
 import { CardsDashboard } from "@/components/cabinet/cards-dashboard";
+import { NewsroomDashboard } from "@/components/cabinet/newsroom-dashboard";
 import { LiveTimer } from "@/components/cabinet/live-timer";
 import { AlertList, QuoteList } from "@/components/cabinet/market-blocks";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { Card, Metric, SectionTitle } from "@/components/cabinet/ui";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
+import { mediaCompanySlugs } from "@/server/admin/access";
 import { cardSystemOf } from "@/server/cabinet/cards";
 import { getCompanyDashboard, type Metric as MetricValue } from "@/server/cabinet/dashboard";
 import { defaultSegment, getMarketOverview, getMarketWide } from "@/server/cabinet/market";
@@ -62,12 +64,17 @@ async function Dashboard({ params, searchParams }: Props) {
   setRequestLocale(locale);
   await connection();
   const member = await requireMember(locale);
-  const audience = audienceFromQuery((await searchParams).aud, member.defaultAudience);
+  const query = await searchParams;
+  const audience = audienceFromQuery(query.aud, member.defaultAudience);
 
   // Платёжной системе дашборд компании не про что: своих отзывов у неё нет,
   // есть упоминания её карт в отзывах о чужих приложениях.
   const system = cardSystemOf(member.companySlug);
   if (system) return <CardsDashboard member={member} system={system} />;
+  // Редакции (kun.uz) своих отзывов не про что: её обзор — весь рынок.
+  if (mediaCompanySlugs().includes(member.companySlug)) {
+    return <NewsroomDashboard member={member} query={query} locale={locale} />;
+  }
 
   const now = new Date();
   // Сегмент рынка — по срезу кабинета, а в режиме «Все» по тому, где у банка
