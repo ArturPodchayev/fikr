@@ -940,6 +940,12 @@
       "qrHint": "Fikringiz bir necha soniyada shu ekranda paydo bo'ladi.",
       "sourceNote": "Ochiq manbalardagi {n} ta fikr faqat umumiy hisoblagich va salbiy shkalada hisobga olingan. Ekranda demo ma'lumotlar yo'q.",
       "homeLink": "Bozor pulsini ko'rish"
+    },
+    "meToo": {
+      "idle": "Menda ham",
+      "done": "Siz belgiladingiz",
+      "nowTitle": "Hozir nima buzildi",
+      "nowHint": "Sizda ham shunday bo'lsa — belgilang, bank muammo ko'lamini ko'radi"
     }
   },
   "cabinet": {

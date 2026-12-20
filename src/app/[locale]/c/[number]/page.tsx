@@ -16,6 +16,9 @@ import { TrustBadge } from "@/components/site/trust-badge";
 import { Link } from "@/i18n/navigation";
 import { clientEnv } from "@/env";
 import { getPublicComplaint } from "@/server/public/complaints";
+import { MeTooButton } from "@/components/site/me-too-button";
+import { votedIncidents, voterKeysFor } from "@/server/incidents";
+import { getCurrentUser } from "@/server/users/auth";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/c/[number]">) {
   const { locale, number } = await params;
@@ -90,6 +93,10 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
   const tEvidence = await getTranslations("web.evidence");
   const signal = complaint.kind === "signal";
   const botUsername = clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
+  const tm = await getTranslations("web.meToo");
+  const viewer = complaint.signal?.active ? await getCurrentUser() : null;
+  const votedHere =
+    viewer && complaint.signal ? (await votedIncidents(voterKeysFor(viewer), [complaint.signal.id])).size > 0 : false;
   const today = tashkentToday(new Date(now));
   const replies = complaint.messages.map((m) => ({
     ...m,
@@ -170,20 +177,22 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
               <p className="text-sm text-ink-soft">{t("signal.hint")}</p>
               {complaint.signal ? (
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-base font-semibold">
-                    {t("signal.meToo", { n: complaint.signal.meToo })}
-                  </span>
-                  {complaint.signal.active && botUsername ? (
-                    <a
-                      href={`https://t.me/${botUsername}?start=me2_${complaint.signal.id}`}
-                      className="pr inline-flex h-11 items-center rounded-[10px] bg-primary px-5 text-sm font-semibold text-primary-ink"
-                    >
-                      {t("signal.meTooButton")}
-                    </a>
-                  ) : null}
-                  {!complaint.signal.active ? (
-                    <span className="text-sm text-ink-soft">{t("signal.ended")}</span>
-                  ) : null}
+                  {complaint.signal.active ? (
+                    <MeTooButton
+                      incidentId={complaint.signal.id}
+                      count={complaint.signal.meToo}
+                      voted={votedHere}
+                      botHref={botUsername ? `https://t.me/${botUsername}?start=me2_${complaint.signal.id}` : null}
+                      labels={{ idle: tm("idle"), done: tm("done") }}
+                    />
+                  ) : (
+                    <>
+                      <span className="text-base font-semibold">
+                        {t("signal.meToo", { n: complaint.signal.meToo })}
+                      </span>
+                      <span className="text-sm text-ink-soft">{t("signal.ended")}</span>
+                    </>
+                  )}
                 </div>
               ) : null}
               <Link href="/#now" className="text-sm font-semibold text-accent hover:underline">

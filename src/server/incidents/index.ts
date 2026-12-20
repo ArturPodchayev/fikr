@@ -234,3 +234,35 @@ export async function incidentForSignal(companyId: string, createdAt: Date): Pro
   const [{ n }] = await db.select({ n: count() }).from(schema.meToo).where(eq(schema.meToo.incidentId, row.id));
   return { id: row.id, meToo: n, active: row.endedAt === null };
 }
+
+/** Ключи голоса человека: тот же, что ставит бот (`user:` после входа, `tg:` до него). */
+export function voterKeysFor(user: { id: string; telegramId?: number | string | null }): string[] {
+  return [`user:${user.id}`, ...(user.telegramId ? [`tg:${user.telegramId}`] : [])];
+}
+
+/** В каких из этих инцидентов человек уже отметился — чтобы кнопка сразу была «вы отметились». */
+export async function votedIncidents(voterKeys: string[], incidentIds: string[]): Promise<Set<string>> {
+  if (!voterKeys.length || !incidentIds.length) return new Set();
+  const rows = await getDb()
+    .select({ incidentId: schema.meToo.incidentId })
+    .from(schema.meToo)
+    .where(and(inArray(schema.meToo.voterKey, voterKeys), inArray(schema.meToo.incidentId, incidentIds)));
+  return new Set(rows.map((r) => r.incidentId).filter((id): id is string => Boolean(id)));
+}
+
+/** Голос с сайта или из Mini App. Уже голосовал из бота — второй раз не засчитываем. */
+export async function addWebMeToo(
+  user: { id: string; telegramId?: number | string | null },
+  incidentId: string,
+  source: EventSource,
+): Promise<{ added: boolean; total: number } | null> {
+  const keys = voterKeysFor(user);
+  if ((await votedIncidents(keys, [incidentId])).size) {
+    const [{ n }] = await getDb()
+      .select({ n: count() })
+      .from(schema.meToo)
+      .where(eq(schema.meToo.incidentId, incidentId));
+    return { added: false, total: n };
+  }
+  return addMeToo({ incidentId, voterKey: keys[0]!, userId: user.id, source });
+}

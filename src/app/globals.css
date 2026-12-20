@@ -1175,3 +1175,21 @@ body[data-tour-waiting] [data-name="nextstep-overlay"] {
     animation: none;
   }
 }
+
+/* «У меня тоже»: подскок счётчика и галочки при голосе. */
+@keyframes metoo-bump {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-5px) scale(1.35); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes metoo-pop {
+  0% { transform: scale(0.2) rotate(-30deg); opacity: 0; }
+  60% { transform: scale(1.25) rotate(0); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.metoo-bump { display: inline-block; animation: metoo-bump 420ms cubic-bezier(.2,.9,.3,1.4); }
+.metoo-pop { animation: metoo-pop 360ms cubic-bezier(.2,.9,.3,1.4); }
+.metoo:active { transform: scale(0.96); }
+@media (prefers-reduced-motion: reduce) {
+  .metoo-bump, .metoo-pop { animation: none; }
+}

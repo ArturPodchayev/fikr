@@ -4,6 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import { ableConfig } from "@/server/identity/able-id";
 import { requestNow } from "@/server/public/time";
 import { getCurrentUser } from "@/server/users/auth";
+import { listActiveIncidents, votedIncidents, voterKeysFor } from "@/server/incidents";
 import { listMyComplaints } from "@/server/users/me";
 import { toLocale } from "../../cabinet/guard";
 import { TmaHomeView } from "./view";
@@ -36,6 +37,26 @@ async function Home({ params }: Props) {
   await connection();
   const user = await getCurrentUser();
   if (!user) return <TmaHomeView locale={locale} user={null} complaints={[]} now={0} able={false} />;
-  const [complaints, now] = await Promise.all([listMyComplaints(user.id), requestNow()]);
-  return <TmaHomeView locale={locale} user={user} complaints={complaints} now={now} able={ableConfig() !== null} />;
+  const [complaints, now, incidents] = await Promise.all([
+    listMyComplaints(user.id),
+    requestNow(),
+    listActiveIncidents(5).catch(() => []),
+  ]);
+  const voted = await votedIncidents(voterKeysFor(user), incidents.map((i) => i.id));
+  return (
+    <TmaHomeView
+      locale={locale}
+      user={user}
+      complaints={complaints}
+      now={now}
+      able={ableConfig() !== null}
+      incidents={incidents.map((i) => ({
+        id: i.id,
+        companyName: i.companyName,
+        complaintsLastHour: i.complaintsLastHour,
+        meToo: i.meToo,
+        voted: voted.has(i.id),
+      }))}
+    />
+  );
 }

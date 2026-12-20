@@ -10,7 +10,10 @@ import { MaskWords } from "@/components/site/mask-words";
 import { BlockSkeleton, botStartUrl, SiteShell } from "@/components/site/site-shell";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
-import { listActiveIncidents } from "@/server/incidents";
+import { MeTooButton } from "@/components/site/me-too-button";
+import { clientEnv } from "@/env";
+import { listActiveIncidents, votedIncidents, voterKeysFor } from "@/server/incidents";
+import { getCurrentUser } from "@/server/users/auth";
 import { countResolvedToday, listPublicComplaints, topicTrends } from "@/server/public/complaints";
 import { getPlatformStats } from "@/server/public/platform";
 import { getRatings } from "@/server/public/stats";
@@ -212,7 +215,14 @@ function Stat({ label, value, tone, locale }: { label: string; value: number; to
 /** Пульс: одна спокойная строка или список всплесков. Радар мигает, только когда что-то сломалось. */
 async function Incidents() {
   await connection();
-  const [incidents, t] = await Promise.all([listActiveIncidents(5), getTranslations("web.home")]);
+  const [incidents, t, tm, user] = await Promise.all([
+    listActiveIncidents(5),
+    getTranslations("web.home"),
+    getTranslations("web.meToo"),
+    getCurrentUser(),
+  ]);
+  const voted = user ? await votedIncidents(voterKeysFor(user), incidents.map((i) => i.id)) : new Set<string>();
+  const botName = clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
   if (!incidents.length) {
     return (
       <p className="flex items-baseline gap-2.5 py-1 text-[15px] text-ink-soft">
@@ -235,15 +245,20 @@ async function Incidents() {
         {incidents.map((i) => (
           <li
             key={i.id}
-            className="mt-2.5 flex items-baseline justify-between gap-3 border-t border-line pt-2.5"
+            className="mt-2.5 flex items-center justify-between gap-3 border-t border-line pt-2.5"
           >
-            <span className="min-w-0 truncate font-semibold">{i.companyName}</span>
-            <span className="flex-none text-right text-sm">
-              <span className="font-semibold">{t("incidentCount", { count: i.complaintsLastHour })}</span>
-              {i.meToo ? (
-                <span className="block text-[13px] text-ink-soft">{t("incidentMeToo", { n: i.meToo })}</span>
-              ) : null}
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate font-semibold">{i.companyName}</span>
+              <span className="text-[13px] text-ink-soft">{t("incidentCount", { count: i.complaintsLastHour })}</span>
             </span>
+            <MeTooButton
+              incidentId={i.id}
+              count={i.meToo}
+              voted={voted.has(i.id)}
+              botHref={botName ? `https://t.me/${botName}?start=me2_${i.id}` : null}
+              labels={{ idle: tm("idle"), done: tm("done") }}
+              size="sm"
+            />
           </li>
         ))}
       </ul>

@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AbleLogo } from "@/components/site/able-logo";
 import { ComplaintTimer } from "@/components/site/complaint-timer";
+import { MeTooButton } from "@/components/site/me-too-button";
+import { clientEnv } from "@/env";
 import { Check, Star } from "@/components/site/icons";
 import { StatusBadge } from "@/components/site/status-badge";
 import { TmaBridge } from "@/components/site/tma-bridge";
@@ -44,12 +46,15 @@ export async function TmaHomeView({
   complaints,
   now,
   able,
+  incidents = [],
 }: {
   locale: "uz" | "ru";
   user: TmaHomeUser | null;
   complaints: MyComplaint[];
   now: number;
   able: boolean;
+  /** «Что сломалось сейчас»: открытые всплески, где можно сказать «у меня тоже». */
+  incidents?: TmaIncident[];
 }) {
   const t = await getTranslations("web.tma");
   const tm = await getTranslations("web.me");
@@ -72,6 +77,40 @@ export async function TmaHomeView({
     { label: tm("statAnswered"), value: complaints.filter((c) => c.firstResponseAt).length, ok: false },
     { label: tm("statResolved"), value: complaints.filter((c) => c.resolution?.resolved).length, ok: true },
   ];
+
+  const tmt = await getTranslations("web.meToo");
+  const th = await getTranslations("web.home");
+  const botName = clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
+  const now_ = incidents.length ? (
+    <section className="flex flex-col gap-1.5">
+      <h2 className="flex items-center gap-2 px-4 pt-1 text-[13px] font-medium uppercase tracking-wide text-warn">
+        <span aria-hidden className="relative grid size-2 place-items-center">
+          <span className="absolute size-2 animate-ping rounded-full bg-warn opacity-60" />
+          <span className="size-2 rounded-full bg-warn" />
+        </span>
+        {tmt("nowTitle")}
+      </h2>
+      <div className="divide-y divide-line overflow-hidden rounded-[16px] bg-surface">
+        {incidents.map((i) => (
+          <div key={i.id} className="flex items-center justify-between gap-3 px-4 py-3">
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate text-[15px] font-semibold">{i.companyName}</span>
+              <span className="text-[13px] text-ink-faint">{th("incidentCount", { count: i.complaintsLastHour })}</span>
+            </span>
+            <MeTooButton
+              incidentId={i.id}
+              count={i.meToo}
+              voted={i.voted}
+              botHref={botName ? `https://t.me/${botName}?start=me2_${i.id}` : null}
+              labels={{ idle: tmt("idle"), done: tmt("done") }}
+              size="sm"
+            />
+          </div>
+        ))}
+      </div>
+      <p className="px-4 text-pretty text-[13px] text-ink-faint">{tmt("nowHint")}</p>
+    </section>
+  ) : null;
 
   const reviews =
     complaints.length === 0 ? (
@@ -114,6 +153,13 @@ export async function TmaHomeView({
         ))}
       </>
     );
+
+  const reviewsWithNow = (
+    <>
+      {now_}
+      {reviews}
+    </>
+  );
 
   const profile = (
     <>
@@ -205,9 +251,17 @@ export async function TmaHomeView({
           },
         }}
       />
-      <TmaTabs labels={{ reviews: t("tabReviews"), profile: t("tabProfile") }} reviews={reviews} profile={profile} />
+      <TmaTabs labels={{ reviews: t("tabReviews"), profile: t("tabProfile") }} reviews={reviewsWithNow} profile={profile} />
     </Shell>
   );
+}
+
+export interface TmaIncident {
+  id: string;
+  companyName: string;
+  complaintsLastHour: number;
+  meToo: number;
+  voted: boolean;
 }
 
 function Shell({ children, newLabel, locale }: { children: ReactNode; newLabel: string; locale: "uz" | "ru" }) {
