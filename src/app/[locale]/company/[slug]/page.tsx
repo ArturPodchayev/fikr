@@ -1,4 +1,4 @@
-import { Suspense, type CSSProperties } from "react";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { keptShare } from "@/server/ai/promise";
 import { hasEnoughCases } from "@/server/ratings/score";
@@ -28,6 +28,14 @@ export default function CompanyPage({
   );
 }
 
+/** Медиана по отрасли: пустые значения не считаем, иначе база врёт. */
+function median(values: (number | null)[]): number | null {
+  const v = values.filter((x): x is number => x !== null).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const mid = Math.floor(v.length / 2);
+  return v.length % 2 === 1 ? v[mid]! : (v[mid - 1]! + v[mid]!) / 2;
+}
+
 async function Company({
   params,
 }: {
@@ -41,7 +49,7 @@ async function Company({
   if (!stats) notFound();
   const [{ items }, { best }, metrics] = await Promise.all([
     listPublicComplaints({ companyId: stats.id, perPage: 20 }),
-    // Тот же рейтинг, что на /banks: кольцо Haq и место в категории.
+    // Тот же рейтинг, что на /banks: место в категории и база «рынок».
     getRatings(999, { category: stats.categorySlug }),
     // Свежие показатели за 30 дней — те же формулы, что в кабинете компании.
     getPublicCompanyMetrics(stats.id, stats.categoryId),
@@ -53,6 +61,7 @@ async function Company({
   const t = await getTranslations("web.company");
   const th = await getTranslations("web.home");
   const tu = await getTranslations("web.units");
+  const tm = await getTranslations("cabinet.market");
   const format = await getFormatter();
   // Описания из открытых данных пока только на русском.
   const description =
@@ -68,32 +77,56 @@ async function Company({
     ? t("fewReviews", { count: stats.complaints })
     : t("noReviewsYet");
 
-  // Итог сверху: доля отзывов с ответом за 30 дней — число, которое компания меняет сама.
-  const answeredShare = metrics.answeredShare.value;
-
   const pct = (v: number | null) =>
     v === null ? null : format.number(v, { style: "percent" });
   const hours = (v: number | null) =>
     v === null ? null : formatDurationWith(tu, v * HOUR_MS);
+  const score = (v: number | null) =>
+    v === null ? null : format.number(v, { maximumFractionDigits: 0 });
 
-  // Справка под раскрытием: один токен пустоты на все строки — t("lowData").
-  const details: { label: string; value: string | null }[] = [
-    { label: t("complaints"), value: format.number(stats.complaints) },
+  // База «рынок …» — медиана по компаниям отрасли, у которых отзывов хватает.
+  const peers = best.filter((b) => hasEnoughCases(b.complaints));
+  const market = {
+    index: median(peers.map((p) => p.score)),
+    resolved: median(
+      peers.map((p) => (p.complaints ? p.resolved / p.complaints : null)),
+    ),
+    response: median(peers.map((p) => p.medianResponseHours)),
+    kept: median(peers.map((p) => keptShare(p.promisesKept, p.promisesBroken))),
+  };
+
+  // Четыре показателя сверху: у каждого под числом серая засечка рынка.
+  const kpis: {
+    label: string;
+    value: string | null;
+    base: string | null;
+    accent?: boolean;
+  }[] = [
+    {
+      label: t("indexLabel"),
+      value: ranked ? score(ranked.score) : null,
+      base: score(market.index),
+      accent: true,
+    },
     {
       label: t("resolvedShare"),
       value: low
         ? null
         : pct(stats.complaints ? stats.resolved / stats.complaints : null),
+      base: pct(market.resolved),
     },
-    { label: t("keptShare"), value: low ? null : pct(kept) },
     {
-      label: t("substantiveShare"),
-      value: pct(
-        stats.checkedReplies
-          ? stats.substantiveReplies / stats.checkedReplies
-          : null,
-      ),
+      label: t("medianResponse"),
+      value: hours(stats.medianResponseHours),
+      base: hours(market.response),
     },
+    { label: t("keptShare"), value: low ? null : pct(kept), base: pct(market.kept) },
+  ];
+
+  // Справка под раскрытием: один токен пустоты на все строки — t("lowData").
+  const details: { label: string; value: string | null }[] = [
+    { label: t("complaints"), value: format.number(stats.complaints) },
+    { label: t("answeredShare"), value: pct(metrics.answeredShare.value) },
     { label: t("resolvedByClients"), value: pct(metrics.resolvedShare.value) },
     { label: t("firstResponse"), value: hours(metrics.firstResponse.value) },
     {
@@ -114,290 +147,252 @@ async function Company({
     count: tp.count,
   }));
   const topicMax = Math.max(...topics.map((tp) => tp.count), 1);
+  // Ответы компании: доля «по делу» среди проверенных AI. Без проверок — пусто.
+  const substantive = stats.checkedReplies
+    ? stats.substantiveReplies / stats.checkedReplies
+    : null;
 
   return (
     <SiteShell>
       <header className="flex items-center gap-4">
-        <CompanyLogo src={stats.logoUrl} name={stats.name} />
-        <div className="flex min-w-0 flex-col gap-1">
+        <CompanyLogo src={stats.logoUrl} name={stats.name} size={64} />
+        <div className="flex min-w-0 flex-col gap-1.5">
           <h1 className="h-page">{stats.name}</h1>
           <p className="text-pretty text-sm text-ink-soft">
-            {[
-              locale === "ru" ? stats.categoryRu : stats.categoryUz,
-              stats.legalName,
-              ...stats.flags.map((flag) => (isFlag(flag) ? t(`flags.${flag}`) : flag)),
-            ]
+            {[locale === "ru" ? stats.categoryRu : stats.categoryUz, stats.legalName]
               .filter(Boolean)
               .join(", ")}
           </p>
           {stats.website ? (
-            <div className="flex flex-wrap items-center gap-2">
-              {stats.website ? (
-                <a
-                  href={stats.website}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="text-sm font-semibold text-accent underline-offset-4 hover:underline"
-                >
-                  {stats.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-                </a>
-              ) : null}
-            </div>
+            <a
+              href={stats.website}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="w-fit text-sm font-semibold text-accent underline-offset-4 hover:underline"
+            >
+              {stats.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+            </a>
           ) : null}
         </div>
       </header>
 
-      {ranked ? (
-        <section className="flex flex-col gap-5 border-t-2 border-foreground pt-5 sm:flex-row sm:items-center sm:gap-7">
-          <span
-            role="img"
-            aria-label={`${t("indexLabel")}: ${format.number(ranked.score, { maximumFractionDigits: 0 })} / 100`}
-            className="relative size-[148px] flex-none"
-          >
-            <svg width="148" height="148" viewBox="0 0 148 148" aria-hidden>
-              <circle
-                cx="74"
-                cy="74"
-                r="64"
-                fill="none"
-                stroke="rgba(255,255,255,.08)"
-                strokeWidth="10"
-              />
-              <circle
-                className="ring"
-                cx="74"
-                cy="74"
-                r="64"
-                fill="none"
-                stroke="var(--accent)"
-                strokeWidth="10"
-                strokeLinecap="round"
-                transform="rotate(-90 74 74)"
-                style={
-                  {
-                    "--len": "402",
-                    "--off": String(Math.round(402 * (1 - ranked.score / 100))),
-                  } as CSSProperties
-                }
-              />
-            </svg>
-            {/* Без CountUp: балл пересчитывается, пока отзыв ждёт ответа, и анимация
-                выдавала бы нестабильное число за окончательное. */}
-            <span className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-[44px] font-extrabold leading-none tracking-[-0.035em]">
-                {format.number(ranked.score, { maximumFractionDigits: 0 })}
-              </span>
-              <span className="text-xs font-bold text-ink-faint">
-                {t("indexCaption")}
-              </span>
-            </span>
-          </span>
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <div>
-              <p className="text-xl font-extrabold leading-tight tracking-[-0.02em]">
-                {t("indexLabel")}
-              </p>
-              <p className="mt-0.5 text-sm text-ink-soft">
-                {t("rankIn", { n: ranked.place })},{" "}
-                {th("casesCount", { count: stats.complaints })}
-              </p>
-              <p className="mt-1 text-[13px] text-ink-faint">
-                {t("indexLive")}
-              </p>
+      {/* Теги-флаги — только рамкой: это справка, а не статус. */}
+      {stats.flags.length ? (
+        <ul className="-mt-2 flex flex-wrap gap-2">
+          {stats.flags.map((flag) => (
+            <li
+              key={flag}
+              className="rounded-full border border-line-strong px-2.5 py-1 text-[13px] text-ink-soft"
+            >
+              {isFlag(flag) ? t(`flags.${flag}`) : flag}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10">
+        <div className="flex min-w-0 flex-col gap-8">
+          <section className="flex flex-col">
+            <SectionHead title={t("last30")} hint={t("indexLive")} />
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {kpis.map((kpi) => (
+                <div
+                  key={kpi.label}
+                  className="flex min-w-0 flex-col gap-0.5 rounded-[10px] border border-line bg-surface px-3.5 py-3"
+                >
+                  <dt className="text-[13px] leading-tight text-ink-faint">{kpi.label}</dt>
+                  <dd
+                    className={`text-[22px] font-semibold leading-none tracking-[-0.02em] ${
+                      kpi.accent ? "text-accent" : ""
+                    }`}
+                  >
+                    {kpi.value === null ? (
+                      <span className="text-[15px] font-normal text-ink-faint">
+                        {t("lowData")}
+                      </span>
+                    ) : (
+                      kpi.value
+                    )}
+                  </dd>
+                  {/* Засечка рынка: число компании само по себе ничего не говорит. */}
+                  <dd className="text-[13px] leading-tight text-ink-faint">
+                    {kpi.base === null ? t("lowData") : tm("marketMedian", { value: kpi.base })}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2 text-[13px] text-ink-faint">
+              {ranked ? <span>{t("rankIn", { n: ranked.place })}</span> : null}
+              <span>{th("casesCount", { count: stats.complaints })}</span>
               <Link
                 href="/stats"
-                className="mt-1 inline-block text-sm font-bold text-accent underline-offset-4 hover:underline"
+                className="font-semibold text-accent underline-offset-4 hover:underline"
               >
                 {t("indexHow")}
               </Link>
-            </div>
-            {/* Итог в двух числах, которые компания может изменить своими руками.
-                Когда обоих нет, две пустые ячейки заменяет одна честная строка. */}
-            {answeredShare === null && stats.medianResponseHours === null ? (
-              <p className="border-t border-line pt-3 text-sm text-ink-soft">
-                {lowNote}
-              </p>
-            ) : (
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-3">
-                <div className="min-w-0">
-                  <dt className="text-[13px] text-ink-faint">
-                    {t("summaryAnswered")}
-                  </dt>
-                  <dd className="text-2xl font-extrabold tracking-[-0.02em]">
-                    {answeredShare === null ? (
-                      <span className="text-sm font-semibold text-ink-faint">
-                        {t("lowData")}
-                      </span>
-                    ) : (
-                      format.number(answeredShare, { style: "percent" })
-                    )}
-                  </dd>
-                </div>
-                <div className="min-w-0">
-                  <dt className="text-[13px] text-ink-faint">
-                    {t("summaryTime")}
-                  </dt>
-                  <dd className="text-2xl font-extrabold tracking-[-0.02em]">
-                    {stats.medianResponseHours === null ? (
-                      <span className="text-sm font-semibold text-ink-faint">
-                        {t("lowData")}
-                      </span>
-                    ) : (
-                      formatDurationWith(
-                        tu,
-                        stats.medianResponseHours * HOUR_MS,
-                      )
-                    )}
-                  </dd>
-                </div>
-              </dl>
-            )}
-          </div>
-        </section>
-      ) : null}
+            </p>
+            {low ? <p className="mt-1.5 text-[13px] text-ink-soft">{lowNote}</p> : null}
+          </section>
 
-      {/* Дверь для самой компании: она приходит сюда по ссылке на свою страницу. */}
-      <aside className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3.5 sm:px-5">
-        <div className="min-w-0">
-          <p className="font-bold">{t("ownerTitle", { name: stats.name })}</p>
-          <p className="text-sm text-ink-soft">{t("ownerLead")}</p>
-        </div>
-        <Link
-          href="/business#request"
-          className="pr inline-flex h-11 flex-none items-center rounded-full bg-surface-soft px-5 text-sm font-bold hover:bg-white/[0.14]"
-        >
-          {t("ownerCta")}
-        </Link>
-      </aside>
-
-      {description ? (
-        <p className="max-w-3xl text-pretty text-ink-soft">{description}</p>
-      ) : null}
-
-      {/*
-       * Подробные показатели убраны под раскрытие: при двух отзывах десять плиток
-       * «мало данных» подряд читаются как обвинение без доказательств.
-       */}
-      <details className="group rounded-xl border border-line">
-        <summary className="pr flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
-          <span className="min-w-0">
-            <span className="block font-bold">{t("detailsOpen")}</span>
-            <span className="block text-sm text-ink-soft">
-              {t("detailsHint")}
-            </span>
-          </span>
-          <span
-            aria-hidden
-            className="flex-none text-ink-faint transition group-open:rotate-180"
-          >
-            <svg viewBox="0 0 16 16" fill="none" className="size-4">
-              <path
-                d="m3.5 6 4.5 4.5L12.5 6"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-        </summary>
-        <div className="flex flex-col gap-4 border-t border-line px-5 py-5">
-          {low ? (
-            <p className="text-sm font-semibold text-warn">{lowNote}</p>
+          {description ? (
+            <p className="max-w-[72ch] text-pretty text-ink-soft">{description}</p>
           ) : null}
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3">
-            {details.map((tile) => (
-              <div key={tile.label} className="min-w-0">
-                <dt className="text-[13px] text-ink-faint">{tile.label}</dt>
-                <dd className="mt-0.5 text-xl font-extrabold tabular-nums tracking-[-0.02em]">
-                  {tile.value === null ? (
-                    <span className="text-sm font-semibold text-ink-faint">
-                      {t("lowData")}
-                    </span>
-                  ) : (
-                    tile.value
-                  )}
-                </dd>
+
+          {/*
+           * Подробные показатели убраны под раскрытие: при двух отзывах десять строк
+           * «мало данных» подряд читаются как обвинение без доказательств.
+           */}
+          <details className="group rounded-[10px] border border-line bg-surface">
+            <summary className="pr flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4">
+              <span className="min-w-0">
+                <span className="block font-semibold">{t("detailsOpen")}</span>
+                <span className="block text-[13px] text-ink-faint">{t("detailsHint")}</span>
+              </span>
+              <span
+                aria-hidden
+                className="flex-none text-ink-faint transition group-open:rotate-180"
+              >
+                <svg viewBox="0 0 16 16" fill="none" className="size-4">
+                  <path
+                    d="m3.5 6 4.5 4.5L12.5 6"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            </summary>
+            <dl className="flex flex-col border-t border-line px-5 py-1">
+              {details.map((row) => (
+                <div
+                  key={row.label}
+                  className="flex items-baseline justify-between gap-4 border-b border-line py-2.5 last:border-b-0"
+                >
+                  <dt className="min-w-0 text-[15px] text-ink-soft">{row.label}</dt>
+                  <dd className="flex-none font-semibold">
+                    {row.value === null ? (
+                      <span className="font-normal text-ink-faint">{t("lowData")}</span>
+                    ) : (
+                      row.value
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+
+          <section className="flex flex-col">
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3 border-t-2 border-foreground pt-2.5">
+              <h2 className="text-xl font-semibold tracking-[-0.02em]">{t("recent")}</h2>
+              <Link
+                href={`/new?company=${encodeURIComponent(stats.slug)}`}
+                className="text-[13px] font-semibold text-accent underline-offset-4 hover:underline"
+              >
+                {t("writeCta")}
+              </Link>
+            </div>
+            {items.length ? (
+              <div className="flex flex-col">
+                {items.map((c, i) => (
+                  <ComplaintCard
+                    key={c.number}
+                    complaint={c}
+                    now={now}
+                    showCompany={false}
+                    index={i}
+                  />
+                ))}
               </div>
-            ))}
-          </dl>
+            ) : (
+              <div className="flex flex-col items-start gap-3 py-3">
+                <p className="text-ink-soft">{t("emptyFirst")}</p>
+                <Link
+                  href={`/new?company=${encodeURIComponent(stats.slug)}`}
+                  className="pr inline-flex h-11 items-center rounded-[10px] bg-primary px-5 text-sm font-semibold text-primary-ink"
+                >
+                  {t("emptyCta")}
+                </Link>
+              </div>
+            )}
+          </section>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-8 lg:pt-1">
           {topics.length ? (
-            <div className="flex flex-col gap-2 border-t border-line pt-4">
-              <h3 className="text-sm font-bold text-ink-soft">
-                {t("weekTopics")}
-              </h3>
+            <section className="flex flex-col">
+              <SectionHead title={t("weekTopics")} />
               <ul className="flex flex-col gap-2.5">
-                {topics.map((tp, i) => (
-                  <li
-                    key={tp.key}
-                    style={{ "--i": i } as CSSProperties}
-                    className="st flex flex-col gap-1"
-                  >
+                {topics.map((tp) => (
+                  <li key={tp.key} className="flex flex-col gap-1">
                     <span className="flex items-baseline justify-between gap-3 text-sm">
-                      <span className="min-w-0 truncate font-semibold">
-                        {tp.name}
-                      </span>
-                      <span className="flex-none font-extrabold tabular-nums">
-                        {tp.count}
-                      </span>
+                      <span className="min-w-0 truncate">{tp.name}</span>
+                      <span className="flex-none font-semibold">{tp.count}</span>
                     </span>
                     {/* Ширина — доля от самой частой темы, 0..100%. */}
-                    <span
-                      aria-hidden
-                      className="block h-[3px] bg-white/10"
-                    >
+                    <span aria-hidden className="block h-[3px] bg-line">
                       <span
-                        className="block h-full bg-accent"
-                        style={{
-                          width: `${Math.round((tp.count / topicMax) * 100)}%`,
-                        }}
+                        className="block h-full bg-line-strong"
+                        style={{ width: `${Math.round((tp.count / topicMax) * 100)}%` }}
                       />
                     </span>
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
           ) : null}
-        </div>
-      </details>
 
-      <section className="flex flex-col">
-        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3 border-t-2 border-foreground pt-2.5">
-          <h2 className="text-2xl font-extrabold tracking-[-0.025em]">
-            {t("recent")}
-          </h2>
-          <Link
-            href={`/new?company=${encodeURIComponent(stats.slug)}`}
-            className="text-sm font-bold text-accent underline-offset-4 hover:underline"
-          >
-            {t("writeCta")}
-          </Link>
-        </div>
-        {items.length ? (
-          <div className="flex flex-col">
-            {items.map((c, i) => (
-              <ComplaintCard
-                key={c.number}
-                complaint={c}
-                now={now}
-                showCompany={false}
-                index={i}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-start gap-3 py-3">
-            <p className="text-ink-soft">{t("emptyFirst")}</p>
+          <section className="flex flex-col">
+            <SectionHead title={t("substantiveShare")} />
+            {substantive === null ? (
+              <p className="py-1 text-[15px] text-ink-faint">{t("lowData")}</p>
+            ) : (
+              <>
+                <p className="text-[22px] font-semibold leading-none tracking-[-0.02em]">
+                  {format.number(substantive, { style: "percent" })}
+                </p>
+                <span aria-hidden className="mt-2 block h-[3px] bg-line">
+                  <span
+                    className="block h-full bg-line-strong"
+                    style={{ width: `${Math.round(substantive * 100)}%` }}
+                  />
+                </span>
+                <p className="mt-2 text-[13px] text-ink-faint">
+                  {th("casesCount", { count: stats.checkedReplies })}
+                </p>
+              </>
+            )}
+          </section>
+
+          {/* Дверь для самой компании: она приходит сюда по ссылке на свою страницу.
+              Единственная рамка-«панель» на странице — так и задумано. */}
+          <aside className="flex flex-col gap-3 rounded-[10px] border border-line bg-surface px-4 py-3.5">
+            <div className="min-w-0">
+              <p className="font-semibold">{t("ownerTitle", { name: stats.name })}</p>
+              <p className="text-sm text-ink-soft">{t("ownerLead")}</p>
+            </div>
             <Link
-              href={`/new?company=${encodeURIComponent(stats.slug)}`}
-              className="pr inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-bold text-primary-ink"
+              href="/business#request"
+              className="pr inline-flex h-11 w-fit flex-none items-center rounded-[10px] border border-line-strong bg-surface px-5 text-sm font-semibold"
             >
-              {t("emptyCta")}
+              {t("ownerCta")}
             </Link>
-          </div>
-        )}
-      </section>
+          </aside>
+        </div>
+      </div>
     </SiteShell>
+  );
+}
+
+/** Заголовок раздела на линейке: тот же приём, что на главной. */
+function SectionHead({ title, hint }: { title: string; hint?: string }) {
+  return (
+    <div className="mb-2 border-t-2 border-foreground pt-2.5">
+      <h2 className="text-[17px] font-semibold tracking-[-0.02em]">{title}</h2>
+      {hint ? (
+        <p className="mt-1 text-pretty text-[13px] leading-snug text-ink-faint">{hint}</p>
+      ) : null}
+    </div>
   );
 }
 
