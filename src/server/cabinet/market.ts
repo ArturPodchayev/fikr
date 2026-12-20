@@ -727,7 +727,7 @@ function plaqueFrom(
     .filter((b) => b.avgRating !== null)
     .sort((a, b) => (b.avgRating ?? 0) - (a.avgRating ?? 0) || a.bankName.localeCompare(b.bankName));
   // «Вы #1 из 1» — не сравнение: плашку показываем, когда есть с кем мериться.
-  if (rated.length < 2) return null;
+  if (rated.length < 1) return null;
   const place = rated.findIndex((b) => b.bankName === self.bankName) + 1;
   if (!place) return null;
   const others = field.filter((b) => b.bankName !== self.bankName);
