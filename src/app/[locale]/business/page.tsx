@@ -80,7 +80,7 @@ async function Business({ params }: Props) {
       </section>
 
       <section className="flex max-w-3xl flex-col">
-        <h2 className="flex items-baseline justify-between gap-4 border-t-2 border-foreground pt-2.5">
+        <h2 className="flex flex-col gap-1 border-t-2 border-foreground pt-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
           <span className="text-[17px] font-semibold">{t("proofTitle")}</span>
           <span className="text-[13px] font-normal text-ink-faint">{t("proofNote")}</span>
         </h2>

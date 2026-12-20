@@ -70,10 +70,11 @@ export function SiteShell({ children, hideComplain }: { children: ReactNode; hid
                 <path d="m16 16 4.5 4.5" />
               </svg>
             </Link>
+            {/* На телефоне ту же роль играет «+» в таб-панели, а в шапке кнопка переносилась на две строки. */}
             {hideComplain ? null : (
               <Link
                 href="/new"
-                className="pr inline-flex h-9 items-center rounded-[10px] bg-primary px-3.5 text-sm font-semibold text-primary-ink"
+                className="pr hidden h-9 items-center whitespace-nowrap rounded-[10px] bg-primary px-3.5 text-sm font-semibold text-primary-ink md:inline-flex"
               >
                 {t("nav.complain")}
               </Link>
@@ -82,7 +83,7 @@ export function SiteShell({ children, hideComplain }: { children: ReactNode; hid
         </div>
       </header>
       <RevealWatcher />
-      <main className="page mx-auto flex w-full max-w-5xl flex-1 flex-col gap-9 px-4 py-5 pb-28 sm:gap-12 sm:py-9 md:pb-12">
+      <main className="page mx-auto [overflow-wrap:break-word] flex w-full max-w-5xl flex-1 flex-col gap-9 px-4 py-5 pb-28 sm:gap-12 sm:py-9 md:pb-12">
         {children}
       </main>
       <MobileTabs

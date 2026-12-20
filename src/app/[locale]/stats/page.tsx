@@ -39,9 +39,9 @@ async function Stats({ params }: Props) {
         <p className="lead-page">{t("lead")}</p>
         <dl className="divide-y divide-line rounded-[10px] border border-line bg-surface">
           {rows.map(([label, value]) => (
-            <div key={label} className="flex items-baseline justify-between gap-4 px-5 py-4">
+            <div key={label} className="flex items-baseline justify-between gap-4 px-4 py-4 sm:px-5">
               <dt className="text-ink-soft">{label}</dt>
-              <dd className="text-xl font-semibold tabular-nums">{value}</dd>
+              <dd className="flex-none whitespace-nowrap text-lg font-semibold tabular-nums sm:text-xl">{value}</dd>
             </div>
           ))}
         </dl>

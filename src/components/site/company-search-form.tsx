@@ -21,12 +21,12 @@ export function CompanySearchForm({ defaultValue = "" }: { defaultValue?: string
           placeholder={t("searchPlaceholder")}
           aria-label={t("searchPlaceholder")}
           minLength={2}
-          className="min-w-0 flex-1 bg-transparent py-2.5 font-medium outline-none placeholder:text-ink-faint"
+          className="min-w-0 flex-1 text-ellipsis bg-transparent py-2.5 font-medium outline-none placeholder:text-ink-faint"
         />
       </label>
       <button
         type="submit"
-        className="pr inline-flex h-12 flex-none items-center rounded-[10px] border border-line-strong bg-surface px-4 font-semibold hover:bg-surface-soft"
+        className="pr inline-flex h-12 flex-none items-center rounded-[10px] border border-line-strong bg-surface px-3.5 font-semibold sm:px-4 hover:bg-surface-soft"
       >
         {t("searchButton")}
       </button>

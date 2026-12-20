@@ -125,7 +125,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
               </>
             ) : null}
           </div>
-          <h1 className="h-page">
+          <h1 className="h-page max-sm:text-[1.625rem]">
             {complaint.title ?? t("heading", { number: complaint.number })}
           </h1>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

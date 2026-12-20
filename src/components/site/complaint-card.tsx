@@ -75,6 +75,7 @@ export function ComplaintCard({
               createdAt={complaint.createdAt.toISOString()}
               firstResponseAt={complaint.firstResponseAt?.toISOString() ?? null}
               now={now}
+              compactOnPhone
             />
           )}
         </span>

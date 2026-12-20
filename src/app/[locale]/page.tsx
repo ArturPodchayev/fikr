@@ -79,7 +79,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             {/* Экран для сцены: все банки живой сеткой. */}
             <Link
               href="/pulse"
-              className="-my-1 inline-flex w-fit items-center gap-2 py-1 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+              className="-my-3 inline-flex w-fit items-center gap-2 py-3 text-sm font-semibold text-accent underline-offset-4 hover:underline"
             >
               <span aria-hidden className="size-2 rounded-full bg-danger" />
               {tp("homeLink")} →
