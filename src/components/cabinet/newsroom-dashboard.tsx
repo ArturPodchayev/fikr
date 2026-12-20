@@ -1,7 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { TopicsChart } from "@/app/[locale]/media/topics-chart";
+import { BrandLogo } from "@/components/brand-logo";
 import { CabinetShell } from "@/components/cabinet/shell";
+import { RevealWatcher } from "@/components/motion";
 import { CopyFact } from "@/components/cabinet/copy-fact";
 import { KpiCard } from "@/components/cabinet/dashboard-cards";
 import { AlertList, QuoteList } from "@/components/cabinet/market-blocks";
@@ -61,7 +63,8 @@ export async function NewsroomDashboard({
   query,
   locale,
 }: {
-  member: CabinetMember;
+  /** null — публичная страница /market: без кабинета и без входа. */
+  member: CabinetMember | null;
   query: NewsroomQuery;
   locale: string;
 }) {
@@ -105,7 +108,7 @@ export async function NewsroomDashboard({
   const href = (next: { seg?: Segment; period?: Period }) => {
     const seg = next.seg ?? segment;
     const p = next.seg ? DEFAULT_PERIOD[next.seg] : (next.period ?? period);
-    return `/cabinet?seg=${seg}&period=${p}`;
+    return `${member ? "/cabinet" : "/market"}?seg=${seg}&period=${p}`;
   };
 
   const chip = (key: string, label: string, to: string, active: boolean) => (
@@ -135,11 +138,32 @@ export async function NewsroomDashboard({
   );
 
   const subtitle = t("subtitle", { analyzed: num(pulse.analyzed) });
-  const shell = (children: ReactNode) => (
-    <CabinetShell member={member} active="dashboard" title={t("title")} subtitle={subtitle}>
-      {children}
-    </CabinetShell>
-  );
+  const shell = (children: ReactNode) =>
+    member ? (
+      <CabinetShell member={member} active="dashboard" title={t("title")} subtitle={subtitle}>
+        {children}
+      </CabinetShell>
+    ) : (
+      <div className="cab flex min-h-dvh flex-1 flex-col bg-background text-foreground">
+        <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-4 p-3 lg:gap-5 lg:p-6">
+          <header className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/" aria-label="fikrhaq" className="text-2xl leading-none">
+              <BrandLogo />
+            </Link>
+            <span aria-hidden className="hidden h-6 w-px bg-line-strong sm:block" />
+            <div className="min-w-0 flex-1">
+              <h1 className="h-page">{t("title")}</h1>
+              <p className="mt-0.5 text-sm text-ink-soft">{subtitle}</p>
+            </div>
+            <Link href="/pulse" className="pr text-sm font-semibold text-accent hover:underline">
+              {t("live.pulse")}
+            </Link>
+          </header>
+          <main className="page flex flex-1 flex-col gap-4 lg:gap-5">{children}</main>
+        </div>
+        <RevealWatcher />
+      </div>
+    );
 
   const panelHead = (title: ReactNode, aside?: ReactNode) => (
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -560,18 +584,22 @@ export async function NewsroomDashboard({
         <SectionTitle>{t("export.title")}</SectionTitle>
         <p className="mt-0.5 text-xs leading-relaxed text-ink-faint">{t("export.hint")}</p>
       </div>
+      {member ? (
       <a
         href={`/${locale}/media/export?seg=${segment}&period=${period}`}
         className="pr inline-flex h-11 items-center rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-ink"
       >
         {t("export.csv")}
       </a>
+      ) : null}
+      {member ? (
       <Link
         href={`/media?seg=${segment}&period=${period}`}
         className="pr inline-flex h-11 items-center rounded-[10px] border border-line-strong bg-surface px-4 text-sm font-semibold"
       >
         {t("export.full")}
       </Link>
+      ) : null}
     </Card>
   );
 
@@ -618,7 +646,7 @@ export async function NewsroomDashboard({
       {heatCard}
       {quotesCard}
       {pair(topicsCard, alertsCard)}
-      {exportCard}
+      {member ? exportCard : null}
     </>,
   );
 }
