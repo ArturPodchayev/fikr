@@ -23,6 +23,7 @@ var c=document.cookie.match(new RegExp('(?:^|; )'+k+'=(light|dark|system)'));
 var v=localStorage.getItem(k)||(c&&c[1])||'system';
 var d=v==='dark'||(v==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
 document.documentElement.classList.toggle('dark',d);
+document.documentElement.classList.toggle('theme-light',v==='light');
 }catch(e){}})();`;
 
 /** Запоминает выбор: localStorage для этого браузера, cookie — чтобы его увидел скрипт в <head>. */
@@ -54,4 +55,6 @@ export function applyTheme(theme: Theme): void {
     theme === "dark" ||
     (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
+  // Кабинет тёмный, пока светлую не выбрали явно (см. globals.css).
+  document.documentElement.classList.toggle("theme-light", theme === "light");
 }

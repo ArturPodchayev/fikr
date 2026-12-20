@@ -1301,7 +1301,8 @@
         "keptWord": "Javoblarda va'da qilingan muddatlardan muallif bajarilgan deb tasdiqlaganlari ulushi.",
         "spikes": "Bir xil muammo bo'yicha fikrlar klasteri: detektor har yangi fikrdan keyin yig'adi.",
         "gaps": "Mavzu bo'yicha salbiy fikrlar ulushi raqobatchilar medianasiga nisbatan. Manba — storlardagi ochiq fikrlar.",
-        "trend": "Haftalar bo'yicha salbiy ulush: biz va raqobatchilar medianasi. Fikr kam bo'lgan nuqtalarni chizmaymiz."
+        "trend": "Haftalar bo'yicha salbiy ulush: biz va raqobatchilar medianasi. Fikr kam bo'lgan nuqtalarni chizmaymiz.",
+        "heat": "Storlar va 2GIS'da kompaniyaning barcha sharhlariga nisbatan mavzu bo'yicha salbiy sharhlar ulushi. Sizning ustuningiz ajratilgan."
       },
       "hero": {
         "place": {
@@ -1367,8 +1368,16 @@
           "rating": "Storlardagi o'rtacha bahoingiz raqobatchilar medianasiga nisbatan.",
           "answered": "Google Play'dagi salbiy sharhlarning siz javob bergan ulushi. Bozor — barcha raqobatchilar sharhlari bo'yicha birgalikda.",
           "pain": "Raqobatchilar medianasiga nisbatan sizda salbiy sharhlar ulushi eng yuqori bo'lgan mavzu.",
-          "quotes": "Storlarda siz haqingizda so'nggi salbiy sharhlar. Shaxsiy ma'lumotlar yashirilgan."
-        }
+          "quotes": "Storlarda siz haqingizda so'nggi salbiy sharhlar. Shaxsiy ma'lumotlar yashirilgan.",
+          "negative": "Storlar va 2GIS'da siz haqingizdagi salbiy sharhlar ulushi barcha raqobatchilarga nisbatan.",
+          "place": "Sharhlari yetarli bo'lgan segment kompaniyalari orasida ilovangizning o'rtacha baho bo'yicha o'rni."
+        },
+        "ratingAbove": "bozordan yuqori ({market})",
+        "ratingBelow": "bozordan past ({market})",
+        "negativeBelow": "bozordan {pp} p.p. past",
+        "negativeAbove": "bozordan {pp} p.p. yuqori",
+        "place": "Baho bo'yicha o'rin",
+        "placeNote": "storlardagi {banks} ta kompaniya ichida"
       },
       "wide": {
         "note": "Storlarda siz haqingizda taqqoslash uchun sharhlar hali kam, shuning uchun sharh «{segment}» bozorini ko'rsatadi: {period} davrida {companies} ta kompaniya haqida {n} ta sharh.",
@@ -1390,8 +1399,20 @@
           "leaders": "Storlarda o'rtacha bahosi eng yuqori segment kompaniyalari. Taqqoslashga faqat sharhlari yetarli bo'lganlar kiradi.",
           "topics": "Mavzu bo'yicha salbiy sharhlarning bozordagi barcha sharhlarga nisbatan ulushi.",
           "trend": "Haftalar bo'yicha butun segment bozoridagi salbiy ulushi."
-        }
-      }
+        },
+        "topPain": "Bozorning asosiy og'rig'i",
+        "topPainNote": "barcha sharhlarning {share} qismi — mavzu bo'yicha salbiy",
+        "heatTitle": "Bozorda qayer og'riydi"
+      },
+      "openBurningShort": "{n} tasi javobsiz yonmoqda",
+      "weeklyTitle": "Haftalar bo'yicha salbiy ulushi",
+      "weeklyAside": "siz / bozor",
+      "weeklyPoint": "{from} — {to}: siz {own}, bozor {market}",
+      "heatTitle": "Bozorda qayer og'riydi",
+      "heatYou": "Siz",
+      "heatCell": "{bank} · {topic}: mavzu bo'yicha salbiy sharhlar {share} ({n})",
+      "heatLegend": "Yorqinroq — kompaniyaning barcha sharhlariga nisbatan mavzu bo'yicha salbiy ko'proq. Sharhlarni o'qish uchun katakni bosing.",
+      "queueTitle": "Navbat"
     },
     "market": {
       "title": "Raqobatchilar",

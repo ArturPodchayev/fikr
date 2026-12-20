@@ -72,6 +72,7 @@
 
   --shadow-card-v: none;
   --shadow-raised-v: 0 4px 16px rgb(0 0 0 / 0.08);
+  --grad: linear-gradient(180deg, #c04bb0 0%, #8a1c7c 100%);
 }
 
 /* Тёмная графитовая тема: тот же каркас, другой материал. */
@@ -138,6 +139,85 @@
 
   --shadow-card-v: none;
   --shadow-raised-v: 0 4px 16px rgb(0 0 0 / 0.4);
+}
+/*
+ * Кабинет — тёмная орхидея, как макет на лендинге. Включена по умолчанию;
+ * светлую газетную тему кабинет берёт, только если её выбрали явно
+ * (класс theme-light на <html>). Токены вешаем на <html> через :has, чтобы
+ * их получили и порталы (тур, всплывашки), а при уходе из кабинета они
+ * снимались сами.
+ */
+html:not(.theme-light):has(.cab) {
+  color-scheme: dark;
+  --background: #120715;
+  --surface: #1a0c1f;
+  --surface-soft: #251229;
+  --line: #2b1a31;
+  --line-strong: #3e2945;
+  --foreground: #f6eff8;
+  --ink-soft: #bfafc6;
+  --ink-faint: #8c7c94;
+  --brand: #c04bb0;
+  --brand-strong: #c04bb0;
+  --brand-soft: rgb(233 169 222 / 0.1);
+  --accent: #e9a9de;
+  --orchid: #c04bb0;
+  --petal: #2a1530;
+  --avatar: #2a1530;
+  --glass: transparent;
+  --primary: #e9a9de;
+  --primary-ink: #1a0a1d;
+  --ok: #7ce3a6;
+  --ok-soft: rgb(124 227 166 / 0.12);
+  --warn: #ffc56b;
+  --warn-soft: rgb(255 197 107 / 0.13);
+  --danger: #ff8a8a;
+  --danger-soft: rgb(255 138 138 / 0.13);
+  --grad: linear-gradient(180deg, #f3d9ea 0%, #e9a9de 30%, #c04bb0 70%, #8a1c7c 100%);
+
+  --stone-50: #1a0c1f;
+  --stone-100: #251229;
+  --stone-200: #2b1a31;
+  --stone-300: #3e2945;
+  --stone-400: #6f5f77;
+  --stone-500: #8c7c94;
+  --stone-600: #bfafc6;
+  --stone-700: #d8cbdd;
+  --stone-800: #ebe2ee;
+  --stone-900: #f6eff8;
+  --stone-950: #f6eff8;
+
+  --emerald-100: rgb(124 227 166 / 0.14);
+  --emerald-200: rgb(124 227 166 / 0.22);
+  --emerald-500: #5fcf8e;
+  --emerald-600: #4bb87a;
+  --emerald-700: #7ce3a6;
+  --emerald-900: #d4f6e2;
+  --amber-100: rgb(255 197 107 / 0.14);
+  --amber-200: rgb(255 197 107 / 0.22);
+  --amber-300: rgb(255 197 107 / 0.38);
+  --amber-400: #ffc56b;
+  --amber-700: #ffc56b;
+  --amber-800: #ffd796;
+  --amber-900: #ffe8c4;
+  --red-50: rgb(255 138 138 / 0.1);
+  --red-100: rgb(255 138 138 / 0.2);
+  --red-200: rgb(255 138 138 / 0.3);
+  --red-600: #f26b6b;
+  --red-700: #ff8a8a;
+  --rose-700: #ff8a8a;
+
+  --telegram: #2aabee;
+  --telegram-ink: #120715;
+
+  --shadow-card-v: none;
+  --shadow-raised-v: 0 12px 40px rgb(0 0 0 / 0.55);
+}
+/* Едва заметное свечение орхидеи сверху, как на лендинге. */
+html:not(.theme-light) .cab {
+  background:
+    radial-gradient(1200px 500px at 70% -10%, rgb(138 28 124 / 0.22), transparent 70%),
+    var(--background);
 }
 @theme inline {
   --color-background: var(--background);
@@ -966,5 +1046,36 @@ body[data-tour-waiting] [data-name="nextstep-overlay"] {
   .pulse-okwave,
   .pulse-screenflash {
     display: none;
+  }
+}
+
+/*
+ * Обзор кабинета: столбики вырастают снизу, ячейки теплокарты проявляются
+ * каскадом. Только transform/opacity, без opacity:0 до JS — первый кадр полный.
+ */
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes pop-in {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+.grow-y {
+  transform-origin: 50% 100%;
+  animation: grow-y 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+.pop {
+  animation: pop-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 18ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .grow-y,
+  .pop {
+    animation: none;
   }
 }

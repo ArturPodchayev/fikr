@@ -1,16 +1,15 @@
-import { Suspense, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { StatusPill } from "@/components/cabinet/badges";
+import { RiskBadges, StatusPill } from "@/components/cabinet/badges";
 import { TrendBadge, type GoodWhen } from "@/components/cabinet/dashboard-cards";
 import {
-  BarRows,
+  HeatGrid,
   HeroStrip,
-  NegativeSparkline,
   PointsDelta,
   ShareBar,
   SpikeRow,
-  TopicGapRows,
+  WeeklyBars,
 } from "@/components/cabinet/overview-blocks";
 import { CardsDashboard } from "@/components/cabinet/cards-dashboard";
 import { LiveTimer } from "@/components/cabinet/live-timer";
@@ -22,7 +21,7 @@ import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { cardSystemOf } from "@/server/cabinet/cards";
 import { getCompanyDashboard, type Metric as MetricValue } from "@/server/cabinet/dashboard";
 import { defaultSegment, getMarketOverview, getMarketWide } from "@/server/cabinet/market";
-import type { MarketAlert } from "@/server/cabinet/market-metrics";
+import type { MarketAlert, MarketCategory } from "@/server/cabinet/market-metrics";
 import { getOverview } from "@/server/cabinet/overview";
 import { getQueue } from "@/server/cabinet/queue";
 import { visit } from "@/server/cabinet/onboarding";
@@ -42,18 +41,21 @@ export default function DashboardPage(props: Props) {
 }
 
 /** Сколько отзывов из очереди показываем на обзоре. */
-const URGENT_SHOWN = 5;
-/** Сколько тем сравниваем с рынком. */
-const TOPICS_SHOWN = 5;
+const QUEUE_SHOWN = 5;
+/** Сколько недельных столбиков рисуем. */
+const BARS_SHOWN = 10;
+/** Сколько тем в теплокарте. */
+const HEAT_ROWS_SHOWN = 5;
 
 /**
- * Обзор отвечает на один вопрос: как мы выглядим против рынка и что требует
- * ответа прямо сейчас. Сверху вниз: место и негатив против рынка, четыре
- * показателя, очередь, всплески, темы и тренд негатива. Все цифры — через
- * срез «Физлица / Бизнес / Все» в шапке.
+ * Обзор — как макет кабинета на лендинге: четыре показателя с подписью против
+ * рынка, доля негатива по неделям «вы / рынок», теплокарта «темы × банки» и
+ * очередь с таймерами. Все цифры — через срез «Физлица / Бизнес / Все».
  *
- * Рейтинг отрасли, аналитика по неделям и достижения — отдельными страницами
- * ссылками внизу: на обзоре они отвечали на тот же вопрос второй раз.
+ * Пока своих отзывов на fikrhaq меньше пяти, показатели считаются по отзывам в
+ * сторах и 2ГИС с честной подписью. О компании в сторах ничего нет — обзор
+ * показывает рынок её сегмента. Пустых карточек «мало данных» нет: блок без
+ * данных не рисуется.
  */
 async function Dashboard({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
@@ -79,9 +81,7 @@ async function Dashboard({ params, searchParams }: Props) {
     requestNow(),
     visit(member.id, member.companyId, audience),
   ]);
-
-  // О компании в сторах нет отзывов для сравнения — вместо пустых карточек
-  // показываем рынок её сегмента: кто лидирует, о чём жалуются, куда идёт негатив.
+  // О компании в сторах нет отзывов для сравнения — показываем рынок её сегмента.
   const wide = market ? null : await getMarketWide(member.companySlug, segment);
 
   const t = await getTranslations("cabinet.dash");
@@ -95,30 +95,48 @@ async function Dashboard({ params, searchParams }: Props) {
   const percent = (v: number) => format.number(v, { style: "percent", maximumFractionDigits: 0 });
   const points = (v: number) =>
     `${v > 0 ? "+" : "−"}${format.number(Math.abs(v), { style: "percent", maximumFractionDigits: 0 })}`;
+  const pp = (v: number) => format.number(Math.abs(v) * 100, { maximumFractionDigits: 0 });
   const day = (date: string) =>
+    format.dateTime(new Date(`${date}T00:00:00Z`), { day: "numeric", month: "short", timeZone: "UTC" });
+  const fullDay = (date: string) =>
     format.dateTime(new Date(`${date}T00:00:00Z`), {
       day: "numeric",
       month: "short",
+      year: "numeric",
       timeZone: "UTC",
     });
+  const spanOf = (from: string | null, to: string | null) => (from && to ? `${fullDay(from)} — ${fullDay(to)}` : "");
+  const rating = (v: number) =>
+    t("store.ratingValue", { value: format.number(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) });
 
-  /** Плитка доли: мало данных — честное «мало данных» вместо 0 % и 100 %. */
+  const written = format.dateTime(now, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const date = written.charAt(0).toUpperCase() + written.slice(1);
+  // Своих отзывов на fikrhaq мало: показатели fikrhaq «мало данных» не рисуем.
+  const thin = data.firstResponse.value === null ? data.firstResponse : null;
+
+  // --- Очередь: горящие и рисковые сверху, без повторов; дальше свежие. -----
+  const seen = new Set<string>();
+  const queueRows = [...queue.burning, ...queue.highRisk, ...queue.items]
+    .filter((c) => (seen.has(c.id) ? false : (seen.add(c.id), true)))
+    .slice(0, QUEUE_SHOWN);
+
+  // --- Показатели ------------------------------------------------------------
+  const replies = extra.replies;
+  const promises = extra.promises;
   const shareCard = (
+    key: string,
     label: string,
     hint: string,
     m: MetricValue | { value: number | null; trend: MetricValue["trend"] },
-    index: number,
-    goodWhen: GoodWhen = "up",
+    goodWhen: GoodWhen,
     extras: { note?: string; bar?: ReactNode } = {},
   ) => (
     <Metric
+      key={key}
       label={label}
       hint={hint}
-      index={index}
       dim={m.value === null}
-      value={
-        m.value === null ? t("noData") : percent(m.value)
-      }
+      value={m.value === null ? t("noData") : percent(m.value)}
       bar={extras.bar}
       note={extras.note}
       delta={
@@ -129,75 +147,111 @@ async function Dashboard({ params, searchParams }: Props) {
     />
   );
 
-  const written = format.dateTime(now, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-  const date = written.charAt(0).toUpperCase() + written.slice(1);
-  // Одно честное объяснение на весь экран вместо одной и той же подписи под каждой плиткой.
-  const thin = data.firstResponse.value === null ? data.firstResponse : null;
-  // Горящие и рисковые — одна очередь работы, без повторов.
-  const seen = new Set<string>();
-  const urgent = [...queue.burning, ...queue.highRisk].filter((c) =>
-    seen.has(c.id) ? false : (seen.add(c.id), true),
+  const openTile = (
+    <Metric
+      key="open"
+      accent
+      label={t("open")}
+      danger={queue.burning.length > 0}
+      value={format.number(data.open.total)}
+      note={
+        queue.burning.length
+          ? t("openBurningShort", { n: queue.burning.length })
+          : t("openOld", { days: OLD_CASE_DAYS, n: data.open.old })
+      }
+      delta={
+        data.open.newThisWeek > 0 ? (
+          <span className="rounded-full bg-surface-soft px-2 py-1 text-xs font-semibold tabular-nums text-ink-soft">
+            +{data.open.newThisWeek}
+          </span>
+        ) : null
+      }
+    />
   );
 
-  const replies = extra.replies;
-  const promises = extra.promises;
-  const gaps = market ? market.gaps.slice(0, TOPICS_SHOWN) : [];
-  const trend = market?.trend;
-
-  const fullDay = (date: string) =>
-    format.dateTime(new Date(`${date}T00:00:00Z`), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    });
-  const spanOf = (from: string | null, to: string | null) =>
-    from && to ? `${fullDay(from)} — ${fullDay(to)}` : "";
-  const rating = (v: number) =>
-    t("store.ratingValue", {
-      value: format.number(v, {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      }),
-    });
-
-  // Своих отзывов на fikrhaq мало — плитки считаем по отзывам из сторов.
-  const store = thin && market ? market.store : null;
-  const pain = market?.gaps.find((g) => g.gap !== null && g.gap > 0) ?? null;
-  const storeTiles: ReactNode[] = [];
-  if (store) {
-    storeTiles.push(
+  const tiles: ReactNode[] = [];
+  let kpiNote: string | null = null;
+  if (!thin) {
+    tiles.push(
+      openTile,
       <Metric
-        key="reviews"
-        label={t("store.reviews")}
-        hint={t("store.hints.reviews")}
-        value={format.number(store.reviews)}
-        note={t("store.reviewsNote", { voice: percent(store.voice) })}
+        key="first"
+        label={t("firstResponse")}
+        hint={t("hints.firstResponse")}
+        value={formatDurationWith(tu, (data.firstResponse.value ?? 0) * HOUR_MS)}
+        delta={
+          <TrendBadge
+            trend={data.firstResponse.trend}
+            goodWhen="down"
+            text={data.firstResponse.trend ? points(data.firstResponse.trend.delta) : ""}
+          />
+        }
       />,
+      shareCard("substantive", t("substantive"), t("hints.substantive"), { value: replies.share, trend: replies.trend }, "up", {
+        note:
+          replies.checked > 0
+            ? t("substantiveNote", { formal: replies.formal + replies.dataRequest, checked: replies.checked })
+            : t("substantiveEmpty"),
+        bar: (
+          <ShareBar
+            title={t("substantiveNote", { formal: replies.formal + replies.dataRequest, checked: replies.checked })}
+            parts={[
+              { key: "substantive", value: replies.substantive, color: "var(--ok)" },
+              { key: "clarification", value: replies.clarification, color: "var(--ink-faint)" },
+              { key: "formal", value: replies.formal, color: "var(--warn)" },
+              { key: "data_request", value: replies.dataRequest, color: "var(--danger)" },
+            ]}
+          />
+        ),
+      }),
+      shareCard("kept", t("keptWord"), t("hints.keptWord"), { value: promises.share, trend: promises.trend }, "up", {
+        note:
+          promises.promised > 0
+            ? t("keptNote", { overdue: promises.overdue, promised: promises.promised })
+            : t("keptEmpty"),
+      }),
     );
+  } else if (market) {
+    const store = market.store;
+    if (data.open.total > 0) tiles.push(openTile);
     if (store.rating !== null) {
-      storeTiles.push(
+      const diff = store.marketRating === null ? null : store.rating - store.marketRating;
+      tiles.push(
         <Metric
           key="rating"
           label={t("store.rating")}
           hint={t("store.hints.rating")}
           value={rating(store.rating)}
-          danger={store.marketRating !== null && store.rating < store.marketRating - 0.2}
           note={
-            store.marketRating === null
+            diff === null
               ? undefined
-              : t("store.ratingNote", { market: rating(store.marketRating) })
+              : t(diff >= 0 ? "store.ratingAbove" : "store.ratingBelow", { market: rating(store.marketRating ?? 0) })
           }
+          noteTone={diff === null ? undefined : diff >= 0 ? "ok" : "danger"}
         />,
       );
     }
+    const neg = market.plaque.negative - market.plaque.marketNegative;
+    tiles.push(
+      <Metric
+        key="negative"
+        label={t("hero.negative")}
+        hint={t("store.hints.negative")}
+        value={percent(market.plaque.negative)}
+        note={t(neg <= 0 ? "store.negativeBelow" : "store.negativeAbove", { pp: pp(neg) })}
+        noteTone={neg <= 0 ? "ok" : "danger"}
+      />,
+      <Metric
+        key="place"
+        label={t("store.place")}
+        hint={t("store.hints.place")}
+        value={`#${market.plaque.ratingPlace}`}
+        note={t("store.placeNote", { banks: market.plaque.banks })}
+        noteTone={market.plaque.ratingPlace <= Math.ceil(market.plaque.banks / 3) ? "ok" : "neutral"}
+      />,
+    );
     if (store.answered !== null) {
-      storeTiles.push(
+      tiles.push(
         <Metric
           key="answered"
           label={t("store.answered")}
@@ -206,34 +260,21 @@ async function Dashboard({ params, searchParams }: Props) {
           note={
             store.marketAnswered === null
               ? undefined
-              : t("store.answeredNote", {
-                  market: percent(store.marketAnswered),
-                })
+              : t("store.answeredNote", { market: percent(store.marketAnswered) })
+          }
+          noteTone={
+            store.marketAnswered === null ? undefined : store.answered >= store.marketAnswered ? "ok" : "danger"
           }
         />,
       );
     }
-    if (pain && pain.market !== null) {
-      storeTiles.push(
-        <Metric
-          key="pain"
-          label={t("store.pain")}
-          hint={t("store.hints.pain")}
-          value={<span className="text-[22px] leading-tight">{tc(pain.category)}</span>}
-          note={t("store.painNote", {
-            own: percent(pain.own),
-            market: percent(pain.market),
-          })}
-        />,
-      );
-    }
-    // Сначала то, что отвечает «как мы выглядим»: оценка и главная боль.
-    const order = ["rating", "pain", "answered", "reviews"];
-    storeTiles.sort(
-      (a, b) => order.indexOf(String((a as ReactElement).key)) - order.indexOf(String((b as ReactElement).key)),
-    );
-  } else if (thin && wide) {
-    storeTiles.push(
+    kpiNote = t("store.note", {
+      n: format.number(store.reviews),
+      period: spanOf(store.dateFrom, store.dateTo),
+    });
+  } else if (wide) {
+    if (data.open.total > 0) tiles.push(openTile);
+    tiles.push(
       <Metric
         key="reviews"
         label={t("wide.reviews")}
@@ -250,29 +291,62 @@ async function Dashboard({ params, searchParams }: Props) {
       />,
     );
     if (wide.leaders[0]) {
-      storeTiles.push(
+      tiles.push(
         <Metric
           key="leader"
           label={t("wide.leader")}
           hint={t("wide.hints.leader")}
-          value={<span className="text-[22px] leading-tight">{wide.leaders[0].bankName}</span>}
+          value={<span className="text-[24px] leading-tight">{wide.leaders[0].bankName}</span>}
           note={t("wide.leaderNote", {
             rating: rating(wide.leaders[0].rating),
             negative: percent(wide.leaders[0].negative),
           })}
+          noteTone="ok"
         />,
       );
     }
+    if (wide.topics[0]) {
+      tiles.push(
+        <Metric
+          key="topic"
+          label={t("wide.topPain")}
+          hint={t("wide.hints.topics")}
+          value={<span className="text-[24px] leading-tight">{tc(wide.topics[0].category)}</span>}
+          note={t("wide.topPainNote", { share: percent(wide.topics[0].share) })}
+          noteTone="danger"
+        />,
+      );
+    }
+    kpiNote = t("wide.note", {
+      segment: tm(`segments.${wide.segment}`),
+      n: format.number(wide.reviews),
+      companies: wide.companies,
+      period: spanOf(wide.dateFrom, wide.dateTo),
+    });
+  } else {
+    tiles.push(openTile);
   }
-  // Открытые отзывы — живая работа: плитку показываем, пока она не пустая или
-  // пока остальные плитки свои, а не из сторов.
-  const openTile = !thin || data.open.total > 0 || !storeTiles.length;
-  const tiles = thin && storeTiles.length ? storeTiles.slice(0, openTile ? 3 : 4) : null;
-  const tileCount = tiles ? tiles.length + (openTile ? 1 : 0) : 4;
-  const kpiCols =
-    ["", "", "xl:grid-cols-2", "xl:grid-cols-3", "xl:grid-cols-4"][tileCount] ?? "xl:grid-cols-4";
+  const shownTiles = tiles.slice(0, 4);
+  const kpiCols = ["", "", "xl:grid-cols-2", "xl:grid-cols-3", "xl:grid-cols-4"][shownTiles.length] ?? "";
 
-  // Своих всплесков нет — недели, где негатив в сторах выбился из обычного.
+  // --- Доля негатива по неделям -----------------------------------------------
+  const trend = market?.trend ?? wide?.trend ?? null;
+  const bars = trend ? trend.points.filter((p) => p.own !== null || p.market !== null).slice(-BARS_SHOWN) : [];
+  const showBars = bars.filter((p) => p.own !== null).length > 1;
+
+  // --- Теплокарта «темы × банки» ----------------------------------------------
+  const heatSource = market ?? wide;
+  const heatRows = (heatSource?.heat ?? []).slice(0, HEAT_ROWS_SHOWN).map((row) => ({
+    category: row.category,
+    label: tc(row.category),
+    cells: row.cells,
+  }));
+  const heatSegment = market?.plaque.segment ?? wide?.segment ?? segment;
+  const heatPeriod = market?.plaque.period ?? wide?.period;
+  const marketHref = `/cabinet/market?aud=${audience}&seg=${heatSegment}${heatPeriod ? `&period=${heatPeriod}` : ""}`;
+  const showHeat = heatRows.length > 0 && (heatSource?.banks.length ?? 0) > 1;
+
+  // --- Всплески: свои, иначе недели, где негатив в сторах выбился из обычного.
   const storeAlerts = extra.spikes.length ? [] : (market?.alerts ?? []);
   const storeQuotes = market?.quotes ?? wide?.quotes ?? [];
   const alertTitle = (alert: MarketAlert) =>
@@ -289,40 +363,39 @@ async function Dashboard({ params, searchParams }: Props) {
           .filter(Boolean)
           .join(" · ")
       : tm("alertWaveHint", { n: Math.round(alert.usual) });
-
-  const showQueue = urgent.length > 0 || !thin;
-  const showQuotes = !showQueue && storeQuotes.length > 0;
   const showSpikes = extra.spikes.length > 0 || storeAlerts.length > 0;
-  const showGaps = gaps.length > 0 && Boolean(market);
-  const showTrend = Boolean(trend && trend.filled > 1);
-  const showWideTrend = Boolean(wide && wide.trend.filled > 1);
+  const showQuotes = storeQuotes.length > 0;
+  const showQueue = queueRows.length > 0 || !thin;
+
+  const panelHead = (title: ReactNode, aside: ReactNode) => (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      {title}
+      <span className="text-sm text-ink-faint">{aside}</span>
+    </div>
+  );
 
   return (
     <CabinetShell member={member} active="dashboard" title={t("title")} subtitle={date} audience={audience}>
-      {market ? (
+      {market && !thin ? (
         <HeroStrip
           place={market.plaque.ratingPlace}
           total={t("hero.of", { banks: market.plaque.banks })}
           placeLabel={t(`hero.place.${market.plaque.segment}`)}
           negative={percent(market.plaque.negative)}
           negativeLabel={t("hero.negative")}
-          marketLabel={t("hero.market", {
-            market: percent(market.plaque.marketNegative),
-          })}
+          marketLabel={t("hero.market", { market: percent(market.plaque.marketNegative) })}
           own={market.plaque.negative}
           market={market.plaque.marketNegative}
           source={t(`hero.source.${market.plaque.period}`)}
           more={t("market.more")}
-          href={`/cabinet/market?aud=${audience}&seg=${market.plaque.segment}&period=${market.plaque.period}`}
+          href={marketHref}
           delta={
             <PointsDelta
               delta={market.prevNegative === null ? null : market.plaque.negative - market.prevNegative}
               text={
                 market.prevNegative === null
                   ? ""
-                  : t("hero.delta", {
-                      delta: points(market.plaque.negative - market.prevNegative),
-                    })
+                  : t("hero.delta", { delta: points(market.plaque.negative - market.prevNegative) })
               }
               empty={t("hero.noPrev")}
             />
@@ -330,270 +403,148 @@ async function Dashboard({ params, searchParams }: Props) {
         />
       ) : null}
 
-      {tiles ? (
-        <div data-tour="kpi" className={`grid gap-4 sm:grid-cols-2 ${kpiCols}`}>
-          {openTile ? (
-            <Metric
-              accent
-              label={t("open")}
-              index={0}
-              danger={queue.burning.length > 0}
-              value={format.number(data.open.total)}
-              note={t("openBurning", {
-                burning: queue.burning.length,
-                days: OLD_CASE_DAYS,
-                n: data.open.old,
-              })}
-              href={
-                <Link
-                  href={`/cabinet/queue?aud=${audience}`}
-                  className="pr mt-1 text-sm font-semibold text-accent hover:underline"
-                >
-                  {t("needsAnswerLink")}
-                </Link>
-              }
-              delta={
-                data.open.newThisWeek > 0 ? (
-                  <span className="rounded-full bg-surface-soft px-2 py-1 text-xs font-semibold tabular-nums text-ink-soft">
-                    +{data.open.newThisWeek}
-                  </span>
-                ) : null
-              }
-            />
-          ) : null}
-          {tiles}
-        </div>
-      ) : (
-        <div data-tour="kpi" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Metric
-            accent
-            label={t("open")}
-            index={0}
-            danger={queue.burning.length > 0}
-            value={format.number(data.open.total)}
-            note={t("openBurning", {
-              burning: queue.burning.length,
-              days: OLD_CASE_DAYS,
-              n: data.open.old,
-            })}
-            href={
-              <Link
-                href={`/cabinet/queue?aud=${audience}`}
-                className="pr mt-1 text-sm font-semibold text-accent hover:underline"
-              >
-                {t("needsAnswerLink")}
-              </Link>
-            }
-            delta={
-              data.open.newThisWeek > 0 ? (
-                <span className="rounded-full bg-surface-soft px-2 py-1 text-xs font-semibold tabular-nums text-ink-soft">
-                  +{data.open.newThisWeek}
-                </span>
-              ) : null
-            }
-          />
-          <Metric
-            label={t("firstResponse")}
-            hint={t("hints.firstResponse")}
-            index={1}
-            dim={data.firstResponse.value === null}
-            value={
-              data.firstResponse.value === null
-                ? t("noData")
-                : formatDurationWith(tu, data.firstResponse.value * HOUR_MS)
-            }
-            delta={
-              <TrendBadge
-                trend={data.firstResponse.trend}
-                goodWhen="down"
-                text={data.firstResponse.trend ? points(data.firstResponse.trend.delta) : ""}
-              />
-            }
-          />
-          {shareCard(
-            t("substantive"),
-            t("hints.substantive"),
-            { value: replies.share, trend: replies.trend },
-            2,
-            "up",
-            {
-              note:
-                replies.checked > 0
-                  ? t("substantiveNote", {
-                      formal: replies.formal + replies.dataRequest,
-                      checked: replies.checked,
-                    })
-                  : t("substantiveEmpty"),
-              bar: (
-                <ShareBar
-                  title={t("substantiveNote", {
-                    formal: replies.formal + replies.dataRequest,
-                    checked: replies.checked,
-                  })}
-                  parts={[
-                    {
-                      key: "substantive",
-                      value: replies.substantive,
-                      color: "var(--ok)",
-                    },
-                    {
-                      key: "clarification",
-                      value: replies.clarification,
-                      color: "var(--ink-faint)",
-                    },
-                    {
-                      key: "formal",
-                      value: replies.formal,
-                      color: "var(--warn)",
-                    },
-                    {
-                      key: "data_request",
-                      value: replies.dataRequest,
-                      color: "var(--danger)",
-                    },
-                  ]}
-                />
-              ),
-            },
-          )}
-          {shareCard(
-            t("keptWord"),
-            t("hints.keptWord"),
-            { value: promises.share, trend: promises.trend },
-            3,
-            "up",
-            {
-              note:
-                promises.promised > 0
-                  ? t("keptNote", {
-                      overdue: promises.overdue,
-                      promised: promises.promised,
-                    })
-                  : t("keptEmpty"),
-            },
-          )}
-        </div>
-      )}
-
-      {store ? (
-        <p className="-mt-1 text-sm text-ink-soft">
-          {t("store.note", {
-            n: format.number(store.reviews),
-            period: spanOf(store.dateFrom, store.dateTo),
-          })}
-        </p>
-      ) : thin && wide ? (
-        <p className="-mt-1 text-sm text-ink-soft">
-          {t("wide.note", {
-            segment: tm(`segments.${wide.segment}`),
-            n: format.number(wide.reviews),
-            companies: wide.companies,
-            period: spanOf(wide.dateFrom, wide.dateTo),
-          })}
-        </p>
+      <div data-tour="kpi" className={`grid grid-cols-2 gap-3 sm:gap-4 ${kpiCols}`}>
+        {shownTiles}
+      </div>
+      {kpiNote ? (
+        <p className="-mt-1 text-sm text-ink-soft">{kpiNote}</p>
       ) : thin ? (
         <p className="-mt-1 text-sm text-ink-soft">{t("lowData", { n: thin.cases })}</p>
       ) : null}
 
-      {showQueue || showQuotes || showSpikes ? (
-        <div
-          className={`grid items-start gap-4 ${
-            (showQueue || showQuotes) && showSpikes ? "lg:grid-cols-[1.6fr_1fr]" : ""
-          }`}
-        >
-          {showQueue ? (
-            <Card className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                <SectionTitle>{t("needsAnswer")}</SectionTitle>
-                <Link
-                  href={`/cabinet/queue?aud=${audience}`}
-                  className="pr flex h-11 items-center rounded-[10px] border border-line-strong bg-surface px-4 text-sm font-semibold text-foreground"
-                >
-                  {t("needsAnswerLink")}
-                </Link>
-              </div>
-
-              {since ? (
-                <dl className="grid grid-cols-2 gap-2 rounded-[10px] bg-surface-soft px-3 py-2.5 sm:grid-cols-4">
-                  {(
-                    [
-                      ["created", since.created],
-                      ["unanswered", since.unanswered],
-                      ["burning", since.burning],
-                      ["alerts", since.alerts],
-                    ] as const
-                  ).map(([key, n]) => (
-                    <div key={key} className="flex items-baseline gap-1.5">
-                      <dd
-                        className={`text-lg font-semibold tabular-nums ${
-                          n ? (key === "burning" || key === "alerts" ? "text-danger" : "") : "text-ink-faint"
-                        }`}
-                      >
-                        {format.number(n)}
-                      </dd>
-                      <dt className="min-w-0 text-[11px] font-semibold leading-tight text-ink-soft">
-                        {t(`sinceVisit.${key}`)}
-                      </dt>
-                    </div>
-                  ))}
-                </dl>
-              ) : null}
-
-              {urgent.length ? (
-                <ul className="-mx-2 flex flex-col">
-                  {urgent.slice(0, URGENT_SHOWN).map((c, i) => (
-                    <li key={c.id} className="rz" style={{ "--i": i } as CSSProperties}>
-                      <Link
-                        href={`/cabinet/c/${c.number}`}
-                        className="flex flex-col gap-1.5 rounded-[10px] px-2 py-2.5 transition-colors hover:bg-surface-soft sm:flex-row sm:items-start sm:gap-3"
-                      >
-                        <span className="shrink-0 pt-0.5 text-sm tabular-nums text-ink-soft">
-                          #{c.number}
-                        </span>
-                        <span className="flex min-w-0 flex-1 flex-col gap-1">
-                          <span className="flex flex-wrap items-center gap-2 text-sm">
-                            <span className="font-semibold">
-                              {(ru ? c.topicRu : c.topicUz) ?? tq("noTopic")}
-                            </span>
-                            <StatusPill status={c.status} />
-                          </span>
-                          <span className="line-clamp-1 text-sm text-ink-soft">{c.excerpt}</span>
-                        </span>
-                        <span className="shrink-0">
-                          <LiveTimer
-                            createdAt={c.createdAt.toISOString()}
-                            firstResponseAt={c.firstResponseAt?.toISOString() ?? null}
-                            now={nowIso}
-                          />
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="py-6 text-sm text-ink-soft">{t("needsAnswerEmpty")}</p>
+      {showBars || showHeat ? (
+        <div className={`grid items-stretch gap-4 ${showBars && showHeat ? "lg:grid-cols-2" : ""}`}>
+          {showBars && trend ? (
+            <Card className="flex flex-col gap-4" reveal="rv">
+              {panelHead(
+                <SectionTitle hint={t(wide ? "wide.hints.trend" : "hints.trend")}>{t("weeklyTitle")}</SectionTitle>,
+                wide ? t("wide.trendLine") : t("weeklyAside"),
               )}
+              <WeeklyBars
+                points={bars}
+                labelOf={day}
+                ownLabel={wide ? null : t("trendUs")}
+                marketLabel={wide ? t("wide.trendLine") : t("trendMarket")}
+                bucketLabel={t(`trendBucket.${trend.weeksPerBucket}`)}
+                titleOf={(p) =>
+                  t("weeklyPoint", {
+                    from: day(p.from),
+                    to: day(p.to),
+                    own: p.own === null ? "—" : percent(p.own),
+                    market: p.market === null ? "—" : percent(p.market),
+                  })
+                }
+              />
             </Card>
-          ) : showQuotes ? (
-            <Card className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                <SectionTitle hint={t("store.hints.quotes")}>{t("store.quotes")}</SectionTitle>
-                <Link
-                  href={`/cabinet/market?aud=${audience}&seg=${segment}`}
-                  className="pr text-sm font-semibold text-accent hover:underline"
-                >
+          ) : null}
+          {showHeat && heatSource ? (
+            <Card className="flex flex-col gap-4" reveal="rv" index={1}>
+              {panelHead(
+                <SectionTitle hint={t("hints.heat")}>{t(market ? "heatTitle" : "wide.heatTitle")}</SectionTitle>,
+                <Link href={marketHref} className="pr font-semibold text-accent hover:underline">
                   {t("gapsLink")}
-                </Link>
-              </div>
+                </Link>,
+              )}
+              <HeatGrid
+                banks={heatSource.banks}
+                you={market ? market.plaque.bankName : null}
+                youLabel={t("heatYou")}
+                rows={heatRows}
+                titleOf={(bank, label, share, count) => t("heatCell", { bank, topic: label, share: percent(share), n: count })}
+                hrefOf={(bank, category) => `${marketHref}&cell=${encodeURIComponent(`${bank}|${category as MarketCategory}`)}`}
+              />
+              <p className="mt-auto text-xs text-ink-faint">{t("heatLegend")}</p>
+            </Card>
+          ) : null}
+        </div>
+      ) : null}
+
+      {showQueue ? (
+        <Card className="flex flex-col gap-2" reveal="rv">
+          {panelHead(
+            <SectionTitle>{t("queueTitle")}</SectionTitle>,
+            <Link href={`/cabinet/queue?aud=${audience}`} className="pr font-semibold text-accent hover:underline">
+              {t("needsAnswerLink")}
+            </Link>,
+          )}
+          {since && (since.created || since.unanswered || since.burning || since.alerts) ? (
+            <dl className="my-1 grid grid-cols-2 gap-2 rounded-[10px] bg-surface-soft px-3 py-2.5 sm:grid-cols-4">
+              {(
+                [
+                  ["created", since.created],
+                  ["unanswered", since.unanswered],
+                  ["burning", since.burning],
+                  ["alerts", since.alerts],
+                ] as const
+              ).map(([key, n]) => (
+                <div key={key} className="flex items-baseline gap-1.5">
+                  <dd
+                    className={`text-lg font-semibold tabular-nums ${
+                      n ? (key === "burning" || key === "alerts" ? "text-danger" : "") : "text-ink-faint"
+                    }`}
+                  >
+                    {format.number(n)}
+                  </dd>
+                  <dt className="min-w-0 text-[11px] font-semibold leading-tight text-ink-soft">
+                    {t(`sinceVisit.${key}`)}
+                  </dt>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          {queueRows.length ? (
+            <ul className="flex flex-col divide-y divide-line">
+              {queueRows.map((c, i) => (
+                <li key={c.id} className="rz" style={{ "--i": i } as CSSProperties}>
+                  <Link
+                    href={`/cabinet/c/${c.number}`}
+                    className="-mx-2 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 rounded-[10px] px-2 py-3 transition-colors hover:bg-surface-soft md:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_auto_9.5rem]"
+                  >
+                    <span className="col-span-2 min-w-0 md:col-span-1">
+                      <span className="block truncate text-[15px] font-medium">{c.title ?? c.excerpt}</span>
+                      <span className="block truncate text-xs text-ink-faint">
+                        #{c.number} · {(ru ? c.topicRu : c.topicUz) ?? tq("noTopic")}
+                      </span>
+                    </span>
+                    <span className="min-w-0">
+                      <RiskBadges complaint={c} />
+                    </span>
+                    <span className="justify-self-start md:justify-self-auto">
+                      <StatusPill status={c.status} />
+                    </span>
+                    <span className="justify-self-end">
+                      <LiveTimer
+                        createdAt={c.createdAt.toISOString()}
+                        firstResponseAt={c.firstResponseAt?.toISOString() ?? null}
+                        now={nowIso}
+                      />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="py-6 text-sm text-ink-soft">{t("needsAnswerEmpty")}</p>
+          )}
+        </Card>
+      ) : null}
+
+      {showQuotes || showSpikes ? (
+        <div className={`grid items-start gap-4 ${showQuotes && showSpikes ? "lg:grid-cols-[1.6fr_1fr]" : ""}`}>
+          {showQuotes ? (
+            <Card className="flex flex-col gap-3" reveal="rv">
+              {panelHead(
+                <SectionTitle hint={t("store.hints.quotes")}>{t("store.quotes")}</SectionTitle>,
+                <Link href={marketHref} className="pr font-semibold text-accent hover:underline">
+                  {t("gapsLink")}
+                </Link>,
+              )}
               <QuoteList quotes={storeQuotes} empty="" openLabel={tm("openInStore")} dateOf={fullDay} />
             </Card>
           ) : null}
           {showSpikes ? (
-            <Card className="flex flex-col gap-3" index={1}>
+            <Card className="flex flex-col gap-3" reveal="rv" index={1}>
               <SectionTitle hint={t("hints.spikes")}>{t("spikes")}</SectionTitle>
-              {extra.spikes.length ? null : (
-                <p className="-mt-1 text-xs text-ink-faint">{t("store.alertsNote")}</p>
-              )}
               {extra.spikes.length ? (
                 <ul className="-mx-2 flex flex-col">
                   {extra.spikes.map((spike, i) => (
@@ -601,10 +552,7 @@ async function Dashboard({ params, searchParams }: Props) {
                       <SpikeRow
                         topic={(ru ? spike.topicRu : spike.topicUz) ?? tq("noTopic")}
                         when={format.relativeTime(spike.startedAt, now)}
-                        counts={t("spikeCounts", {
-                          n: spike.complaints,
-                          meToo: spike.meToo,
-                        })}
+                        counts={t("spikeCounts", { n: spike.complaints, meToo: spike.meToo })}
                         live={spike.endedAt === null}
                         liveLabel={t("spikeLive")}
                         href={`/cabinet/queue?aud=${audience}${spike.topicSlug ? `&topic=${spike.topicSlug}` : ""}`}
@@ -613,145 +561,11 @@ async function Dashboard({ params, searchParams }: Props) {
                   ))}
                 </ul>
               ) : (
-                <AlertList
-                  alerts={storeAlerts}
-                  titleOf={alertTitle}
-                  detailOf={alertDetail}
-                  dateOf={day}
-                  empty=""
-                />
-              )}
-            </Card>
-          ) : null}
-        </div>
-      ) : null}
-
-      {showGaps || showTrend ? (
-        <div className={`grid items-start gap-4 ${showGaps && showTrend ? "lg:grid-cols-[1.3fr_1fr]" : ""}`}>
-          {showGaps ? (
-            <Card className="flex flex-col gap-3" reveal="rv">
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                <SectionTitle hint={t("hints.gaps")}>{t("gaps")}</SectionTitle>
-                <Link
-                  href={`/cabinet/market?aud=${audience}&seg=${segment}`}
-                  className="pr text-sm font-semibold text-accent hover:underline"
-                >
-                  {t("gapsLink")}
-                </Link>
-              </div>
-              {market ? (
-                <TopicGapRows
-                  gaps={gaps}
-                  nameOf={(category) => tc(category)}
-                  percent={percent}
-                  points={points}
-                  marketLabel={t("gapsMarket")}
-                  noMarket={t("gapsNoMarket")}
-                  countLabel={(n) => t("gapsCount", { n })}
-                  hrefOf={(category) =>
-                    `/cabinet/market?aud=${audience}&seg=${market.plaque.segment}&period=${market.plaque.period}&cell=${encodeURIComponent(`${market.plaque.bankName}|${category}`)}`
-                  }
-                />
-              ) : null}
-            </Card>
-          ) : null}
-          {showTrend ? (
-            <Card className="flex flex-col gap-3" reveal="rv" index={1}>
-              <SectionTitle hint={t("hints.trend")}>{t("trend")}</SectionTitle>
-              {trend ? (
                 <>
-                  <NegativeSparkline
-                    trend={trend}
-                    percent={percent}
-                    labelOf={day}
-                    pointTitle={(p) =>
-                      t("trendPoint", {
-                        from: day(p.from),
-                        to: day(p.to),
-                        own: percent(p.own ?? 0),
-                        n: p.reviews,
-                      })
-                    }
-                  />
-                  <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-ink-soft">
-                    <span className="flex items-center gap-1.5">
-                      <span aria-hidden className="h-0.5 w-4 rounded-full bg-foreground" />
-                      {t("trendUs")}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span aria-hidden className="h-0.5 w-4 rounded-full bg-ink-faint" />
-                      {t("trendMarket")}
-                    </span>
-                    <span className="ml-auto text-ink-faint">{t(`trendBucket.${trend.weeksPerBucket}`)}</span>
-                  </p>
+                  <p className="-mt-1 text-xs text-ink-faint">{t("store.alertsNote")}</p>
+                  <AlertList alerts={storeAlerts} titleOf={alertTitle} detailOf={alertDetail} dateOf={day} empty="" />
                 </>
-              ) : null}
-            </Card>
-          ) : null}
-        </div>
-      ) : null}
-
-      {wide ? (
-        <div className={`grid items-start gap-4 lg:grid-cols-2 ${showWideTrend ? "xl:grid-cols-3" : ""}`}>
-          <Card className="flex flex-col gap-3" reveal="rv">
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-              <SectionTitle hint={t("wide.hints.leaders")}>{t("wide.leaders")}</SectionTitle>
-              <Link
-                href={`/cabinet/market?aud=${audience}&seg=${wide.segment}&period=${wide.period}`}
-                className="pr text-sm font-semibold text-accent hover:underline"
-              >
-                {t("market.more")}
-              </Link>
-            </div>
-            <BarRows
-              rows={wide.leaders.map((l) => ({
-                key: l.bankName,
-                label: l.bankName,
-                value: rating(l.rating),
-                share: l.rating / 5,
-                note: t("wide.leaderRow", {
-                  negative: percent(l.negative),
-                  n: format.number(l.reviews),
-                }),
-              }))}
-            />
-          </Card>
-          <Card className="flex flex-col gap-3" reveal="rv" index={1}>
-            <SectionTitle hint={t("wide.hints.topics")}>{t("wide.topics")}</SectionTitle>
-            <BarRows
-              rows={wide.topics.map((topic) => ({
-                key: topic.category,
-                label: tc(topic.category),
-                value: percent(topic.share),
-                share: topic.share,
-                note: t("gapsCount", { n: topic.count }),
-                href: `/cabinet/market?aud=${audience}&seg=${wide.segment}&period=${wide.period}`,
-              }))}
-            />
-          </Card>
-          {showWideTrend ? (
-            <Card className="flex flex-col gap-3" reveal="rv" index={2}>
-              <SectionTitle hint={t("wide.hints.trend")}>{t("wide.trend")}</SectionTitle>
-              <NegativeSparkline
-                trend={wide.trend}
-                percent={percent}
-                labelOf={day}
-                pointTitle={(p) =>
-                  t("trendPoint", {
-                    from: day(p.from),
-                    to: day(p.to),
-                    own: percent(p.own ?? 0),
-                    n: p.reviews,
-                  })
-                }
-              />
-              <p className="flex items-center gap-1.5 text-xs font-semibold text-ink-soft">
-                <span aria-hidden className="h-0.5 w-4 rounded-full bg-foreground" />
-                {t("wide.trendLine")}
-                <span className="ml-auto text-ink-faint">
-                  {t(`trendBucket.${wide.trend.weeksPerBucket}`)}
-                </span>
-              </p>
+              )}
             </Card>
           ) : null}
         </div>
@@ -759,18 +573,13 @@ async function Dashboard({ params, searchParams }: Props) {
 
       <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm font-semibold text-accent">
         <Link href={`/cabinet/rating?aud=${audience}`} className="pr hover:underline">
-          {data.rank
-            ? t("footRank", { place: data.rank.place, total: data.rank.total })
-            : t("rankLink")}
+          {data.rank ? t("footRank", { place: data.rank.place, total: data.rank.total }) : t("rankLink")}
         </Link>
         <Link href={`/cabinet/analytics?aud=${audience}`} className="pr hover:underline">
           {t("analyticsLink")}
         </Link>
         <Link href={`/cabinet/achievements?aud=${audience}`} className="pr hover:underline">
-          {t("footLevel", {
-            name: t(`levels.${data.level.key}`),
-            progress: percent(data.level.progress),
-          })}
+          {t("footLevel", { name: t(`levels.${data.level.key}`), progress: percent(data.level.progress) })}
         </Link>
       </nav>
     </CabinetShell>

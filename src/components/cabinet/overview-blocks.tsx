@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import type { NegativeTrend, TopicGap } from "@/server/cabinet/overview-metrics";
 
@@ -365,60 +365,140 @@ export function SpikeRow({
 }
 
 /**
- * Простой ряд «подпись — полоса — число»: лидеры рынка и темы негатива, когда
- * компании сравнивать себя не с чем. Полоса серая: это справка о рынке, а не
- * сигнал к действию.
+ * Доля негатива по неделям парными столбиками: рынок серым, мы — градиентом
+ * орхидеи. Столбики вырастают снизу при появлении (класс grow-y, см. globals.css).
+ * Нет своего значения в точке — рисуем только рынок, пустоту не додумываем.
  */
-export function BarRows({
-  rows,
+export function WeeklyBars({
+  points,
+  titleOf,
+  labelOf,
+  ownLabel,
+  marketLabel,
+  bucketLabel,
 }: {
-  rows: {
-    key: string;
-    label: string;
-    value: string;
-    share: number;
-    note?: string;
-    href?: string;
-  }[];
+  points: { from: string; to: string; own: number | null; market: number | null }[];
+  titleOf: (point: { from: string; to: string; own: number | null; market: number | null }) => string;
+  labelOf: (date: string) => string;
+  ownLabel: string | null;
+  marketLabel: string;
+  bucketLabel: string;
 }) {
-  const top = Math.max(...rows.map((r) => r.share), 0.0001);
+  const top = Math.max(...points.flatMap((p) => [p.own ?? 0, p.market ?? 0]), 0.02) * 1.1;
+  const h = (v: number | null) => `${v === null ? 0 : Math.max(3, Math.round((v / top) * 100))}%`;
+  const first = points[0];
+  const last = points[points.length - 1];
   return (
-    <ul className="flex flex-col gap-1">
-      {rows.map((row, i) => {
-        const body = (
-          <>
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="flex items-baseline justify-between gap-3">
-                <span className="truncate text-sm font-semibold">{row.label}</span>
-                <span className="shrink-0 text-sm font-semibold tabular-nums">{row.value}</span>
-              </span>
-              <span className="relative h-1.5 w-full overflow-hidden rounded-full bg-surface-soft">
-                <span
-                  className="grow absolute inset-y-0 left-0 rounded-full bg-line-strong"
-                  style={{
-                    width: `${Math.max(4, Math.round((row.share / top) * 100))}%`,
-                  }}
-                />
-              </span>
-              {row.note ? <span className="text-xs text-ink-faint tabular-nums">{row.note}</span> : null}
-            </span>
-          </>
-        );
-        return (
-          <li key={row.key} style={{ "--i": Math.min(i, 8) } as CSSProperties} className="rv">
-            {row.href ? (
+    <div className="flex flex-col gap-2.5">
+      <div className="flex h-40 items-end gap-1.5 sm:gap-2" role="img" aria-label={first && last ? `${labelOf(first.from)} — ${labelOf(last.to)}` : ""}>
+        {points.map((p, i) => (
+          <div key={p.from} className="flex h-full min-w-0 flex-1 items-end gap-[3px]" title={titleOf(p)}>
+            {p.market !== null ? (
+              <i
+                className="grow-y block flex-1 rounded-t-[5px] rounded-b-[2px] bg-line-strong"
+                style={{ height: h(p.market), "--i": i } as CSSProperties}
+              />
+            ) : null}
+            {ownLabel !== null ? (
+              <i
+                className="grow-y block flex-1 rounded-t-[5px] rounded-b-[2px]"
+                style={
+                  {
+                    height: h(p.own),
+                    background: "var(--grad)",
+                    opacity: p.own === null ? 0 : 1,
+                    "--i": i,
+                  } as CSSProperties
+                }
+              />
+            ) : null}
+          </div>
+        ))}
+      </div>
+      <div className="flex items-baseline justify-between text-xs text-ink-faint tabular-nums">
+        <span>{first ? labelOf(first.from) : ""}</span>
+        <span>{last ? labelOf(last.to) : ""}</span>
+      </div>
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-faint">
+        {ownLabel !== null ? (
+          <span className="flex items-center gap-1.5">
+            <i aria-hidden className="size-2 rounded-[2px]" style={{ background: "var(--grad)" }} />
+            {ownLabel}
+          </span>
+        ) : null}
+        <span className="flex items-center gap-1.5">
+          <i aria-hidden className="size-2 rounded-[2px] bg-line-strong" />
+          {marketLabel}
+        </span>
+        <span className="ml-auto">{bucketLabel}</span>
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Теплокарта «тема × компания»: доля негативных отзывов по теме от всех
+ * отзывов компании. Насыщенность тёплого цвета — от худшей ячейки карты;
+ * наша колонка обведена. Ячейка ведёт к цитатам на странице конкурентов.
+ */
+export function HeatGrid({
+  banks,
+  you,
+  youLabel,
+  rows,
+  titleOf,
+  hrefOf,
+}: {
+  banks: string[];
+  /** Наша колонка; null — нас в карте нет (рынок целиком). */
+  you: string | null;
+  youLabel: string;
+  rows: { category: string; label: string; cells: { bankName: string; share: number; count: number }[] }[];
+  titleOf: (bankName: string, label: string, share: number, count: number) => string;
+  hrefOf: (bankName: string, category: string) => string;
+}) {
+  const top = Math.max(...rows.flatMap((r) => r.cells.map((c) => c.share)), 0.0001);
+  return (
+    <div
+      className="grid items-center gap-1 text-[11.5px]"
+      style={{ gridTemplateColumns: `minmax(5.5rem, 8rem) repeat(${banks.length}, minmax(0, 1fr))` }}
+    >
+      <span />
+      {banks.map((bank) => (
+        <span
+          key={bank}
+          title={bank}
+          className={`truncate px-0.5 text-center font-semibold ${bank === you ? "text-accent" : "text-ink-soft"}`}
+        >
+          {bank === you ? youLabel : bank}
+        </span>
+      ))}
+      {rows.map((row, ri) => (
+        <Fragment key={row.category}>
+          <span className="truncate pr-1 text-xs font-semibold text-ink-soft" title={row.label}>
+            {row.label}
+          </span>
+          {row.cells.map((cell, ci) => {
+            const v = cell.share / top;
+            return (
               <Link
-                href={row.href}
-                className="pr flex rounded-[10px] px-2 py-2 transition-colors hover:bg-surface-soft"
-              >
-                {body}
-              </Link>
-            ) : (
-              <div className="flex px-2 py-2">{body}</div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+                key={cell.bankName}
+                href={hrefOf(cell.bankName, row.category)}
+                title={titleOf(cell.bankName, row.label, cell.share, cell.count)}
+                className={`pop block h-[26px] rounded-[6px] transition-transform hover:scale-[1.06] ${
+                  cell.bankName === you ? "ring-1 ring-accent/60 ring-inset" : ""
+                }`}
+                style={
+                  {
+                    background: `color-mix(in srgb, var(--warn) ${Math.round(8 + v * 72)}%, transparent)`,
+                    "--i": Math.min(ri * 6 + ci, 40),
+                  } as CSSProperties
+                }
+              />
+            );
+          })}
+        </Fragment>
+      ))}
+    </div>
   );
 }

@@ -513,6 +513,9 @@ export interface MarketOverview {
   alerts: MarketAlert[];
   /** Свежий негатив о нас в сторах — с маской ПДн, только для кабинета. */
   quotes: MarketQuote[];
+  /** Теплокарта «тема × компания»: мы первой колонкой. */
+  heat: HeatRow[];
+  banks: string[];
 }
 
 export interface StoreSnapshot {
@@ -590,13 +593,14 @@ export async function getMarketOverview(
       .slice(0, HEAT_BANKS - 1),
   ];
 
+  const heat = heatmap(counts, banks);
   const self = field.find((b) => b.bankName === bankName)!;
   const rivals = field.filter((b) => b.bankName !== bankName);
   return {
     plaque,
     prevNegative: before && before.reviews >= MIN_REVIEWS[period] ? negativeShare(before) : null,
     trend: negativeTrend(weekRows, bankName),
-    gaps: topicGaps(heatmap(counts, banks), bankName),
+    gaps: topicGaps(heat, bankName),
     store: {
       reviews: self.reviews,
       voice: shareOfVoice(self, field),
@@ -609,6 +613,8 @@ export async function getMarketOverview(
     },
     alerts: weeklyAlerts(weekRows.filter((w) => w.bankName === bankName)),
     quotes: latest,
+    heat,
+    banks: banks.map((b) => b.bankName),
   };
 }
 
@@ -640,6 +646,9 @@ export interface MarketWide {
   trend: NegativeTrend;
   /** Отзывов о нас в сторах мало для сравнения, но они есть: показываем их. */
   quotes: MarketQuote[];
+  /** Теплокарта рынка по самым крупным компаниям. */
+  heat: HeatRow[];
+  banks: string[];
 }
 
 /**
@@ -669,6 +678,9 @@ export async function getMarketWide(companySlug: string, segment: Segment): Prom
     const reviews = field.reduce((sum, b) => sum + b.reviews, 0);
     const negatives = field.reduce((sum, b) => sum + b.negatives, 0);
     const names = new Set(field.map((b) => b.bankName));
+    const largest = [...field]
+      .sort((a, b) => b.reviews - a.reviews || a.bankName.localeCompare(b.bankName))
+      .slice(0, HEAT_BANKS);
     return {
       segment,
       period,
@@ -694,6 +706,8 @@ export async function getMarketWide(companySlug: string, segment: Segment): Prom
       ),
       trend: marketTrend(weekRows.filter((w) => names.has(w.bankName))),
       quotes: own,
+      heat: heatmap(counts, largest),
+      banks: largest.map((b) => b.bankName),
     };
   }
   return null;

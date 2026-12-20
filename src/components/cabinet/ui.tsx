@@ -71,6 +71,7 @@ export function Metric({
   delta,
   bar,
   note,
+  noteTone,
   href,
   accent = false,
   dim = false,
@@ -83,6 +84,8 @@ export function Metric({
   /** Полоска состава под числом: из чего сложилась доля. */
   bar?: ReactNode;
   note?: string;
+  /** Цвет подписи: «лучше рынка» зелёным, «хуже» красным. */
+  noteTone?: "ok" | "danger" | "neutral";
   href?: ReactNode;
   /** Главная плитка ряда: число крупнее, заливки нет — полоса, а не плашка. */
   accent?: boolean;
@@ -113,7 +116,15 @@ export function Metric({
         {value}
       </p>
       {bar}
-      {note ? <p className="text-xs leading-snug text-ink-soft">{note}</p> : null}
+      {note ? (
+        <p
+          className={`text-[13px] leading-snug ${
+            noteTone === "ok" ? "font-semibold text-ok" : noteTone === "danger" ? "font-semibold text-danger" : "text-ink-soft"
+          }`}
+        >
+          {note}
+        </p>
+      ) : null}
       {href}
     </div>
   );
