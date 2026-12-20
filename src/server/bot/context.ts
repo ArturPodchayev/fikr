@@ -84,6 +84,8 @@ export interface SessionData {
   llmCalls?: number[];
   msgTimes?: number[];
   floodWarnedAt?: number;
+  /** Отзыв из Mini App на iPhone опубликован без фото: следующий снимок — к нему. */
+  photoFor?: { complaintId: string; number: number; at: number };
 }
 
 export type BotContext = Context &

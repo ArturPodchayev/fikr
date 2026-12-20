@@ -9,6 +9,7 @@ import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/ca
 import { companyPopularity } from "@/server/companies/popularity";
 import { analyzeComplaint, submitComplaint, type IntakeDecision } from "@/server/complaints/intake";
 import { countRecentComplaints } from "@/server/complaints/queries";
+import { attachLaterPhoto, openComplaintKeyboard, pendingPhotoFor } from "@/server/complaints/later-photo";
 import { complaintLimitHit, takeLlmBudget } from "../limits";
 import { similarStats, worthShowing, type SimilarStats } from "@/server/complaints/similar";
 import { getSpeechToText } from "@/server/stt";
@@ -525,7 +526,43 @@ export async function handlePhoto(ctx: BotContext): Promise<void> {
   if (await repeatResumeOffer(ctx)) return;
   // Самый большой размер — последний в массиве.
   const photo = ctx.message.photo[ctx.message.photo.length - 1]!;
+  // Скриншот к отзыву, только что опубликованному из Mini App на iPhone.
+  const later = pendingPhotoFor(ctx.session, Date.now());
+  if (later) return attachToPublished(ctx, photo, later);
   await attachPhoto(ctx, photo, { caption: ctx.message.caption?.trim() });
+}
+
+/** Снимок к уже опубликованному отзыву: те же правила, что у формы (Gemini, маска ПДн). */
+export async function attachToPublished(
+  ctx: BotContext,
+  photo: PhotoRef,
+  later: { complaintId: string; number: number },
+): Promise<void> {
+  ctx.session.photoFor = undefined;
+  const status = await Status.start(ctx, ctx.t("intake.readingScreenshot"));
+  await runInBackground(ctx, "photo-later", async () => {
+    showTyping(ctx);
+    let bytes: Uint8Array | null = null;
+    try {
+      const file = await ctx.api.getFile(photo.file_id);
+      bytes = await downloadTelegramFile(file.file_path!);
+    } catch (error) {
+      botLog(ctx, "photo download failed", error);
+    }
+    const result = bytes
+      ? await attachLaterPhoto({ complaintId: later.complaintId, userId: ctx.user!.id, bytes })
+      : "failed";
+    const keyboard = openComplaintKeyboard(later.number, ctx.lang, ctx.t("btn.openComplaint"));
+    const text =
+      result === "ok"
+        ? ctx.t("photoLater.attached", { number: later.number })
+        : result === "rejected"
+          ? ctx.t("photoLater.rejected")
+          : ctx.t("photoLater.failed");
+    // Не документ — даём прислать другой снимок к тому же отзыву.
+    if (result === "rejected") ctx.session.photoFor = { ...later, at: Date.now() };
+    await status.update(text, keyboard ? { reply_markup: keyboard } : undefined);
+  });
 }
 
 /** Фото в черновик. quiet — без подсказок (фото, присланные до подтверждения номера). */

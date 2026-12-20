@@ -353,6 +353,12 @@
       "consent": "Birinchi fikrni chop etish bilan siz ommaviy ofertani qabul qilasiz: {url}\n«Ofertani qabul qilaman», so'ng «Chop etish» tugmasini bosing.",
       "required": "Avval ofertani qabul qiling",
       "thanks": "Oferta qabul qilindi, rahmat. Endi chop etish mumkin."
+    },
+    "photoLater": {
+      "ask": "Fikr #{number} e'lon qilindi. Skrinshot yoki chekni shu yerga yuboring — fikringizga biriktiraman. Karta raqami va F.I.Sh.ni yopaman.",
+      "attached": "Skrinshot fikr #{number} ga biriktirildi. Shaxsiy ma'lumotlar yopildi.",
+      "rejected": "Bu hisobdan yechish yoki yozishma skrinshotiga o'xshamaydi. Boshqa rasm yuboring.",
+      "failed": "Rasmni saqlay olmadik. Yana bir marta yuborib ko'ring."
     }
   },
   "web": {
@@ -631,7 +637,8 @@
         "demoTimer": "javob 2 soatda",
         "demoResolved": "Hal bo'ldi",
         "demoThanks": "Rahmat, pul qaytdi!"
-      }
+      },
+      "photoInChat": "Skrinshotni chatga yuborish"
     },
     "trust": {
       "phone": "Raqam tasdiqlangan",
@@ -814,7 +821,8 @@
         "stagePublish": "E'lon qilyapmiz",
         "summaryCompany": "Kompaniya",
         "summaryText": "Matn",
-        "photoInBot": "Galereya ochilmayaptimi? Skrinshotni botga yuboring — fikrni o'zi tuzadi."
+        "photoLater": "Skrinshotni chatda yuboraman",
+        "photoLaterHint": "Fikr e'lon qilingach, bot skrinshot so'raydi — uni chatga yuborasiz va u fikrga biriktiriladi."
       }
     },
     "voice": {
