@@ -38,7 +38,9 @@ export function SiteShell({ children, hideComplain }: { children: ReactNode; hid
 
   return (
     <div className="relative flex flex-1 flex-col overflow-x-clip">
-      <TmaBridge newHref={locale === "ru" ? "/ru/new" : "/new"} mainLabel={t("nav.complain")} homeLabel={t("tma.tabReviews")} />
+      <TmaBridge newHref={locale === "ru" ? "/ru/new" : "/new"} mainLabel={t("nav.complain")} homeLabel={t("tma.tabReviews")}
+        chatLabel={t("tma.photoInChat")}
+      />
       <header className="site-header sticky top-0 z-20 border-b border-line bg-surface">
         <div className="mx-auto flex h-[60px] w-full max-w-5xl items-center gap-5 px-4">
           <Link href="/" className="text-lg">

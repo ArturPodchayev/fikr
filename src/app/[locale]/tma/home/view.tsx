@@ -213,7 +213,7 @@ export async function TmaHomeView({
 function Shell({ children, newLabel, locale }: { children: ReactNode; newLabel: string; locale: "uz" | "ru" }) {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <TmaBridge newHref={locale === "ru" ? "/ru/new" : "/new"} mainLabel={newLabel} homeLabel={newLabel} />
+      <TmaBridge newHref={locale === "ru" ? "/ru/new" : "/new"} mainLabel={newLabel} homeLabel={newLabel} chatLabel={newLabel} />
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-3 px-4 pb-8">{children}</main>
     </div>
   );

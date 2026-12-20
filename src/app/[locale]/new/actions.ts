@@ -10,6 +10,7 @@ import { resolveCard } from "@/server/cards/issuer";
 import { analyzeComplaint, submitComplaint } from "@/server/complaints/intake";
 import type { StoredFile } from "@/server/complaints/create";
 import { prepareWebPhoto } from "@/server/complaints/web-photo";
+import { requestPhotoLater } from "@/server/complaints/later-photo";
 import { analyzeBudgetSpent, recentWebAnalyses } from "@/server/complaints/web-limits";
 import { acceptOfferForUser, accepted } from "@/server/offer/consent";
 import { currentWebUser } from "@/server/users/web-user";
@@ -161,5 +162,19 @@ export async function submitReviewAction(
 
   // Акцепт записываем только когда отзыв принят: иначе согласие без отзыва.
   if (!offerOk) await acceptOfferForUser(user.id, "web");
+
+  // Mini App на iPhone: скриншот придёт в чат бота и прикрепится к этому отзыву.
+  if (!photo && form.get("photoLater") === "1" && user.telegramId) {
+    const asked = await requestPhotoLater({
+      complaintId: result.complaint.id,
+      number: result.complaint.number,
+      telegramId: user.telegramId,
+      lang: locale,
+    }).catch((error: unknown) => {
+      console.error("[new] photo later request failed", error);
+      return false;
+    });
+    if (asked) return redirect({ href: `/c/${result.complaint.number}?photo=chat`, locale });
+  }
   return redirect({ href: `/c/${result.complaint.number}`, locale });
 }

@@ -41,6 +41,8 @@ type CloudStorage = {
 };
 export type TelegramWebApp = {
   initData: string;
+  platform?: string;
+  close?(): void;
   colorScheme?: "light" | "dark";
   themeParams?: Record<string, string | undefined>;
   ready(): void;
@@ -108,11 +110,14 @@ export function TmaBridge({
   newHref,
   mainLabel,
   homeLabel,
+  chatLabel,
 }: {
   newHref: string;
   mainLabel: string;
   /** «Мои отзывы»: главная кнопка на странице отзыва — там «оставить отзыв» не к месту. */
   homeLabel: string;
+  /** «Отправить скриншот в чат»: отзыв опубликован, скриншот ждёт бот. */
+  chatLabel: string;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -193,9 +198,12 @@ export function TmaBridge({
     if (!button) return;
     // На странице отзыва кнопка ведёт к своим отзывам, на остальных — в форму.
     const onReview = /^(\/ru)?\/c\//.test(pathname);
+    const toChat = onReview && new URLSearchParams(window.location.search).get("photo") === "chat";
     const onMain = () => {
       tg.HapticFeedback?.impactOccurred?.("medium");
       if (screen) return screen.onClick();
+      // Скриншот ждёт бот: закрываем Mini App, под ней — чат с его просьбой.
+      if (toChat && tg.close) return tg.close();
       if (onReview) {
         sessionStorage.removeItem(TMA_FROM_NEW);
         return router.push(tmaHomeHref(pathname));
@@ -203,7 +211,7 @@ export function TmaBridge({
       router.push(newHref);
     };
     button.setParams({
-      text: screen?.label ?? (onReview ? homeLabel : mainLabel),
+      text: screen?.label ?? (toChat ? chatLabel : onReview ? homeLabel : mainLabel),
       color: MAIN_BG,
       text_color: MAIN_INK,
       is_active: screen ? screen.enabled !== false && !screen.loading : true,
@@ -213,7 +221,7 @@ export function TmaBridge({
     else button.hideProgress?.();
     button.onClick(onMain);
     return () => button.offClick(onMain);
-  }, [tg, screen, mainLabel, homeLabel, newHref, router, pathname]);
+  }, [tg, screen, mainLabel, homeLabel, chatLabel, newHref, router, pathname]);
 
   // Форма отзыва открывается мгновенно: код страницы грузим заранее.
   useEffect(() => {

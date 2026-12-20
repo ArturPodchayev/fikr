@@ -2,7 +2,7 @@
 
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { VoiceInput, type VoiceInputLabels } from "@/components/site/voice-input";
-import { getWebApp, TMA_FROM_NEW } from "@/components/site/tma-bridge";
+import { getWebApp, TMA_FROM_NEW, withWebApp } from "@/components/site/tma-bridge";
 import { haptic, useIsTma, useTmaBackButton, useTmaMainButton } from "@/components/site/tma-main";
 import { compressImage, formatBytes, type CompressedImage } from "@/lib/image-compress";
 import { submitReviewAction } from "./actions";
@@ -47,7 +47,8 @@ export interface NewFormStepLabels {
   photoAddHint: string;
   photoPreparing: string;
   photoUnreadable: string;
-  photoInBot: string;
+  photoLater: string;
+  photoLaterHint: string;
   photoReady: string;
   sendingTitle: string;
   sendingHint: string;
@@ -270,6 +271,21 @@ export function NewForm({
       : null,
   );
   useTmaBackButton(isTma && step > 0 && !pending ? back : null);
+
+  // Mini App на iPhone: системная галерея во вложенном WebView Telegram закрывается
+  // сама, поэтому там скриншот присылают в чат бота после публикации.
+  const [iosTma, setIosTma] = useState(false);
+  const [photoLater, setPhotoLater] = useState(false);
+  useEffect(() => {
+    if (!isTma) return;
+    let alive = true;
+    withWebApp((tg) => {
+      if (alive && tg.platform === "ios") setIosTma(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [isTma]);
 
   // Каждая попытка выбора — новый <input type=file>: в WebView на iPhone поле,
   // чей системный лист закрылся без выбора, больше не открывается.
@@ -581,7 +597,28 @@ export function NewForm({
 
       {/* Шаг 3: детали и отправка. */}
       <section hidden={step !== 2} className="flex flex-col gap-4">
-        {photo ? (
+        {iosTma ? (
+          <label className="flex min-h-[76px] cursor-pointer items-center gap-3.5 rounded-[14px] border border-line bg-surface px-4 py-3">
+            <input type="hidden" name="photoLater" value={photoLater ? "1" : ""} />
+            <span aria-hidden className="grid size-11 flex-none place-items-center rounded-full bg-brand-soft text-accent">
+              <svg viewBox="0 0 24 24" className="size-5" {...STROKE}>
+                <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
+                <circle cx="9" cy="10" r="1.6" />
+                <path d="m4.5 17 4.3-4 3.4 3 3.2-3 4 3.6" />
+              </svg>
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-[15px] font-semibold">{s.photoLater}</span>
+              <span className="text-pretty text-[13px] text-ink-faint">{s.photoLaterHint}</span>
+            </span>
+            <input
+              type="checkbox"
+              checked={photoLater}
+              onChange={(e) => setPhotoLater(e.target.checked)}
+              className="size-5 flex-none accent-[var(--brand)]"
+            />
+          </label>
+        ) : photo ? (
           <div className="flex items-center gap-3 rounded-[14px] border border-line bg-surface p-2.5">
             {/* Превью — локальный object URL, оптимизатору картинок тут делать нечего. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -644,21 +681,6 @@ export function NewForm({
           </label>
         )}
         {photoBad ? <p className="-mt-2 text-sm text-danger">{s.photoUnreadable}</p> : null}
-        {/* Запасной путь, если галерея в Telegram не открылась: бот примет скриншот и соберёт отзыв сам. */}
-        {photo ? null : (
-          <a
-            href={botUrl}
-            onClick={(e) => {
-              const tg = getWebApp();
-              if (!tg?.openTelegramLink) return;
-              e.preventDefault();
-              tg.openTelegramLink(botUrl);
-            }}
-            className="-mt-2 self-start text-[13px] font-semibold text-accent"
-          >
-            {s.photoInBot}
-          </a>
-        )}
         <p className="-mt-2 text-pretty text-[13px] text-ink-faint">{labels.photoHint}</p>
 
         <label className="flex flex-col gap-2">
