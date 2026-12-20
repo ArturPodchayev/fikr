@@ -135,6 +135,22 @@ export const COMPANIES: SeedCompany[] = [
   { slug: "oson", name: "Oson", category: "payments", aliases: ["Осон"] },
   { slug: "alif", name: "Alif", category: "payments", aliases: ["Алиф", "Alif Moliya", "Alif Nasiya"] },
   { slug: "uzum-nasiya", name: "Uzum Nasiya", category: "payments", aliases: ["Узум насия", "Uzum рассрочка"] },
+  {
+    slug: "imanpay",
+    name: "Imanpay",
+    category: "payments",
+    descriptionUz: "Islomiy muddatli to'lov (BNPL): tovarni hozir olib, foizsiz bo'lib to'lash.",
+    descriptionRu: "Исламская рассрочка (BNPL): покупка сейчас, оплата частями без процентов.",
+    aliases: ["Iman Pay", "IMAN Pay", "Imon Pay", "Imonpay", "Иманпэй", "Иманпей", "Иман пэй", "Иман пей", "Имон пей"],
+  },
+  {
+    slug: "iman-invest",
+    name: "Iman Invest",
+    category: "payments",
+    descriptionUz: "Halol investitsiyalar ilovasi: islomiy moliya tamoyillariga mos aksiyalar va fondlar.",
+    descriptionRu: "Приложение халяльных инвестиций: акции и фонды по принципам исламских финансов.",
+    aliases: ["Iman Invest", "IMAN Invest", "Imaninvest", "Imon Invest", "Иман инвест", "Иманинвест", "Имон инвест"],
+  },
 
   // ---- операторы связи
   { slug: "ucell", name: "Ucell", category: "telecom", aliases: ["Юселл", "Юсел"] },
