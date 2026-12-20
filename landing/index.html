@@ -9,6 +9,11 @@
 <meta property="og:title" content="fikrhaq — проверяем, сдержал ли банк слово">
 <meta property="og:description" content="Отзыв публикуется открыто, рядом тикает таймер ответа. AI-арбитр отличает ответ по делу от отписки.">
 <meta property="og:url" content="https://landing.fikrhaq.uz/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://fikrhaq-landing.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27%238A1C7C%27/%3E%3Cg transform=%27translate(5.6 7.5) scale(0.0242) translate(-31 -213)%27%3E%3Ccircle cx=%27300%27 cy=%27485%27 r=%27198%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%27146%27/%3E%3Cpath d=%27M501 293V868L820 549%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%27152%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +26,7 @@
   --ok:#7CE3A6;--warn:#FFC56B;--danger:#FF8A8A;
   --grad:linear-gradient(120deg,#F3D9EA 0%,#E9A9DE 30%,#C04BB0 62%,#8A1C7C 100%);
   --ease:cubic-bezier(.2,.8,.2,1);--ease-out:cubic-bezier(.16,1,.3,1);
-  --max:1200px;
+  --max:1280px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg);color:var(--text);font-family:Onest,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;scroll-behavior:smooth}
@@ -88,7 +93,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:100;pointer-events:none
 .eyebrow{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 10px;border:1px solid var(--line2);border-radius:999px;font-size:13px;color:var(--muted);background:rgba(255,255,255,.04);backdrop-filter:blur(6px)}
 .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(124,227,166,.6);animation:pulse 2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(124,227,166,.55)}70%{box-shadow:0 0 0 10px rgba(124,227,166,0)}100%{box-shadow:0 0 0 0 rgba(124,227,166,0)}}
-h1.hero-title{font-size:clamp(46px,7.4vw,108px);line-height:.95;letter-spacing:-.055em;font-weight:800;margin:26px 0 26px;text-wrap:balance}
+h1.hero-title{font-size:clamp(44px,6.6vw,100px);white-space:nowrap;line-height:.95;letter-spacing:-.055em;font-weight:800;margin:26px 0 26px;text-wrap:balance}
 .line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
 .line>span{display:inline-block}
 .js .hero-title .line>span{transform:translateY(110%) rotate(4deg);transform-origin:0 100%;transition:transform 1.2s var(--ease-out)}
@@ -99,6 +104,10 @@ h1.hero-title{font-size:clamp(46px,7.4vw,108px);line-height:.95;letter-spacing:-
 .hero-lead{font-size:clamp(17px,1.5vw,20px);color:var(--muted);max-width:560px;text-wrap:pretty}
 .hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
 .hero-meta{display:flex;gap:28px;margin-top:44px;color:var(--faint);font-size:14px;flex-wrap:wrap}
+.scroll-cue{position:absolute;left:0;right:0;margin:auto;width:max-content;bottom:24px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.scroll-cue i{position:relative;width:1px;height:46px;background:rgba(255,255,255,.12);overflow:hidden}
+.scroll-cue i::after{content:"";position:absolute;left:0;top:-50%;width:1px;height:50%;background:var(--accent);animation:cue 2s var(--ease) infinite}
+@keyframes cue{to{top:100%}}
 .hero-meta strong{display:block;color:#fff;font-size:22px;font-weight:700;letter-spacing:-.02em}
 .fade-up{transition:opacity 1s var(--ease-out),transform 1s var(--ease-out)}
 .js .fade-up{opacity:0;transform:translateY(24px)}
@@ -123,7 +132,8 @@ h1.hero-title{font-size:clamp(46px,7.4vw,108px);line-height:.95;letter-spacing:-
 .chip.danger{color:var(--danger);background:rgba(255,138,138,.12)}
 .chip.ai{color:var(--accent);background:rgba(233,169,222,.12)}
 .chip.ai::before{display:none}
-.rcard .foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rcard .foot{display:flex;gap:8px;flex-wrap:nowrap;align-items:center;min-width:0}
+.rcard .foot .chip{flex:none}
 .rcard.c1{top:20px;transform:translateZ(60px) translateX(-30px)}
 .rcard.c2{top:200px;transform:translateZ(120px) translateX(40px)}
 .rcard.c3{top:370px;transform:translateZ(20px) translateX(-10px)}
@@ -385,6 +395,9 @@ footer a:hover{color:#fff}
 }
 @media (max-width:560px){
   body{font-size:16px}
+  h1.hero-title{font-size:12.6vw}
+  .hero-meta{gap:16px;flex-wrap:nowrap;font-size:12px;margin-top:34px}.hero-meta strong{font-size:18px}
+  .scroll-cue{display:none}
   .wrap{padding:0 18px}
   .hero{padding-top:100px}
   .hero-cta .btn{flex:1}
@@ -460,7 +473,7 @@ footer a:hover{color:#fff}
         <article class="rcard c2">
           <div class="top"><span class="av">Ж</span><span><span class="who">Жасур</span><br>Самарканд · бот</span><span class="bank">Банк B</span></div>
           <p>Перевод на карту завис третий день. Банк ответил: «Вернём деньги до 22.12».</p>
-          <div class="foot"><span class="chip ai">AI: по делу · назван срок</span><span class="chip ok status-flip" id="flip">Слово сдержали</span></div>
+          <div class="foot"><span class="chip ai">AI: по делу</span><span class="chip ok status-flip" id="flip">Слово сдержали</span></div>
         </article>
         <article class="rcard c3">
           <div class="top"><span class="av">М</span><span><span class="who">Мадина</span><br>Наманган · сайт</span><span class="bank">Банк C</span></div>
@@ -470,6 +483,7 @@ footer a:hover{color:#fff}
       </div>
     </div>
   </div>
+  <a class="scroll-cue fade-up d4" href="#how" aria-label="Листайте вниз">Листайте<i></i></a>
 </section>
 
 <!-- MARQUEE -->
@@ -772,7 +786,7 @@ tick();setInterval(tick,1000);
 
 /* status flip in hero */
 const flip=$('#flip');
-if(flip&&!RM){const st=[['ok','Слово сдержали'],['warn','Обещано до 22.12'],['ok','Решено — подтвердил клиент']];let i=0;
+if(flip&&!RM){const st=[['ok','Слово сдержали'],['warn','Обещано до 22.12'],['ok','Решено клиентом']];let i=0;
   setInterval(()=>{flip.classList.add('out');setTimeout(()=>{i=(i+1)%st.length;flip.className='chip status-flip '+st[i][0];flip.textContent=st[i][1]},400)},3200);}
 
 /* count-up */
@@ -812,7 +826,7 @@ addEventListener('scroll',lad,{passive:true});lad();
 
 /* heatmap */
 const heat=$('#heat');
-if(heat){const cols=['Вы','Банк A','Банк B','Банк C','Банк D','Банк E'];const rows=['Переводы','Приложение','Карты','Кредиты','Колл-центр'];
+if(heat){const cols=innerWidth<600?['Вы','A','B','C','D','E']:['Вы','Банк A','Банк B','Банк C','Банк D','Банк E'];const rows=['Переводы','Приложение','Карты','Кредиты','Колл-центр'];
   const vals=[[.25,.7,.55,.85,.4,.6],[.15,.5,.9,.45,.65,.3],[.3,.35,.4,.75,.5,.8],[.1,.6,.3,.5,.9,.45],[.2,.8,.65,.35,.55,.7]];
   let h='<span></span>'+cols.map((c,i)=>`<b class="${i?'':'you'}" style="text-align:center">${c}</b>`).join('');
   rows.forEach((r,ri)=>{h+=`<b>${r}</b>`+vals[ri].map((v,ci)=>`<i class="${ci?'':'youc'}" style="--h:${(.08+v*.75).toFixed(2)};transition-delay:${(ri*6+ci)*.025}s"></i>`).join('')});
