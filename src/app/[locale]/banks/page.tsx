@@ -2,23 +2,13 @@ import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
 import type { Locale } from "next-intl";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { Chip } from "@/components/site/chip";
 import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { getRatings, listCompanies } from "@/server/public/stats";
 import { hasEnoughCases } from "@/server/ratings/score";
 
-/** Фильтры страницы — подмножество бейджей банков. */
-const FILTERS = ["state", "digital", "foreign"] as const;
-type Filter = (typeof FILTERS)[number];
-
-function parseFilter(value: string | string[] | undefined): Filter | undefined {
-  const v = Array.isArray(value) ? value[0] : value;
-  return FILTERS.find((f) => f === v);
-}
-
-export default async function BanksPage({ params, searchParams }: PageProps<"/[locale]/banks">) {
+export default async function BanksPage({ params }: PageProps<"/[locale]/banks">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const t = await getTranslations("web.banks");
@@ -36,21 +26,23 @@ export default async function BanksPage({ params, searchParams }: PageProps<"/[l
         </Link>
       </header>
       <Suspense fallback={<BlockSkeleton lines={6} />}>
-        <BankRatings searchParams={searchParams} />
+        <BankRatings />
       </Suspense>
     </SiteShell>
   );
 }
 
-async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale]/banks">["searchParams"] }) {
+/**
+ * Без фильтров по типу банка (госдоля, цифровой, иностранный капитал):
+ * команда попросила убрать — делить банки по владельцу не наша задача.
+ */
+async function BankRatings() {
   await connection();
-  const flag = parseFilter((await searchParams).flag);
-  const filter = { category: "bank", flag };
-  const [{ best, silent }, banks, t, tf, tu, format] = await Promise.all([
+  const filter = { category: "bank" };
+  const [{ best, silent }, banks, t, tu, format] = await Promise.all([
     getRatings(10, filter),
     listCompanies(filter),
     getTranslations("web.banks"),
-    getTranslations("web.company.flags"),
     getTranslations("web.units"),
     getFormatter(),
   ]);
@@ -62,20 +54,6 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
 
   return (
     <>
-      <nav
-        aria-label={t("filterLabel")}
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        <Chip href="/banks" active={!flag}>
-          {t("all")}
-        </Chip>
-        {FILTERS.map((f) => (
-          <Chip key={f} href={`/banks?flag=${f}`} active={flag === f}>
-            {tf(f)}
-          </Chip>
-        ))}
-      </nav>
-
       <div className="grid gap-9 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
         <div className="flex min-w-0 flex-col gap-9">
           <section className="flex min-w-0 flex-col">
