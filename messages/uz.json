@@ -825,6 +825,45 @@
       "contents": "Mundarija",
       "version": "{version} tahriri",
       "footerLink": "Oferta"
+    },
+    "pulse": {
+      "title": "Bozor pulsi",
+      "headline": "O'zbekiston banklari mijozlarga qanday javob beryapti — hozirning o'zida",
+      "lead": "Barcha banklar bitta jonli to'rda: kim jim, kim javob kutmoqda, kim allaqachon javob berdi.",
+      "live": "Jonli",
+      "tashkent": "Toshkent",
+      "analyzed": "Tahlil qilingan fikrlar",
+      "analyzedHint": "Shundan {ours} tasi fikrhaq'da qoldirilgan, qolganlari do'konlar, ijtimoiy tarmoqlar va xaritalardagi ochiq fikrlar.",
+      "statWaiting": "Javob kutmoqda",
+      "statAnswered": "Bank javob berdi",
+      "statResolved": "Hal qilindi",
+      "statSilent": "Bir kundan ortiq jim banklar",
+      "state": {
+        "silent": "Jim",
+        "waiting": "Javob kutmoqda",
+        "answered": "Javob berdi",
+        "quiet": "Tinch"
+      },
+      "openMore": "yana {n}",
+      "casesLine": "{cases} ta fikr · hal qilindi {resolved}",
+      "marketLine": "Do'konlarda {n} ta fikr",
+      "noData": "Hozircha fikrlar yo'q",
+      "legend": {
+        "silent": "Bir kundan ortiq jim",
+        "waiting": "Javob kutmoqda",
+        "answered": "Hammasiga javob berdi",
+        "quiet": "fikrhaq orqali fikr yo'q",
+        "heat": "Do'konlardagi salbiy ulush"
+      },
+      "eventsTitle": "Hozirgina",
+      "eventsEmpty": "Hozircha fikrlar yo'q. Birinchi bo'lib yozing.",
+      "thanks": "Minnatdorchilik",
+      "incoming": "Yangi fikr",
+      "incomingThanks": "Yangi minnatdorchilik",
+      "qrTitle": "Kamerani yo'naltiring va botga yozing",
+      "qrHint": "Fikringiz bir necha soniyada shu ekranda paydo bo'ladi.",
+      "sourceNote": "Ochiq manbalardagi {n} ta fikr faqat umumiy hisoblagich va salbiy shkalada hisobga olingan. Ekranda demo ma'lumotlar yo'q.",
+      "homeLink": "Bozor pulsini ko'rish"
     }
   },
   "cabinet": {

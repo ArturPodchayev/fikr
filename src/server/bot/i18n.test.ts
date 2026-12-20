@@ -90,6 +90,9 @@ const VALUES = {
   progress: "62 %",
   // Настройки кабинета: логин компании.
   login: "tbc-bank@cabinet.fikr.uz",
+  // Пульс рынка.
+  ours: 42,
+  cases: 3,
 };
 
 describe("bot dictionaries", () => {

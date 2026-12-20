@@ -604,3 +604,367 @@ body[data-tour-waiting] [data-name="nextstep-overlay"] {
   /* important: позицию и прозрачность слою ставит motion прямо в style. */
   opacity: 0 !important;
 }
+
+/*
+ * «Пульс рынка» (/pulse) — экран для сцены, здесь смелее, чем на сайте:
+ * плитки дышат цветом состояния, луч «радара» проходит по сетке, цифры
+ * крутятся одометром. Всё — только transform и opacity, контент виден
+ * с первого байта (ничего не стартует с opacity:0), при reduced-motion — статика.
+ */
+.pulse {
+  --p-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pulse-orb {
+  position: absolute;
+  z-index: -1;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.pulse-orb-a {
+  top: -35vmax;
+  left: -20vmax;
+  background: radial-gradient(closest-side, rgb(138 28 124 / 0.22), transparent);
+  animation: orbdrift 26s ease-in-out infinite alternate;
+}
+.pulse-orb-b {
+  right: -30vmax;
+  bottom: -40vmax;
+  background: radial-gradient(closest-side, rgb(91 199 147 / 0.1), transparent);
+  animation: orbdrift 32s ease-in-out infinite alternate-reverse;
+}
+@keyframes orbdrift {
+  to {
+    transform: translate3d(12vmax, 8vmax, 0) scale(1.15);
+  }
+}
+
+/* Одометр: лента 0–9, позиция — inline transform; въезд с нуля — CSS, без JS. */
+.odo {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+.odo-d {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+}
+.odo-s {
+  display: flex;
+  flex-direction: column;
+  transition: transform 1.2s var(--p-ease, ease-out);
+  animation: odoin 2.4s var(--p-ease, ease-out) backwards;
+}
+.odo-s > span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+.odo-sep {
+  display: inline-block;
+  line-height: 1;
+}
+@keyframes odoin {
+  from {
+    transform: translateY(0);
+  }
+}
+.pulse-big {
+  display: flex;
+  margin-top: 0.35rem;
+  font-size: clamp(56px, 7.2vw, 124px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+/* Сетка банков: 7×5 на проекторе. */
+.pulse-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 10px;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 18px;
+}
+@media (min-width: 1280px) {
+  .pulse-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+.pulse-tile {
+  --tone: var(--line-strong);
+  position: relative;
+  display: flex;
+  min-height: 104px;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 12px 14px 14px;
+  animation: tilein 0.8s var(--p-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 22ms);
+  transition: transform 0.3s var(--p-ease);
+}
+.pulse-tile:hover {
+  transform: translateY(-2px);
+}
+.pulse-tile[data-state="silent"] {
+  --tone: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+}
+.pulse-tile[data-state="waiting"] {
+  --tone: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 40%, var(--line));
+}
+.pulse-tile[data-state="answered"] {
+  --tone: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 35%, var(--line));
+}
+@keyframes tilein {
+  from {
+    transform: translateY(14px) scale(0.96);
+  }
+}
+
+/* Заливка цветом состояния: горящие банки дышат, ответившие светятся ровно. */
+.pulse-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--tone) 26%, transparent), transparent 70%);
+  opacity: 0;
+}
+.pulse-tile[data-state="silent"] .pulse-wash {
+  opacity: 1;
+  animation: breathe 1.6s ease-in-out infinite;
+}
+.pulse-tile[data-state="waiting"] .pulse-wash {
+  opacity: 0.85;
+  animation: breathe 3.2s ease-in-out infinite;
+}
+.pulse-tile[data-state="answered"] .pulse-wash {
+  opacity: 0.6;
+  transition: opacity 1.2s ease;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.pulse-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tone);
+}
+.pulse-tile[data-state="quiet"] .pulse-label {
+  color: var(--ink-faint);
+}
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.pulse-legend {
+  --tone: var(--line-strong);
+}
+.pulse-legend[data-state="silent"] {
+  --tone: var(--danger);
+}
+.pulse-legend[data-state="waiting"] {
+  --tone: var(--warn);
+}
+.pulse-legend[data-state="answered"] {
+  --tone: var(--ok);
+}
+.pulse-tile[data-state="silent"] .pulse-dot {
+  animation: dotping 1.6s ease-in-out infinite;
+}
+@keyframes dotping {
+  50% {
+    transform: scale(1.6);
+    opacity: 0.55;
+  }
+}
+
+/* Доля негатива в сторах. */
+.pulse-heat {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--line);
+}
+.pulse-heat > span,
+.pulse-legend-heat {
+  display: block;
+  height: 100%;
+  background: color-mix(in srgb, var(--danger) 70%, var(--warn));
+  transform-origin: left;
+  transition: transform 1.2s var(--p-ease);
+}
+.pulse-legend-heat {
+  width: 22px;
+  height: 3px;
+}
+
+/* В банк прилетел отзыв: плитка подпрыгивает, по ней расходится кольцо акцента. */
+.pulse-hit,
+.pulse-okwave {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.pulse-hit {
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 70%);
+  animation: tilehit 1.8s var(--p-ease) both;
+}
+.pulse-tile:has(.pulse-hit) {
+  animation: tilepop 0.9s var(--p-ease);
+  z-index: 1;
+}
+@keyframes tilehit {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+@keyframes tilepop {
+  30% {
+    transform: scale(1.08);
+  }
+}
+/* Банк ответил: снизу вверх поднимается зелёная волна и гаснет. */
+.pulse-okwave {
+  background: linear-gradient(to top, color-mix(in srgb, var(--ok) 50%, transparent), transparent);
+  transform-origin: bottom;
+  animation: okwave 1.8s var(--p-ease) both;
+}
+@keyframes okwave {
+  0% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+/* Луч радара по сетке. */
+.pulse-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 22%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(221 163 212 / 0.07) 70%, rgb(221 163 212 / 0.16));
+  transform: translateX(-100%);
+  animation: sweep 7s linear infinite;
+}
+@keyframes sweep {
+  to {
+    transform: translateX(560%);
+  }
+}
+
+.pulse-livedot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--danger);
+}
+.pulse-livedot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: liveping 1.6s ease-out infinite;
+}
+@keyframes liveping {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+/* Новый отзыв: карточка всплывает, держится и уходит; экран коротко вспыхивает. */
+.pulse-toast {
+  animation: pulsetoast 6.5s var(--p-ease) both;
+}
+@keyframes pulsetoast {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) scale(0.9);
+  }
+  8%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.97);
+  }
+}
+.pulse-screenflash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgb(221 163 212 / 0.22), rgb(17 17 19 / 0.55) 70%);
+  animation: screenflash 6.5s ease-out both;
+}
+@keyframes screenflash {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse *,
+  .pulse *::before,
+  .pulse *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .pulse-hit,
+  .pulse-okwave,
+  .pulse-screenflash {
+    display: none;
+  }
+}
