@@ -966,10 +966,10 @@
     "login": {
       "title": "Kompaniya kabinetiga kirish",
       "lead": "Taymer qizarib ketmasidan mijozlar fikrlariga javob bering.",
-      "email": "Email",
+      "email": "Login",
       "password": "Parol",
       "submit": "Kirish",
-      "invalid": "Email yoki parol noto'g'ri.",
+      "invalid": "Login yoki parol noto'g'ri.",
       "hint": "Kirish huquqini fikrhaq jamoasi beradi. Huquq bo'lmasa — bizga yozing.",
       "personal": "Shaxsiy kirish",
       "telegram": "Telegram orqali kirish",
@@ -985,7 +985,16 @@
       "expired": "Havola muddati tugagan yoki allaqachon ishlatilgan. Yangisini so'rang.",
       "telegramHint": "Kabinet darhol ochiladi, parol kerak emas.",
       "telegramBot": "Telegramda davom etish",
-      "telegramBotHint": "fikrhaq boti ochilib, kirish havolasini yuboradi: Telegramning ichki brauzerida oauth.telegram.org orqali kirish ishlamaydi."
+      "telegramBotHint": "fikrhaq boti ochilib, kirish havolasini yuboradi: Telegramning ichki brauzerida oauth.telegram.org orqali kirish ishlamaydi.",
+      "emailPlaceholder": "bank@cabinet.fikr.uz",
+      "show": "Parolni ko'rsatish",
+      "hide": "Parolni yashirish",
+      "asideTitle": "Mijozlaringiz fikrlari — bitta oynada",
+      "asideLead": "fikrhaq'dagi kompaniya kabineti: taymerli fikrlar navbati, AI qoralama bilan javoblar va bozor bilan solishtirish.",
+      "point1": "Taymerli navbat: kim javobni eng uzoq kutayotgani ko'rinadi",
+      "point2": "AI javob qoralamasi va rasmiyatchilikka tekshiruv",
+      "point3": "Do'konlardagi baho va shikoyat mavzulari bozorga nisbatan",
+      "asideNote": "Har bir kompaniyaga bitta kirish. Login va parolni fikrhaq jamoasi beradi — kirish bo'lmasa, bizga yozing."
     },
     "join": {
       "title": "{company} kabinetiga kirish huquqi",
