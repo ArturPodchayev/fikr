@@ -654,7 +654,13 @@
       "complaints": "Fikrlar",
       "answered": "Kompaniya javob bergan",
       "resolved": "Mijoz fikricha hal qilingan",
-      "ableVerified": "Shaxs tasdiqlangan (Able ID)"
+      "ableVerified": "Shaxs tasdiqlangan (Able ID)",
+      "pilotTitle": "Platformadan tashqari pilot (jamoa ma'lumotlari)",
+      "pilotLead": "Jamoa bevosita ishlagan odamlar. Ular bazada yo'q, shuning uchun yuqoridagi raqamlarga kirmaydi.",
+      "pilotUsers": "Foydalanuvchilar",
+      "pilotPhone": "+998 tasdiqlangan",
+      "pilotResolved": "Hal qilingan holatlar",
+      "pilotTotal": "Pilot bilan jami: {users} foydalanuvchi, {resolved} ta hal qilingan"
     },
     "footerStats": "Statistika",
     "replyCheck": {
