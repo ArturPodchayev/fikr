@@ -2,6 +2,7 @@ import { Suspense, type CSSProperties } from "react";
 import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { QuoteList } from "@/components/cabinet/market-blocks";
+import { StoreReply } from "@/components/cabinet/store-reply";
 import { getStoreReviews } from "@/server/cabinet/market";
 import { RiskBadges, StatusPill } from "@/components/cabinet/badges";
 import { LiveTimer } from "@/components/cabinet/live-timer";
@@ -62,6 +63,14 @@ async function Queue({ params, searchParams }: Props) {
     format.dateTime(new Date(`${date}T00:00:00Z`), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
   const t = await getTranslations("cabinet");
+  const replyLabels = {
+    draft: t("queue.storeDraft"),
+    drafting: t("queue.storeDrafting"),
+    failed: t("queue.storeFailed"),
+    copy: t("queue.storeCopy"),
+    copied: t("queue.storeCopied"),
+    open: t("queue.storeReply"),
+  };
   const now = await requestNow();
   const ru = locale === "ru";
 
@@ -225,7 +234,13 @@ async function Queue({ params, searchParams }: Props) {
             <span className="text-xs font-semibold text-ink-soft">{t("queue.count", { count: storeReviews.length })}</span>
           </h2>
           <p className="text-sm text-ink-soft">{t("queue.storeNote")}</p>
-          <QuoteList quotes={storeReviews} empty="" openLabel={tm("openInStore")} dateOf={fullDay} />
+          <QuoteList
+            quotes={storeReviews}
+            empty=""
+            openLabel={tm("openInStore")}
+            dateOf={fullDay}
+            extra={(q) => <StoreReply review={q.text} url={q.url} labels={replyLabels} />}
+          />
         </section>
       ) : null}
     </CabinetShell>

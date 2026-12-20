@@ -298,6 +298,7 @@ export function QuoteList({
   empty,
   openLabel,
   dateOf,
+  extra,
 }: {
   quotes: {
     text: string;
@@ -310,6 +311,8 @@ export function QuoteList({
   empty: string;
   openLabel: string;
   dateOf: (date: string) => string;
+  /** Что показать под отзывом, например кнопки ответа. */
+  extra?: (quote: { text: string; url: string | null }) => ReactNode;
 }) {
   if (!quotes.length) return <p className="py-6 text-sm text-ink-faint">{empty}</p>;
   return (
@@ -354,6 +357,7 @@ export function QuoteList({
               </a>
             ) : null}
           </p>
+          {extra?.(quote)}
         </li>
       ))}
     </ul>
