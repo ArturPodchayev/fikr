@@ -120,6 +120,11 @@ export const MARKET_CATEGORIES = [
   "sim",
   "offices",
   "charges",
+  // Инвестиции и исламские финансы (IMAN Invest).
+  "withdrawal",
+  "trust",
+  "returns",
+  "nasiya",
   "other",
 ] as const;
 

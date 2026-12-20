@@ -1651,7 +1651,11 @@
         "plans": "Tariflar va paketlar",
         "sim": "SIM va raqam",
         "offices": "Ofislar va xizmat",
-        "charges": "Yechib olish va pullik xizmatlar"
+        "charges": "Yechib olish va pullik xizmatlar",
+        "withdrawal": "Pulni yechib olish",
+        "trust": "Ishonch va shariat",
+        "returns": "Daromad va shartlar",
+        "nasiya": "Nasiya va buyurtmalar"
       },
       "onlyUs": "tanlanmada segmentning boshqa kompaniyalari hozircha yo'q",
       "alertsShort": "Alertlar uchun kamida {weeks} hafta tarix kerak, bu segment tanlanmasi esa faqat so'nggi oyni qamraydi.",

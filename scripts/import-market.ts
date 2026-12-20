@@ -50,7 +50,9 @@ const SEGMENT_BY_COMPANY: Record<string, Segment> = {
   click: "payments",
   clicksuperapp: "payments",
   imanpay: "payments",
-  imaninvest: "payments",
+  // IMAN Invest — розничное приложение: сравниваем с Uzum, Alif и Ipak, и за год виден обвал после 26.10.
+  imaninvest: "retail",
+  imanum: "retail",
   beeline: "telecom",
   beelineuzbekistan: "telecom",
   ucell: "telecom",
@@ -95,6 +97,11 @@ const CATEGORY_BY_LABEL: Record<string, MarketCategory> = {
   "Офисы и обслуживание": "offices",
   "Баланс, списания и платные услуги": "charges",
   "Платежи и переводы в приложении": "payments",
+  // Инвестиции и исламские финансы (IMAN Invest).
+  "Вывод средств и возврат инвестиций": "withdrawal",
+  "Доверие, мошенничество и шариатский спор": "trust",
+  "Доходность и условия инвестирования": "returns",
+  "Рассрочка IMAN Nasiya и заказы": "nasiya",
   // Соцсети: пост может вообще ни о чём не говорить по существу.
   "Общее упоминание без деталей": "other",
   "Не по теме / не о банкинге": "other",
