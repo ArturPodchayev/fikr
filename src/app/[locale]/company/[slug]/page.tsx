@@ -214,10 +214,16 @@ async function Company({
                       kpi.value
                     )}
                   </dd>
-                  {/* Засечка рынка: число компании само по себе ничего не говорит. */}
-                  <dd className="text-[13px] leading-tight text-ink-faint">
-                    {kpi.base === null ? t("lowData") : tm("marketMedian", { value: kpi.base })}
-                  </dd>
+                  {/*
+                   * Засечка рынка: число компании само по себе ничего не говорит.
+                   * Когда рынок не посчитан, строки нет вовсе — два «мало данных»
+                   * подряд выглядят как ошибка вёрстки.
+                   */}
+                  {kpi.base === null ? null : (
+                    <dd className="text-[13px] leading-tight text-ink-faint">
+                      {tm("marketMedian", { value: kpi.base })}
+                    </dd>
+                  )}
                 </div>
               ))}
             </dl>

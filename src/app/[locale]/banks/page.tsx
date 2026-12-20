@@ -157,7 +157,11 @@ async function BankRatings({ searchParams }: { searchParams: PageProps<"/[locale
                 </tbody>
               </table>
             ) : (
-              <Empty>{t("ratingEmpty")}</Empty>
+              /*
+               * Отзывы есть, но ни у кого не набралось на место — это не
+               * «рейтинга ещё нет», а «копим данные»: так и пишем.
+               */
+              <Empty>{collecting.length ? t("collectingHint") : t("ratingEmpty")}</Empty>
             )}
           </section>
 
