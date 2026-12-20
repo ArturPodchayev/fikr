@@ -101,7 +101,19 @@ export function tmaHomeHref(pathname: string): string {
  * useTmaMainButton), BackButton на внутренних страницах. /me здесь — это дом Mini App.
  */
 
-export function TmaBridge({ newHref, mainLabel }: { newHref: string; mainLabel: string }) {
+/** Отзыв только что отправлен из формы: «назад» со страницы отзыва ведёт домой, а не в форму. */
+export const TMA_FROM_NEW = "fikr:tma-from-new";
+
+export function TmaBridge({
+  newHref,
+  mainLabel,
+  homeLabel,
+}: {
+  newHref: string;
+  mainLabel: string;
+  /** «Мои отзывы»: главная кнопка на странице отзыва — там «оставить отзыв» не к месту. */
+  homeLabel: string;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   // Кнопку экрана (форма отзыва, форма Able) регистрирует сама страница.
@@ -142,6 +154,8 @@ export function TmaBridge({ newHref, mainLabel }: { newHref: string; mainLabel: 
     const onTap = (event: Event) => {
       const target = event.target as HTMLElement | null;
       if (!target?.closest?.("button, a, [role='button'], label, summary")) return;
+      // Выбор файла на iPhone открывает системный лист: лишние события Telegram его не трогают.
+      if (target.closest("[data-file-pick]")) return;
       tg.HapticFeedback?.impactOccurred?.("light");
     };
     document.addEventListener("pointerdown", onTap, { passive: true, capture: true });
@@ -159,22 +173,37 @@ export function TmaBridge({ newHref, mainLabel }: { newHref: string; mainLabel: 
       button.hide();
       return;
     }
-    const onBack = () => (screenBack ? screenBack() : window.history.back());
+    const fromNew = /^(\/ru)?\/c\//.test(pathname) && sessionStorage.getItem(TMA_FROM_NEW) === "1";
+    const onBack = () => {
+      if (screenBack) return screenBack();
+      if (fromNew) {
+        sessionStorage.removeItem(TMA_FROM_NEW);
+        return router.replace(tmaHomeHref(pathname));
+      }
+      window.history.back();
+    };
     button.onClick(onBack);
     button.show();
     return () => button.offClick(onBack);
-  }, [tg, pathname, screenBack]);
+  }, [tg, pathname, screenBack, router]);
 
   // По умолчанию кнопка ведёт в форму отзыва; на самих формах она их отправляет.
   useEffect(() => {
     const button = tg?.MainButton;
     if (!button) return;
+    // На странице отзыва кнопка ведёт к своим отзывам, на остальных — в форму.
+    const onReview = /^(\/ru)?\/c\//.test(pathname);
     const onMain = () => {
       tg.HapticFeedback?.impactOccurred?.("medium");
-      return screen ? screen.onClick() : router.push(newHref);
+      if (screen) return screen.onClick();
+      if (onReview) {
+        sessionStorage.removeItem(TMA_FROM_NEW);
+        return router.push(tmaHomeHref(pathname));
+      }
+      router.push(newHref);
     };
     button.setParams({
-      text: screen?.label ?? mainLabel,
+      text: screen?.label ?? (onReview ? homeLabel : mainLabel),
       color: MAIN_BG,
       text_color: MAIN_INK,
       is_active: screen ? screen.enabled !== false && !screen.loading : true,
@@ -184,7 +213,7 @@ export function TmaBridge({ newHref, mainLabel }: { newHref: string; mainLabel: 
     else button.hideProgress?.();
     button.onClick(onMain);
     return () => button.offClick(onMain);
-  }, [tg, screen, mainLabel, newHref, router]);
+  }, [tg, screen, mainLabel, homeLabel, newHref, router, pathname]);
 
   // Форма отзыва открывается мгновенно: код страницы грузим заранее.
   useEffect(() => {
