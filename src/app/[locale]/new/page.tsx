@@ -211,6 +211,7 @@ async function New({ params, searchParams }: Props) {
                 photoAddHint: ts("photoAddHint"),
                 photoPreparing: ts("photoPreparing"),
                 photoUnreadable: ts("photoUnreadable"),
+                photoInBot: ts("photoInBot"),
                 photoReady: ts.raw("photoReady") as string,
                 sendingTitle: ts("sendingTitle"),
                 sendingHint: ts("sendingHint"),

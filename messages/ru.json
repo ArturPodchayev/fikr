@@ -813,7 +813,8 @@
         "stagePrivacy": "Скрываем личные данные",
         "stagePublish": "Публикуем",
         "summaryCompany": "Компания",
-        "summaryText": "Текст"
+        "summaryText": "Текст",
+        "photoInBot": "Галерея не открывается? Отправьте скриншот боту — он сам соберёт отзыв."
       }
     },
     "voice": {

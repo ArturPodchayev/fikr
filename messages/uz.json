@@ -813,7 +813,8 @@
         "stagePrivacy": "Shaxsiy ma'lumotlarni yashiryapmiz",
         "stagePublish": "E'lon qilyapmiz",
         "summaryCompany": "Kompaniya",
-        "summaryText": "Matn"
+        "summaryText": "Matn",
+        "photoInBot": "Galereya ochilmayaptimi? Skrinshotni botga yuboring — fikrni o'zi tuzadi."
       }
     },
     "voice": {

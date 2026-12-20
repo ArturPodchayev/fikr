@@ -38,8 +38,26 @@ async function decode(file: File): Promise<{ source: CanvasImageSource; width: n
   }
 }
 
-/** null — браузер не смог прочитать картинку (например, HEIC на Android). */
+/** Сколько ждём перерисовку: большой HEIC на старом iPhone может не декодироваться вовсе. */
+const DECODE_TIMEOUT_MS = 7000;
+const ACCEPT_AS_IS = 3 * 1024 * 1024;
+
+/**
+ * null — картинку не прочитать и как есть она не подходит. Если сжать не вышло
+ * (или слишком долго), а исходник — JPEG/PNG/WebP до 3 МБ, отдаём исходник.
+ */
 export async function compressImage(file: File): Promise<CompressedImage | null> {
+  const asIs = (): CompressedImage | null =>
+    KEEP_TYPES.includes(file.type) && file.size <= ACCEPT_AS_IS
+      ? { file, previewUrl: URL.createObjectURL(file) }
+      : null;
+  const timeout = new Promise<"timeout">((resolve) => window.setTimeout(() => resolve("timeout"), DECODE_TIMEOUT_MS));
+  const result = await Promise.race([shrink(file).catch(() => null), timeout]);
+  if (result === "timeout" || result === null) return asIs();
+  return result;
+}
+
+async function shrink(file: File): Promise<CompressedImage | null> {
   if (KEEP_TYPES.includes(file.type) && file.size <= KEEP_BELOW) {
     return { file, previewUrl: URL.createObjectURL(file) };
   }

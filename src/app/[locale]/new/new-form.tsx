@@ -47,6 +47,7 @@ export interface NewFormStepLabels {
   photoAddHint: string;
   photoPreparing: string;
   photoUnreadable: string;
+  photoInBot: string;
   photoReady: string;
   sendingTitle: string;
   sendingHint: string;
@@ -270,20 +271,49 @@ export function NewForm({
   );
   useTmaBackButton(isTma && step > 0 && !pending ? back : null);
 
+  // Каждая попытка выбора — новый <input type=file>: в WebView на iPhone поле,
+  // чей системный лист закрылся без выбора, больше не открывается.
+  const [pickerKey, setPickerKey] = useState(0);
+  const pickStarted = useRef(0);
+  const pickChanged = useRef(0);
+  useEffect(() => {
+    const onReturn = () => {
+      if (document.hidden || !pickStarted.current) return;
+      const started = pickStarted.current;
+      // change приходит сразу после закрытия листа; ждём его, потом решаем.
+      window.setTimeout(() => {
+        if (pickStarted.current !== started || pickChanged.current >= started) return;
+        pickStarted.current = 0;
+        setPickerKey((k) => k + 1);
+      }, 1500);
+    };
+    window.addEventListener("focus", onReturn);
+    document.addEventListener("visibilitychange", onReturn);
+    return () => {
+      window.removeEventListener("focus", onReturn);
+      document.removeEventListener("visibilitychange", onReturn);
+    };
+  }, []);
+
   const onPhoto = async (file: File | undefined) => {
-    if (!file) return;
+    pickChanged.current = Date.now();
+    pickStarted.current = 0;
+    if (!file) return setPickerKey((k) => k + 1);
     setPhotoBad(false);
     setPhotoBusy(true);
-    const ready = await compressImage(file);
+    let ready: CompressedImage | null = null;
+    try {
+      ready = await compressImage(file);
+    } catch {
+      ready = null;
+    }
     setPhotoBusy(false);
+    setPickerKey((k) => k + 1);
     if (!ready) {
-      if (photoRef.current) photoRef.current.value = "";
       setPhotoBad(true);
       haptic("error");
       return;
     }
-    // Поле очищаем после чтения: тот же файл можно выбрать снова.
-    if (photoRef.current) photoRef.current.value = "";
     setPhoto(ready);
     haptic("success");
   };
@@ -581,16 +611,18 @@ export function NewForm({
            */
           <label
             data-file-pick
-            className={`relative flex min-h-[76px] items-center gap-3.5 overflow-hidden rounded-[14px] border border-dashed border-line-strong bg-surface px-4 text-left ${
-              photoBusy ? "pointer-events-none" : ""
-            }`}
+            className="relative flex min-h-[76px] items-center gap-3.5 overflow-hidden rounded-[14px] border border-dashed border-line-strong bg-surface px-4 text-left"
           >
             <input
+              key={pickerKey}
               ref={photoRef}
               type="file"
               accept="image/*"
+              disabled={photoBusy}
               aria-label={s.photoAdd}
-              onClick={() => (document.activeElement as HTMLElement | null)?.blur?.()}
+              onClick={() => {
+                pickStarted.current = Date.now();
+              }}
               onChange={(e) => void onPhoto(e.target.files?.[0])}
               className="absolute inset-0 z-10 cursor-pointer opacity-0"
             />
@@ -612,6 +644,21 @@ export function NewForm({
           </label>
         )}
         {photoBad ? <p className="-mt-2 text-sm text-danger">{s.photoUnreadable}</p> : null}
+        {/* Запасной путь, если галерея в Telegram не открылась: бот примет скриншот и соберёт отзыв сам. */}
+        {photo ? null : (
+          <a
+            href={botUrl}
+            onClick={(e) => {
+              const tg = getWebApp();
+              if (!tg?.openTelegramLink) return;
+              e.preventDefault();
+              tg.openTelegramLink(botUrl);
+            }}
+            className="-mt-2 self-start text-[13px] font-semibold text-accent"
+          >
+            {s.photoInBot}
+          </a>
+        )}
         <p className="-mt-2 text-pretty text-[13px] text-ink-faint">{labels.photoHint}</p>
 
         <label className="flex flex-col gap-2">
