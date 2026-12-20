@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { getTmaMain, serverTmaMain, subscribeTmaMain } from "./tma-main";
+import {
+  getTmaBack,
+  getTmaMain,
+  serverTmaBack,
+  serverTmaMain,
+  subscribeTmaBack,
+  subscribeTmaMain,
+} from "./tma-main";
 import { applyTmaTheme } from "./tma-theme";
 
 /** Флаг «мы внутри Telegram Mini App»: ставится на /tma при успешном входе. */
@@ -99,70 +106,90 @@ export function TmaBridge({ newHref, mainLabel }: { newHref: string; mainLabel: 
   const router = useRouter();
   // Кнопку экрана (форма отзыва, форма Able) регистрирует сама страница.
   const screen = useSyncExternalStore(subscribeTmaMain, getTmaMain, serverTmaMain);
+  const screenBack = useSyncExternalStore(subscribeTmaBack, getTmaBack, serverTmaBack);
+  // WebApp появляется после загрузки скрипта Telegram. Все подписки ниже ждут его,
+  // поэтому обработчик кнопки не может зарегистрироваться дважды.
+  const [tg, setTg] = useState<TelegramWebApp | null>(null);
 
   useEffect(() => {
     if (sessionStorage.getItem(TMA_FLAG) !== "1") return;
     document.documentElement.classList.add("tma");
-    if (/^(\/ru)?\/me\/?$/.test(pathname)) {
-      router.replace(tmaHomeHref(pathname));
+    let alive = true;
+    withWebApp((loaded) => {
+      if (alive) setTg(loaded);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // /me внутри Mini App — это её дом.
+  useEffect(() => {
+    if (sessionStorage.getItem(TMA_FLAG) !== "1") return;
+    if (/^(\/ru)?\/me\/?$/.test(pathname)) router.replace(tmaHomeHref(pathname));
+  }, [pathname, router]);
+
+  useEffect(() => {
+    if (!tg) return;
+    tg.ready();
+    tg.expand();
+    // Лента прокручивается свайпом вниз — он не должен закрывать приложение.
+    tg.disableVerticalSwipes?.();
+    applyTmaTheme(tg);
+    const onTheme = () => applyTmaTheme(tg);
+    tg.onEvent?.("themeChanged", onTheme);
+    // Тактильный отклик на нажатия внутри приложения: один слушатель на документ.
+    const onTap = (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest?.("button, a, [role='button'], label, summary")) return;
+      tg.HapticFeedback?.impactOccurred?.("light");
+    };
+    document.addEventListener("pointerdown", onTap, { passive: true, capture: true });
+    return () => {
+      document.removeEventListener("pointerdown", onTap, { capture: true });
+      tg.offEvent?.("themeChanged", onTheme);
+    };
+  }, [tg]);
+
+  useEffect(() => {
+    const button = tg?.BackButton;
+    if (!button) return;
+    const isHome = /^(\/ru)?\/tma\/home\/?$/.test(pathname);
+    if (isHome && !screenBack) {
+      button.hide();
       return;
     }
+    const onBack = () => (screenBack ? screenBack() : window.history.back());
+    button.onClick(onBack);
+    button.show();
+    return () => button.offClick(onBack);
+  }, [tg, pathname, screenBack]);
 
-    let cleanup: (() => void) | undefined;
-    withWebApp((tg) => {
-      tg.ready();
-      tg.expand();
-      // Лента прокручивается свайпом вниз — он не должен закрывать приложение.
-      tg.disableVerticalSwipes?.();
-      applyTmaTheme(tg);
-      const onTheme = () => applyTmaTheme(tg);
-      tg.onEvent?.("themeChanged", onTheme);
-
-      const isHome = /^(\/ru)?\/tma\/home\/?$/.test(pathname);
-      const onBack = () => window.history.back();
-      if (tg.BackButton) {
-        if (isHome) tg.BackButton.hide();
-        else {
-          tg.BackButton.show();
-          tg.BackButton.onClick(onBack);
-        }
-      }
-
-      // По умолчанию кнопка ведёт в форму отзыва; на самих формах она их отправляет.
-      const onMain = () => {
-        tg.HapticFeedback?.impactOccurred?.("medium");
-        return screen ? screen.onClick() : router.push(newHref);
-      };
-      if (tg.MainButton) {
-        tg.MainButton.setParams({
-          text: screen?.label ?? mainLabel,
-          color: MAIN_BG,
-          text_color: MAIN_INK,
-          is_active: screen ? screen.enabled !== false && !screen.loading : true,
-        });
-        if (screen?.loading) tg.MainButton.showProgress?.(false);
-        else tg.MainButton.hideProgress?.();
-        tg.MainButton.onClick(onMain);
-        tg.MainButton.show();
-      }
-
-      // Тактильный отклик на нажатия внутри приложения: один слушатель на документ.
-      const onTap = (event: Event) => {
-        const target = event.target as HTMLElement | null;
-        if (!target?.closest?.("button, a, [role='button'], label, summary")) return;
-        tg.HapticFeedback?.impactOccurred?.("light");
-      };
-      document.addEventListener("pointerdown", onTap, { passive: true, capture: true });
-
-      cleanup = () => {
-        document.removeEventListener("pointerdown", onTap, { capture: true });
-        tg.offEvent?.("themeChanged", onTheme);
-        tg.BackButton?.offClick(onBack);
-        tg.MainButton?.offClick(onMain);
-      };
+  // По умолчанию кнопка ведёт в форму отзыва; на самих формах она их отправляет.
+  useEffect(() => {
+    const button = tg?.MainButton;
+    if (!button) return;
+    const onMain = () => {
+      tg.HapticFeedback?.impactOccurred?.("medium");
+      return screen ? screen.onClick() : router.push(newHref);
+    };
+    button.setParams({
+      text: screen?.label ?? mainLabel,
+      color: MAIN_BG,
+      text_color: MAIN_INK,
+      is_active: screen ? screen.enabled !== false && !screen.loading : true,
+      is_visible: true,
     });
-    return () => cleanup?.();
-  }, [pathname, newHref, mainLabel, router, screen]);
+    if (screen?.loading) button.showProgress?.(false);
+    else button.hideProgress?.();
+    button.onClick(onMain);
+    return () => button.offClick(onMain);
+  }, [tg, screen, mainLabel, newHref, router]);
+
+  // Форма отзыва открывается мгновенно: код страницы грузим заранее.
+  useEffect(() => {
+    if (tg) router.prefetch(newHref);
+  }, [tg, router, newHref]);
 
   return null;
 }

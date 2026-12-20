@@ -61,3 +61,54 @@ const notTma = () => false;
 export function useIsTma(): boolean {
   return useSyncExternalStore(noopSubscribe, readTmaFlag, notTma);
 }
+
+/**
+ * BackButton Telegram на конкретном экране: шаги формы возвращают на прошлый шаг,
+ * а не уходят со страницы. Нет регистрации — TmaBridge делает history.back().
+ */
+let back: (() => void) | null = null;
+const backListeners = new Set<() => void>();
+
+export function subscribeTmaBack(listener: () => void): () => void {
+  backListeners.add(listener);
+  return () => backListeners.delete(listener);
+}
+
+export function getTmaBack(): (() => void) | null {
+  return back;
+}
+
+export function serverTmaBack(): null {
+  return null;
+}
+
+export function useTmaBackButton(handler: (() => void) | null): void {
+  useEffect(() => {
+    back = handler;
+    for (const listener of backListeners) listener();
+    return () => {
+      back = null;
+      for (const listener of backListeners) listener();
+    };
+  }, [handler]);
+}
+
+/** Тактильный отклик Telegram; вне Mini App — ничего. */
+export function haptic(kind: "light" | "medium" | "success" | "error" | "warning"): void {
+  const tg = (window as unknown as {
+    Telegram?: {
+      WebApp?: {
+        HapticFeedback?: {
+          impactOccurred?(style: string): void;
+          notificationOccurred?(type: string): void;
+        };
+      };
+    };
+  }).Telegram?.WebApp?.HapticFeedback;
+  try {
+    if (kind === "light" || kind === "medium") tg?.impactOccurred?.(kind);
+    else tg?.notificationOccurred?.(kind);
+  } catch {
+    // Старый клиент без haptics.
+  }
+}
