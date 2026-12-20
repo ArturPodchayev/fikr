@@ -25,6 +25,7 @@ export const B2B_SLUGS = [
   "click",
   "beeline-uz",
   "kun-uz",
+  "imanpay",
 ] as const;
 
 async function rows<T>(query: SQL): Promise<T[]> {

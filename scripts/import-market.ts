@@ -49,6 +49,7 @@ const SEGMENT_BY_COMPANY: Record<string, Segment> = {
   payme: "payments",
   click: "payments",
   clicksuperapp: "payments",
+  imanpay: "payments",
   beeline: "telecom",
   beelineuzbekistan: "telecom",
   ucell: "telecom",
