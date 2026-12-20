@@ -1173,7 +1173,9 @@
       "reset": "Tozalash",
       "noTopic": "Mavzusiz",
       "next": "Keyingi →",
-      "prev": "← Oldingi"
+      "prev": "← Oldingi",
+      "storeTitle": "Do'konlardagi sharhlar",
+      "storeNote": "Google Play va App Store'dagi ilova haqidagi so'nggi sharhlar"
     },
     "detail": {
       "back": "← Navbat",
@@ -1824,7 +1826,11 @@
       "title": "Salbiy to'lqinlari",
       "empty": "G'ayrioddiy haftalar topilmadi: hammada salbiy odatdagi chegarada."
     },
-    "public": {"people": "{n} foydalanuvchi", "reviews": "{n} sharh", "pulse": "Puls"},
+    "public": {
+      "people": "{n} foydalanuvchi",
+      "reviews": "{n} sharh",
+      "pulse": "Puls"
+    },
     "export": {
       "title": "Ma'lumotlarni yuklab olish",
       "hint": "Tanlangan segment bo'yicha reyting, hafta mavzulari va to'lqinlar bilan CSV. Sharh matnlari yuklanmaga kirmaydi.",
