@@ -93,6 +93,13 @@ const VALUES = {
   // Пульс рынка.
   ours: 42,
   cases: 3,
+  // Обзор кабинета на отзывах из сторов.
+  negative: "18 %",
+  pp: 4,
+  share: "12 %",
+  voice: "9 %",
+  issuer: "TBC Bank",
+  open: 2,
 };
 
 describe("bot dictionaries", () => {
