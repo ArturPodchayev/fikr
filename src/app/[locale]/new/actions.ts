@@ -3,6 +3,7 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { track } from "@/server/analytics";
+import { runAfterResponse } from "@/server/background";
 import type { MissingPart } from "@/server/ai/complaint-kind";
 import { getCatalog } from "@/server/companies/catalog";
 import { resolveCard } from "@/server/cards/issuer";
@@ -44,7 +45,12 @@ export async function submitReviewAction(
     .filter(Boolean) as MissingPart[];
   const kept: NewComplaintState = { text, companySlug, companyQuery, issuerSlug, when, ask, askedMissing };
 
-  const user = await currentWebUser(field(form, "initData", 4000));
+  // Справочник и словарь не зависят от пользователя — грузим одновременно со входом.
+  const [user, catalog, t] = await Promise.all([
+    currentWebUser(field(form, "initData", 4000)),
+    getCatalog(),
+    getTranslations({ locale, namespace: "web.new" }),
+  ]);
   if (!user?.verifiedAt) return { ...kept, error: "unauthorized" };
   // Первый отзыв — только с принятой офертой: храним факт, время и редакцию.
   const offerOk = accepted(user.offerVersion);
@@ -60,10 +66,8 @@ export async function submitReviewAction(
 
   // «Когда» дописываем в текст отзыва: арбитр увидит его как часть рассказа,
   // а датой свободные слова («вчера», «с утра») мы не притворяемся.
-  const t = await getTranslations({ locale, namespace: "web.new" });
   const fullText = when ? `${text}\n\n${t("whenPrefix")}: ${when}` : text;
 
-  const catalog = await getCatalog();
   const chosen = companySlug ? catalog.companies.find((c) => c.slug === companySlug) : undefined;
 
   // Бюджет LLM на человека — как у бота; исчерпан, работаем на эвристиках.
@@ -78,12 +82,15 @@ export async function submitReviewAction(
     incidentDate: null,
     askedMissing,
   });
-  await track({
-    name: "complaint_classified",
-    userId: user.id,
-    source: "web",
-    props: { company: analyzed.companySlug, topic: analyzed.classification.topicSlug, llm: useLlm },
-  });
+  // Аналитика — после ответа: человек не ждёт отправки события.
+  runAfterResponse("complaint_classified", () =>
+    track({
+      name: "complaint_classified",
+      userId: user.id,
+      source: "web",
+      props: { company: analyzed.companySlug, topic: analyzed.classification.topicSlug, llm: useLlm },
+    }),
+  );
 
   if (analyzed.decision.status === "blocked") return { ...kept, blocked: analyzed.decision.reason };
   if (analyzed.decision.status === "need") {
