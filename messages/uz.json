@@ -1175,7 +1175,13 @@
       "next": "Keyingi →",
       "prev": "← Oldingi",
       "storeTitle": "Do'konlardagi sharhlar",
-      "storeNote": "Google Play va App Store'dagi ilova haqidagi so'nggi sharhlar"
+      "storeNote": "Google Play va App Store'dagi ilova haqidagi so'nggi sharhlar. Javob do'konning o'zida e'lon qilinadi: AI qoralama qiling, nusxalang va qo'ying.",
+      "storeDraft": "AI javob qoralamasi",
+      "storeDrafting": "Qoralama yozilmoqda…",
+      "storeFailed": "Qoralama chiqmadi, yana urinib ko'ring",
+      "storeCopy": "Nusxalash",
+      "storeCopied": "Nusxalandi",
+      "storeReply": "Do'konda javob berish"
     },
     "detail": {
       "back": "← Navbat",
