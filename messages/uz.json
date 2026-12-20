@@ -59,7 +59,7 @@
       "language": "🌐 Til"
     },
     "intake": {
-      "ask": "Nima bo'ldi? O'z so'zlaringiz bilan yozing — yoki ovozli xabar yuboring 🎙, men yozib olaman.\n\nMasalan: «Kecha Hamkorbank 200 000 so'mni yechib oldi, qo'llab-quvvatlash javob bermayapti. Pulni qaytarmoqchiman.»\n\nMavzudan boshlasa ham bo'ladi:",
+      "ask": "Nima bo'ldi? O'z so'zlaringiz bilan yozing — yoki ovozli xabar yuboring 🎙, men yozib olaman.\n\nMasalan: «Kecha karta bilan to'ladim, pul yechildi, lekin to'lov o'tmadi. Pulni qaytarmoqchiman.»\n\nMavzudan boshlasa ham bo'ladi:",
       "photoAdded": "Rasm qo'shildi ({count}). Endi muammoni matn yoki ovoz bilan tasvirlab bering.",
       "photoAttached": "Rasm fikrga qo'shildi ({count}).",
       "transcribing": "🎧 Ovozli xabarni tanib olyapman…",
@@ -345,7 +345,7 @@
       "unavailable": "Havola orqali kirish hozircha mavjud emas."
     },
     "nudge": {
-      "silent": "Siz fikrhaqga ulandingiz, lekin nima bo'lganini aytmadingiz. Bir jumla yozing — masalan: «Hamkorbank 200 000 so'mni yechib oldi, qo'llab-quvvatlash javob bermayapti». Qolganini men qilaman: kompaniya, mavzu va javob taymeri.",
+      "silent": "Siz fikrhaqga ulandingiz, lekin nima bo'lganini aytmadingiz. Bir jumla yozing — masalan: «To'lov o'tmadi, lekin kartadan pul yechildi». Qolganini men qilaman: kompaniya, mavzu va javob taymeri.",
       "draft": "Tugallanmagan fikringiz qoldi. E'lon qilamizmi? Bir bosish — keyin kompaniyaning javob taymeri ketadi."
     },
     "offer": {
@@ -739,7 +739,7 @@
       "companyHint": "Topmadingizmi — nima bo'lganini yozing, kompaniyani topamiz.",
       "companyNotFound": "Qaysi kompaniya haqida ekanini tushunmadik. Yuqoridagi maydondan tanlang.",
       "text": "Nima bo'ldi?",
-      "textPlaceholder": "Kecha Hamkorbank kartamdan 200 000 so'm yechib oldi, qo'llab-quvvatlash javob bermayapti. Pulni qaytarishni xohlayman.",
+      "textPlaceholder": "Kecha karta bilan to'ladim, pul yechildi, lekin to'lov o'tmadi. Pulni qaytarishni xohlayman.",
       "when": "Qachon bo'ldi",
       "whenPlaceholder": "Kecha kechqurun",
       "whenPrefix": "Qachon",
