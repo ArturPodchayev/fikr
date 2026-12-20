@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { setLanguage } from "@/app/[locale]/me/lang-action";
 import { AbleLogo } from "@/components/site/able-logo";
 import { ComplaintTimer } from "@/components/site/complaint-timer";
 import { Check, Star } from "@/components/site/icons";
@@ -12,6 +11,7 @@ import type { TrustLevel } from "@/server/identity/trust";
 import type { MyComplaint } from "@/server/users/me";
 import { ReplayOnboarding } from "./tma-actions";
 import { TmaOnboarding } from "./tma-onboarding";
+import { TmaLanguage } from "./tma-language";
 import { TmaTabs } from "./tma-tabs";
 
 const STROKE = {
@@ -169,28 +169,7 @@ export async function TmaHomeView({
         <div className="divide-y divide-line overflow-hidden rounded-[16px] bg-surface">
           <div className="flex min-h-12 items-center justify-between gap-3 px-4 py-2">
             <span className="text-[15px]">{t("language")}</span>
-            <div className="flex gap-1 rounded-[10px] bg-surface-soft p-0.5">
-              {(
-                [
-                  { lang: "uz", title: "O'zbekcha" },
-                  { lang: "ru", title: "Русский" },
-                ] as const
-              ).map((o) => (
-                <form key={o.lang} action={setLanguage}>
-                  <input type="hidden" name="lang" value={o.lang} />
-                  <input type="hidden" name="next" value="/tma/home" />
-                  <button
-                    type="submit"
-                    aria-current={locale === o.lang ? "true" : undefined}
-                    className={`pr h-8 rounded-[8px] px-3 text-sm font-semibold ${
-                      locale === o.lang ? "bg-surface text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]" : "text-ink-faint"
-                    }`}
-                  >
-                    {o.title}
-                  </button>
-                </form>
-              ))}
-            </div>
+            <TmaLanguage locale={locale} />
           </div>
           <ReplayOnboarding>
             <span className="flex-1 text-[15px]">{t("howItWorks")}</span>
