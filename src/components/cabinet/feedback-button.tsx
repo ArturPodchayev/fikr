@@ -28,23 +28,23 @@ export function FeedbackButton({ tour = false }: { tour?: boolean }) {
         data-tour={tour ? "feedback" : undefined}
         type="button"
         onClick={() => setOpen(true)}
-        className="pr rounded-2xl bg-surface px-3.5 py-2 text-sm font-semibold text-ink-soft shadow-card hover:text-foreground"
+        className="pr rounded-[10px] border border-line bg-surface px-3.5 py-2 text-sm font-semibold text-ink-soft hover:text-foreground"
       >
         {t("button")}
       </button>
       <dialog
         ref={dialog}
         onClose={() => setOpen(false)}
-        className="cab m-auto w-[min(28rem,calc(100vw-2rem))] rounded-3xl bg-surface p-5 text-foreground shadow-card backdrop:bg-black/40"
+        className="cab m-auto w-[min(28rem,calc(100vw-2rem))] rounded-[12px] border border-line bg-surface p-5 text-foreground backdrop:bg-black/40"
       >
-        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("title")}</h2>
+        <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("title")}</h2>
         {state.status === "sent" ? (
           <>
-            <p className="mt-2 text-sm font-semibold text-accent">{t("sent")}</p>
+            <p className="mt-2 text-sm font-semibold text-ok">{t("sent")}</p>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="pr mt-4 rounded-full bg-brand px-5 py-2 font-bold text-white"
+              className="pr mt-4 h-11 rounded-[10px] bg-primary px-5 font-semibold text-primary-ink"
             >
               {t("close")}
             </button>
@@ -57,7 +57,7 @@ export function FeedbackButton({ tour = false }: { tour?: boolean }) {
               <textarea
                 name="useful"
                 rows={2}
-                className="rounded-2xl border border-line bg-surface px-3 py-2 font-normal outline-none focus:border-brand"
+                className="rounded-[10px] border border-line bg-surface px-3 py-2 font-normal outline-none focus:border-brand"
               />
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-semibold">
@@ -65,7 +65,7 @@ export function FeedbackButton({ tour = false }: { tour?: boolean }) {
               <textarea
                 name="missing"
                 rows={2}
-                className="rounded-2xl border border-line bg-surface px-3 py-2 font-normal outline-none focus:border-brand"
+                className="rounded-[10px] border border-line bg-surface px-3 py-2 font-normal outline-none focus:border-brand"
               />
             </label>
             <fieldset className="flex flex-wrap items-center gap-2">
@@ -73,7 +73,7 @@ export function FeedbackButton({ tour = false }: { tour?: boolean }) {
               {[1, 2, 3, 4, 5].map((n) => (
                 <label key={n} className="pr cursor-pointer">
                   <input type="radio" name="score" value={n} className="peer sr-only" />
-                  <span className="grid size-9 place-items-center rounded-2xl bg-surface-soft text-sm font-bold peer-checked:bg-brand peer-checked:text-white">
+                  <span className="grid size-9 place-items-center rounded-[10px] bg-surface-soft text-sm font-bold peer-checked:bg-foreground peer-checked:text-background">
                     {n}
                   </span>
                 </label>
@@ -88,7 +88,7 @@ export function FeedbackButton({ tour = false }: { tour?: boolean }) {
               <button
                 type="submit"
                 disabled={pending}
-                className="pr rounded-full bg-brand px-5 py-2 font-bold text-white disabled:opacity-60"
+                className="pr h-11 rounded-[10px] bg-primary px-5 font-semibold text-primary-ink disabled:opacity-60"
               >
                 {t("submit")}
               </button>

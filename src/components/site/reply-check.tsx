@@ -5,15 +5,15 @@ import { Check, Cross, Minus, Question } from "./icons";
 const POINTS = ["onPoint", "hasAction", "hasDeadline", "hasNextStep"] as const;
 
 const TONE = {
-  substantive: "border-emerald-200 bg-brand-soft text-emerald-900",
-  clarification: "border-line bg-surface-soft text-stone-800",
-  formal: "border-amber-200 bg-warn-soft text-amber-900",
-  data_request: "border-red-200 bg-danger-soft text-red-700",
+  substantive: "border-line bg-ok-soft text-ok",
+  clarification: "border-line bg-surface-soft text-ink-soft",
+  formal: "border-line bg-warn-soft text-warn",
+  data_request: "border-line bg-danger-soft text-danger",
 } as const;
 
 const ICON = {
-  substantive: <Check className="size-4 text-accent" />,
-  clarification: <Question className="size-4 text-stone-500" />,
+  substantive: <Check className="size-4 text-ok" />,
+  clarification: <Question className="size-4 text-ink-faint" />,
   formal: <Minus className="size-4 text-warn" />,
   data_request: <Cross className="size-4 text-danger" />,
 } as const;
@@ -22,7 +22,7 @@ const ICON = {
 export function ReplyCheckView({ check }: { check: ReplyCheck }) {
   const t = useTranslations("web.replyCheck");
   return (
-    <div className={`mt-3 flex flex-col gap-2 rounded-xl border p-3.5 text-sm ${TONE[check.verdict]}`}>
+    <div className={`mt-3 flex flex-col gap-2 rounded-[10px] border p-3.5 text-sm ${TONE[check.verdict]}`}>
       <p className="flex items-center gap-1.5 font-semibold">
         {ICON[check.verdict]}
         {t(check.verdict)}

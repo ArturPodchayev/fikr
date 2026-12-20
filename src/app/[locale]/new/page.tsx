@@ -13,6 +13,24 @@ import { NewForm } from "./new-form";
 
 type Props = PageProps<"/[locale]/new">;
 
+/** Галочка в строках-обещаниях: рисованный SVG, обводка 1.7 (DESIGN.md). */
+function PromiseIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className="mt-0.5 size-4 flex-none text-ink-faint"
+    >
+      <path d="m3.5 8.4 3.1 3.1L12.5 5" />
+    </svg>
+  );
+}
+
 export async function generateMetadata({ params }: Props) {
   const t = await getTranslations({ locale: toLocale((await params).locale), namespace: "web.new" });
   return { title: `${t("title")} — fikrhaq` };
@@ -37,27 +55,21 @@ async function New({ params, searchParams }: Props) {
   const user = await getCurrentUser();
   const bot = botStartUrl();
   const to = await getTranslations("web.new.offer");
+  // Заголовок врезки берём из общего словаря: второй копии «как это работает» не заводим.
+  const td = await getTranslations("web.demo");
   const offerHref = locale === "ru" ? "/ru/offer" : "/offer";
 
   if (!user || !user.verifiedAt) {
     return (
       <SiteShell hideComplain>
-        <section className="mx-auto flex w-full max-w-md flex-col gap-4 rounded-2xl bg-surface p-6">
+        <section className="mx-auto flex w-full max-w-md flex-col gap-4 rounded-[10px] border border-line bg-surface p-6">
           <h1 className="text-2xl font-extrabold tracking-[-0.03em]">{t("title")}</h1>
           {/* Логин без причины — стена. Поэтому сначала причина, потом кнопка. */}
           <p className="text-pretty text-ink-soft">{user ? t("verifyLead") : t("loginLead")}</p>
-          <ul className="flex flex-col gap-2 border-y border-line py-4 text-sm text-ink-soft">
+          <ul className="flex flex-col divide-y divide-line border-y border-line text-sm text-ink-soft">
             {[t("promise1"), t("promise2"), t("promise3")].map((line) => (
-              <li key={line} className="flex items-start gap-2.5">
-                <svg viewBox="0 0 16 16" fill="none" aria-hidden className="mt-0.5 size-4 flex-none text-accent">
-                  <path
-                    d="M3.5 8.4 6.6 11.5 12.5 5"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+              <li key={line} className="flex items-start gap-2.5 py-3">
+                <PromiseIcon />
                 <span className="text-pretty">{line}</span>
               </li>
             ))}
@@ -98,11 +110,21 @@ async function New({ params, searchParams }: Props) {
 
   return (
     <SiteShell hideComplain>
-      <section className="mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-2xl bg-surface p-5 sm:p-7">
+      <div className="grid w-full gap-8 lg:grid-cols-[minmax(0,640px)_minmax(0,1fr)] lg:gap-12">
+      <section className="flex w-full max-w-[640px] flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">{t("title")}</h1>
-          <p className="text-pretty text-ink-soft">{t("lead")}</p>
+          <h1 className="h-page">{t("title")}</h1>
+          <p className="lead-page">{t("lead")}</p>
         </div>
+        {/* На широком экране то же самое стоит во врезке справа. */}
+        <ul className="flex flex-col divide-y divide-line border-y border-line text-sm text-ink-soft lg:hidden">
+          {[t("promise1"), t("promise2"), t("promise3")].map((line) => (
+            <li key={line} className="flex items-start gap-2.5 py-3">
+              <PromiseIcon />
+              <span className="text-pretty">{line}</span>
+            </li>
+          ))}
+        </ul>
         <NewForm
           locale={locale}
           offer={
@@ -174,6 +196,25 @@ async function New({ params, searchParams }: Props) {
           }}
         />
       </section>
+
+      {/* Врезка «что будет дальше»: те же обещания, но нумерованными строками. */}
+      <aside className="hidden lg:block">
+        <h2 className="border-t-2 border-foreground pt-2.5 text-[17px] font-semibold">{td("title")}</h2>
+        <ol className="mt-1 flex flex-col divide-y divide-line text-sm text-ink-soft">
+          {[t("promise1"), t("promise2"), t("promise3")].map((line, i) => (
+            <li key={line} className="flex items-start gap-3 py-3">
+              <span
+                aria-hidden
+                className="grid size-6 flex-none place-items-center rounded-full bg-surface-soft text-[12px] font-semibold tabular-nums text-foreground"
+              >
+                {i + 1}
+              </span>
+              <span className="text-pretty">{line}</span>
+            </li>
+          ))}
+        </ol>
+      </aside>
+      </div>
     </SiteShell>
   );
 }

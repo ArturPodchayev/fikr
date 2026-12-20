@@ -3,9 +3,9 @@ import type { PromiseState } from "@/server/ai/promise";
 import { Check, Clock, Cross } from "./icons";
 
 const TONE: Record<PromiseState, string> = {
-  pending: "text-stone-700",
+  pending: "text-ink-soft",
   overdue: "text-warn font-medium",
-  kept: "text-accent",
+  kept: "text-ok font-medium",
   broken: "text-danger font-medium",
 };
 

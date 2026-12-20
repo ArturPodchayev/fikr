@@ -35,7 +35,7 @@ export function LoginButtons({
   const inApp = useSyncExternalStore(subscribeNever, detectTelegramInApp, () => true);
 
   if (!bot) {
-    return <p className="text-sm text-stone-500">{labels.soon}</p>;
+    return <p className="text-sm text-ink-faint">{labels.soon}</p>;
   }
 
   if (inApp) {
@@ -53,7 +53,7 @@ export function LoginButtons({
         >
           {labels.loginLink}
         </a>
-        <p className="text-pretty text-xs text-stone-500">{labels.inAppHint}</p>
+        <p className="text-pretty text-xs text-ink-faint">{labels.inAppHint}</p>
       </div>
     );
   }

@@ -142,7 +142,7 @@ async function Market({ params, searchParams }: Props) {
   const toggleAll = view.rivals.filter((r) => !r.hidden).length;
   const filters_ = (
     <div className="rz flex flex-wrap items-center gap-2">
-      <span className="rounded-2xl border border-brand bg-surface px-3.5 py-2 text-sm font-extrabold text-brand">
+      <span className="rounded-[10px] border border-line-strong bg-surface px-3.5 py-2 text-sm font-semibold text-foreground">
         {t("weAre", { company: view.bankName ?? member.companyName })}
       </span>
       <FilterMenu
@@ -192,9 +192,9 @@ async function Market({ params, searchParams }: Props) {
   );
 
   const cardsBlock = cards.mentions ? (
-    <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
+    <section className="rv flex flex-col gap-3 rounded-[12px] border border-line bg-surface p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("block5")}</h2>
+        <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("block5")}</h2>
         <p className="text-xs text-ink-faint">{t("block5Hint")}</p>
       </div>
       <CardSystemList
@@ -222,12 +222,12 @@ async function Market({ params, searchParams }: Props) {
   // отдельные: подставлять их в текст про магазины приложений нельзя.
   const method = source === "threads" ? "threads" : segment;
   const source_ = (
-    <section className="rv flex flex-col gap-2 rounded-3xl bg-surface-soft p-5">
+    <section className="rv flex flex-col gap-2 rounded-[12px] bg-surface-soft p-5">
       <p className="text-xs leading-relaxed text-ink-soft">
         {t(`source.${method}`, { n: view.totalReviews, period: span })}
       </p>
       <details className="text-xs text-ink-soft">
-        <summary className="pr cursor-pointer font-bold text-brand">{t("methodTitle")}</summary>
+        <summary className="pr cursor-pointer font-bold text-accent">{t("methodTitle")}</summary>
         <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-4 leading-relaxed">
           {(["m1", "m2", "m3", "m4", "m5", "m6"] as const).map((key) => (
             <li key={key}>{t(`method.${method}.${key}`)}</li>
@@ -260,8 +260,8 @@ async function Market({ params, searchParams }: Props) {
     return (
       <CabinetShell member={member} active="market" title={t("title")} subtitle={t("subtitle")} audience={audience}>
         {filters_}
-        <section className="rz flex flex-col gap-2 rounded-3xl bg-surface p-6 shadow-card">
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("noData")}</h2>
+        <section className="rz flex flex-col gap-2 rounded-[12px] border border-line bg-surface p-6">
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("noData")}</h2>
           <p className="text-sm leading-relaxed text-ink-soft">
             {view.found ? t("fewReviews", { n: view.reviews, min: view.min }) : t(`notInData.${segment}`)}
           </p>
@@ -345,9 +345,9 @@ async function Market({ params, searchParams }: Props) {
     <CabinetShell member={member} active="market" title={t("title")} subtitle={t("subtitle")} audience={audience}>
       {filters_}
 
-      <section className="rz flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
+      <section className="rz flex flex-col gap-3 rounded-[12px] border border-line bg-surface p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("block1")}</h2>
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("block1")}</h2>
           <p className="text-xs text-ink-faint">
             {view.rivals.length > 2 ? t("block1Hint") : t("block1HintFew")}
           </p>
@@ -389,14 +389,14 @@ async function Market({ params, searchParams }: Props) {
         </div>
       </section>
 
-      <section data-tour="heat" className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
+      <section data-tour="heat" className="rv flex flex-col gap-3 rounded-[12px] border border-line bg-surface p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("block2")}</h2>
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("block2")}</h2>
           <p className="text-xs text-ink-faint">{t("block2Hint")}</p>
         </div>
         {view.heat.length ? (
           <>
-            <p className="rounded-2xl bg-surface-soft px-4 py-3 text-sm font-semibold leading-snug">
+            <p className="rounded-[10px] bg-surface-soft px-4 py-3 text-sm font-semibold leading-snug">
               {view.insight.worst
                 ? t("heatWorst", {
                     topic: tc(view.insight.worst.category),
@@ -426,7 +426,7 @@ async function Market({ params, searchParams }: Props) {
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <p className="text-xs text-ink-soft">{t("heatClick")}</p>
               {canExpand ? (
-                <Link href={href({ rows: !allRows })} className="pr text-sm font-bold text-brand hover:underline">
+                <Link href={href({ rows: !allRows })} className="pr text-sm font-bold text-accent hover:underline">
                   {t(allRows ? "heatWorseOnly" : "heatShowAll", { n: view.heat.length })}
                 </Link>
               ) : null}
@@ -439,8 +439,8 @@ async function Market({ params, searchParams }: Props) {
 
       <div className={`grid gap-4 ${view.alerts.length ? "lg:grid-cols-2" : ""}`}>
         {view.alerts.length ? (
-          <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
-            <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("block3")}</h2>
+          <section className="rv flex flex-col gap-3 rounded-[12px] border border-line bg-surface p-5">
+            <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("block3")}</h2>
             <p className="text-xs leading-relaxed text-ink-soft">{t("block3Hint")}</p>
             <AlertList
               alerts={view.alerts}
@@ -452,9 +452,9 @@ async function Market({ params, searchParams }: Props) {
           </section>
         ) : null}
 
-        <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
+        <section className="rv flex flex-col gap-3 rounded-[12px] border border-line bg-surface p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("block4")}</h2>
+            <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("block4")}</h2>
             {cell ? (
               <p className="text-xs font-semibold text-ink-faint">
                 {cell.bankName} · {tc(cell.category)}

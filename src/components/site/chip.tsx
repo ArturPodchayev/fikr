@@ -21,15 +21,15 @@ export function Chip({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`pr inline-flex h-11 flex-none items-center gap-1.5 rounded-full px-4 text-sm font-bold transition ${
-        active ? "bg-primary text-primary-ink" : "border border-line text-foreground hover:bg-surface"
+      className={`pr inline-flex h-11 flex-none items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition ${
+        active
+          ? "bg-foreground text-background"
+          : "border border-line-strong bg-surface text-ink-soft hover:text-foreground"
       }`}
     >
       {children}
       {count === undefined ? null : (
-        <span className={`text-[13px] ${active ? "text-primary-ink/70" : "text-ink-faint"}`}>
-          {count}
-        </span>
+        <span className="text-[13px] opacity-65">{count}</span>
       )}
     </Link>
   );

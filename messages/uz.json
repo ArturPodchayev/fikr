@@ -539,7 +539,13 @@
       "bot": "Telegramda sinab ko'rish"
     },
     "banks": {
-      "podiumFew": "Bu toifada hali fikrli uchta bankdan kam — top-3 keyinroq paydo bo'ladi.",
+      "colRank": "#",
+      "colBank": "Bank",
+      "colResolved": "hal qilindi",
+      "colMedian": "javob medianasi",
+      "colReviews": "fikrlar",
+      "collectingTitle": "Ma'lumot to'playmiz",
+      "collectingHint": "Fikrlar hali kam — bu banklar reytingda o'rin olmaydi.",
       "title": "Banklar reytingi",
       "lead": "Qaysi banklar mijozlar muammosini hal qiladi, qaysilari jim turadi. Fikrlar sonini emas, hal qilinganlar ulushi va javob tezligini hisoblaymiz.",
       "complain": "Bank ustidan fikr qoldirish",

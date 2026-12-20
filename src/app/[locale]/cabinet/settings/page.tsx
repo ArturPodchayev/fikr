@@ -35,10 +35,10 @@ export default function SettingsPage(props: Props) {
   );
 }
 
-const card = "rv flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card";
+const card = "rv flex flex-col gap-4 rounded-[12px] border border-line bg-surface p-5";
 const input =
   "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";
-const primary = "rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90";
+const primary = "h-11 rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-ink hover:opacity-90";
 
 async function Settings({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
@@ -87,7 +87,7 @@ async function Settings({ params, searchParams }: Props) {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-6">
           <form action={saveSettingsAction} className={card}>
-            <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("voiceTitle")}</h2>
+            <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("voiceTitle")}</h2>
             <input type="hidden" name="locale" value={locale} />
             <label className="flex flex-col gap-1.5 text-sm font-medium">
               {t("tone")}
@@ -111,12 +111,12 @@ async function Settings({ params, searchParams }: Props) {
               <button type="submit" className={primary}>
                 {t("save")}
               </button>
-              {saved ? <span className="text-sm font-medium text-emerald-700">{t("saved")}</span> : null}
+              {saved ? <span className="text-sm font-medium text-ok">{t("saved")}</span> : null}
             </div>
           </form>
 
           <section className={card}>
-            <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("telegramTitle")}</h2>
+            <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("telegramTitle")}</h2>
             {bindLink ? (
               <>
                 <p className="text-sm text-ink-soft">
@@ -133,7 +133,7 @@ async function Settings({ params, searchParams }: Props) {
         </div>
 
         <section className={card}>
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("templatesTitle")}</h2>
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("templatesTitle")}</h2>
           <p className="text-xs text-ink-soft">
             {t("templateHint", { number: "{number}", company: "{company}" })}
           </p>
@@ -145,7 +145,7 @@ async function Settings({ params, searchParams }: Props) {
                     <input type="hidden" name="id" value={tpl.id} />
                     {templateFields(tpl)}
                     <div className="flex gap-3">
-                      <button type="submit" className="text-sm font-semibold text-brand hover:underline">
+                      <button type="submit" className="text-sm font-semibold text-accent hover:underline">
                         {t("update")}
                       </button>
                       <button
@@ -173,7 +173,7 @@ async function Settings({ params, searchParams }: Props) {
         </section>
 
         <section className={card}>
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{tt("again")}</h2>
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">{tt("again")}</h2>
           <p className="text-sm text-ink-soft">{tt("againHint")}</p>
           <RestartTour
             label={tt("again")}
@@ -182,7 +182,7 @@ async function Settings({ params, searchParams }: Props) {
         </section>
 
         <section className={card}>
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{to("settings")}</h2>
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">{to("settings")}</h2>
           <p className="text-sm text-ink-soft">
             {acceptance
               ? to(acceptance.mine ? "settingsAccepted" : "settingsAcceptedBy", {
@@ -193,7 +193,7 @@ async function Settings({ params, searchParams }: Props) {
               : to("version", { version: OFFER_VERSION.split("-").reverse().join(".") })}
           </p>
           <div className="flex flex-wrap items-center gap-4 text-sm">
-            <Link href="/offer?for=companies" target="_blank" className="pr font-bold text-brand hover:underline">
+            <Link href="/offer?for=companies" target="_blank" className="pr font-bold text-accent hover:underline">
               {to("read")}
             </Link>
             <a

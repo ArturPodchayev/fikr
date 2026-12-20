@@ -32,7 +32,7 @@ export function TelegramEntry({
     <div className="flex flex-col gap-2">
       <a
         href={viaBot ? bot! : web}
-        className="pr rounded-full bg-brand px-5 py-2.5 text-center font-bold text-white"
+        className="pr flex h-11 items-center justify-center rounded-[10px] bg-primary px-5 text-center font-semibold text-primary-ink"
       >
         {viaBot ? labels.bot : labels.web}
       </a>

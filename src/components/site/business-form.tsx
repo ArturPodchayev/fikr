@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { requestAccessAction, type RequestState } from "@/app/[locale]/business/actions";
 
 const FIELD =
-  "rounded-2xl border border-line bg-surface-soft px-4 py-3 text-base outline-none placeholder:text-ink-faint focus:border-accent";
+  "h-12 rounded-[10px] border border-line-strong bg-surface px-3.5 text-base outline-none placeholder:text-ink-faint focus:border-foreground";
 
 /** Заявка на доступ в кабинет: компания, имя, Telegram. */
 export function BusinessForm({ botUrl }: { botUrl: string | null }) {
@@ -14,7 +14,7 @@ export function BusinessForm({ botUrl }: { botUrl: string | null }) {
 
   if (state.status === "sent") {
     return (
-      <div className="flex flex-col items-start gap-3 rounded-2xl bg-brand-soft p-6">
+      <div className="flex flex-col items-start gap-3 rounded-xl border border-line bg-surface p-6">
         <p className="text-xl font-extrabold tracking-[-0.02em]">{t("formSent")}</p>
         <p className="text-pretty text-ink-soft">
           {t("formSentLead", { telegram: state.telegram ?? "" })}

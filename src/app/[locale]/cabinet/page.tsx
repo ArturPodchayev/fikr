@@ -15,7 +15,6 @@ import { CardsDashboard } from "@/components/cabinet/cards-dashboard";
 import { LiveTimer } from "@/components/cabinet/live-timer";
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { Card, Metric, SectionTitle } from "@/components/cabinet/ui";
-import { CountUp } from "@/components/motion";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
 import { cardSystemOf } from "@/server/cabinet/cards";
@@ -106,16 +105,7 @@ async function Dashboard({ params, searchParams }: Props) {
       index={index}
       dim={m.value === null}
       value={
-        m.value === null ? (
-          t("noData")
-        ) : (
-          <CountUp
-            value={m.value}
-            text={percent(m.value)}
-            locale={locale}
-            options={{ style: "percent", maximumFractionDigits: 0 }}
-          />
-        )
+        m.value === null ? t("noData") : percent(m.value)
       }
       bar={extras.bar}
       note={extras.note}
@@ -176,19 +166,20 @@ async function Dashboard({ params, searchParams }: Props) {
           accent
           label={t("open")}
           index={0}
-          value={<CountUp value={data.open.total} text={format.number(data.open.total)} locale={locale} />}
+          danger={queue.burning.length > 0}
+          value={format.number(data.open.total)}
           note={t("openBurning", { burning: queue.burning.length, days: OLD_CASE_DAYS, n: data.open.old })}
           href={
             <Link
               href={`/cabinet/queue?aud=${audience}`}
-              className="pr mt-1 text-sm font-bold text-white/90 underline underline-offset-4 hover:text-white"
+              className="pr mt-1 text-sm font-semibold text-accent hover:underline"
             >
               {t("needsAnswerLink")}
             </Link>
           }
           delta={
             data.open.newThisWeek > 0 ? (
-              <span className="rounded-full bg-white/15 px-2 py-1 text-xs font-bold tabular-nums text-white">
+              <span className="rounded-full bg-surface-soft px-2 py-1 text-xs font-semibold tabular-nums text-ink-soft">
                 +{data.open.newThisWeek}
               </span>
             ) : null
@@ -224,7 +215,7 @@ async function Dashboard({ params, searchParams }: Props) {
                 checked: replies.checked,
               })}
               parts={[
-                { key: "substantive", value: replies.substantive, color: "var(--brand)" },
+                { key: "substantive", value: replies.substantive, color: "var(--ok)" },
                 { key: "clarification", value: replies.clarification, color: "var(--ink-faint)" },
                 { key: "formal", value: replies.formal, color: "var(--warn)" },
                 { key: "data_request", value: replies.dataRequest, color: "var(--danger)" },
@@ -246,13 +237,13 @@ async function Dashboard({ params, searchParams }: Props) {
         <Card className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <SectionTitle>{t("needsAnswer")}</SectionTitle>
-            <Link href={`/cabinet/queue?aud=${audience}`} className="pr text-sm font-bold text-brand hover:underline">
+            <Link href={`/cabinet/queue?aud=${audience}`} className="pr text-sm font-bold text-accent hover:underline">
               {t("needsAnswerLink")}
             </Link>
           </div>
 
           {since ? (
-            <dl className="grid grid-cols-2 gap-2 rounded-2xl bg-surface-soft px-3 py-2.5 sm:grid-cols-4">
+            <dl className="grid grid-cols-2 gap-2 rounded-[10px] bg-surface-soft px-3 py-2.5 sm:grid-cols-4">
               {(
                 [
                   ["created", since.created],
@@ -263,7 +254,7 @@ async function Dashboard({ params, searchParams }: Props) {
               ).map(([key, n]) => (
                 <div key={key} className="flex items-baseline gap-1.5">
                   <dd
-                    className={`text-lg font-extrabold tabular-nums ${
+                    className={`text-lg font-semibold tabular-nums ${
                       n ? (key === "burning" || key === "alerts" ? "text-danger" : "") : "text-ink-faint"
                     }`}
                   >
@@ -280,10 +271,10 @@ async function Dashboard({ params, searchParams }: Props) {
           {urgent.length ? (
             <ul className="-mx-2 flex flex-col">
               {urgent.slice(0, URGENT_SHOWN).map((c, i) => (
-                <li key={c.id} className="rz st" style={{ "--i": i } as CSSProperties}>
+                <li key={c.id} className="rz" style={{ "--i": i } as CSSProperties}>
                   <Link
                     href={`/cabinet/c/${c.number}`}
-                    className="flex flex-col gap-1.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-surface-soft sm:flex-row sm:items-start sm:gap-3"
+                    className="flex flex-col gap-1.5 rounded-[10px] px-2 py-2.5 transition-colors hover:bg-surface-soft sm:flex-row sm:items-start sm:gap-3"
                   >
                     <span className="shrink-0 pt-0.5 text-sm tabular-nums text-ink-soft">#{c.number}</span>
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -314,7 +305,7 @@ async function Dashboard({ params, searchParams }: Props) {
           {extra.spikes.length ? (
             <ul className="-mx-2 flex flex-col">
               {extra.spikes.map((spike, i) => (
-                <li key={spike.id} className="rz st" style={{ "--i": i } as CSSProperties}>
+                <li key={spike.id} className="rz" style={{ "--i": i } as CSSProperties}>
                   <SpikeRow
                     topic={(ru ? spike.topicRu : spike.topicUz) ?? tq("noTopic")}
                     when={format.relativeTime(spike.startedAt, now)}
@@ -338,7 +329,7 @@ async function Dashboard({ params, searchParams }: Props) {
             <SectionTitle hint={t("hints.gaps")}>{t("gaps")}</SectionTitle>
             <Link
               href={`/cabinet/market?aud=${audience}&seg=${segment}`}
-              className="pr text-sm font-bold text-brand hover:underline"
+              className="pr text-sm font-bold text-accent hover:underline"
             >
               {t("gapsLink")}
             </Link>
@@ -380,7 +371,7 @@ async function Dashboard({ params, searchParams }: Props) {
               />
               <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-ink-soft">
                 <span className="flex items-center gap-1.5">
-                  <span aria-hidden className="h-0.5 w-4 rounded-full bg-brand" />
+                  <span aria-hidden className="h-0.5 w-4 rounded-full bg-foreground" />
                   {t("trendUs")}
                 </span>
                 <span className="flex items-center gap-1.5">
@@ -398,7 +389,7 @@ async function Dashboard({ params, searchParams }: Props) {
         </Card>
       </div>
 
-      <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm font-bold text-brand">
+      <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm font-bold text-accent">
         <Link href={`/cabinet/rating?aud=${audience}`} className="pr hover:underline">
           {data.rank
             ? t("footRank", { place: data.rank.place, total: data.rank.total })

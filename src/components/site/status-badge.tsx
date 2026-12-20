@@ -3,15 +3,14 @@ import { useTranslations } from "next-intl";
 import type { ComplaintStatus } from "@/server/public/complaints";
 
 /*
- * Токены v4 (globals.css): заливка орхидеей — только под белым текстом,
- * текстовый акцент — --accent. Поэтому «есть ответ» = brand-soft + accent,
- * а не brand-strong (он на тёмном даёт 2.15:1).
+ * Цвет статуса — только статусу (DESIGN.md): зелёный = ответ или решено,
+ * янтарный = ждёт ответа, красный = молчит или горит. «Новый» — нейтральный.
  */
 const STYLES: Record<ComplaintStatus, string> = {
-  new: "bg-white/[0.10] text-ink-soft",
+  new: "bg-surface-soft text-ink-soft",
   in_progress: "bg-warn-soft text-warn",
-  answered: "bg-brand-soft text-accent",
-  resolved: "bg-ok text-primary-ink",
+  answered: "bg-ok-soft text-ok",
+  resolved: "bg-ok-soft text-ok",
   not_resolved: "bg-danger-soft text-danger",
   escalated: "bg-danger-soft text-danger",
 };
@@ -22,7 +21,7 @@ export function DemoBadge() {
   return (
     <span
       title={t("note")}
-      className="rounded-full border border-dashed border-stone-400 px-2.5 py-0.5 text-xs font-medium uppercase tracking-wide text-stone-500"
+      className="rounded-full border border-dashed border-line-strong px-2.5 py-0.5 text-xs font-medium uppercase tracking-wide text-ink-faint"
     >
       {t("badge")}
     </span>
@@ -37,7 +36,7 @@ export function SourceBadge({ name }: { name: string }) {
   const t = useTranslations("web.publicSource");
   return (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-faint">
-      <span className="rounded-full border border-dashed border-stone-400 px-2.5 py-0.5 font-medium text-stone-500">
+      <span className="rounded-full border border-dashed border-line-strong px-2.5 py-0.5 font-medium text-ink-faint">
         {t("badge")}
       </span>
       <span className="text-pretty">{t("inline", { name })}</span>
@@ -51,7 +50,7 @@ export function EvidenceBadge() {
   return (
     <span
       title={t("note")}
-      className="inline-flex items-center gap-1 rounded-full bg-surface-soft px-2.5 py-0.5 text-xs font-medium text-stone-600"
+      className="inline-flex items-center gap-1 rounded-full bg-surface-soft px-2.5 py-0.5 text-xs font-medium text-ink-soft"
     >
       <ClipIcon />
       {t("badge")}
@@ -64,9 +63,7 @@ export function StatusBadge({ status }: { status: ComplaintStatus }) {
   const resolved = status === "resolved";
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${STYLES[status]} ${
-        resolved ? "fl" : ""
-      }`}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${STYLES[status]}`}
     >
       {resolved ? <DrawnCheck /> : null}
       {t(status)}
@@ -110,7 +107,7 @@ function ClipIcon() {
 export function ThanksBadge() {
   const t = useTranslations("web.card");
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+    <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-0.5 text-xs font-semibold text-ok">
       <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-3.5">
         <path
           d="M8 13.3S2.6 10.2 2.6 6.4a2.9 2.9 0 0 1 5.4-1.5 2.9 2.9 0 0 1 5.4 1.5c0 3.8-5.4 6.9-5.4 6.9Z"

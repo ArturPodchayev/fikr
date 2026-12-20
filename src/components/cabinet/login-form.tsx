@@ -42,7 +42,7 @@ export function LoginForm({ next = "" }: { next?: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="pr rounded-full bg-brand px-5 py-2 font-bold text-white disabled:opacity-60"
+        className="pr h-11 rounded-[10px] bg-primary px-5 font-semibold text-primary-ink disabled:opacity-60"
       >
         {t("submit")}
       </button>

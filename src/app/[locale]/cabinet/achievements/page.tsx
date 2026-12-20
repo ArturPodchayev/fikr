@@ -38,10 +38,10 @@ async function Achievements({ params, searchParams }: Props) {
       title={t("achievementsTitle")}
       subtitle={t("achievementsOf", { earned, total: data.achievements.length })}
     >
-      <section className="rv flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:gap-6">
+      <section className="rv flex flex-col gap-4 rounded-[12px] border border-line bg-surface p-5 sm:flex-row sm:items-center sm:gap-6">
         <LevelShield step={data.level.step} className="h-16 w-auto shrink-0" />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <p className="text-[22px] font-extrabold leading-tight tracking-[-0.02em]">
+          <p className="text-[22px] font-semibold leading-tight tracking-[-0.02em]">
             {t(`levels.${data.level.key}`)}
             <span className="ml-2 text-sm font-bold text-ink-faint">
               {t("levelStep", { n: data.level.step })}
@@ -69,26 +69,26 @@ async function Achievements({ params, searchParams }: Props) {
           <li
             key={a.key}
             style={{ "--i": i } as CSSProperties}
-            className={`rv st flex flex-col gap-3 rounded-3xl p-5 ${
-              a.earned ? "fl bg-brand-soft" : "lift bg-surface shadow-card"
+            className={`rv flex flex-col gap-3 rounded-[12px] p-5 ${
+              a.earned ? "border border-line bg-surface" : "lift border border-line bg-surface"
             }`}
           >
             <div className="flex items-center gap-3">
               <span
-                className={`grid size-11 shrink-0 place-items-center rounded-2xl ${
-                  a.earned ? "bg-brand text-white" : "bg-surface-soft text-ink-faint"
+                className={`grid size-11 shrink-0 place-items-center rounded-[10px] ${
+                  a.earned ? "bg-ok-soft text-ok" : "bg-surface-soft text-ink-faint"
                 }`}
               >
                 <AchievementBadge achievement={a.key} className="size-6" />
               </span>
               <span className="flex min-w-0 flex-col leading-tight">
-                <span className="text-base font-extrabold">{t(`achievements.${a.key}`)}</span>
+                <span className="text-base font-semibold">{t(`achievements.${a.key}`)}</span>
                 <span className="text-xs text-ink-soft">{t(`achievementsWhat.${a.key}`)}</span>
               </span>
             </div>
             <p className="text-sm font-semibold">
               {a.earned ? (
-                <span className="text-brand">{t("earned")}</span>
+                <span className="text-ok">{t("earned")}</span>
               ) : (
                 <span className="text-ink-soft">{t(`achievementsLeft.${a.key}`, { n: a.left })}</span>
               )}
@@ -100,8 +100,8 @@ async function Achievements({ params, searchParams }: Props) {
         ))}
       </ul>
 
-      <section className="rv rounded-3xl bg-surface-soft p-5">
-        <h2 className="text-sm font-extrabold">{t("levelsTitle")}</h2>
+      <section className="rv rounded-[12px] bg-surface-soft p-5">
+        <h2 className="text-sm font-semibold">{t("levelsTitle")}</h2>
         <ul className="mt-2 flex flex-col gap-1 text-sm text-ink-soft">
           {LEVELS.map((l) => (
             <li key={l.key}>

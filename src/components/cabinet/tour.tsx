@@ -192,7 +192,7 @@ function Cursor({ step, selector }: { step: number; selector: string }) {
       className="pointer-events-none fixed left-0 top-0 z-[1000]"
     >
       <motion.span
-        className="absolute -left-5 -top-5 block size-10 rounded-full bg-brand/35"
+        className="absolute -left-5 -top-5 block size-10 rounded-full bg-surface-soft"
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: [0, 1.15, 1.6], opacity: [0, 0.85, 0] }}
         transition={{ duration: 0.7, delay: 0.55, ease: "easeOut" }}
@@ -258,7 +258,7 @@ function TourCard({
       role="dialog"
       aria-live="polite"
       aria-labelledby={titleId}
-      className={`cab w-[19rem] rounded-3xl bg-surface p-4 text-foreground shadow-raised outline-none ${
+      className={`cab w-[19rem] rounded-[12px] border border-line bg-surface p-4 text-foreground shadow-raised outline-none ${
         ready ? "" : "pointer-events-none invisible"
       }`}
     >
@@ -268,7 +268,7 @@ function TourCard({
       <p className="text-xs font-bold text-ink-soft tabular-nums">
         {t("of", { n: currentStep + 1, total: totalSteps })}
       </p>
-      <h2 id={titleId} className="mt-1 text-base font-extrabold leading-snug tracking-[-0.02em]">
+      <h2 id={titleId} className="mt-1 text-base font-semibold leading-snug tracking-[-0.02em]">
         {step.title}
       </h2>
       <div className="mt-1 text-sm leading-snug text-ink-soft">{step.content}</div>
@@ -281,7 +281,7 @@ function TourCard({
           <button
             type="button"
             onClick={prevStep}
-            className="pr h-11 rounded-2xl px-3 text-sm font-bold text-ink-soft hover:text-foreground"
+            className="pr h-11 rounded-[10px] px-3 text-sm font-bold text-ink-soft hover:text-foreground"
           >
             {t("back")}
           </button>
@@ -289,14 +289,14 @@ function TourCard({
         <button
           type="button"
           onClick={() => (last ? skipTour?.() : nextStep())}
-          className="pr ml-auto h-11 rounded-2xl bg-brand px-4 text-sm font-bold text-white"
+          className="pr ml-auto h-11 rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-ink"
         >
           {last ? t("done") : t("next")}
         </button>
         <button
           type="button"
           onClick={() => skipTour?.()}
-          className="pr h-11 rounded-2xl px-3 text-sm font-semibold text-ink-soft hover:text-foreground"
+          className="pr h-11 rounded-[10px] px-3 text-sm font-semibold text-ink-soft hover:text-foreground"
         >
           {t("skip")}
         </button>

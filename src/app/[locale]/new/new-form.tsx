@@ -11,6 +11,10 @@ import { PHOTO_ACCEPT } from "./photo";
 
 export type { CompanyOption };
 
+/** Поле формы: 16 px, иначе iOS зумит страницу на фокусе. */
+const FIELD =
+  "h-12 rounded-[10px] border border-line-strong bg-surface px-4 text-base outline-none focus:border-accent";
+
 export interface NewFormLabels {
   company: string;
   companyPlaceholder: string;
@@ -83,6 +87,12 @@ export function NewForm({
   const blocked = state.blocked ? labels.blocked[state.blocked] : undefined;
   const error = state.error ? labels.errors[state.error] : undefined;
 
+  const pick = (company: CompanyOption) => {
+    setSlug(company.slug);
+    setQuery(company.name);
+    setPicked(true);
+  };
+
   return (
     <form ref={formRef} action={action} className="flex flex-col gap-5">
       <input type="hidden" name="locale" value={locale} />
@@ -92,7 +102,7 @@ export function NewForm({
       <input type="hidden" name="initData" ref={initDataRef} />
 
       <label className="flex flex-col gap-2">
-        <span className="text-sm font-bold">{labels.company}</span>
+        <span className="text-sm font-semibold">{labels.company}</span>
         <input
           name="companyQuery"
           value={query}
@@ -103,9 +113,9 @@ export function NewForm({
           }}
           placeholder={labels.companyPlaceholder}
           autoComplete="off"
-          className="h-12 rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-accent"
+          className={FIELD}
         />
-        <span className="text-xs text-ink-faint">{labels.companyHint}</span>
+        <span className="text-[13px] text-ink-faint">{labels.companyHint}</span>
       </label>
       {found.length ? (
         <ul className="-mt-3 flex flex-wrap gap-2">
@@ -113,12 +123,8 @@ export function NewForm({
             <li key={company.slug}>
               <button
                 type="button"
-                onClick={() => {
-                  setSlug(company.slug);
-                  setQuery(company.name);
-                  setPicked(true);
-                }}
-                className="pr rounded-full bg-surface-soft px-3 py-1.5 text-sm font-semibold"
+                onClick={() => pick(company)}
+                className="pr h-11 rounded-full border border-line-strong bg-surface px-4 text-sm font-semibold"
               >
                 {company.name}
               </button>
@@ -132,12 +138,8 @@ export function NewForm({
             <li key={company.slug}>
               <button
                 type="button"
-                onClick={() => {
-                  setSlug(company.slug);
-                  setQuery(company.name);
-                  setPicked(true);
-                }}
-                className="pr rounded-full bg-surface-soft px-3 py-1.5 text-sm font-semibold"
+                onClick={() => pick(company)}
+                className="pr h-11 rounded-full border border-line-strong bg-surface px-4 text-sm font-semibold"
               >
                 {company.name}
               </button>
@@ -147,7 +149,7 @@ export function NewForm({
       ) : null}
 
       <label className="flex flex-col gap-2">
-        <span className="text-sm font-bold">{labels.text}</span>
+        <span className="text-sm font-semibold">{labels.text}</span>
         <textarea
           ref={textRef}
           name="text"
@@ -156,108 +158,101 @@ export function NewForm({
           rows={6}
           maxLength={MAX_TEXT_LENGTH}
           placeholder={labels.textPlaceholder}
-          className="rounded-2xl border border-line bg-surface p-4 text-base leading-relaxed outline-none focus:border-accent"
+          className="rounded-[10px] border border-line-strong bg-surface p-4 text-base leading-relaxed outline-none focus:border-accent"
         />
         {/* Показываем предел заранее, иначе клавиатура однажды просто перестаёт отвечать. */}
         {text.length > MAX_TEXT_LENGTH * 0.8 ? (
           <span
             className={`self-end text-xs tabular-nums ${
-              text.length > MAX_TEXT_LENGTH * 0.95 ? "font-bold text-warn" : "text-ink-faint"
+              text.length > MAX_TEXT_LENGTH * 0.95 ? "font-semibold text-warn" : "text-ink-faint"
             }`}
           >
             {text.length} / {MAX_TEXT_LENGTH}
           </span>
         ) : null}
       </label>
-      <VoiceInput
-        value={text}
-        onChange={(next) => {
-          setText(next);
-          textRef.current?.focus();
-        }}
-        onCompany={(heard) => {
-          // Компанию из голосового подставляем, только если человек не выбрал свою.
-          if (picked) return;
-          const company = companies.find((c) => c.slug === heard);
-          if (!company) return;
-          setSlug(company.slug);
-          setQuery(company.name);
-          setPicked(true);
-        }}
-        lang={locale === "ru" ? "ru" : undefined}
-        labels={labels.voice}
-        botUrl={botUrl}
-      />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-2">
-          <span className="text-sm font-bold">{labels.when}</span>
-          <input
-            name="when"
-            defaultValue={state.when ?? ""}
-            placeholder={labels.whenPlaceholder}
-            className="h-12 rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-accent"
-          />
-        </label>
-        <label className="flex flex-col gap-2">
-          <span className="text-sm font-bold">{labels.ask}</span>
-          <input
-            name="ask"
-            defaultValue={state.ask ?? ""}
-            placeholder={labels.askPlaceholder}
-            className="h-12 rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-accent"
-          />
-        </label>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-bold">{labels.photo}</span>
-        <input
-          ref={photoRef}
-          type="file"
-          name="photo"
-          accept={PHOTO_ACCEPT}
-          onChange={(e) => setPhotoName(e.target.files?.[0]?.name ?? "")}
-          className="sr-only"
+      {/* Два второстепенных действия рядом: голос и скриншот. */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-3">
+        <VoiceInput
+          value={text}
+          onChange={(next) => {
+            setText(next);
+            textRef.current?.focus();
+          }}
+          onCompany={(heard) => {
+            // Компанию из голосового подставляем, только если человек не выбрал свою.
+            if (picked) return;
+            const company = companies.find((c) => c.slug === heard);
+            if (!company) return;
+            pick(company);
+          }}
+          lang={locale === "ru" ? "ru" : undefined}
+          labels={labels.voice}
+          botUrl={botUrl}
         />
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <input
+            ref={photoRef}
+            type="file"
+            name="photo"
+            accept={PHOTO_ACCEPT}
+            onChange={(e) => setPhotoName(e.target.files?.[0]?.name ?? "")}
+            className="sr-only"
+          />
           <button
             type="button"
             onClick={() => photoRef.current?.click()}
-            className="pr inline-flex h-11 items-center gap-2 rounded-2xl bg-surface-soft px-4 text-sm font-bold"
+            className="pr inline-flex h-11 items-center gap-2 self-start rounded-[10px] border border-line-strong bg-surface px-4 text-sm font-semibold"
           >
-            <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4">
-              <path
-                d="M10.8 5.1 6.3 9.6a1.6 1.6 0 0 0 2.3 2.3l4.5-4.5a3.2 3.2 0 0 0-4.6-4.6L4 7.3a4.8 4.8 0 0 0 6.8 6.8l3.6-3.6"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+              className="size-4 flex-none"
+            >
+              <rect x="2" y="3.25" width="12" height="9.5" rx="1.75" />
+              <circle cx="6" cy="6.6" r="1.1" />
+              <path d="m2.75 11.5 3-2.8 2.4 2.1 2.3-2.1 2.8 2.5" />
             </svg>
             {labels.photoPick}
           </button>
           {photoName ? (
-            <>
-              <span className="min-w-0 flex-1 truncate text-sm text-ink-faint">{photoName}</span>
+            <span className="flex min-w-0 items-center gap-2 text-[13px]">
+              <span className="min-w-0 truncate text-ink-faint">{photoName}</span>
               <button
                 type="button"
                 onClick={() => {
                   if (photoRef.current) photoRef.current.value = "";
                   setPhotoName("");
                 }}
-                className="pr text-sm font-semibold text-ink-faint underline"
+                className="pr flex-none font-semibold text-ink-faint underline"
               >
                 {labels.photoClear}
               </button>
-            </>
+            </span>
           ) : null}
         </div>
-        <span className="text-xs text-ink-faint">{labels.photoHint}</span>
       </div>
+      <p className="-mt-2 text-[13px] text-ink-faint">{labels.photoHint}</p>
+
+      <label className="flex flex-col gap-2">
+        <span className="text-sm font-semibold">{labels.when}</span>
+        <input name="when" defaultValue={state.when ?? ""} placeholder={labels.whenPlaceholder} className={FIELD} />
+      </label>
+      <label className="flex flex-col gap-2">
+        <span className="text-sm font-semibold">{labels.ask}</span>
+        <input name="ask" defaultValue={state.ask ?? ""} placeholder={labels.askPlaceholder} className={FIELD} />
+      </label>
 
       {need ? (
-        <p className="rounded-2xl bg-brand-soft p-4 text-sm font-semibold text-foreground">{need}</p>
+        <p className="rounded-[10px] border border-line bg-surface-soft p-4 text-sm font-semibold text-foreground">
+          {need}
+        </p>
       ) : null}
       {blocked ? <p className="text-sm text-danger">{blocked}</p> : null}
       {error ? <p className="text-sm text-danger">{error}</p> : null}
@@ -279,7 +274,7 @@ export function NewForm({
               href={offer.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="pr font-bold text-accent underline"
+              className="pr font-semibold text-accent underline"
             >
               {offer.link}
             </a>{" "}
@@ -295,7 +290,7 @@ export function NewForm({
         <button
           type="submit"
           disabled={pending}
-          className="pr inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-base font-bold text-primary-ink disabled:opacity-60 sm:w-fit"
+          className="pr inline-flex h-11 w-full items-center justify-center rounded-[10px] bg-primary px-6 text-base font-semibold text-primary-ink disabled:opacity-60"
         >
           {pending ? labels.sending : labels.submit}
         </button>

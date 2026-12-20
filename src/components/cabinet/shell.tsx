@@ -71,18 +71,18 @@ export function CabinetShell({
   const locale = useLocale();
   const nav = NAV_OF[active];
   const company = (
-    <div className="flex items-center gap-2.5 rounded-2xl bg-surface px-3.5 py-2 shadow-card">
+    <div className="flex items-center gap-2.5 rounded-[10px] border border-line bg-surface px-3.5 py-2">
       <span
         aria-hidden
-        className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-extrabold text-accent"
+        className="grid size-7 shrink-0 place-items-center rounded-full bg-avatar text-xs font-semibold text-foreground"
       >
         {member.companyName.charAt(0)}
       </span>
       <span className="flex min-w-0 flex-col leading-tight">
-        <span className="truncate text-[13px] font-bold">
+        <span className="truncate text-[13px] font-semibold">
           {member.companyName}
         </span>
-        <span className="text-[11px] text-ink-soft">
+        <span className="text-[11px] text-ink-faint">
           {t(`role.${member.role}`)}
         </span>
       </span>
@@ -93,7 +93,7 @@ export function CabinetShell({
     <>
       <Link
         href={`/company/${member.companySlug}`}
-        className="pr rounded-2xl px-3.5 py-2 font-semibold text-ink-soft hover:text-foreground lg:bg-surface lg:shadow-card"
+        className="pr rounded-[10px] px-3.5 py-2 font-semibold text-ink-soft hover:text-foreground lg:border lg:border-line lg:bg-surface"
       >
         {t("nav.publicPage")}
       </Link>
@@ -107,7 +107,7 @@ export function CabinetShell({
         <input type="hidden" name="locale" value={locale} />
         <button
           type="submit"
-          className="pr rounded-2xl px-3.5 py-2 font-semibold text-ink-soft hover:text-danger"
+          className="pr rounded-[10px] px-3.5 py-2 font-semibold text-ink-soft hover:text-danger"
         >
           {t("nav.logout")}
         </button>
@@ -116,8 +116,8 @@ export function CabinetShell({
   );
 
   return (
-    <div className="cab flex min-h-dvh flex-1 flex-col gap-4 bg-background p-3 text-foreground lg:flex-row lg:gap-5 lg:p-5">
-      <nav className="flex shrink-0 flex-col gap-6 rounded-3xl bg-surface p-2 shadow-card lg:w-60 lg:p-5">
+    <div className="cab flex min-h-dvh flex-1 flex-col bg-background text-foreground lg:flex-row">
+      <nav className="flex shrink-0 flex-col gap-6 border-b border-line bg-surface p-2 lg:w-[220px] lg:border-b-0 lg:border-r lg:p-4">
         <Link
           href="/cabinet"
           className="hidden items-baseline gap-2 px-2 lg:flex"
@@ -133,10 +133,10 @@ export function CabinetShell({
         />
       </nav>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-4 lg:gap-5">
+      <div className="flex min-w-0 flex-1 flex-col gap-4 p-3 lg:gap-5 lg:p-5">
         <header className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <div className="min-w-0 flex-1 lg:flex-none">
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[32px]">
+            <h1 className="h-page">
               {title ?? t(`nav.${nav}`)}
             </h1>
             {subtitle ? (
@@ -160,7 +160,7 @@ export function CabinetShell({
           <details className="relative shrink-0 lg:hidden">
             <summary
               data-tour="menu"
-              className="pr grid size-11 cursor-pointer place-items-center rounded-2xl bg-surface shadow-card"
+              className="pr grid size-11 cursor-pointer place-items-center rounded-[10px] border border-line bg-surface"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -168,14 +168,14 @@ export function CabinetShell({
                 className="size-5"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth={1.8}
+                strokeWidth={1.7}
                 strokeLinecap="round"
               >
                 <path d="M4 7h16M4 12h16M4 17h16" />
               </svg>
               <span className="sr-only">{t("nav.menu")}</span>
             </summary>
-            <div className="absolute right-0 top-13 z-30 flex w-60 flex-col items-stretch gap-1 rounded-3xl bg-surface p-3 text-sm shadow-raised">
+            <div className="absolute right-0 top-13 z-30 flex w-60 flex-col items-stretch gap-1 rounded-[12px] border border-line bg-surface p-3 text-sm shadow-raised">
               {company}
               {actions(false)}
             </div>
@@ -197,16 +197,16 @@ export function CabinetShell({
 
 export function CabinetSkeleton() {
   return (
-    <div className="cab flex min-h-dvh flex-1 gap-5 bg-background p-5" aria-hidden>
-      <div className="sk hidden h-96 w-60 rounded-3xl lg:block" />
-      <div className="flex flex-1 flex-col gap-5">
-        <div className="sk h-10 w-56 rounded-2xl" />
+    <div className="cab flex min-h-dvh flex-1 bg-background" aria-hidden>
+      <div className="hidden w-[220px] shrink-0 border-r border-line bg-surface lg:block" />
+      <div className="flex flex-1 flex-col gap-5 p-5">
+        <div className="sk h-10 w-56 rounded-[10px]" />
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="sk h-32 rounded-3xl" />
+            <div key={i} className="sk h-32 rounded-[12px]" />
           ))}
         </div>
-        <div className="sk h-64 rounded-3xl" />
+        <div className="sk h-64 rounded-[12px]" />
       </div>
     </div>
   );

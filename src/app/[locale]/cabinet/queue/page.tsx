@@ -100,7 +100,7 @@ async function Queue({ params, searchParams }: Props) {
 
   // Спокойно, пока пусто: заголовок нейтральный, цвет несёт только счётчик при n > 0.
   const block = (title: string, items: QueueItem[], empty: string, accent: string) => (
-    <section className="rz flex flex-col overflow-hidden rounded-3xl bg-surface shadow-card">
+    <section className="rz flex flex-col overflow-hidden rounded-[12px] border border-line bg-surface">
       <h2 className="flex items-center justify-between border-b border-line px-5 py-3 text-sm font-bold">
         {title}
         <span
@@ -125,7 +125,7 @@ async function Queue({ params, searchParams }: Props) {
       <select
         name={name}
         defaultValue={value ?? ""}
-        className="h-10 min-w-0 rounded-2xl border border-line bg-surface px-3 text-sm font-semibold text-foreground transition-colors hover:border-brand"
+        className="h-10 min-w-0 rounded-[10px] border border-line bg-surface px-3 text-sm font-semibold text-foreground transition-colors hover:border-brand"
       >
         <option value="">{t("queue.any")}</option>
         {options.map((o) => (
@@ -146,9 +146,9 @@ async function Queue({ params, searchParams }: Props) {
           : null}
       </div>
 
-      <section className="rv flex flex-col overflow-hidden rounded-3xl bg-surface shadow-card">
+      <section className="rv flex flex-col overflow-hidden rounded-[12px] border border-line bg-surface">
         <div className="flex flex-col gap-3 border-b border-line px-5 py-4">
-          <h2 className="flex items-center justify-between text-lg font-extrabold tracking-[-0.02em]">
+          <h2 className="flex items-center justify-between text-lg font-semibold tracking-[-0.02em]">
             {t("queue.allTitle")}
             <span className="text-xs font-bold text-ink-soft">{t("queue.count", { count: queue.total })}</span>
           </h2>
@@ -174,7 +174,7 @@ async function Queue({ params, searchParams }: Props) {
               filters.topic,
               topics.map((tp) => ({ value: tp.slug, label: ru ? tp.nameRu : tp.nameUz })),
             )}
-            <button type="submit" className="pr h-10 rounded-2xl bg-brand px-5 text-sm font-bold text-white">
+            <button type="submit" className="pr h-11 rounded-[10px] bg-primary px-5 text-sm font-semibold text-primary-ink">
               {t("queue.apply")}
             </button>
             {filters.status || filters.urgency || filters.topic ? (
@@ -195,14 +195,14 @@ async function Queue({ params, searchParams }: Props) {
         {filters.page > 1 || queue.hasNext ? (
           <nav className="flex justify-between border-t border-line px-4 py-2.5 text-sm font-medium">
             {filters.page > 1 ? (
-              <Link href={hrefWith(filters.page - 1)} className="text-brand">
+              <Link href={hrefWith(filters.page - 1)} className="text-accent">
                 {t("queue.prev")}
               </Link>
             ) : (
               <span />
             )}
             {queue.hasNext ? (
-              <Link href={hrefWith(filters.page + 1)} className="text-brand">
+              <Link href={hrefWith(filters.page + 1)} className="text-accent">
                 {t("queue.next")}
               </Link>
             ) : null}

@@ -39,7 +39,7 @@ function Stars({ value }: { value: number }) {
         <Star
           key={i}
           filled={i <= value}
-          className={`size-4 ${i <= value ? "text-amber-400" : "text-stone-300"}`}
+          className={`size-4 ${i <= value ? "text-warn" : "text-line-strong"}`}
         />
       ))}
     </span>
@@ -68,7 +68,7 @@ function ThreadNode({
         className={`absolute -left-[7px] top-1 size-3.5 rounded-full ring-4 ring-background ${dotClass}`}
       />
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <h2 className="text-[15px] font-bold text-ink-soft">{label}</h2>
+        <h2 className="text-[15px] font-semibold text-ink-soft">{label}</h2>
         {time ? <span className="text-[13px] text-ink-faint">{time}</span> : null}
       </div>
       {children}
@@ -112,7 +112,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
           <div className="flex flex-wrap items-center gap-2 text-sm text-ink-faint">
             <Link
               href={`/company/${complaint.companySlug}`}
-              className="font-semibold text-stone-900 hover:text-accent"
+              className="font-semibold text-foreground hover:text-accent"
             >
               {complaint.companyName}
             </Link>
@@ -125,7 +125,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
               </>
             ) : null}
           </div>
-          <h1 className="text-balance text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="h-page">
             {complaint.title ?? t("heading", { number: complaint.number })}
           </h1>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -133,7 +133,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
             {complaint.source ? <SourceBadge name={complaint.source.name} /> : null}
             {complaint.hasEvidence ? <EvidenceBadge /> : null}
             {signal ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-soft px-2.5 py-0.5 text-xs font-medium text-stone-700">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-soft px-2.5 py-0.5 text-xs font-medium text-ink-soft">
                 <Signal className="size-3.5" />
                 {t("signal.badge")}
               </span>
@@ -161,22 +161,22 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
 
         {signal ? (
           <>
-            <section className="rounded-2xl border border-line bg-surface p-5 shadow-card">
-              <p className="whitespace-pre-line leading-relaxed text-stone-800">{complaint.body}</p>
+            <section className="rounded-[10px] border border-line bg-surface p-5">
+              <p className="whitespace-pre-line leading-relaxed">{complaint.body}</p>
               <p className="mt-4 text-xs text-ink-faint">{t("piiNote")}</p>
             </section>
-            <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 shadow-card">
-              <h2 className="text-lg font-semibold">{t("signal.title")}</h2>
+            <section className="flex flex-col gap-3 rounded-[10px] border border-line bg-surface p-5">
+              <h2 className="text-[17px] font-semibold">{t("signal.title")}</h2>
               <p className="text-sm text-ink-soft">{t("signal.hint")}</p>
               {complaint.signal ? (
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-base font-semibold tabular-nums">
+                  <span className="text-base font-semibold">
                     {t("signal.meToo", { n: complaint.signal.meToo })}
                   </span>
                   {complaint.signal.active && botUsername ? (
                     <a
                       href={`https://t.me/${botUsername}?start=me2_${complaint.signal.id}`}
-                      className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
+                      className="pr inline-flex h-11 items-center rounded-[10px] bg-primary px-5 text-sm font-semibold text-primary-ink"
                     >
                       {t("signal.meTooButton")}
                     </a>
@@ -186,7 +186,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                   ) : null}
                 </div>
               ) : null}
-              <Link href="/#now" className="text-sm font-medium text-accent hover:underline">
+              <Link href="/#now" className="text-sm font-semibold text-accent hover:underline">
                 {t("signal.nowLink")}
               </Link>
             </section>
@@ -196,12 +196,15 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
             <ThreadNode
               label={t("threadComplaint")}
               time={<time dateTime={complaint.createdAt.toISOString()}>{dateTime(complaint.createdAt)}</time>}
-              dotClass="bg-stone-400"
+              dotClass="bg-line-strong"
             >
-              <section className="rounded-2xl border border-line bg-surface p-5 shadow-card">
-                <p className="whitespace-pre-line leading-relaxed text-stone-800">{complaint.body}</p>
+              <section className="rounded-[10px] border border-line bg-surface p-5">
+                {/* Рассказ автора — цитата: линейка слева, текст вторичным цветом. */}
+                <p className="whitespace-pre-line border-l-2 border-line-strong pl-4 leading-relaxed text-ink-soft">
+                  {complaint.body}
+                </p>
                 {complaint.evidenceFacts ? (
-                  <p className="mt-3 rounded-2xl bg-surface-soft px-3.5 py-2.5 text-sm font-semibold">
+                  <p className="mt-3 rounded-[10px] bg-surface-soft px-3.5 py-2.5 text-sm font-semibold">
                     {tEvidence("badge")} · {factsLine(complaint.evidenceFacts)}
                   </p>
                 ) : null}
@@ -215,7 +218,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                           href={complaint.source.url}
                           rel="nofollow noopener noreferrer"
                           target="_blank"
-                          className="font-medium text-accent hover:underline"
+                          className="font-semibold text-accent hover:underline"
                         >
                           {tSource("link")}
                         </a>
@@ -224,7 +227,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                   </p>
                 ) : null}
                 {complaint.incidentDate || complaint.ask ? (
-                  <dl className="mt-4 flex flex-col gap-1 border-t border-stone-100 pt-3 text-sm text-stone-700">
+                  <dl className="mt-4 flex flex-col gap-1 border-t border-line pt-3 text-sm text-ink-soft">
                     {complaint.incidentDate ? (
                       <div>
                         {t("when", {
@@ -251,19 +254,23 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                   <time dateTime={replies[0]!.createdAt.toISOString()}>{dateTime(replies[0]!.createdAt)}</time>
                 ) : undefined
               }
-              dotClass={replies.length ? "bg-brand" : "bg-stone-300"}
+              dotClass={replies.length ? "bg-ok" : "bg-line-strong"}
             >
               {replies.length ? (
                 <div className="flex flex-col gap-3">
+                  {/* Ответ компании: зелёный край — это статус «ответ есть», не украшение. */}
                   {replies.map((m) => (
-                    <div key={m.id} className="rounded-2xl border border-emerald-100 bg-brand-soft/60 p-5 shadow-card">
+                    <div
+                      key={m.id}
+                      className="rounded-[10px] border border-line border-l-[3px] border-l-ok bg-surface p-5"
+                    >
                       <div className="mb-1.5 flex items-center justify-between gap-3 text-xs text-ink-faint">
-                        <span className="font-medium text-accent">
+                        <span className="font-semibold text-foreground">
                           {complaint.companyName} · {t("companyRep")}
                         </span>
                         <time dateTime={m.createdAt.toISOString()}>{dateTime(m.createdAt)}</time>
                       </div>
-                      <p className="whitespace-pre-line leading-relaxed text-stone-800">{m.body}</p>
+                      <p className="whitespace-pre-line leading-relaxed">{m.body}</p>
                       {m.promise && m.promisedUntil ? (
                         <PromiseLine state={m.promise} promisedUntil={m.promisedUntil} />
                       ) : null}
@@ -272,7 +279,7 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                   ))}
                 </div>
               ) : (
-                <p className="rounded-2xl border border-dashed border-stone-300 p-4 text-sm text-ink-soft">
+                <p className="rounded-[10px] border border-line bg-surface p-4 text-sm text-ink-soft">
                   {t("noReplies")}
                 </p>
               )}
@@ -283,19 +290,19 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
               dotClass={
                 complaint.resolution
                   ? complaint.resolution.resolved
-                    ? "bg-emerald-500"
+                    ? "bg-ok"
                     : "bg-danger"
-                  : "bg-stone-300"
+                  : "bg-line-strong"
               }
             >
-              <section className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-5 shadow-card">
+              <section className="flex flex-col gap-2 rounded-[10px] border border-line bg-surface p-5">
                 {complaint.resolution ? (
                   <>
                     <p
                       className={
                         complaint.resolution.resolved
-                          ? "font-medium text-accent"
-                          : "font-medium text-danger"
+                          ? "font-semibold text-ok"
+                          : "font-semibold text-danger"
                       }
                     >
                       {complaint.resolution.resolved ? t("verdictResolved") : t("verdictNotResolved")}
@@ -307,10 +314,12 @@ async function Complaint({ params }: { params: PageProps<"/[locale]/c/[number]">
                       </p>
                     ) : null}
                     {complaint.resolution.comment ? (
-                      <p className="text-sm text-ink-soft">«{complaint.resolution.comment}»</p>
+                      <p className="border-l-2 border-line-strong pl-4 text-sm text-ink-soft">
+                        {complaint.resolution.comment}
+                      </p>
                     ) : null}
                     {!complaint.resolution.resolved && complaint.clarification ? (
-                      <blockquote className="rounded-xl bg-danger-soft px-4 py-3 text-stone-800">
+                      <blockquote className="border-l-2 border-line-strong pl-4 text-ink-soft">
                         <p className="whitespace-pre-line">{complaint.clarification.body}</p>
                         <footer className="mt-1 text-xs text-ink-faint">
                           {t("clarificationFrom")} ·{" "}

@@ -23,7 +23,7 @@ export function CompanyLogo({
       <span
         aria-hidden
         style={{ width: px, height: px, fontSize: `${Math.round(size * 0.4)}px` }}
-        className="grid flex-none place-items-center rounded-full bg-petal font-extrabold text-primary-ink"
+        className="grid flex-none place-items-center rounded-full bg-avatar font-bold text-foreground"
       >
         {name.charAt(0)}
       </span>

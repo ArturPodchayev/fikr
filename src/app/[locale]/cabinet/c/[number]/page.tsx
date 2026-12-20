@@ -27,7 +27,7 @@ export default function CabinetComplaintPage(props: Props) {
   );
 }
 
-const card = "flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5";
+const card = "flex flex-col gap-3 rounded-[10px] border border-line bg-surface p-4 sm:p-5";
 
 async function ComplaintDetail({ params }: Props) {
   const { locale: raw, number: rawNumber } = await params;
@@ -132,7 +132,7 @@ async function ComplaintDetail({ params }: Props) {
                   <li
                     key={m.id}
                     className={`flex flex-col gap-1 rounded-lg p-3 text-sm ${
-                      m.authorType === "company" ? "ml-6 bg-brand-soft/70" : "mr-6 bg-surface-soft"
+                      m.authorType === "company" ? "ml-6 border border-line bg-surface" : "mr-6 bg-surface-soft"
                     }`}
                   >
                     <span className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
@@ -182,7 +182,7 @@ async function ComplaintDetail({ params }: Props) {
               <input type="hidden" name="number" value={complaint.number} />
               <button
                 type="submit"
-                className="w-full rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
+                className="h-11 w-full rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-ink transition-opacity hover:opacity-90"
               >
                 {t("detail.take")}
               </button>
@@ -198,7 +198,7 @@ async function ComplaintDetail({ params }: Props) {
             <h2 className="text-sm font-bold">{t("detail.verdictTitle")}</h2>
             {resolution ? (
               <div className="flex flex-col gap-1 text-sm">
-                <p className={resolution.resolved ? "font-medium text-brand-strong" : "font-medium text-danger"}>
+                <p className={resolution.resolved ? "font-medium text-ok" : "font-medium text-danger"}>
                   {resolution.resolved ? t("detail.verdictResolved") : t("detail.verdictNotResolved")}
                 </p>
                 {resolution.rating ? <p>{t("detail.rating", { n: resolution.rating })}</p> : null}
@@ -209,8 +209,8 @@ async function ComplaintDetail({ params }: Props) {
             )}
           </section>
 
-          <Link href={`/c/${complaint.number}`} className="text-sm font-medium text-brand hover:underline">
-            {t("detail.publicPage")} →
+          <Link href={`/c/${complaint.number}`} className="text-sm font-medium text-accent hover:underline">
+            {t("detail.publicPage")}
           </Link>
         </aside>
       </div>

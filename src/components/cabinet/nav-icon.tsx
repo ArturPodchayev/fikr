@@ -1,13 +1,13 @@
 import type { CabinetSection } from "./shell";
 
-/** Плоские иконки разделов: обводка 1.8, без заливок и градиентов. */
+/** Плоские иконки разделов: обводка 1.7, без заливок и градиентов. */
 export function NavIcon({ section, className }: { section: CabinetSection; className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={1.7}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden

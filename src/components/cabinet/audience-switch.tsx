@@ -38,7 +38,7 @@ export function AudienceSwitch({
       data-tour="audience"
       role="group"
       aria-label={hint}
-      className="flex items-center gap-0.5 rounded-2xl bg-surface p-1 shadow-card"
+      className="flex items-center gap-0.5 rounded-[10px] border border-line bg-surface p-1"
     >
       {OPTIONS.map((value) => (
         <Link
@@ -47,7 +47,7 @@ export function AudienceSwitch({
           aria-current={value === current ? "true" : undefined}
           className={`pr rounded-[14px] px-3 py-1.5 text-[13px] font-bold transition-colors ${
             value === current
-              ? "bg-brand-soft text-accent"
+              ? "bg-surface-soft text-foreground"
               : "text-ink-soft hover:bg-surface-soft hover:text-foreground"
           }`}
         >

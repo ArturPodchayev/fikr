@@ -4,6 +4,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { RevealWatcher } from "@/components/motion";
 import { MobileTabs } from "@/components/site/mobile-tabs";
+import { NavLink } from "@/components/site/nav-link";
 import { TmaBridge } from "@/components/site/tma-bridge";
 import { clientEnv } from "@/env";
 import { Link } from "@/i18n/navigation";
@@ -14,6 +15,21 @@ export function botStartUrl(): string | null {
   return bot ? `https://t.me/${bot}?start=web` : null;
 }
 
+/** Пункты навигации в шапке — те же, что в таб-панели на телефоне. */
+const NAV = [
+  { href: "/banks", label: "nav.banks", also: ["/company"] },
+  { href: "/feed", label: "nav.feed", also: ["/c"] },
+  { href: "/business", label: "nav.business", also: [] },
+] as const;
+
+const STROKE = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.7,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+
 /** Шапка и подвал публичных страниц. hideComplain — на самих формах отзыва. */
 export function SiteShell({ children, hideComplain }: { children: ReactNode; hideComplain?: boolean }) {
   const t = useTranslations("web");
@@ -23,37 +39,39 @@ export function SiteShell({ children, hideComplain }: { children: ReactNode; hid
   return (
     <div className="relative flex flex-1 flex-col overflow-x-clip">
       <TmaBridge newHref={locale === "ru" ? "/ru/new" : "/new"} mainLabel={t("nav.complain")} />
-      <header className="site-header sticky top-0 z-20 border-b border-line bg-background">
-        <div className="mx-auto flex w-full max-w-5xl items-center gap-4 px-4 py-3">
+      <header className="site-header sticky top-0 z-20 border-b border-line bg-surface">
+        <div className="mx-auto flex h-[60px] w-full max-w-5xl items-center gap-5 px-4">
           <Link href="/" className="text-lg">
             <BrandLogo />
           </Link>
-          <nav className="hidden items-center gap-4 text-sm font-medium text-stone-600 md:flex">
-            <Link href="/banks" className="hover:text-stone-900">
-              {t("nav.banks")}
-            </Link>
-            <Link href="/feed" className="hover:text-stone-900">
-              {t("nav.feed")}
-            </Link>
-            <Link href="/search" className="hover:text-stone-900">
-              {t("nav.search")}
-            </Link>
-            <Link href="/business" className="hover:text-stone-900">
-              {t("nav.business")}
-            </Link>
+          <nav className="hidden items-center gap-5 text-sm md:flex">
+            {NAV.map((item) => (
+              <NavLink key={item.href} href={item.href} label={t(item.label)} also={[...item.also]} />
+            ))}
           </nav>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-2">
             <Link
               href="/me"
-              className="hidden text-sm font-medium text-stone-600 hover:text-stone-900 md:inline"
+              className="hidden text-sm text-ink-soft hover:text-foreground md:inline"
             >
               {t("nav.me")}
             </Link>
             <LanguageSwitcher label={tc("switchLanguage")} />
+            {/* Поиск на телефоне заменяет собой всю навигацию в шапке. */}
+            <Link
+              href="/search"
+              aria-label={t("nav.search")}
+              className="pr grid size-9 place-items-center rounded-[10px] text-ink-soft hover:bg-surface-soft hover:text-foreground"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden className="size-[18px]" {...STROKE}>
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4.5 4.5" />
+              </svg>
+            </Link>
             {hideComplain ? null : (
               <Link
                 href="/new"
-                className="pr hidden rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-ink md:inline-block"
+                className="pr inline-flex h-9 items-center rounded-[10px] bg-primary px-3.5 text-sm font-semibold text-primary-ink"
               >
                 {t("nav.complain")}
               </Link>
@@ -70,7 +88,7 @@ export function SiteShell({ children, hideComplain }: { children: ReactNode; hid
         writeLabel={t("nav.complain")}
       />
       <footer className="site-footer border-t border-line">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-6 text-sm text-stone-500">
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-6 text-sm text-ink-faint">
           <p className="max-w-[60ch] text-pretty">{t("footer")}</p>
           {/* Высота 44px: ссылки подвала — такие же цели касания, как всё остальное. */}
           <div className="-mx-2 flex flex-wrap items-center">
@@ -82,7 +100,7 @@ export function SiteShell({ children, hideComplain }: { children: ReactNode; hid
               <Link
                 key={link.href}
                 href={link.href}
-                className="flex min-h-11 items-center px-2 hover:text-stone-900"
+                className="flex min-h-11 items-center px-2 hover:text-foreground"
               >
                 {link.label}
               </Link>
@@ -99,7 +117,7 @@ export function BlockSkeleton({ lines = 3 }: { lines?: number }) {
   return (
     <div className="flex flex-col gap-3" aria-hidden>
       {Array.from({ length: lines }, (_, i) => (
-        <div key={i} className="sk h-16 rounded-2xl" style={{ animationDelay: `${i * 120}ms` }} />
+        <div key={i} className="sk h-16 rounded-[10px]" style={{ animationDelay: `${i * 120}ms` }} />
       ))}
     </div>
   );

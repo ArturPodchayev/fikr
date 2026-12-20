@@ -10,7 +10,7 @@ import { DemoBadge, SourceBadge } from "./status-badge";
  */
 const STATUS_TONE: Partial<Record<ComplaintStatus, string>> = {
   in_progress: "text-warn",
-  answered: "text-accent",
+  answered: "text-ok",
   resolved: "text-ok",
   not_resolved: "text-danger",
   escalated: "text-danger",
@@ -44,19 +44,29 @@ export function ComplaintCard({
 
   return (
     <article className="group relative border-t border-line py-4 first:border-t-0 first:pt-1">
-      <div className="flex items-baseline gap-3">
+      <div className="flex items-center gap-2.5">
         {showCompany ? (
-          <Link
-            href={`/company/${complaint.companySlug}`}
-            className="relative z-10 -my-2 min-w-0 truncate py-2 text-[15px] font-bold hover:text-accent"
-          >
-            {complaint.companyName}
-          </Link>
+          <>
+            <span
+              aria-hidden
+              className="grid size-7 flex-none place-items-center rounded-full bg-avatar text-[13px] font-bold text-foreground"
+            >
+              {complaint.companyName.charAt(0)}
+            </span>
+            <Link
+              href={`/company/${complaint.companySlug}`}
+              className="relative z-10 -my-2 min-w-0 truncate py-2 text-[15px] font-semibold hover:text-accent"
+            >
+              {complaint.companyName}
+            </Link>
+          </>
         ) : null}
         <span className={showCompany ? "ml-auto flex-none" : "flex-none"}>
           {/* У благодарности таймера ответа нет: отвечать на «спасибо» компания не обязана. */}
           {thanks ? (
-            <span className="text-sm font-semibold text-ok">{t("thanks")}</span>
+            <span className="inline-flex items-center rounded-full bg-ok-soft px-2.5 py-1 text-[13px] font-semibold text-ok">
+              {t("thanks")}
+            </span>
           ) : (
             <ComplaintTimer
               createdAt={complaint.createdAt.toISOString()}
@@ -69,14 +79,14 @@ export function ComplaintCard({
       <Link href={`/c/${complaint.number}`} className="mt-1.5 block after:absolute after:inset-0">
         <span className="sr-only">{t("open", { number: complaint.number })}</span>
         {complaint.title ? (
-          <h3 className="text-pretty text-[17px] font-bold leading-snug tracking-[-0.01em] decoration-ink-faint decoration-1 underline-offset-4 group-hover:underline sm:text-lg">
+          <h3 className="text-pretty text-[17px] font-semibold leading-snug tracking-[-0.01em] decoration-ink-faint decoration-1 underline-offset-4 group-hover:underline">
             {complaint.title}
           </h3>
         ) : null}
         {excerpt ? (
           <p
             className={`line-clamp-2 max-w-[70ch] text-[15px] leading-relaxed ${
-              complaint.title ? "mt-1.5 border-l-2 border-line pl-3 text-ink-soft" : "text-foreground"
+              complaint.title ? "mt-1.5 border-l-2 border-line-strong pl-3 text-ink-soft" : "text-foreground"
             }`}
           >
             {excerpt}
@@ -84,7 +94,7 @@ export function ComplaintCard({
         ) : null}
       </Link>
       <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-faint">
-        {tone && !thanks ? <span className={`font-bold ${tone}`}>{ts(complaint.status)}</span> : null}
+        {tone && !thanks ? <span className={`font-semibold ${tone}`}>{ts(complaint.status)}</span> : null}
         {topic ? <span className="min-w-0 truncate">{topic}</span> : null}
         {complaint.hasEvidence ? (
           <span title={te("note")} className="relative z-10 inline-flex items-center gap-1">

@@ -9,7 +9,7 @@ import type { CSSProperties } from "react";
 function Frame({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <figure className="flex flex-col gap-2">
-      <div className="rounded-xl border border-line bg-surface p-3.5" aria-hidden>
+      <div className="rounded-[10px] border border-line bg-surface p-3.5" aria-hidden>
         {children}
       </div>
       <figcaption className="text-[13px] font-semibold text-ink-faint">
@@ -32,11 +32,11 @@ export function QueuePreview({ label }: { label: string }) {
     <Frame label={label}>
       <ul className="flex flex-col gap-2.5">
         {rows.map((row) => (
-          <li key={row.time} className="flex items-center gap-2.5 rounded-xl bg-surface px-2.5 py-2">
+          <li key={row.time} className="flex items-center gap-2.5 rounded-[10px] bg-surface px-2.5 py-2">
             <span className={`size-2 flex-none rounded-full ${row.tone}`} />
             <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <span className={`${BAR} bg-stone-300`} style={{ width: row.w }} />
-              <span className={`${BAR} w-1/3 bg-stone-200`} />
+              <span className={`${BAR} bg-line-strong`} style={{ width: row.w }} />
+              <span className={`${BAR} w-1/3 bg-line`} />
             </span>
             <span className={`flex-none rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${row.chip}`}>
               {row.time}
@@ -61,7 +61,7 @@ export function MarketPreview({ label, you, market }: { label: string; you: stri
           <div key={i} className="flex flex-col gap-1.5">
             <div className="flex items-center gap-2">
               <span className="w-10 flex-none text-[10px] font-bold text-accent">{you}</span>
-              <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-stone-100">
+              <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-soft">
                 <span
                   className="block h-full rounded-full bg-accent"
                   style={{ width: `${pair.mine}%` }}
@@ -70,8 +70,8 @@ export function MarketPreview({ label, you, market }: { label: string; you: stri
             </div>
             <div className="flex items-center gap-2">
               <span className="w-10 flex-none text-[10px] font-bold text-ink-faint">{market}</span>
-              <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-stone-100">
-                <span className="block h-full rounded-full bg-stone-300" style={{ width: `${pair.rivals}%` }} />
+              <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-soft">
+                <span className="block h-full rounded-full bg-line-strong" style={{ width: `${pair.rivals}%` }} />
               </span>
             </div>
           </div>
@@ -93,7 +93,7 @@ export function HeatPreview({ label }: { label: string }) {
       <div className="flex flex-col gap-1.5">
         {grid.map((row, y) => (
           <div key={y} className="flex gap-1.5">
-            <span className="h-6 w-10 flex-none self-center rounded-full bg-stone-200" />
+            <span className="h-6 w-10 flex-none self-center rounded-full bg-line" />
             {row.map((value, x) => (
               <span
                 key={x}

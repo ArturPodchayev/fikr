@@ -35,8 +35,8 @@ export async function CardsDashboard({
   const span = view.dateFrom && view.dateTo ? `${fullDay(view.dateFrom)} — ${fullDay(view.dateTo)}` : "—";
 
   const ownBlock = (
-    <section className="rv flex flex-col gap-2 rounded-3xl bg-surface p-5 shadow-card">
-      <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("ownTitle")}</h2>
+    <section className="rv flex flex-col gap-2 rounded-[12px] border border-line bg-surface p-5">
+      <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("ownTitle")}</h2>
       {view.ownReviews ? (
         <>
           <p className="text-sm leading-relaxed text-ink-soft">{t("ownFound", { n: view.ownReviews })}</p>
@@ -53,8 +53,8 @@ export async function CardsDashboard({
   if (!view.mentions) {
     return (
       <CabinetShell member={member} active="dashboard" title={t("title")} subtitle={t("subtitle", { system: name })}>
-        <section className="rz flex flex-col gap-2 rounded-3xl bg-surface p-6 shadow-card">
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("few")}</h2>
+        <section className="rz flex flex-col gap-2 rounded-[12px] border border-line bg-surface p-6">
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("few")}</h2>
           <p className="text-sm leading-relaxed text-ink-soft">{t("fewHint", { system: name })}</p>
         </section>
         {ownBlock}
@@ -90,15 +90,15 @@ export async function CardsDashboard({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rz flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
+        <section className="rz flex flex-col gap-3 rounded-[12px] border border-line bg-surface p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("apps")}</h2>
+            <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("apps")}</h2>
             <p className="text-xs text-ink-faint">{t("appsHint")}</p>
           </div>
           {view.apps.length ? (
             <ul className="flex flex-col gap-2.5">
               {view.apps.map((app, i) => (
-                <li key={app.appName} style={{ "--i": Math.min(i, 8) } as CSSProperties} className="rv st flex flex-col gap-1">
+                <li key={app.appName} style={{ "--i": Math.min(i, 8) } as CSSProperties} className="rv flex flex-col gap-1">
                   <span className="flex items-baseline justify-between gap-3 text-sm">
                     <span className="min-w-0 truncate font-bold">{app.appName}</span>
                     <span className="shrink-0 tabular-nums text-ink-soft">
@@ -111,7 +111,7 @@ export async function CardsDashboard({
                       style={{ width: `${Math.round((app.negatives / maxApp) * 100)}%` }}
                     />
                     <span
-                      className="bg-brand"
+                      className="bg-line-strong"
                       style={{ width: `${Math.round(((app.mentions - app.negatives) / maxApp) * 100)}%` }}
                     />
                   </span>
@@ -123,21 +123,21 @@ export async function CardsDashboard({
           )}
         </section>
 
-        <section className="rz st flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card" style={{ "--i": 1 } as CSSProperties}>
+        <section className="rz flex flex-col gap-3 rounded-[12px] border border-line bg-surface p-5" style={{ "--i": 1 } as CSSProperties}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("themes")}</h2>
+            <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("themes")}</h2>
             <p className="text-xs text-ink-faint">{t("themesHint")}</p>
           </div>
           <ul className="flex flex-col gap-2.5">
             {view.themes.map((row, i) => (
-              <li key={row.theme} style={{ "--i": Math.min(i, 8) } as CSSProperties} className="rv st flex flex-col gap-1">
+              <li key={row.theme} style={{ "--i": Math.min(i, 8) } as CSSProperties} className="rv flex flex-col gap-1">
                 <span className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="min-w-0 truncate font-bold">{tth(row.theme)}</span>
                   <span className="shrink-0 tabular-nums text-ink-soft">{row.negatives}</span>
                 </span>
                 <span
                   aria-hidden
-                  className="h-2 rounded-full bg-brand"
+                  className="h-2 rounded-full bg-line-strong"
                   style={{ width: `${Math.max(6, Math.round((row.negatives / maxTheme) * 100))}%` }}
                 />
               </li>
@@ -146,8 +146,8 @@ export async function CardsDashboard({
         </section>
       </div>
 
-      <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
-        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("quotes")}</h2>
+      <section className="rv flex flex-col gap-3 rounded-[12px] border border-line bg-surface p-5">
+        <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("quotes")}</h2>
         <QuoteList
           quotes={view.quotes}
           empty={tm("quotesEmpty")}
@@ -158,7 +158,7 @@ export async function CardsDashboard({
 
       {ownBlock}
 
-      <section className="rv flex flex-col gap-2 rounded-3xl bg-surface-soft p-5">
+      <section className="rv flex flex-col gap-2 rounded-[12px] bg-surface-soft p-5">
         <p className="text-xs leading-relaxed text-ink-soft">{t("source", { n: view.mentions, period: span })}</p>
       </section>
     </CabinetShell>

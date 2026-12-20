@@ -35,9 +35,9 @@ async function Stats({ params }: Props) {
   return (
     <SiteShell>
       <section className="mx-auto flex w-full max-w-2xl flex-col gap-4">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
-        <p className="text-pretty text-ink-soft">{t("lead")}</p>
-        <dl className="divide-y divide-stone-100 rounded-2xl border border-line bg-surface shadow-card">
+        <h1 className="h-page">{t("title")}</h1>
+        <p className="lead-page">{t("lead")}</p>
+        <dl className="divide-y divide-line rounded-[10px] border border-line bg-surface">
           {rows.map(([label, value]) => (
             <div key={label} className="flex items-baseline justify-between gap-4 px-5 py-4">
               <dt className="text-ink-soft">{label}</dt>

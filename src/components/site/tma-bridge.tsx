@@ -72,9 +72,11 @@ function withWebApp(cb: (tg: TelegramWebApp) => void): void {
  * цвета шапки WebView под палитру, MainButton в орхидее (её текст и действие
  * задаёт экран через useTmaMainButton), BackButton на внутренних страницах.
  */
-/** Орхидея из токенов (--brand / --primary-ink тёмной темы). */
+/** Главная кнопка Telegram — та же орхидея, что у главной кнопки сайта. */
 const MAIN_BG = "#8a1c7c";
 const MAIN_INK = "#ffffff";
+/** Фон WebView под бумажный фон сайта (--background светлой темы). */
+const CHROME_BG = "#f6f4ef";
 
 export function TmaBridge({ newHref, mainLabel }: { newHref: string; mainLabel: string }) {
   const pathname = usePathname();
@@ -90,8 +92,8 @@ export function TmaBridge({ newHref, mainLabel }: { newHref: string; mainLabel: 
     withWebApp((tg) => {
       tg.ready();
       tg.expand();
-      tg.setHeaderColor?.("#140818");
-      tg.setBackgroundColor?.("#140818");
+      tg.setHeaderColor?.(CHROME_BG);
+      tg.setBackgroundColor?.(CHROME_BG);
 
       const isHome = /^(\/ru)?\/me\/?$/.test(pathname);
       const onBack = () => window.history.back();

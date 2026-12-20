@@ -56,7 +56,7 @@ async function Login({ params, searchParams }: Props) {
   const bot = clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6 rounded-2xl border border-line bg-surface p-6 shadow-sm">
+    <div className="flex w-full max-w-sm flex-col gap-6 rounded-[10px] border border-line bg-surface p-6 shadow-sm">
       <div className="flex flex-col gap-2">
         <Link href="/" className="text-lg">
           <BrandLogo />
@@ -66,7 +66,7 @@ async function Login({ params, searchParams }: Props) {
       </div>
 
       {notice ? (
-        <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+        <p role="alert" className="rounded-[10px] bg-danger-soft px-4 py-3 text-sm font-semibold text-danger">
           {t(NOTICE_KEY[notice])}
         </p>
       ) : null}

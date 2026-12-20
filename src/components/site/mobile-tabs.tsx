@@ -4,7 +4,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 
 type Tab = { href: "/" | "/banks" | "/feed" | "/me"; label: string; icon: React.ReactNode };
 
-const stroke = { fill: "none", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const stroke = { fill: "none", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 /** Плавающие вкладки снизу на мобильных (RHome): Главная · Рейтинг · + · Лента · Я. */
 export function MobileTabs({
@@ -56,7 +56,7 @@ export function MobileTabs({
   const [home, banks, feed, me] = tabs;
 
   return (
-    <nav className="site-tabs fixed inset-x-3 bottom-4 z-30 flex h-16 items-center rounded-[20px] border border-line bg-surface px-1.5 md:hidden">
+    <nav className="site-tabs fixed inset-x-3 bottom-4 z-30 flex h-16 items-center rounded-[16px] border border-line bg-surface px-1.5 md:hidden">
       <TabLink tab={home} active={pathname === "/"} />
       <TabLink
         tab={banks}
@@ -69,7 +69,7 @@ export function MobileTabs({
         className="pr mx-1 grid size-[52px] flex-none place-items-center rounded-full bg-primary"
       >
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
-          <path d="M12 5v14M5 12h14" stroke="var(--primary-ink)" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M12 5v14M5 12h14" stroke="var(--primary-ink)" strokeWidth="2.2" strokeLinecap="round" />
         </svg>
       </Link>
       <TabLink tab={feed} active={pathname.startsWith("/feed") || pathname.startsWith("/c/")} />
@@ -83,8 +83,8 @@ function TabLink({ tab, active }: { tab: Tab; active: boolean }) {
     <Link
       href={tab.href}
       aria-current={active ? "page" : undefined}
-      className={`flex h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[11px] font-bold ${
-        active ? "bg-brand-soft text-foreground" : "text-ink-soft"
+      className={`flex h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[12px] text-[11px] font-semibold ${
+        active ? "bg-surface-soft font-bold text-foreground" : "text-ink-soft"
       }`}
     >
       {tab.icon}

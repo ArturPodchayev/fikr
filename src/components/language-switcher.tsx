@@ -13,7 +13,7 @@ export function LanguageSwitcher({ label }: { label: string }) {
     <Link
       href={pathname}
       locale={next}
-      className="text-sm font-medium text-stone-600 hover:text-stone-900"
+      className="pr inline-flex h-9 items-center rounded-[10px] px-2 text-sm text-ink-soft hover:bg-surface-soft hover:text-foreground"
     >
       {label}
     </Link>

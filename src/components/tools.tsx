@@ -1,11 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
-import { CountUp, RevealWatcher } from "@/components/motion";
+import { RevealWatcher } from "@/components/motion";
 import type { AdminViewer } from "@/server/admin/access";
 
 /**
- * Общий хром служебных разделов (/admin и /media): светлая тема кабинета,
- * плоские карточки, движение v4 (.rz/.rv/.st/.lift).
+ * Общий хром служебных разделов (/admin и /media): плоские карточки на
+ * бумажном фоне, движение v5 (.rz/.rv/.lift).
  *
  * Ссылки — обычный next/link с готовым href: /admin живёт вне [locale], а
  * /media внутри, и язык в свои адреса подставляет сам.
@@ -39,14 +39,16 @@ export function ToolShell({
               key={tab.href}
               href={tab.href}
               aria-current={tab.active ? "page" : undefined}
-              className={`pr rounded-2xl px-3.5 py-2 font-semibold shadow-card ${
-                tab.active ? "bg-brand text-white" : "bg-surface text-ink-soft hover:text-foreground"
+              className={`pr inline-flex h-10 items-center rounded-[10px] px-3.5 font-semibold ${
+                tab.active
+                  ? "bg-foreground text-background"
+                  : "border border-line-strong bg-surface text-ink-soft hover:text-foreground"
               }`}
             >
               {tab.label}
             </Link>
           ))}
-          <span className="rounded-2xl bg-surface px-3.5 py-2 text-[13px] font-bold shadow-card">
+          <span className="inline-flex h-10 items-center rounded-[10px] border border-line bg-surface px-3.5 text-[13px] font-semibold">
             {viewer.label}
           </span>
         </div>
@@ -69,7 +71,7 @@ export function Gate({
 }) {
   return (
     <div className="light flex min-h-full flex-1 items-center justify-center bg-background p-6 text-foreground">
-      <section className="rz flex max-w-md flex-col gap-3 rounded-3xl bg-surface p-7 shadow-card">
+      <section className="rz flex max-w-md flex-col gap-3 rounded-xl border border-line bg-surface p-7">
         <h1 className="text-2xl font-extrabold tracking-[-0.03em]">{title}</h1>
         <p className="text-sm leading-relaxed text-ink-soft">{hint}</p>
         <div className="mt-1 flex flex-wrap gap-2">
@@ -77,7 +79,7 @@ export function Gate({
             <Link
               key={link.href}
               href={link.href}
-              className="pr rounded-2xl bg-brand px-4 py-2.5 text-sm font-bold text-white"
+              className="pr inline-flex h-11 items-center rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-ink"
             >
               {link.label}
             </Link>
@@ -107,10 +109,10 @@ export function Block({
 }) {
   return (
     <section
-      className={`${first ? "rz" : "rv"} flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card ${className}`}
+      className={`${first ? "rz" : "rv"} flex flex-col gap-3 rounded-xl border border-line bg-surface p-5 ${className}`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-lg font-extrabold tracking-[-0.02em]">
+        <h2 className="text-[17px] font-semibold tracking-[-0.02em]">
           {n ? `${n} · ` : ""}
           {title}
         </h2>
@@ -132,7 +134,7 @@ export function Tile({
 }: {
   label: string;
   value: string;
-  /** Число для счётчика; null — анимировать нечего. */
+  /** Осталось от счётчика: значение уже пришло строкой в `value`. */
   count?: number | null;
   hint?: ReactNode;
   index?: number;
@@ -143,16 +145,10 @@ export function Tile({
   return (
     <div
       style={{ "--i": Math.min(index, 8) } as CSSProperties}
-      className="rz st lift flex min-w-0 flex-col gap-1 rounded-2xl bg-surface-soft p-4"
+      className="rz lift flex min-w-0 flex-col gap-1 rounded-[10px] border border-line bg-surface p-4"
     >
-      <h3 className="text-[13px] font-bold leading-snug text-ink-soft">{label}</h3>
-      <p className={`tabular-nums text-[32px] font-extrabold leading-[1.05] tracking-[-0.04em] ${color}`}>
-        {count === null || count === undefined ? (
-          value
-        ) : (
-          <CountUp value={count} text={value} locale="ru" />
-        )}
-      </p>
+      <h3 className="text-[13px] font-semibold leading-snug text-ink-soft">{label}</h3>
+      <p className={`text-[30px] font-semibold leading-[1.05] tracking-[-0.03em] ${color}`}>{value}</p>
       {hint ? <p className="text-xs leading-snug text-ink-faint">{hint}</p> : null}
     </div>
   );
@@ -176,7 +172,7 @@ export function Table({
             {head.map((cell, i) => (
               <th
                 key={i}
-                className={`px-2 pb-2 text-[12px] font-bold uppercase tracking-wide text-ink-faint ${
+                className={`px-2 pb-2 text-[12px] font-semibold uppercase tracking-wide text-ink-faint ${
                   i ? "text-right" : ""
                 }`}
               >
@@ -193,7 +189,7 @@ export function Table({
 
 export function Row({ index, children }: { index: number; children: ReactNode }) {
   return (
-    <tr style={{ "--i": Math.min(index, 8) } as CSSProperties} className="rv st">
+    <tr style={{ "--i": Math.min(index, 8) } as CSSProperties} className="rv">
       {children}
     </tr>
   );

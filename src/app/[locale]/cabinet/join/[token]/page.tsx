@@ -52,7 +52,7 @@ async function Join({ params, searchParams }: Props) {
   const bot = clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6 rounded-2xl border border-line bg-surface p-6 shadow-sm">
+    <div className="flex w-full max-w-sm flex-col gap-6 rounded-[10px] border border-line bg-surface p-6 shadow-sm">
       <Link href="/" className="text-lg">
         <BrandLogo />
       </Link>
@@ -60,7 +60,7 @@ async function Join({ params, searchParams }: Props) {
       {!invite ? (
         <>
           <h1 className="text-xl font-bold">{t("error.invite", { hours: INVITE_TTL_HOURS })}</h1>
-          <Link href="/cabinet/login" className="text-sm font-bold text-brand hover:underline">
+          <Link href="/cabinet/login" className="text-sm font-bold text-accent hover:underline">
             {t("toLogin")}
           </Link>
         </>
@@ -72,7 +72,7 @@ async function Join({ params, searchParams }: Props) {
           </div>
 
           {error ? (
-            <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+            <p role="alert" className="rounded-[10px] bg-danger-soft px-4 py-3 text-sm font-semibold text-danger">
               {t(`error.${error}`, { hours: INVITE_TTL_HOURS })}
             </p>
           ) : null}

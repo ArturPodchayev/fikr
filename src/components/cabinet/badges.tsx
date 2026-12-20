@@ -6,7 +6,7 @@ import type { ComplaintStatus } from "@/server/cabinet/queue";
 const STATUS_CLASS: Record<ComplaintStatus, string> = {
   new: "bg-warn-soft text-warn",
   in_progress: "bg-stone-100 text-stone-700",
-  answered: "bg-brand-soft text-accent-strong",
+  answered: "bg-surface-soft text-foreground-strong",
   resolved: "bg-emerald-600 text-white",
   not_resolved: "bg-danger-soft text-danger",
   escalated: "bg-red-600 text-white",
@@ -32,7 +32,7 @@ export function RiskBadges({ complaint }: { complaint: PriorityInput }) {
       {reasons.map((reason) => (
         <span
           key={reason}
-          className="rounded-md border border-red-200 bg-red-50 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-red-700"
+          className="rounded-md border border-red-200 bg-danger-soft px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-danger"
         >
           {reason === "amount" && amount !== null
             ? t("amount", { amount: Math.round(amount).toLocaleString("ru-RU").replace(/ /g, " ") })

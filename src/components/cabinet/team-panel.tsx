@@ -14,8 +14,8 @@ export function InvitePanel({ hours }: { hours: number }) {
   const [state, action, pending] = useActionState<InviteState, FormData>(createInviteAction, {});
 
   return (
-    <section className="rz flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
-      <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("inviteTitle")}</h2>
+    <section className="rz flex flex-col gap-3 rounded-[12px] border border-line bg-surface p-5">
+      <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("inviteTitle")}</h2>
       <p className="text-sm text-ink-soft">{t("inviteLead", { hours })}</p>
       <form action={action} className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1.5 text-sm font-semibold">
@@ -23,7 +23,7 @@ export function InvitePanel({ hours }: { hours: number }) {
           <select
             name="role"
             defaultValue="agent"
-            className="rounded-2xl border border-line bg-surface px-3 py-2 font-normal outline-none focus:border-brand"
+            className="rounded-[10px] border border-line bg-surface px-3 py-2 font-normal outline-none focus:border-brand"
           >
             <option value="agent">{tr("agent")}</option>
             <option value="owner">{tr("owner")}</option>
@@ -32,18 +32,18 @@ export function InvitePanel({ hours }: { hours: number }) {
         <button
           type="submit"
           disabled={pending}
-          className="pr rounded-full bg-brand px-5 py-2.5 font-bold text-white disabled:opacity-60"
+          className="pr h-11 rounded-[10px] bg-primary px-5 font-semibold text-primary-ink disabled:opacity-60"
         >
           {t("invite")}
         </button>
       </form>
       {state.links?.length ? (
-        <div className="flex flex-col gap-2 rounded-2xl bg-brand-soft p-4">
-          <p className="text-sm font-bold text-accent">{t("linksTitle")}</p>
+        <div className="flex flex-col gap-2 rounded-[10px] border border-line bg-surface-soft p-4">
+          <p className="text-sm font-semibold text-foreground">{t("linksTitle")}</p>
           {state.links.map((link) => (
             <CopyRow key={link} link={link} />
           ))}
-          <p className="text-xs text-accent/80">{t("linksHint")}</p>
+          <p className="text-xs text-ink-soft">{t("linksHint")}</p>
         </div>
       ) : null}
     </section>
@@ -63,7 +63,7 @@ function CopyRow({ link }: { link: string }) {
             () => setCopied(false),
           );
         }}
-        className="pr rounded-full bg-brand px-4 py-2 text-sm font-bold text-white"
+        className="pr h-11 rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-ink"
       >
         {copied ? "✓" : "⧉"}
       </button>

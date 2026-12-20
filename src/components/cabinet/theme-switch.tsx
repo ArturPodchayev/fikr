@@ -69,7 +69,7 @@ export function ThemeSwitch({ labels, hint }: { labels: Record<Theme, string>; h
     <div
       role="group"
       aria-label={hint}
-      className="flex shrink-0 items-center gap-0.5 rounded-2xl bg-surface p-1 lg:shadow-card"
+      className="flex shrink-0 items-center gap-0.5 rounded-[10px] bg-surface p-1 lg:border lg:border-line"
     >
       {THEMES.map((value) => (
         <button
@@ -78,9 +78,9 @@ export function ThemeSwitch({ labels, hint }: { labels: Record<Theme, string>; h
           onClick={() => choose(value)}
           aria-pressed={theme === value}
           title={labels[value]}
-          className={`pr grid size-9 place-items-center rounded-[14px] transition-colors ${
+          className={`pr grid size-9 place-items-center rounded-[8px] transition-colors ${
             theme === value
-              ? "bg-brand-soft text-accent"
+              ? "bg-surface-soft text-foreground"
               : "text-ink-soft hover:bg-surface-soft hover:text-foreground"
           }`}
         >
@@ -90,7 +90,7 @@ export function ThemeSwitch({ labels, hint }: { labels: Record<Theme, string>; h
             className="size-[18px]"
             fill="none"
             stroke="currentColor"
-            strokeWidth={1.6}
+            strokeWidth={1.7}
             strokeLinecap="round"
             strokeLinejoin="round"
           >

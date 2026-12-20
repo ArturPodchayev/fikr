@@ -25,12 +25,12 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       {/*
        * Две колонки, как газетная полоса: слева заявление и лента, справа врезки с цифрами.
        * На телефоне обёртки колонок растворяются (contents), и порядок задаёт order:
-       * заявление → цифры → «что сломалось» → лента → рейтинг → темы.
+       * заявление → цифры → «что сломалось» → рейтинг → «кто молчит» → темы → лента.
        */}
       <div className="flex flex-col gap-8 md:grid md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] md:items-start md:gap-x-12">
         <div className="contents md:flex md:min-w-0 md:flex-col md:gap-11">
           <section className="order-1 flex min-w-0 flex-col gap-4">
-            <h1 className="max-w-[15ch] text-balance text-[2.125rem] font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-5xl md:text-[3.5rem]">
+            <h1 className="max-w-[17ch] text-balance text-[2rem] font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-[2.5rem] md:text-[2.75rem]">
               {t("title")}
             </h1>
             <p className="max-w-[54ch] text-pretty text-base leading-relaxed text-ink-soft sm:text-[17px]">
@@ -41,13 +41,13 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             <div className="flex items-center gap-3 pt-1">
               <Link
                 href="/new"
-                className="pr inline-flex h-[52px] flex-1 items-center justify-center rounded-full bg-primary px-6 text-base font-extrabold text-primary-ink sm:flex-none"
+                className="pr inline-flex h-11 flex-1 items-center justify-center rounded-[10px] bg-primary px-6 text-[15px] font-semibold text-primary-ink sm:flex-none"
               >
                 {t("cta")}
               </Link>
               <Link
                 href="/business"
-                className="pr hidden h-[52px] items-center justify-center rounded-full border border-line px-6 text-base font-bold hover:bg-surface sm:inline-flex"
+                className="pr hidden h-11 items-center justify-center rounded-[10px] border border-line-strong bg-surface px-6 text-[15px] font-semibold sm:inline-flex"
               >
                 {t("forBusiness")}
               </Link>
@@ -73,7 +73,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             </div>
           </section>
 
-          <section className="order-4 flex min-w-0 flex-col">
+          <section className="order-7 flex min-w-0 flex-col">
             <SectionHead title={t("feedTitle")} href="/feed" more={t("feedAll")} level="main" />
             <Suspense fallback={<BlockSkeleton lines={4} />}>
               <LiveFeed />
@@ -125,20 +125,22 @@ function SectionHead({
     <div className="mb-2 border-t-2 border-foreground pt-2.5">
       <div className="flex items-baseline justify-between gap-3">
         <h2
-          className={`font-extrabold tracking-[-0.025em] ${level === "main" ? "text-2xl" : "text-xl"}`}
+          className={`font-semibold tracking-[-0.02em] ${level === "main" ? "text-xl" : "text-[17px]"}`}
         >
           {title}
         </h2>
         {href && more ? (
           <Link
             href={href}
-            className="-my-2 flex-none py-2 text-sm font-bold text-accent underline-offset-4 hover:underline"
+            className="-my-2 flex-none py-2 text-[13px] font-semibold text-accent underline-offset-4 hover:underline"
           >
             {more}
           </Link>
         ) : null}
       </div>
-      {hint ? <p className="mt-1 text-pretty text-sm leading-snug text-ink-soft">{hint}</p> : null}
+      {hint ? (
+        <p className="mt-1 text-pretty text-[13px] leading-snug text-ink-faint">{hint}</p>
+      ) : null}
     </div>
   );
 }
@@ -162,14 +164,14 @@ async function LiveNumbers() {
   const waiting = Math.max(0, stats.complaints - stats.answered);
   return (
     <section className="order-2 flex flex-col">
-      {/* Цифры как в выписке: на широком экране строками (подпись слева, число справа), на телефоне — в ряд. */}
-      <dl className="grid grid-cols-3 gap-x-4 border-t-2 border-foreground pt-2.5 md:block md:pt-0">
+      {/* Три числа в ряд: сколько отзывов, сколько ждут ответа, сколько решено. */}
+      <dl className="grid grid-cols-3 gap-x-4 border-t-2 border-foreground pt-2.5">
         <Stat label={t("statTotal")} value={stats.complaints} />
         <Stat label={t("statWaiting")} value={waiting} tone="warn" />
-        <Stat label={t("statResolved")} value={stats.resolved} />
+        <Stat label={t("statResolved")} value={stats.resolved} tone="ok" />
       </dl>
       {today > 0 ? (
-        <p className="mt-2.5 border-t border-line pt-2.5 text-sm text-ink-soft md:mt-0">
+        <p className="mt-2.5 border-t border-line pt-2.5 text-sm text-ink-soft">
           {t("todayResolved", { count: today })}
         </p>
       ) : null}
@@ -177,13 +179,14 @@ async function LiveNumbers() {
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: number; tone?: "warn" }) {
+/** Число в карточке: 600 и без tabular-nums — у Onest табличная единица рвёт строку. */
+function Stat({ label, value, tone }: { label: string; value: number; tone?: "warn" | "ok" }) {
   return (
-    <div className="flex min-w-0 flex-col-reverse gap-1 md:flex-row md:items-baseline md:justify-between md:gap-4 md:border-t md:border-line md:py-2.5 md:first:border-t-0">
-      <dt className="text-[13px] leading-tight text-ink-soft md:text-[15px]">{label}</dt>
+    <div className="flex min-w-0 flex-col-reverse gap-1">
+      <dt className="text-[13px] leading-tight text-ink-soft">{label}</dt>
       <dd
-        className={`text-2xl font-extrabold leading-none tracking-[-0.02em] md:text-[22px] ${
-          tone === "warn" ? "text-warn" : "text-foreground"
+        className={`text-[26px] font-semibold leading-none tracking-[-0.02em] ${
+          tone === "warn" ? "text-warn" : tone === "ok" ? "text-ok" : "text-foreground"
         }`}
       >
         {value}
@@ -205,22 +208,24 @@ async function Incidents() {
     );
   }
   return (
-    <div role="status">
-      <p className="flex items-center gap-2.5 py-1 text-[15px] font-bold text-danger">
-        <span aria-hidden className="relative grid size-4 flex-none place-items-center">
-          <span className="rip" />
-          <span className="size-2 rounded-full bg-danger" />
-        </span>
+    // Всплеск — единственная карточка на главной: левая полоса 3px цветом «ждёт ответа».
+    <div
+      role="status"
+      className="border border-line border-l-[3px] border-l-warn bg-surface px-4 py-3"
+    >
+      <p className="flex items-center gap-2.5 text-[15px] font-semibold text-warn">
+        <span aria-hidden className="size-2 flex-none rounded-full bg-warn" />
         {t("massTag")}
       </p>
       <ul className="flex flex-col">
         {incidents.map((i) => (
-          <li key={i.id} className="flex items-baseline justify-between gap-3 border-t border-line py-2.5">
-            <span className="min-w-0 truncate font-bold">{i.companyName}</span>
+          <li
+            key={i.id}
+            className="mt-2.5 flex items-baseline justify-between gap-3 border-t border-line pt-2.5"
+          >
+            <span className="min-w-0 truncate font-semibold">{i.companyName}</span>
             <span className="flex-none text-right text-sm">
-              <span className="font-bold text-danger">
-                {t("incidentCount", { count: i.complaintsLastHour })}
-              </span>
+              <span className="font-semibold">{t("incidentCount", { count: i.complaintsLastHour })}</span>
               {i.meToo ? (
                 <span className="block text-[13px] text-ink-soft">{t("incidentMeToo", { n: i.meToo })}</span>
               ) : null}
@@ -243,21 +248,21 @@ async function RatingBlocks() {
 
   return (
     <>
-      <section className="order-5 flex flex-col">
+      <section className="order-4 flex flex-col">
         <SectionHead title={t("bestTitle")} hint={t("bestHint")} href="/banks" more={t("banksAll")} />
         {best.length ? (
           <ol className="flex flex-col">
-            {best.map((c, i) => {
+            {best.slice(0, 3).map((c, i) => {
               const enough = hasEnoughCases(c.complaints);
               const share = enough ? c.resolved / c.complaints : null;
               return (
                 <li key={c.id} className="relative border-t border-line py-2.5 first:border-t-0">
                   <div className="flex items-baseline gap-3">
-                    <span className="w-4 flex-none text-sm font-bold tabular-nums text-ink-faint">{i + 1}</span>
+                    <span className="w-4 flex-none text-sm font-semibold text-ink-faint">{i + 1}</span>
                     <span className="min-w-0 flex-1">
                       <Link
                         href={`/company/${c.slug}`}
-                        className="block truncate font-bold after:absolute after:inset-0 hover:text-accent"
+                        className="block truncate font-semibold after:absolute after:inset-0 hover:text-accent"
                       >
                         {c.name}
                       </Link>
@@ -270,19 +275,22 @@ async function RatingBlocks() {
                     </span>
                     <span className="flex-none text-right leading-none">
                       <span
-                        className={`block text-[22px] font-extrabold tracking-[-0.03em] ${
-                          enough ? "" : "text-ink-soft"
+                        className={`block text-[22px] font-semibold tracking-[-0.03em] ${
+                          enough ? (i === 0 ? "text-accent" : "") : "text-ink-soft"
                         }`}
                       >
                         {format.number(c.score, { maximumFractionDigits: 0 })}
                       </span>
-                      <span className="text-[11px] font-bold text-ink-faint">{t("score")}</span>
+                      <span className="text-[11px] font-semibold text-ink-faint">{t("score")}</span>
                     </span>
                   </div>
-                  {/* Дорожку рисуем только когда есть что налить: пустая читается как «решено 0%». */}
+                  {/* Полоска под строкой: доля решённых. Орхидея — только у лидера. */}
                   {share !== null ? (
-                    <div className="ml-7 mt-2 h-[3px] bg-white/10" aria-hidden>
-                      <div className="h-full bg-accent" style={{ width: `${Math.round(share * 100)}%` }} />
+                    <div className="ml-7 mt-2 h-[3px] bg-line" aria-hidden>
+                      <div
+                        className={`h-full ${i === 0 ? "bg-accent" : "bg-line-strong"}`}
+                        style={{ width: `${Math.round(share * 100)}%` }}
+                      />
                     </div>
                   ) : null}
                 </li>
@@ -297,31 +305,25 @@ async function RatingBlocks() {
       <section className="order-5 flex flex-col">
         <SectionHead title={t("silentTitle")} hint={t("silentHint")} />
         {silent.length ? (
-          <ol className="flex flex-col">
+          // Антирейтинг — красными чипами: счёт без ответа важнее подробностей.
+          <ul className="flex flex-wrap gap-2 pt-0.5">
             {silent.map((c) => (
-              <li
-                key={c.id}
-                className="relative flex items-baseline gap-3 border-t border-line py-2.5 first:border-t-0"
-              >
-                <span className="min-w-0 flex-1">
-                  <Link
-                    href={`/company/${c.slug}`}
-                    className="block truncate font-bold after:absolute after:inset-0 hover:text-accent"
-                  >
-                    {c.name}
-                  </Link>
-                  {c.medianWaitHours !== null ? (
-                    <span className="block text-[13px] text-ink-soft">
-                      {formatDurationWith(tu, c.medianWaitHours * HOUR_MS)}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="flex-none whitespace-nowrap text-[15px] font-bold text-danger">
-                  {t("unanswered", { count: c.unanswered })}
-                </span>
+              <li key={c.id}>
+                <Link
+                  href={`/company/${c.slug}`}
+                  title={
+                    c.medianWaitHours === null
+                      ? undefined
+                      : formatDurationWith(tu, c.medianWaitHours * HOUR_MS)
+                  }
+                  className="pr inline-flex items-center gap-1.5 rounded-full bg-danger-soft px-3 py-1.5 text-[13px] font-semibold text-danger"
+                >
+                  <span className="max-w-[18ch] truncate">{c.name}</span>
+                  <span className="opacity-70">{t("unanswered", { count: c.unanswered })}</span>
+                </Link>
               </li>
             ))}
-          </ol>
+          </ul>
         ) : (
           <Empty>{t("silentEmpty")}</Empty>
         )}
@@ -365,10 +367,10 @@ async function Trends() {
         <li key={x.topicUz} className="py-2">
           <div className="flex items-baseline justify-between gap-3 text-[15px]">
             <span className="min-w-0">{locale === "ru" ? x.topicRu : x.topicUz}</span>
-            <span className="flex-none font-extrabold">{x.count}</span>
+            <span className="flex-none font-semibold">{x.count}</span>
           </div>
-          <div className="mt-1.5 h-[3px] bg-white/10" aria-hidden>
-            <div className="h-full bg-accent" style={{ width: `${(x.count / max) * 100}%` }} />
+          <div className="mt-1.5 h-[3px] bg-line" aria-hidden>
+            <div className="h-full bg-line-strong" style={{ width: `${(x.count / max) * 100}%` }} />
           </div>
         </li>
       ))}

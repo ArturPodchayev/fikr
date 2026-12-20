@@ -25,7 +25,7 @@ export function RestartTour({ label, href }: { label: string; href: string }) {
           window.location.assign(href);
         })
       }
-      className="pr h-11 self-start rounded-2xl bg-brand px-4 text-sm font-bold text-white disabled:opacity-60"
+      className="pr h-11 self-start rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-ink disabled:opacity-60"
     >
       {label}
     </button>

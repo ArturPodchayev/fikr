@@ -46,7 +46,7 @@ async function Rating({ params, searchParams }: Props) {
       subtitle={t("windowHint", { days: WINDOW_DAYS })}
     >
       <div className="grid gap-4 lg:grid-cols-[1fr_1.6fr]">
-        <section className="rv flex flex-col items-center gap-3 rounded-3xl bg-surface p-6 text-center shadow-card">
+        <section className="rv flex flex-col items-center gap-3 rounded-[12px] border border-line bg-surface p-6 text-center">
           {data.rank ? (
             <>
               <RankDonut
@@ -59,7 +59,7 @@ async function Rating({ params, searchParams }: Props) {
               {thin ? (
                 <p className="text-base font-bold leading-snug text-ink-soft">{t("indexThin")}</p>
               ) : (
-                <p className="text-3xl font-extrabold tabular-nums tracking-[-0.03em]">
+                <p className="text-3xl font-semibold tabular-nums tracking-[-0.03em]">
                   <CountUp
                     value={data.rank.index}
                     text={format.number(data.rank.index, { maximumFractionDigits: 1 })}
@@ -115,7 +115,7 @@ async function Rating({ params, searchParams }: Props) {
                 : formatDurationWith(tu, data.firstResponse.value * HOUR_MS)
             }
           />
-          <p className="rounded-3xl bg-surface-soft p-5 text-sm leading-relaxed text-ink-soft sm:col-span-3">
+          <p className="rounded-[12px] bg-surface-soft p-5 text-sm leading-relaxed text-ink-soft sm:col-span-3">
             {t("rankFormula")}
           </p>
         </div>

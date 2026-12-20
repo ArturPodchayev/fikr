@@ -8,7 +8,7 @@ const LEVEL_CLASS: Record<TimerLevel, string> = {
   ok: "bg-stone-100 text-stone-700",
   warn: "bg-amber-100 text-amber-800",
   hot: "bg-orange-100 text-orange-800",
-  critical: "bg-red-100 text-red-700",
+  critical: "bg-red-100 text-danger",
 };
 
 /**
@@ -48,7 +48,7 @@ export function LiveTimer({
 
   if (answered) {
     return (
-      <span className="inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-emerald-700">
+      <span className="inline-flex items-center rounded-md bg-ok-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ok">
         {t("timer.answeredIn", { time: format(new Date(firstResponseAt).getTime() - start) })}
       </span>
     );

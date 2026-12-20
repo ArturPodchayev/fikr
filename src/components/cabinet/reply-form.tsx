@@ -71,7 +71,7 @@ export function ReplyForm({
           type="button"
           onClick={generate}
           disabled={drafting || sending}
-          className="rounded-lg border border-brand/30 bg-brand/5 px-3 py-1.5 text-sm font-semibold text-accent hover:bg-brand/10 disabled:opacity-60"
+          className="rounded-[10px] border border-line-strong bg-surface px-3 py-1.5 text-sm font-semibold text-foreground hover:bg-surface-soft disabled:opacity-60"
         >
           {drafting ? t("aiDrafting") : t("aiDraft")}
         </button>
@@ -153,14 +153,14 @@ export function ReplyForm({
         <button
           type="submit"
           disabled={sending || drafting}
-          className="pr ml-auto rounded-full bg-brand px-5 py-2 text-sm font-bold text-white disabled:opacity-60"
+          className="pr ml-auto h-11 rounded-[10px] bg-primary px-5 text-sm font-semibold text-primary-ink disabled:opacity-60"
         >
           {sending ? t("sending") : t("submit")}
         </button>
       </div>
       <p className="text-xs text-stone-500">{t("privateHint")}</p>
       {state.status === "sent" ? (
-        <p role="status" className="text-sm font-medium text-emerald-700">
+        <p role="status" className="text-sm font-medium text-ok">
           {t("sent")}
         </p>
       ) : state.status ? (

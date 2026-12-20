@@ -46,12 +46,12 @@ async function Team({ params, searchParams }: Props) {
         {member.role === "owner" ? (
           <InvitePanel hours={INVITE_TTL_HOURS} />
         ) : (
-          <p className="rounded-3xl bg-surface-soft p-5 text-sm text-ink-soft">{t("ownerOnly")}</p>
+          <p className="rounded-[12px] bg-surface-soft p-5 text-sm text-ink-soft">{t("ownerOnly")}</p>
         )}
       </div>
 
-      <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
-        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("membersTitle")}</h2>
+      <section className="rv flex flex-col gap-3 rounded-[12px] border border-line bg-surface p-5">
+        <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("membersTitle")}</h2>
         <ul className="flex flex-col divide-y divide-line">
           {team.map((row) => (
             <li key={row.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0">
@@ -81,7 +81,7 @@ async function Team({ params, searchParams }: Props) {
                         value={value}
                         aria-pressed={on}
                         className={`pr rounded-xl px-2.5 py-1 text-xs font-bold transition-colors ${
-                          on ? "bg-brand-soft text-brand" : "text-ink-soft hover:bg-surface-soft"
+                          on ? "bg-surface-soft font-semibold text-foreground" : "text-ink-soft hover:bg-surface-soft"
                         }`}
                       >
                         {ta(value)}
@@ -104,8 +104,8 @@ async function Team({ params, searchParams }: Props) {
       </section>
 
       {member.role === "owner" ? (
-        <section className="rv flex flex-col gap-3 rounded-3xl bg-surface p-5 shadow-card">
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("pendingTitle")}</h2>
+        <section className="rv flex flex-col gap-3 rounded-[12px] border border-line bg-surface p-5">
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("pendingTitle")}</h2>
           {invites.length ? (
             <ul className="flex flex-col divide-y divide-line">
               {invites.map((invite) => (

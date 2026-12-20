@@ -32,7 +32,7 @@ export function ComplaintTimer({
   if (answered) {
     const time = formatDurationWith(tu, new Date(firstResponseAt).getTime() - start);
     return (
-      <span className="inline-flex flex-none items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-ok">
+      <span className="inline-flex flex-none items-center gap-1.5 whitespace-nowrap rounded-full bg-ok-soft px-2.5 py-1 text-[13px] font-semibold text-ok">
         <span aria-hidden className="size-1.5 rounded-full bg-ok" />
         {t("answeredIn", { time })}
       </span>
@@ -41,7 +41,7 @@ export function ComplaintTimer({
 
   const time = formatDurationWith(tu, current - start);
   return (
-    <span className="inline-flex flex-none items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-warn">
+    <span className="inline-flex flex-none items-center gap-1.5 whitespace-nowrap rounded-full bg-warn-soft px-2.5 py-1 text-[13px] font-semibold text-warn">
       <span aria-hidden className="size-1.5 rounded-full bg-warn" />
       {t("waiting", { time })}
     </span>

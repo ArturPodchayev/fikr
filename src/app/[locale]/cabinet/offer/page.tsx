@@ -40,7 +40,7 @@ async function CabinetOffer({ params, searchParams }: PageProps<"/[locale]/cabin
   const again = Boolean(member.offerVersion);
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-5 rounded-2xl border border-line bg-surface p-6 shadow-sm">
+    <div className="flex w-full max-w-md flex-col gap-5 rounded-[10px] border border-line bg-surface p-6 shadow-sm">
       <div className="flex flex-col gap-2">
         <Link href="/" className="text-lg">
           <BrandLogo />
@@ -49,8 +49,8 @@ async function CabinetOffer({ params, searchParams }: PageProps<"/[locale]/cabin
         <p className="text-sm text-stone-600">{t(again ? "leadAgain" : "lead", { company: member.companyName })}</p>
       </div>
 
-      <div className="flex flex-col gap-1 rounded-2xl bg-surface-soft p-4 text-sm">
-        <Link href="/offer?for=companies" target="_blank" className="pr font-bold text-brand hover:underline">
+      <div className="flex flex-col gap-1 rounded-[10px] bg-surface-soft p-4 text-sm">
+        <Link href="/offer?for=companies" target="_blank" className="pr font-bold text-accent hover:underline">
           {t("read")}
         </Link>
         <a

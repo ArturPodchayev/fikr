@@ -14,7 +14,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
 
   return (
     <SiteShell>
-      <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+      <h1 className="h-page">{t("title")}</h1>
       <Suspense fallback={<BlockSkeleton lines={3} />}>
         <Results searchParams={searchParams} />
       </Suspense>
@@ -34,29 +34,29 @@ async function Results({ searchParams }: { searchParams: PageProps<"/[locale]/se
     <div className="flex flex-col gap-4">
       <CompanySearchForm defaultValue={q} />
       {q.length < 2 ? (
-        <p className="text-stone-500">{t("hint")}</p>
+        <p className="text-ink-soft">{t("hint")}</p>
       ) : results.length ? (
-        <ul className="divide-y divide-stone-100 rounded-2xl border border-line bg-surface shadow-card">
+        // Результаты — линованный список, а не стопка карточек.
+        <ul className="flex flex-col border-t-2 border-foreground">
           {results.map((c) => (
-            <li key={c.id}>
+            <li key={c.id} className="border-b border-line">
               <Link
                 href={`/company/${c.slug}`}
-                className="flex items-center justify-between px-4 py-3 font-medium hover:bg-stone-50"
+                className="flex min-h-11 items-center px-1 py-3 font-semibold hover:text-accent"
               >
                 {c.name}
-                <span aria-hidden className="text-stone-400">→</span>
               </Link>
             </li>
           ))}
         </ul>
       ) : (
-        <div className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-surface p-5 shadow-card">
+        <div className="flex flex-col items-start gap-3 rounded-[10px] border border-line bg-surface p-5">
           <p className="text-ink-soft">{t("empty", { query: q })}</p>
           <p className="text-sm text-ink-faint">{t("emptyCta")}</p>
           {bot ? (
             <Link
               href="/new"
-              className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
+              className="pr inline-flex h-11 items-center rounded-[10px] bg-primary px-5 text-sm font-semibold text-primary-ink"
             >
               {t("emptyCtaButton")}
             </Link>

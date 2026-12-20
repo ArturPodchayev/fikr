@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from "react";
-import { CountUp } from "@/components/motion";
 import type { AchievementKey, Trend } from "@/server/cabinet/metrics";
 
 /**
@@ -14,22 +13,18 @@ export function TrendBadge({
   trend,
   text,
   goodWhen = "up",
-  onBrand = false,
 }: {
   trend: Trend | null;
   text: string;
   goodWhen?: GoodWhen;
+  /** Раньше плитка бывала залитой орхидеей. Теперь нет — значение не используется. */
   onBrand?: boolean;
 }) {
   if (!trend || trend.direction === "flat") return null;
   const good = trend.direction === goodWhen;
-  const tone = onBrand
-    ? "bg-white/15 text-white"
-    : good
-      ? "bg-emerald-100 text-emerald-600"
-      : "bg-red-50 text-red-700";
+  const tone = good ? "bg-ok-soft text-ok" : "bg-danger-soft text-danger";
   return (
-    <span className={`rounded-full px-2 py-1 text-xs font-bold tabular-nums ${tone}`}>{text}</span>
+    <span className={`rounded-full px-2 py-1 text-xs font-semibold tabular-nums ${tone}`}>{text}</span>
   );
 }
 
@@ -40,47 +35,39 @@ export function KpiCard({
   badge,
   accent = false,
   dim = false,
-  index = 0,
+  danger = false,
 }: {
   label: string;
   value: ReactNode;
   hint?: string;
   badge?: ReactNode;
+  /** Главная плитка ряда: число крупнее, но заливки нет. */
   accent?: boolean;
   /** Значения нет (мало данных): пишем спокойно, не крупной цифрой. */
   dim?: boolean;
-  /** Место в ряду — задаёт задержку каскада. */
+  /** Число требует реакции: красным. */
+  danger?: boolean;
+  /** Место в ряду. Каскада появления больше нет. */
   index?: number;
 }) {
   return (
-    <section
-      style={{ "--i": index } as CSSProperties}
-      className={`rz st lift flex min-w-0 flex-col gap-2 rounded-3xl p-5 ${
-        accent ? "bg-brand text-white" : "bg-surface text-foreground shadow-card"
-      }`}
-    >
+    <section className="rz lift flex min-w-0 flex-col gap-2 rounded-[12px] border border-line bg-surface p-5 text-foreground">
       <div className="flex items-start justify-between gap-3">
-        <h2
-          className={`text-[13px] font-bold leading-snug ${accent ? "text-white/85" : "text-ink-soft"}`}
-        >
-          {label}
-        </h2>
+        <h2 className="text-[13px] font-semibold leading-snug text-ink-soft">{label}</h2>
         {badge}
       </div>
       <p
         className={
           dim
-            ? `mt-1 text-base font-bold leading-snug ${accent ? "text-white/80" : "text-ink-faint"}`
-            : `tabular-nums font-extrabold tracking-[-0.04em] ${
-                accent ? "text-[44px] leading-[1]" : "text-[32px] leading-[1.05]"
+            ? "mt-1 text-base font-semibold leading-snug text-ink-soft"
+            : `font-semibold tracking-[-0.03em] ${danger ? "text-danger" : ""} ${
+                accent ? "text-[34px] leading-[1]" : "text-[32px] leading-[1.05]"
               }`
         }
       >
         {value}
       </p>
-      {hint ? (
-        <p className={`text-xs leading-snug ${accent ? "text-white/75" : "text-ink-faint"}`}>{hint}</p>
-      ) : null}
+      {hint ? <p className="text-xs leading-snug text-ink-faint">{hint}</p> : null}
     </section>
   );
 }
@@ -100,10 +87,10 @@ export function TopicBars({ topics, empty }: { topics: TopicBarView[]; empty: st
     t.trend && t.trendText && t.trend.direction !== "flat" ? (
       <span
         className={`text-xs font-bold tabular-nums ${
-          t.trend.direction === "up" ? "text-danger" : "text-emerald-600"
+          t.trend.direction === "up" ? "text-danger" : "text-ok"
         }`}
       >
-        {t.trend.direction === "up" ? "▲" : "▼"} {t.trendText}
+        {t.trendText}
       </span>
     ) : null;
 
@@ -115,7 +102,7 @@ export function TopicBars({ topics, empty }: { topics: TopicBarView[]; empty: st
           <li key={t.key} className="flex items-center gap-3 py-2 text-sm">
             <span className="min-w-0 flex-1 font-semibold">{t.name}</span>
             {trend(t)}
-            <span className="w-6 text-right font-extrabold tabular-nums">{t.count}</span>
+            <span className="w-6 text-right font-semibold tabular-nums">{t.count}</span>
           </li>
         ))}
       </ul>
@@ -126,9 +113,9 @@ export function TopicBars({ topics, empty }: { topics: TopicBarView[]; empty: st
     <ul className="flex flex-1 items-end gap-4 pt-2 sm:gap-6">
       {topics.map((t, i) => (
         <li key={t.key} className="flex min-w-0 flex-1 flex-col items-center gap-2">
-          <span className="text-lg font-extrabold tabular-nums">{t.count}</span>
+          <span className="text-lg font-semibold tabular-nums">{t.count}</span>
           <span
-            className="gy w-full rounded-t-xl bg-brand"
+            className="gy w-full rounded-t-[4px] bg-line-strong"
             style={{
               height: `${44 + Math.round((t.count / max) * 76)}px`,
               animationDelay: `${i * 80}ms`,
@@ -149,26 +136,26 @@ export function RankDonut({
   place,
   total,
   label,
-  locale,
 }: {
   place: number;
   total: number;
   label: string;
-  locale: string;
+  /** Больше не нужен: анимации count-up нет. */
+  locale?: string;
 }) {
   const share = total > 1 ? (total - place) / (total - 1) : 1;
   const r = 52;
   const circumference = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 128 128" className="size-[150px]" role="img" aria-label={`${place} / ${total}`}>
-      <circle cx="64" cy="64" r={r} fill="none" stroke="var(--brand-soft)" strokeWidth="16" />
+      <circle cx="64" cy="64" r={r} fill="none" stroke="var(--surface-soft)" strokeWidth="16" />
       <circle
         className="ring"
         cx="64"
         cy="64"
         r={r}
         fill="none"
-        stroke="var(--brand)"
+        stroke="var(--line-strong)"
         strokeWidth="16"
         strokeLinecap="round"
         transform="rotate(-90 64 64)"
@@ -183,11 +170,10 @@ export function RankDonut({
         x="64"
         y="60"
         textAnchor="middle"
-        className="fill-foreground text-[30px] font-extrabold"
+        className="fill-foreground text-[30px] font-semibold"
         style={{ fontVariantNumeric: "tabular-nums" }}
       >
-        #
-        <CountUp as="tspan" value={place} text={String(place)} locale={locale} />
+        #{place}
       </text>
       <text x="64" y="82" textAnchor="middle" className="fill-ink-faint text-[12px] font-semibold">
         {label}
@@ -202,13 +188,13 @@ export function LevelShield({ step, className }: { step: number; className?: str
     <svg viewBox="0 0 40 46" aria-hidden className={className}>
       <path
         d="M20 2 4 7.5v15.3C4 32.6 10.6 40.8 20 44c9.4-3.2 16-11.4 16-21.2V7.5L20 2Z"
-        fill="var(--brand-soft)"
-        stroke="var(--brand)"
+        fill="var(--surface-soft)"
+        stroke="var(--line-strong)"
         strokeWidth="2"
         strokeLinejoin="round"
       />
       {Array.from({ length: step }).map((_, i) => (
-        <circle key={i} cx={20 + (i - (step - 1) / 2) * 8} cy="23" r="3" fill="var(--brand)" />
+        <circle key={i} cx={20 + (i - (step - 1) / 2) * 8} cy="23" r="3" fill="var(--foreground)" />
       ))}
     </svg>
   );
@@ -216,9 +202,9 @@ export function LevelShield({ step, className }: { step: number; className?: str
 
 export function ProgressBar({ value }: { value: number }) {
   return (
-    <div className="h-2.5 w-full overflow-hidden rounded-full bg-brand-soft">
+    <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-soft">
       <div
-        className="grow h-full rounded-full bg-brand"
+        className="grow h-full rounded-full bg-foreground"
         style={{ width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%` }}
       />
     </div>
@@ -259,7 +245,7 @@ export function AchievementBadge({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={1.7}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden

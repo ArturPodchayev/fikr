@@ -21,7 +21,7 @@ export function Card({
   return (
     <section
       style={index === undefined ? undefined : ({ "--i": index } as CSSProperties)}
-      className={`${reveal}${index === undefined ? "" : " st"} rounded-3xl bg-surface p-5 shadow-card ${className}`}
+      className={`${reveal} rounded-[12px] border border-line bg-surface p-5 ${className}`}
     >
       {children}
     </section>
@@ -30,7 +30,7 @@ export function Card({
 
 export function SectionTitle({ children, hint }: { children: ReactNode; hint?: string }) {
   return (
-    <h2 className="flex items-start gap-1.5 text-lg font-extrabold leading-snug tracking-[-0.02em]">
+    <h2 className="flex items-start gap-1.5 text-[17px] font-semibold leading-snug tracking-[-0.02em]">
       <span className="min-w-0">{children}</span>
       {hint ? <Hint text={hint} /> : null}
     </h2>
@@ -47,13 +47,13 @@ export function Hint({ text }: { text: string }) {
       <summary className="pr grid size-8 cursor-pointer list-none place-items-center">
         <span
           aria-hidden
-          className="grid size-5 place-items-center rounded-full bg-surface-soft text-[11px] font-extrabold text-ink-soft"
+          className="grid size-5 place-items-center rounded-full bg-surface-soft text-[11px] font-semibold text-ink-soft"
         >
           ?
         </span>
         <span className="sr-only">{text}</span>
       </summary>
-      <p className="absolute right-0 top-8 z-20 w-60 rounded-2xl bg-foreground px-3.5 py-2.5 text-xs font-medium leading-relaxed text-background shadow-raised">
+      <p className="absolute right-0 top-8 z-20 w-60 rounded-[10px] bg-foreground px-3.5 py-2.5 text-xs font-medium leading-relaxed text-background shadow-raised">
         {text}
       </p>
     </details>
@@ -74,7 +74,7 @@ export function Metric({
   href,
   accent = false,
   dim = false,
-  index = 0,
+  danger = false,
 }: {
   label: string;
   value: ReactNode;
@@ -84,43 +84,36 @@ export function Metric({
   bar?: ReactNode;
   note?: string;
   href?: ReactNode;
+  /** Главная плитка ряда: число крупнее, заливки нет — полоса, а не плашка. */
   accent?: boolean;
   dim?: boolean;
+  /** Число требует реакции (например, горящие): красным. */
+  danger?: boolean;
+  /** Место в ряду. Каскада появления больше нет, но вызывающие его передают. */
   index?: number;
 }) {
   return (
-    <div
-      style={{ "--i": index } as CSSProperties}
-      className={`rz st flex min-w-0 flex-col gap-1.5 rounded-3xl p-5 ${
-        accent ? "bg-brand text-white" : "bg-surface text-foreground shadow-card"
-      }`}
-    >
+    <div className="rz flex min-w-0 flex-col gap-1.5 rounded-[12px] border border-line bg-surface p-5 text-foreground">
       <div className="flex items-start justify-between gap-2">
-        <h3
-          className={`text-[13px] font-bold leading-snug ${accent ? "text-white/85" : "text-ink-soft"}`}
-        >
-          {label}
-        </h3>
+        <h3 className="text-[13px] font-semibold leading-snug text-ink-soft">{label}</h3>
         <div className="flex shrink-0 items-start gap-1">
           {delta}
-          {hint && !accent ? <Hint text={hint} /> : null}
+          {hint ? <Hint text={hint} /> : null}
         </div>
       </div>
       <p
         className={
           dim
-            ? `mt-0.5 text-base font-bold leading-snug ${accent ? "text-white/80" : "text-ink-soft"}`
-            : `tabular-nums font-extrabold tracking-[-0.04em] ${
-                accent ? "text-[40px] leading-[1]" : "text-[30px] leading-[1.05]"
+            ? "mt-0.5 text-base font-semibold leading-snug text-ink-soft"
+            : `font-semibold tracking-[-0.03em] ${danger ? "text-danger" : ""} ${
+                accent ? "text-[34px] leading-[1]" : "text-[30px] leading-[1.05]"
               }`
         }
       >
         {value}
       </p>
       {bar}
-      {note ? (
-        <p className={`text-xs leading-snug ${accent ? "text-white/75" : "text-ink-soft"}`}>{note}</p>
-      ) : null}
+      {note ? <p className="text-xs leading-snug text-ink-soft">{note}</p> : null}
       {href}
     </div>
   );
@@ -143,4 +136,4 @@ export function Field({
 }
 
 export const selectClass =
-  "h-10 min-w-0 rounded-2xl border border-line bg-surface px-3 text-sm font-semibold text-foreground transition-colors hover:border-brand focus-visible:border-brand";
+  "h-11 min-w-0 rounded-[10px] border border-line-strong bg-surface px-3 text-sm font-semibold text-foreground transition-colors hover:border-foreground focus-visible:border-foreground";

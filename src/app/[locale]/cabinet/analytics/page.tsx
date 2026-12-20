@@ -18,7 +18,7 @@ export default function AnalyticsPage(props: Props) {
   );
 }
 
-const card = "rv flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card";
+const card = "rv flex flex-col gap-4 rounded-[12px] border border-line bg-surface p-5";
 /** Одна краска бренда лестницей тонов (dashboard-design: цвет следует сущности); «прочее» — серое. */
 const TOPIC_TONES = [100, 78, 58, 40, 26];
 const OTHER_TONE = 12;
@@ -67,7 +67,7 @@ async function Analytics({ params, searchParams }: Props) {
   return (
     <CabinetShell member={member} active="analytics" title={t("analytics.title")} audience={audience}>
       <section className={card}>
-        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("analytics.weeklyTitle")}</h2>
+        <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("analytics.weeklyTitle")}</h2>
         {weekly.max === 0 ? (
           <p className="text-sm text-stone-500">{t("analytics.noData")}</p>
         ) : (
@@ -147,7 +147,7 @@ async function Analytics({ params, searchParams }: Props) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className={card}>
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("analytics.marketTitle")}</h2>
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("analytics.marketTitle")}</h2>
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-stone-500">
@@ -170,7 +170,7 @@ async function Analytics({ params, searchParams }: Props) {
         </section>
 
         <section className={card}>
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("analytics.topTopicsTitle")}</h2>
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("analytics.topTopicsTitle")}</h2>
           {data.topTopics.length ? (
             <ul className="flex flex-col gap-2">
               {data.topTopics.map((r) => (
@@ -179,7 +179,7 @@ async function Analytics({ params, searchParams }: Props) {
                   {topMax >= 3 ? (
                     <span className="h-2.5 flex-1 rounded-full bg-surface-soft">
                       <span
-                        className="block h-full rounded-full bg-brand"
+                        className="block h-full rounded-full bg-line-strong"
                         style={{ width: `${(r.n / topMax) * 100}%` }}
                       />
                     </span>
@@ -197,7 +197,7 @@ async function Analytics({ params, searchParams }: Props) {
       </div>
 
       <section className={card}>
-        <h2 className="flex items-baseline justify-between text-lg font-extrabold tracking-[-0.02em]">
+        <h2 className="flex items-baseline justify-between text-lg font-semibold tracking-[-0.02em]">
           {t("analytics.karmaTitle")}
           <span className="text-2xl font-semibold tabular-nums">{t("analytics.karmaNow", { n: member.companyKarma })}</span>
         </h2>
@@ -205,7 +205,7 @@ async function Analytics({ params, searchParams }: Props) {
           <ul className="divide-y divide-stone-100 text-sm">
             {data.karma.map((k, i) => (
               <li key={i} className="flex items-center gap-3 py-1.5">
-                <span className={`w-10 text-right font-semibold tabular-nums ${k.delta >= 0 ? "text-brand-strong" : "text-danger"}`}>
+                <span className={`w-10 text-right font-semibold tabular-nums ${k.delta >= 0 ? "text-ok" : "text-danger"}`}>
                   {k.delta > 0 ? `+${k.delta}` : k.delta}
                 </span>
                 <span className="flex-1">

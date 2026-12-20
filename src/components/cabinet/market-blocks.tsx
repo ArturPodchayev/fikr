@@ -1,12 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
-import { CountUp } from "@/components/motion";
 import { Link } from "@/i18n/navigation";
 import type { HeatRow, MarketAlert } from "@/server/cabinet/market-metrics";
 
 /**
  * Блоки «Конкурентов»: чипы фильтров, плитки, тепловая карта, алерты, цитаты.
- * Плоско, без градиентов; цвет несёт только смысл — орхидея для нас и для
- * насыщенности в карте, красный только там, где речь о негативе.
+ * Плоско, без градиентов и орхидеи. В карте один тон: тёплым помечено только
+ * то, где мы (или сосед) заметно хуже рынка; красный — там, где речь о негативе.
  */
 
 export interface MenuOption {
@@ -35,28 +34,28 @@ export function FilterMenu({
 }) {
   return (
     <details className="relative min-w-0">
-      <summary className="pr flex h-10 cursor-pointer items-center gap-2 rounded-2xl border border-line bg-surface px-3.5 text-sm transition-colors hover:border-brand">
+      <summary className="pr flex h-11 cursor-pointer items-center gap-2 rounded-[10px] border border-line-strong bg-surface px-3.5 text-sm transition-colors hover:border-foreground">
         <span className="font-semibold text-ink-soft">{label}</span>
-        <span className="truncate font-bold">{value}</span>
-        <svg viewBox="0 0 24 24" aria-hidden className="size-4 shrink-0 text-ink-soft" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <span className="truncate font-semibold">{value}</span>
+        <svg viewBox="0 0 24 24" aria-hidden className="size-4 shrink-0 text-ink-soft" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
           <path d="m6 9 6 6 6-6" />
         </svg>
       </summary>
-      <ul className="absolute left-0 top-12 z-30 flex max-h-[22rem] w-64 flex-col gap-0.5 overflow-y-auto rounded-2xl bg-surface p-2 shadow-raised">
+      <ul className="absolute left-0 top-12 z-30 flex max-h-[22rem] w-64 flex-col gap-0.5 overflow-y-auto rounded-[10px] border border-line bg-surface p-2 shadow-raised">
         {options.map((option) => (
           <li key={option.key}>
             <Link
               href={option.href}
               aria-current={option.on && !multiple ? "true" : undefined}
-              className={`pr flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm transition-colors hover:bg-surface-soft ${
-                option.on ? "font-bold text-foreground" : "font-semibold text-ink-soft"
+              className={`pr flex min-h-11 items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-sm transition-colors hover:bg-surface-soft ${
+                option.on ? "font-semibold text-foreground" : "font-medium text-ink-soft"
               }`}
             >
               <span
                 aria-hidden
                 className={`grid size-4 shrink-0 place-items-center border ${
                   multiple ? "rounded-[5px]" : "rounded-full"
-                } ${option.on ? "border-brand bg-brand text-white" : "border-line"}`}
+                } ${option.on ? "border-foreground bg-foreground text-background" : "border-line-strong"}`}
               >
                 {option.on ? (
                   <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
@@ -78,31 +77,21 @@ export function MarketTileCard({
   label,
   value,
   compare,
-  index,
-  locale,
-  count,
 }: {
   label: string;
   value: string | null;
   compare: ReactNode;
-  index: number;
-  locale: string;
-  /** Число для счётчика: null — анимировать нечего. */
-  count: number | null;
+  /** Место в ряду. Каскада появления больше нет. */
+  index?: number;
+  /** Больше не нужны: анимации count-up нет. */
+  locale?: string;
+  count?: number | null;
 }) {
   return (
-    <section
-      style={{ "--i": index } as CSSProperties}
-      className="rz st lift flex min-w-0 flex-col gap-1 rounded-2xl bg-surface-soft p-4"
-    >
-      <h3 className="text-[13px] font-bold leading-snug text-ink-soft">{label}</h3>
-      <p className="tabular-nums text-[32px] font-extrabold leading-[1.05] tracking-[-0.04em]">
-        {value === null ? <span className="text-base text-ink-faint">—</span> : null}
-        {value !== null && count !== null ? (
-          <CountUp value={count} text={value} locale={locale} />
-        ) : (
-          value
-        )}
+    <section className="rz lift flex min-w-0 flex-col gap-1 rounded-[10px] border border-line bg-surface p-4">
+      <h3 className="text-[13px] font-semibold leading-snug text-ink-soft">{label}</h3>
+      <p className="text-[30px] font-semibold leading-[1.05] tracking-[-0.03em]">
+        {value === null ? <span className="text-base text-ink-faint">—</span> : value}
       </p>
       <p className="text-xs leading-snug text-ink-faint">{compare}</p>
     </section>
@@ -144,7 +133,7 @@ export function HeatMap({
               <th
                 key={bank}
                 className={`px-1 text-center text-[13px] leading-snug ${
-                  bank === ownBank ? "font-extrabold text-accent" : "font-semibold text-ink-soft"
+                  bank === ownBank ? "font-semibold text-accent" : "font-semibold text-ink-soft"
                 }`}
               >
                 {bank}
@@ -154,7 +143,7 @@ export function HeatMap({
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={row.category} style={{ "--i": Math.min(i, 8) } as CSSProperties} className="rv st">
+            <tr key={row.category} style={{ "--i": Math.min(i, 8) } as CSSProperties} className="rv">
               <th scope="row" className="px-1 text-left text-[13px] font-bold leading-snug">
                 {nameOf(row.category)}
               </th>
@@ -215,16 +204,16 @@ export function AlertList({
         <li
           key={`${alert.kind}-${alert.bankName}-${alert.week}`}
           style={{ "--i": Math.min(i, 8) } as CSSProperties}
-          className="rv st flex gap-3 py-3 first:pt-0 last:pb-0"
+          className="rv flex gap-3 py-3 first:pt-0 last:pb-0"
         >
           <span
             aria-hidden
             className={`mt-1.5 size-2.5 shrink-0 rounded-full ${
-              alert.kind === "negative_spike" ? "bg-danger" : "bg-brand"
+              alert.kind === "negative_spike" ? "bg-danger" : "bg-warn"
             }`}
           />
           <span className="flex min-w-0 flex-col leading-snug">
-            <span className="text-sm font-bold">
+            <span className="text-sm font-semibold">
               {alert.bankName}, {dateOf(alert.week)}: {titleOf(alert)}
             </span>
             <span className="text-xs text-ink-soft">{detailOf(alert)}</span>
@@ -260,7 +249,7 @@ export function QuoteList({
         <li
           key={`${quote.bankName}-${quote.reviewedOn}-${i}`}
           style={{ "--i": Math.min(i, 8) } as CSSProperties}
-          className="rv st flex flex-col gap-1 py-3 first:pt-0 last:pb-0"
+          className="rv flex flex-col gap-1 py-3 first:pt-0 last:pb-0"
         >
           <p className="text-sm leading-snug">«{quote.text}»</p>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-faint">
@@ -274,7 +263,7 @@ export function QuoteList({
                 href={quote.url}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="pr -my-1.5 inline-block py-1.5 font-bold text-accent hover:underline"
+                className="pr -my-1.5 inline-block py-1.5 font-semibold text-accent hover:underline"
               >
                 {openLabel}
               </a>
@@ -321,10 +310,10 @@ export function CardSystemList({
         <li
           key={row.system}
           style={{ "--i": i } as CSSProperties}
-          className="rv st flex flex-col gap-1 rounded-2xl bg-surface-soft p-4"
+          className="rv flex flex-col gap-1 rounded-[10px] border border-line bg-surface p-4"
         >
-          <p className="text-sm font-extrabold tracking-[-0.02em]">{nameOf(row.system)}</p>
-          <p className="text-2xl font-extrabold tabular-nums tracking-[-0.03em]">
+          <p className="text-sm font-semibold tracking-[-0.02em]">{nameOf(row.system)}</p>
+          <p className="text-2xl font-semibold tabular-nums tracking-[-0.03em]">
             {countLabel(row.mentions)}
           </p>
           <p className="text-xs text-ink-soft">{negativeLabel(row.negatives)}</p>

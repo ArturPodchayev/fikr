@@ -6,10 +6,10 @@ import type { NegativeTrend, TopicGap } from "@/server/cabinet/overview-metrics"
  * Блоки обзора: шапка «место и негатив против рынка», спарклайн тренда,
  * строки тем и список всплесков.
  *
- * Все цвета — токенами темы (var(--brand), var(--ink-faint)): обзор одинаково
+ * Все цвета — токенами темы (var(--foreground), var(--ink-faint)): обзор одинаково
  * читается в светлой и тёмной теме, графики перекрашиваются вместе с ней.
  * Цветом помечено только то, на что нужно реагировать: хуже рынка — тёплым,
- * всё остальное — серым и орхидеей.
+ * всё остальное — серым. Орхидеи в графиках нет.
  */
 
 /** Дельта в процентных пунктах. Для негатива «вниз» — хорошо. */
@@ -29,13 +29,13 @@ export function PointsDelta({
     return <span className="text-xs font-semibold text-ink-faint">{empty}</span>;
   }
   if (Math.abs(delta) < 0.005) {
-    return <span className="text-xs font-bold text-ink-soft">{text}</span>;
+    return <span className="text-xs font-semibold text-ink-soft">{text}</span>;
   }
   const good = (delta > 0 ? "up" : "down") === goodWhen;
   return (
     <span
-      className={`rounded-full px-2 py-1 text-xs font-bold tabular-nums ${
-        good ? "bg-emerald-100 text-emerald-600" : "bg-red-50 text-red-700"
+      className={`rounded-full px-2 py-1 text-xs font-semibold tabular-nums ${
+        good ? "bg-ok-soft text-ok" : "bg-danger-soft text-danger"
       }`}
     >
       {text}
@@ -78,9 +78,9 @@ export function HeroStrip({
   // Шкала до 1,25 от худшего из двух: столбик не упирается в край, а разница видна.
   const scale = Math.max(own, market, 0.01) * 1.25;
   return (
-    <section className="rz flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:gap-7">
+    <section className="rz flex flex-col gap-4 rounded-[12px] border border-line bg-surface p-5 sm:flex-row sm:items-center sm:gap-7">
       <div className="flex shrink-0 items-center gap-3">
-        <p className="text-[44px] font-extrabold leading-[0.95] tracking-[-0.04em] tabular-nums text-accent">
+        <p className="text-[40px] font-semibold leading-[0.95] tracking-[-0.03em] tabular-nums">
           #{place}
         </p>
         <p className="max-w-[9rem] text-[13px] font-bold leading-snug text-ink-soft">
@@ -92,14 +92,14 @@ export function HeroStrip({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 className="text-[13px] font-bold text-ink-soft">{negativeLabel}</h2>
-          <p className="text-[22px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
+          <p className="text-[22px] font-semibold leading-none tracking-[-0.03em] tabular-nums">
             {negative}
           </p>
           {delta}
         </div>
         <div className="relative mt-2.5 h-2.5 w-full rounded-full bg-surface-soft">
           <div
-            className="grow absolute inset-y-0 left-0 rounded-full bg-brand"
+            className="grow absolute inset-y-0 left-0 rounded-full bg-line-strong"
             style={{ width: `${Math.round((own / scale) * 100)}%` }}
           />
           {/* Засечка рынка: с чем сравниваем, на той же шкале. */}
@@ -116,7 +116,7 @@ export function HeroStrip({
         <p className="hidden max-w-[11rem] text-xs leading-snug text-ink-faint lg:block">{source}</p>
         <Link
           href={href}
-          className="pr shrink-0 rounded-2xl bg-brand-soft px-4 py-2 text-sm font-bold text-accent"
+          className="pr flex h-11 shrink-0 items-center rounded-[10px] border border-line-strong bg-surface px-4 text-sm font-semibold text-foreground"
         >
           {more}
         </Link>
@@ -187,7 +187,7 @@ export function NegativeSparkline({
           <path
             d={path((p) => p.own)}
             fill="none"
-            stroke="var(--brand)"
+            stroke="var(--foreground)"
             strokeWidth={2}
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -200,7 +200,7 @@ export function NegativeSparkline({
                 cx={x(i)}
                 cy={y(p.own)}
                 r={i === points.length - 1 ? 4 : 2.5}
-                fill="var(--brand)"
+                fill="var(--foreground)"
                 vectorEffect="non-scaling-stroke"
               >
                 <title>{pointTitle(p)}</title>
@@ -248,20 +248,21 @@ export function TopicGapRows({
       {gaps.map((gap, i) => {
         const strength = gap.gap && gap.gap > 0 ? Math.round((gap.gap / worst) * 100) : 0;
         return (
-          <li key={gap.category} style={{ "--i": Math.min(i, 8) } as CSSProperties} className="rv st">
+          <li key={gap.category} style={{ "--i": Math.min(i, 8) } as CSSProperties} className="rv">
             <Link
               href={hrefOf(gap.category)}
-              className="pr flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-soft"
+              className="pr flex items-center gap-3 rounded-[10px] px-2 py-2 transition-colors hover:bg-surface-soft"
             >
               <span className="min-w-0 flex-1 truncate text-sm font-bold">{nameOf(gap.category)}</span>
               <span className="hidden shrink-0 text-xs text-ink-faint tabular-nums sm:block">{countLabel(gap.count)}</span>
               <span
-                className={`w-12 shrink-0 rounded-xl py-1.5 text-center text-[13px] font-bold tabular-nums sm:w-14 ${
-                  strength >= 75 ? "text-white" : "text-foreground"
+                className={`w-12 shrink-0 rounded-[9px] py-1.5 text-center text-[13px] font-semibold tabular-nums sm:w-14 ${
+                  strength >= 50
+                    ? "bg-warn-soft text-warn ring-1 ring-warn"
+                    : strength > 0
+                      ? "bg-warn-soft text-foreground"
+                      : "bg-surface-soft text-foreground"
                 }`}
-                style={{
-                  backgroundColor: `color-mix(in oklab, var(--brand) ${Math.max(8, strength)}%, var(--surface-soft))`,
-                }}
               >
                 {percent(gap.own)}
               </span>
@@ -273,7 +274,7 @@ export function TopicGapRows({
                     <span>
                       {marketLabel} {percent(gap.market)}
                     </span>
-                    <span className={`font-bold ${gap.gap && gap.gap > 0 ? "text-danger" : "text-emerald-600"}`}>
+                    <span className={`font-bold ${gap.gap && gap.gap > 0 ? "text-danger" : "text-ok"}`}>
                       {points(gap.gap ?? 0)}
                     </span>
                   </>
@@ -338,7 +339,7 @@ export function SpikeRow({
   return (
     <Link
       href={href}
-      className="pr flex items-start gap-3 rounded-2xl px-2 py-2.5 transition-colors hover:bg-surface-soft"
+      className="pr flex items-start gap-3 rounded-[10px] px-2 py-2.5 transition-colors hover:bg-surface-soft"
     >
       <span
         aria-hidden
