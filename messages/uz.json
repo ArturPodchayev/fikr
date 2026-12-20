@@ -925,7 +925,7 @@
       "done": "Tayyor",
       "skip": "O'tkazib yuborish",
       "again": "Turni qayta ko'rsatish",
-      "againHint": "Kabinet bo'ylab besh qadam: navbat qayerda, bozor bilan taqqoslash qayerda va hamkasblarni qanday chaqirish kerak.",
+      "againHint": "Kabinet bo'ylab to'rt qadam: navbat qayerda, bozor bilan taqqoslash qayerda va bizga qayerga yozish mumkin.",
       "steps": {
         "overview": {
           "title": "Umumiy ko'rinish",
@@ -1098,7 +1098,22 @@
       "telegramBound": "Ko'payish haqidagi ogohlantirishlar Telegramingizga keladi. Chatni almashtirish uchun havolani qayta oching.",
       "telegramNotBound": "Havolani Telegramda oching va «Start»ni bosing — bot fikrlar ko'payishi haqida xabar beradi.",
       "telegramLink": "Telegramni ulash",
-      "botMissing": "Bot nomi sozlanmagan (NEXT_PUBLIC_TELEGRAM_BOT_USERNAME)."
+      "botMissing": "Bot nomi sozlanmagan (NEXT_PUBLIC_TELEGRAM_BOT_USERNAME).",
+      "audienceTitle": "Qaysi fikrlarni ko'rsatish",
+      "audienceHint": "Butun kabinet uchun standart blok: jismoniy shaxslar, biznes yoki hammasi. Yuqoridagi almashtirgich uni faqat ko'rish vaqtiga o'zgartiradi.",
+      "passwordTitle": "Parol",
+      "passwordHint": "Kompaniyaga bitta kirish: login {login}. Almashtirilgach, eski parol ishlamaydi.",
+      "passwordCurrent": "Joriy parol",
+      "passwordNew": "Yangi parol",
+      "passwordRepeat": "Yangi parolni takrorlang",
+      "passwordSave": "Parolni almashtirish",
+      "pw": {
+        "ok": "Parol almashtirildi.",
+        "wrong": "Joriy parol noto'g'ri.",
+        "short": "Yangi parol kamida {min} ta belgidan iborat bo'lsin.",
+        "mismatch": "Yangi parollar mos kelmadi.",
+        "none": "Bu kirishda parol yo'q."
+      }
     },
     "analytics": {
       "title": "Analitika",

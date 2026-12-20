@@ -183,6 +183,37 @@ async function markClaimed(member: CabinetMember): Promise<void> {
   });
 }
 
+export const PASSWORD_MIN = 8;
+export const PASSWORD_MAX = 200;
+
+export type PasswordChange = "ok" | "wrong" | "short" | "none";
+
+/**
+ * Смена пароля аккаунта компании: нужен текущий пароль. Сессия остаётся,
+ * старый пароль сразу перестаёт подходить.
+ */
+export async function changePassword(
+  member: CabinetMember,
+  current: string,
+  next: string,
+): Promise<PasswordChange> {
+  const found = await loadMember(eq(schema.businessMembers.id, member.id));
+  if (!found?.passwordHash) return "none";
+  if (next.length < PASSWORD_MIN || next.length > PASSWORD_MAX) return "short";
+  if (current.length > PASSWORD_MAX || !(await verifyPassword(current, found.passwordHash))) return "wrong";
+  await getDb()
+    .update(schema.businessMembers)
+    .set({ passwordHash: await hashPassword(next) })
+    .where(eq(schema.businessMembers.id, member.id));
+  await track({
+    name: "cabinet_password_changed",
+    anonId: `member:${member.id}`,
+    source: "web",
+    props: { company_id: member.companyId },
+  });
+  return "ok";
+}
+
 export async function signOut(): Promise<void> {
   (await cookies()).delete(SESSION_COOKIE);
 }

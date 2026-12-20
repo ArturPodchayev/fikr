@@ -88,6 +88,8 @@ const VALUES = {
   from: "01.11",
   to: "30.11",
   progress: "62 %",
+  // Настройки кабинета: логин компании.
+  login: "tbc-bank@cabinet.fikr.uz",
 };
 
 describe("bot dictionaries", () => {

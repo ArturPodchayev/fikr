@@ -50,12 +50,6 @@ async function Tour({ params }: { params: Props["params"] }) {
       // без перехода — иначе подсветка улетает в угол, пока идёт скелетон.
       key: "market",
       selector: '[data-tour="nav-market"]',
-      nextRoute: `${at}/cabinet/team`,
-    },
-    {
-      key: "team",
-      selector: '[data-tour="team"]',
-      prevRoute: `${at}/cabinet/queue`,
     },
     {
       key: "feedback",

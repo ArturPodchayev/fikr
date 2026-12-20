@@ -29,7 +29,6 @@ const SECTIONS: { key: NavSection; href: string }[] = [
   { key: "dashboard", href: "/cabinet" },
   { key: "queue", href: "/cabinet/queue" },
   { key: "market", href: "/cabinet/market" },
-  { key: "team", href: "/cabinet/team" },
   { key: "settings", href: "/cabinet/settings" },
 ];
 

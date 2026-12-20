@@ -6,8 +6,8 @@ import { BrandLogo } from "@/components/brand-logo";
 import { JoinByEmailForm } from "@/components/cabinet/join-form";
 import { TelegramEntry } from "@/components/cabinet/telegram-entry";
 import { botStartLink, CABINET_JOIN_PREFIX } from "@/lib/bot-links";
-import { Link } from "@/i18n/navigation";
-import { findInvite, INVITE_TTL_HOURS } from "@/server/cabinet/invites";
+import { Link, redirect } from "@/i18n/navigation";
+import { findInvite, INVITE_TTL_HOURS, INVITES_ENABLED } from "@/server/cabinet/invites";
 import { LINK_TTL_MINUTES } from "@/server/cabinet/login-links";
 import { mailEnabled } from "@/server/mail";
 import { telegramLoginClient } from "@/server/users/telegram-login";
@@ -38,6 +38,8 @@ async function Join({ params, searchParams }: Props) {
   const locale = toLocale(rawLocale);
   setRequestLocale(locale);
   await connection();
+  // Личные приглашения выключены: вход только логином и паролем компании.
+  if (!INVITES_ENABLED) redirect({ href: "/cabinet/login", locale });
 
   const query = await searchParams;
   const raw = Array.isArray(query.error) ? query.error[0] : query.error;

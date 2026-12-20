@@ -4,7 +4,8 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { CabinetShell, CabinetSkeleton } from "@/components/cabinet/shell";
 import { InvitePanel } from "@/components/cabinet/team-panel";
 import { revokeInviteAction, revokeMemberAction, setMemberAudienceAction } from "../actions";
-import { INVITE_TTL_HOURS, listInvites, listTeam } from "@/server/cabinet/invites";
+import { INVITE_TTL_HOURS, INVITES_ENABLED, listInvites, listTeam } from "@/server/cabinet/invites";
+import { redirect } from "@/i18n/navigation";
 import { audienceFromQuery } from "@/server/ai/audience";
 import { requireMember, toLocale } from "../guard";
 
@@ -27,6 +28,8 @@ async function Team({ params, searchParams }: Props) {
   setRequestLocale(locale);
   await connection();
   const member = await requireMember(locale);
+  // Один аккаунт на компанию: команды нет, блок отзывов — в настройках.
+  if (!INVITES_ENABLED) redirect({ href: "/cabinet/settings", locale });
   const audience = audienceFromQuery((await searchParams).aud, member.defaultAudience);
 
   const [team, invites] = await Promise.all([

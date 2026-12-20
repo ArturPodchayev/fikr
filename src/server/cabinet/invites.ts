@@ -17,6 +17,13 @@ import { memberLabel, type CabinetMember } from "./auth";
  */
 
 export const INVITE_TTL_HOURS = 72;
+
+/**
+ * Кабинет — один аккаунт на компанию: логин <slug>@cabinet.fikr.uz и пароль.
+ * Личные приглашения выключены: ссылки не выписываются и не принимаются.
+ * Код оставлен — включить обратно одной строкой.
+ */
+export const INVITES_ENABLED = false;
 export type MemberRole = "owner" | "agent";
 
 function hashToken(token: string): string {
@@ -122,6 +129,7 @@ async function accept(
   token: string,
   member: { email?: string | null; name?: string | null; telegramUserId?: number | null },
 ): Promise<Accepted> {
+  if (!INVITES_ENABLED) return { ok: false, error: "invite" };
   const invite = await findInvite(token);
   if (!invite) return { ok: false, error: "invite" };
   const db = getDb();

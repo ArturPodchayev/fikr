@@ -13,11 +13,14 @@ import {
   TONE_MAX,
 } from "@/server/cabinet/settings";
 import {
+  changePasswordAction,
   createTemplateAction,
   deleteTemplateAction,
   saveSettingsAction,
+  setMemberAudienceAction,
   updateTemplateAction,
 } from "../actions";
+import { PASSWORD_MAX, PASSWORD_MIN } from "@/server/cabinet/auth";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { cabinetOfferAcceptance } from "@/server/offer/consent";
@@ -45,7 +48,12 @@ async function Settings({ params, searchParams }: Props) {
   setRequestLocale(locale);
   await connection();
   const member = await requireMember(locale);
-  const saved = (await searchParams).saved === "1";
+  const query = await searchParams;
+  const saved = query.saved === "1";
+  const PW = ["ok", "wrong", "short", "none", "mismatch"] as const;
+  const pwRaw = Array.isArray(query.pw) ? query.pw[0] : query.pw;
+  const pw = (PW as readonly string[]).includes(pwRaw ?? "") ? (pwRaw as (typeof PW)[number]) : null;
+  const ta = await getTranslations("cabinet.audience");
   const to = await getTranslations("cabinet.offer");
   const tt = await getTranslations("cabinet.tour");
   const format = await getFormatter();
@@ -112,6 +120,70 @@ async function Settings({ params, searchParams }: Props) {
                 {t("save")}
               </button>
               {saved ? <span className="text-sm font-medium text-ok">{t("saved")}</span> : null}
+            </div>
+          </form>
+
+          <form action={setMemberAudienceAction} className={card}>
+            <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("audienceTitle")}</h2>
+            <p className="text-sm text-ink-soft">{t("audienceHint")}</p>
+            <input type="hidden" name="id" value={member.id} />
+            <div className="flex flex-wrap items-center gap-1">
+              {(["retail", "business", "all"] as const).map((value) => {
+                const on = (member.defaultAudience ?? "all") === value;
+                return (
+                  <button
+                    key={value}
+                    type="submit"
+                    name="audience"
+                    value={value}
+                    aria-pressed={on}
+                    className={`pr rounded-[10px] px-3 py-1.5 text-sm font-semibold transition-colors ${
+                      on ? "bg-surface-soft text-foreground" : "text-ink-soft hover:bg-surface-soft"
+                    }`}
+                  >
+                    {ta(value)}
+                  </button>
+                );
+              })}
+            </div>
+          </form>
+
+          <form action={changePasswordAction} className={card}>
+            <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("passwordTitle")}</h2>
+            <p className="text-sm text-ink-soft">{t("passwordHint", { login: member.email ?? "" })}</p>
+            <input type="hidden" name="locale" value={locale} />
+            {(
+              [
+                ["current", "passwordCurrent", "current-password"],
+                ["next", "passwordNew", "new-password"],
+                ["repeat", "passwordRepeat", "new-password"],
+              ] as const
+            ).map(([name, label, autoComplete]) => (
+              <label key={name} className="flex flex-col gap-1.5 text-sm font-medium">
+                {t(label)}
+                <input
+                  name={name}
+                  type="password"
+                  required
+                  minLength={name === "current" ? undefined : PASSWORD_MIN}
+                  maxLength={PASSWORD_MAX}
+                  autoComplete={autoComplete}
+                  className={input}
+                />
+              </label>
+            ))}
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="submit" className={primary}>
+                {t("passwordSave")}
+              </button>
+              {pw ? (
+                <span
+                  role={pw === "ok" ? "status" : "alert"}
+                  className={`text-sm font-medium ${pw === "ok" ? "text-ok" : "text-danger"}`}
+                >
+                  {t(`pw.${pw}`, { min: PASSWORD_MIN })}
+                </span>
+              ) : null}
             </div>
           </form>
 

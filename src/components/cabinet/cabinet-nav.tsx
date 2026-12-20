@@ -26,7 +26,7 @@ export function CabinetNav({
   const [picked, setPicked] = useState<NavSection>(active);
 
   return (
-    <ul className="grid grid-cols-5 gap-1 lg:flex lg:flex-col lg:gap-0.5">
+    <ul className="grid grid-cols-4 gap-1 lg:flex lg:flex-col lg:gap-0.5">
       {sections.map((s) => {
         const burning = counts?.[s.key] ?? 0;
         return (

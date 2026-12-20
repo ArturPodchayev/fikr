@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { redirect as nextRedirect } from "next/navigation";
 import { safeNextPath } from "@/lib/next-path";
 import { redirect } from "@/i18n/navigation";
-import { signIn, signOut } from "@/server/cabinet/auth";
+import { changePassword, signIn, signOut } from "@/server/cabinet/auth";
 import {
   checkDraft,
   disputeReplyLabel,
@@ -17,6 +17,7 @@ import { isAudience } from "@/server/ai/audience";
 import { saveFeedback } from "@/server/cabinet/feedback";
 import {
   createInvites,
+  INVITES_ENABLED,
   revokeInvite,
   revokeMember,
   setMemberAudience,
@@ -132,6 +133,17 @@ export async function saveSettingsAction(form: FormData): Promise<void> {
   redirect({ href: "/cabinet/settings?saved=1", locale: toLocale(form.get("locale")) });
 }
 
+/** Смена пароля аккаунта компании: итог — в ?pw= на странице настроек. */
+export async function changePasswordAction(form: FormData): Promise<void> {
+  const member = await memberForAction();
+  const next = String(form.get("next") ?? "");
+  const result =
+    next !== String(form.get("repeat") ?? "")
+      ? "mismatch"
+      : await changePassword(member, String(form.get("current") ?? ""), next);
+  redirect({ href: `/cabinet/settings?pw=${result}`, locale: toLocale(form.get("locale")) });
+}
+
 function templateInput(form: FormData) {
   return { title: String(form.get("title") ?? ""), body: String(form.get("body") ?? "") };
 }
@@ -165,7 +177,7 @@ export interface InviteState {
 
 export async function createInviteAction(_prev: InviteState, form: FormData): Promise<InviteState> {
   const member = await memberForAction();
-  if (member.role !== "owner") return { error: "forbidden" };
+  if (member.role !== "owner" || !INVITES_ENABLED) return { error: "forbidden" };
   const role: MemberRole = form.get("role") === "owner" ? "owner" : "agent";
   const created = await createInvites(member.companyId, { count: 1, role, createdBy: member.id });
   refresh();
