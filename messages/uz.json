@@ -377,7 +377,8 @@
       "d": "{n} kun",
       "h": "{n} soat",
       "m": "{n} daq",
-      "lessThanMinute": "1 daqiqadan kam"
+      "lessThanMinute": "1 daqiqadan kam",
+      "s": "{n} s"
     },
     "timer": {
       "waiting": "javobsiz {time}",

@@ -377,7 +377,8 @@
       "d": "{n} д",
       "h": "{n} ч",
       "m": "{n} мин",
-      "lessThanMinute": "меньше минуты"
+      "lessThanMinute": "меньше минуты",
+      "s": "{n} с"
     },
     "timer": {
       "waiting": "без ответа {time}",
