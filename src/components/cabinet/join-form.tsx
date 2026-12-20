@@ -30,13 +30,13 @@ export function JoinByEmailForm({
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="token" value={token} />
-      <p className="text-sm text-stone-600">{t("emailHint")}</p>
+      <p className="text-sm text-ink-soft">{t("emailHint")}</p>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         {t("name")}
         <input
           name="name"
           autoComplete="name"
-          className="rounded-lg border border-stone-300 px-3 py-2 font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+          className="rounded-[10px] border border-line-strong px-3 py-2 font-normal outline-none focus:border-foreground"
         />
       </label>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
@@ -47,7 +47,7 @@ export function JoinByEmailForm({
           required
           autoComplete="email"
           defaultValue={state.email}
-          className="rounded-lg border border-stone-300 px-3 py-2 font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+          className="rounded-[10px] border border-line-strong px-3 py-2 font-normal outline-none focus:border-foreground"
         />
       </label>
       {state.error ? (

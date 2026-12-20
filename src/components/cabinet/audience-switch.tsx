@@ -38,17 +38,17 @@ export function AudienceSwitch({
       data-tour="audience"
       role="group"
       aria-label={hint}
-      className="flex items-center gap-0.5 rounded-[10px] border border-line bg-surface p-1"
+      className="flex items-center gap-0.5 rounded-[10px] bg-surface-soft p-1"
     >
       {OPTIONS.map((value) => (
         <Link
           key={value}
           href={href(value)}
           aria-current={value === current ? "true" : undefined}
-          className={`pr rounded-[14px] px-3 py-1.5 text-[13px] font-bold transition-colors ${
+          className={`pr rounded-[8px] px-3 py-1.5 text-[13px] transition-colors ${
             value === current
-              ? "bg-surface-soft text-foreground"
-              : "text-ink-soft hover:bg-surface-soft hover:text-foreground"
+              ? "bg-surface font-semibold text-foreground shadow-raised"
+              : "font-medium text-ink-soft hover:text-foreground"
           }`}
         >
           {labels[value]}

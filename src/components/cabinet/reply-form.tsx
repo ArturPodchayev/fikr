@@ -79,7 +79,7 @@ export function ReplyForm({
           <select
             value=""
             onChange={(e) => insertTemplate(e.target.value)}
-            className="rounded-lg border border-line bg-surface px-2 py-1.5 text-sm"
+            className="rounded-[10px] border border-line bg-surface px-2 py-1.5 text-sm"
           >
             <option value="">{t("templates")}</option>
             {templates.map((tpl) => (
@@ -91,7 +91,7 @@ export function ReplyForm({
         ) : null}
       </div>
       {draftNote ? (
-        <p className="text-xs text-stone-500">{draftNote === "ready" ? t("aiReady") : t("aiTemplate")}</p>
+        <p className="text-xs text-ink-faint">{draftNote === "ready" ? t("aiReady") : t("aiTemplate")}</p>
       ) : null}
       <textarea
         name="body"
@@ -102,40 +102,37 @@ export function ReplyForm({
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={t("placeholder")}
-        className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+        className="w-full rounded-[10px] border border-line-strong px-3 py-2 text-sm outline-none focus:border-foreground"
       />
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={runCheck}
           disabled={checking || sending || text.trim().length < 10}
-          className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-50 disabled:opacity-60"
+          className="rounded-[10px] border border-line-strong px-3 py-1.5 text-sm font-medium hover:bg-surface-soft disabled:opacity-60"
         >
           {checking ? tc("checking") : tc("check")}
         </button>
         {checked && checked.text === text ? (
           checked.result ? (
-            <span className="text-sm">
-              {checked.result.verdict === "substantive"
-                ? "✅"
-                : checked.result.verdict === "clarification"
-                  ? "❓"
-                  : checked.result.verdict === "data_request"
-                    ? "⛔"
-                    : "⚠️"}{" "}
-              <b>{tv(checked.result.verdict)}</b>
+            <span className="inline-flex items-center gap-1.5 text-sm">
+              <VerdictIcon verdict={checked.result.verdict} />
+              <b className="font-semibold">{tv(checked.result.verdict)}</b>
               {checked.result.verdict === "substantive" ? ` — ${tc("ok")}` : null}
             </span>
           ) : (
-            <span className="text-sm text-stone-500">{tc("unavailable")}</span>
+            <span className="text-sm text-ink-faint">{tc("unavailable")}</span>
           )
         ) : null}
       </div>
       {checked && checked.text === text && checked.result?.verdict === "data_request" ? (
-        <p className="rounded-lg bg-danger-soft p-2.5 text-sm font-semibold text-danger">⛔ {tc("sensitive")}</p>
+        <p className="flex items-center gap-1.5 rounded-[10px] bg-danger-soft p-2.5 text-sm font-semibold text-danger">
+          <VerdictIcon verdict="data_request" />
+          {tc("sensitive")}
+        </p>
       ) : null}
       {checked && checked.text === text && checked.result?.missing.length ? (
-        <ul className="list-disc pl-5 text-sm text-amber-800">
+        <ul className="list-disc pl-5 text-sm text-warn">
           {checked.result.missing.map((m) => (
             <li key={m}>{m === "onPoint" ? tc("missingOnPoint") : tc("missingActionOrDeadline")}</li>
           ))}
@@ -143,11 +140,11 @@ export function ReplyForm({
       ) : null}
       <div className="flex flex-wrap items-center gap-4">
         <label className="flex items-center gap-1.5 text-sm">
-          <input type="radio" name="visibility" value="public" defaultChecked className="accent-brand" />
+          <input type="radio" name="visibility" value="public" defaultChecked className="accent-[var(--foreground)]" />
           {t("public")}
         </label>
         <label className="flex items-center gap-1.5 text-sm">
-          <input type="radio" name="visibility" value="private" className="accent-brand" />
+          <input type="radio" name="visibility" value="private" className="accent-[var(--foreground)]" />
           {t("private")}
         </label>
         <button
@@ -158,7 +155,7 @@ export function ReplyForm({
           {sending ? t("sending") : t("submit")}
         </button>
       </div>
-      <p className="text-xs text-stone-500">{t("privateHint")}</p>
+      <p className="text-xs text-ink-faint">{t("privateHint")}</p>
       {state.status === "sent" ? (
         <p role="status" className="text-sm font-medium text-ok">
           {t("sent")}
@@ -169,5 +166,40 @@ export function ReplyForm({
         </p>
       ) : null}
     </form>
+  );
+}
+
+/** Вердикт проверки ответа — нарисованным значком, не эмодзи: это веб, а не бот. */
+function VerdictIcon({ verdict }: { verdict: string }) {
+  const tone =
+    verdict === "substantive"
+      ? "text-ok"
+      : verdict === "clarification"
+        ? "text-ink-soft"
+        : verdict === "data_request"
+          ? "text-danger"
+          : "text-warn";
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className={`size-4 shrink-0 ${tone}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="8.5" />
+      {verdict === "substantive" ? (
+        <path d="m8.5 12.3 2.4 2.4 4.6-5" />
+      ) : verdict === "clarification" ? (
+        <path d="M9.8 9.6a2.3 2.3 0 1 1 2.9 2.6v1.3M12 16.6h.01" />
+      ) : verdict === "data_request" ? (
+        <path d="M8.5 12h7" />
+      ) : (
+        <path d="M12 8v4.6M12 16.4h.01" />
+      )}
+    </svg>
   );
 }

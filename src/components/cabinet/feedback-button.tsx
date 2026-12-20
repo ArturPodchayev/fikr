@@ -35,7 +35,7 @@ export function FeedbackButton({ tour = false }: { tour?: boolean }) {
       <dialog
         ref={dialog}
         onClose={() => setOpen(false)}
-        className="cab m-auto w-[min(28rem,calc(100vw-2rem))] rounded-[12px] border border-line bg-surface p-5 text-foreground backdrop:bg-black/40"
+        className="cab m-auto w-[min(28rem,calc(100vw-2rem))] rounded-[12px] border border-line bg-surface p-5 text-foreground shadow-raised backdrop:bg-black/40"
       >
         <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("title")}</h2>
         {state.status === "sent" ? (
@@ -57,7 +57,7 @@ export function FeedbackButton({ tour = false }: { tour?: boolean }) {
               <textarea
                 name="useful"
                 rows={2}
-                className="rounded-[10px] border border-line bg-surface px-3 py-2 font-normal outline-none focus:border-brand"
+                className="rounded-[10px] border border-line-strong bg-surface px-3 py-2 font-normal outline-none focus:border-foreground"
               />
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-semibold">
@@ -65,7 +65,7 @@ export function FeedbackButton({ tour = false }: { tour?: boolean }) {
               <textarea
                 name="missing"
                 rows={2}
-                className="rounded-[10px] border border-line bg-surface px-3 py-2 font-normal outline-none focus:border-brand"
+                className="rounded-[10px] border border-line-strong bg-surface px-3 py-2 font-normal outline-none focus:border-foreground"
               />
             </label>
             <fieldset className="flex flex-wrap items-center gap-2">
@@ -73,7 +73,7 @@ export function FeedbackButton({ tour = false }: { tour?: boolean }) {
               {[1, 2, 3, 4, 5].map((n) => (
                 <label key={n} className="pr cursor-pointer">
                   <input type="radio" name="score" value={n} className="peer sr-only" />
-                  <span className="grid size-9 place-items-center rounded-[10px] bg-surface-soft text-sm font-bold peer-checked:bg-foreground peer-checked:text-background">
+                  <span className="grid size-9 place-items-center rounded-[10px] bg-surface-soft text-sm font-semibold peer-checked:bg-foreground peer-checked:text-background">
                     {n}
                   </span>
                 </label>

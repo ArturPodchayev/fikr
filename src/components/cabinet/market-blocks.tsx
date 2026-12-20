@@ -100,8 +100,36 @@ export function MarketTileCard({
 
 /**
  * Тепловая карта «тема × компания». Ячейка — доля негативных отзывов компании
- * по теме от всех её отзывов; насыщенность относительна максимуму карты.
+ * по теме от всех её отзывов.
+ *
+ * Тон один, и он не про величину, а про отставание от рынка: рынок по теме —
+ * медиана остальных банков, и ячейка теплеет, только если она выше рынка на
+ * 2 п.п. (а при 4 п.п. ещё и обводится). «Как рынок» остаётся нейтральной:
+ * градиента насыщенности и орхидеи в карте больше нет.
  */
+/** Порог «заметно выше рынка», в долях (2 п.п. и 4 п.п.). */
+const HEAT_WARN = 0.02;
+const HEAT_ALARM = 0.04;
+
+/** Медиана набора долей. */
+function median(values: number[]): number | null {
+  if (!values.length) return null;
+  const rest = [...values].sort((a, b) => a - b);
+  const mid = rest.length / 2;
+  return rest.length % 2 ? rest[(rest.length - 1) / 2] : (rest[mid - 1] + rest[mid]) / 2;
+}
+
+/** Медиана долей по теме без учёта самой ячейки — это и есть «рынок» для неё. */
+function medianWithout(shares: number[], skip: number): number | null {
+  const rest = [...shares];
+  const at = rest.indexOf(skip);
+  if (at >= 0) rest.splice(at, 1);
+  if (!rest.length) return null;
+  rest.sort((a, b) => a - b);
+  const mid = rest.length / 2;
+  return rest.length % 2 ? rest[(rest.length - 1) / 2] : (rest[mid - 1] + rest[mid]) / 2;
+}
+
 export function HeatMap({
   rows,
   banks,
@@ -111,6 +139,7 @@ export function HeatMap({
   hrefOf,
   selected,
   headTopic,
+  headMarket,
   cellTitle,
 }: {
   rows: HeatRow[];
@@ -121,64 +150,104 @@ export function HeatMap({
   hrefOf: (bankName: string, category: HeatRow["category"]) => string;
   selected: { bankName: string; category: string } | null;
   headTopic: string;
+  /** Заголовок последней колонки: медиана по всем банкам строки. */
+  headMarket: string;
   cellTitle: (bank: string, topic: string, count: number) => string;
 }) {
   return (
-    <div className="-mx-1 overflow-x-auto px-1">
-      <table className="w-full min-w-[420px] border-separate border-spacing-x-1.5 border-spacing-y-1.5 text-sm">
-        <thead>
-          <tr>
-            <th className="w-[34%] px-1 text-left text-[13px] font-bold text-ink-faint">{headTopic}</th>
-            {banks.map((bank) => (
-              <th
-                key={bank}
-                className={`px-1 text-center text-[13px] leading-snug ${
-                  bank === ownBank ? "font-semibold text-accent" : "font-semibold text-ink-soft"
-                }`}
-              >
-                {bank}
+    <div className="flex flex-col gap-3">
+      <div className="-mx-1 overflow-x-auto px-1">
+        <table className="w-full min-w-[420px] border-separate border-spacing-x-1.5 border-spacing-y-1.5 text-sm">
+          <thead>
+            <tr>
+              <th className="w-[34%] px-1 text-left text-[13px] font-semibold text-ink-faint">
+                {headTopic}
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={row.category} style={{ "--i": Math.min(i, 8) } as CSSProperties} className="rv">
-              <th scope="row" className="px-1 text-left text-[13px] font-bold leading-snug">
-                {nameOf(row.category)}
+              {banks.map((bank) => (
+                <th
+                  key={bank}
+                  className={`px-1 text-center text-[13px] leading-snug ${
+                    bank === ownBank ? "font-semibold text-foreground" : "font-medium text-ink-soft"
+                  }`}
+                >
+                  {bank}
+                </th>
+              ))}
+              {/* «Рынок» — не банк: колонка без заливки, только цифра для сравнения. */}
+              <th className="px-1 text-center text-[13px] font-medium leading-snug text-ink-faint">
+                {headMarket}
               </th>
-              {banks.map((bank) => {
-                const cell = row.cells.find((c) => c.bankName === bank);
-                const share = cell?.share ?? 0;
-                // Нормируем внутри темы: иначе наша худшая тема выглядит бледной
-                // рядом с чужим выбросом по другой теме.
-                const rowMax = Math.max(...row.cells.map((c) => c.share), 0.01);
-                const strength = Math.round((share / rowMax) * 100);
-                // Белый текст держит 4.5:1 только на тёмных ступенях смешивания.
-                const dark = strength >= 75;
-                const active = selected?.bankName === bank && selected.category === row.category;
-                return (
-                  <td key={bank} className="p-0">
-                    <Link
-                      href={hrefOf(bank, row.category)}
-                      title={cellTitle(bank, nameOf(row.category), cell?.count ?? 0)}
-                      aria-current={active ? "true" : undefined}
-                      className={`pr block rounded-xl px-2 py-2.5 text-center text-[13px] font-bold tabular-nums transition-[outline-color] ${
-                        dark ? "text-white" : "text-foreground"
-                      } ${active ? "outline outline-2 outline-offset-2 outline-foreground" : "outline outline-2 outline-transparent"}`}
-                      style={{
-                        backgroundColor: `color-mix(in oklab, var(--brand) ${Math.max(6, strength)}%, var(--surface-soft))`,
-                      }}
-                    >
-                      {labelOf(share)}
-                    </Link>
-                  </td>
-                );
-              })}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const shares = row.cells.map((c) => c.share);
+              return (
+                <tr key={row.category} className="rv">
+                  <th scope="row" className="px-1 text-left text-[13px] font-semibold leading-snug">
+                    {nameOf(row.category)}
+                  </th>
+                  {banks.map((bank) => {
+                    const cell = row.cells.find((c) => c.bankName === bank);
+                    const share = cell?.share ?? 0;
+                    const market = medianWithout(shares, share);
+                    const over = market === null ? 0 : share - market;
+                    const own = bank === ownBank;
+                    const active =
+                      selected?.bankName === bank && selected.category === row.category;
+                    const tone =
+                      over >= HEAT_ALARM
+                        ? "bg-warn-soft text-warn font-semibold ring-1 ring-warn"
+                        : over >= HEAT_WARN
+                          ? "bg-warn-soft text-foreground font-medium"
+                          : "bg-surface-soft text-foreground font-medium";
+                    return (
+                      <td key={bank} className="p-0">
+                        <Link
+                          href={hrefOf(bank, row.category)}
+                          title={cellTitle(bank, nameOf(row.category), cell?.count ?? 0)}
+                          aria-current={active ? "true" : undefined}
+                          className={`pr flex h-9 items-center justify-center rounded-[9px] px-2 text-center text-[13px] tabular-nums transition-[outline-color] ${tone} ${
+                            own ? "border-[1.5px] border-foreground" : ""
+                          } ${
+                            active
+                              ? "outline outline-2 outline-offset-2 outline-foreground"
+                              : "outline outline-2 outline-transparent"
+                          }`}
+                        >
+                          {labelOf(share)}
+                        </Link>
+                      </td>
+                    );
+                  })}
+                  <td className="p-0">
+                    <span className="flex h-9 items-center justify-center px-2 text-center text-[13px] tabular-nums text-ink-faint">
+                      {median(shares) === null ? "—" : labelOf(median(shares) as number)}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Легенда: что значит тон. Без слов — только образцы и пороги в п.п. */}
+      <ul aria-hidden className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ink-faint">
+        <li className="flex items-center gap-1.5">
+          <span className="h-4 w-7 rounded-[5px] bg-surface-soft" />0
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="h-4 w-7 rounded-[5px] bg-warn-soft" />+2
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="h-4 w-7 rounded-[5px] bg-warn-soft ring-1 ring-warn" />+4
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="h-4 w-7 rounded-[5px] border-[1.5px] border-foreground bg-surface" />
+          {ownBank}
+        </li>
+      </ul>
     </div>
   );
 }
@@ -254,7 +323,23 @@ export function QuoteList({
           <p className="text-sm leading-snug">«{quote.text}»</p>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-faint">
             <span className="font-semibold text-ink-soft">{quote.bankName}</span>
-            {quote.rating ? <span className="tabular-nums">{quote.rating}★</span> : null}
+            {quote.rating ? (
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                {quote.rating}
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden
+                  className="size-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.7}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="m12 4.2 2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8 2.5-5Z" />
+                </svg>
+              </span>
+            ) : null}
             <span>{dateOf(quote.reviewedOn)}</span>
             <span>·</span>
             <span>{quote.source}</span>

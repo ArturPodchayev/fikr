@@ -237,7 +237,10 @@ async function Dashboard({ params, searchParams }: Props) {
         <Card className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <SectionTitle>{t("needsAnswer")}</SectionTitle>
-            <Link href={`/cabinet/queue?aud=${audience}`} className="pr text-sm font-bold text-accent hover:underline">
+            <Link
+              href={`/cabinet/queue?aud=${audience}`}
+              className="pr flex h-11 items-center rounded-[10px] border border-line-strong bg-surface px-4 text-sm font-semibold text-foreground"
+            >
               {t("needsAnswerLink")}
             </Link>
           </div>
@@ -260,7 +263,7 @@ async function Dashboard({ params, searchParams }: Props) {
                   >
                     {format.number(n)}
                   </dd>
-                  <dt className="min-w-0 text-[11px] font-bold leading-tight text-ink-soft">
+                  <dt className="min-w-0 text-[11px] font-semibold leading-tight text-ink-soft">
                     {t(`sinceVisit.${key}`)}
                   </dt>
                 </div>
@@ -279,7 +282,7 @@ async function Dashboard({ params, searchParams }: Props) {
                     <span className="shrink-0 pt-0.5 text-sm tabular-nums text-ink-soft">#{c.number}</span>
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="flex flex-wrap items-center gap-2 text-sm">
-                        <span className="font-bold">{(ru ? c.topicRu : c.topicUz) ?? tq("noTopic")}</span>
+                        <span className="font-semibold">{(ru ? c.topicRu : c.topicUz) ?? tq("noTopic")}</span>
                         <StatusPill status={c.status} />
                       </span>
                       <span className="line-clamp-1 text-sm text-ink-soft">{c.excerpt}</span>
@@ -329,7 +332,7 @@ async function Dashboard({ params, searchParams }: Props) {
             <SectionTitle hint={t("hints.gaps")}>{t("gaps")}</SectionTitle>
             <Link
               href={`/cabinet/market?aud=${audience}&seg=${segment}`}
-              className="pr text-sm font-bold text-accent hover:underline"
+              className="pr text-sm font-semibold text-accent hover:underline"
             >
               {t("gapsLink")}
             </Link>
@@ -389,7 +392,7 @@ async function Dashboard({ params, searchParams }: Props) {
         </Card>
       </div>
 
-      <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm font-bold text-accent">
+      <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm font-semibold text-accent">
         <Link href={`/cabinet/rating?aud=${audience}`} className="pr hover:underline">
           {data.rank
             ? t("footRank", { place: data.rank.place, total: data.rank.total })

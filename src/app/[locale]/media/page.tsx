@@ -222,20 +222,17 @@ async function Media({ params, searchParams }: PageProps<"/[locale]/media">) {
             index={0}
             label={t("medianRating")}
             value={view.medianRating === null ? DASH : rating(view.medianRating)}
-            count={view.medianRating}
           />
           <Tile
             index={1}
             label={t("medianNegative")}
             value={view.medianNegative === null ? DASH : percent(view.medianNegative)}
-            count={view.medianNegative}
             tone="danger"
           />
           <Tile
             index={2}
             label={t("answered")}
             value={view.marketAnswered === null ? DASH : percent(view.marketAnswered)}
-            count={view.marketAnswered}
             hint={t("answeredHint")}
           />
         </div>

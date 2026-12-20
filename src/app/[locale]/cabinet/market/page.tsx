@@ -227,7 +227,7 @@ async function Market({ params, searchParams }: Props) {
         {t(`source.${method}`, { n: view.totalReviews, period: span })}
       </p>
       <details className="text-xs text-ink-soft">
-        <summary className="pr cursor-pointer font-bold text-accent">{t("methodTitle")}</summary>
+        <summary className="pr cursor-pointer font-semibold text-accent">{t("methodTitle")}</summary>
         <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-4 leading-relaxed">
           {(["m1", "m2", "m3", "m4", "m5", "m6"] as const).map((key) => (
             <li key={key}>{t(`method.${method}.${key}`)}</li>
@@ -421,12 +421,13 @@ async function Market({ params, searchParams }: Props) {
               labelOf={(share) => format.number(share, { style: "percent", maximumFractionDigits: 1 })}
               hrefOf={(bank, category) => href({ cell: `${bank}|${category}` })}
               headTopic={t("heatTopic")}
+              headMarket={t("marketColumn")}
               cellTitle={(bank, topic, count) => t("heatCell", { bank, topic, n: count })}
             />
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <p className="text-xs text-ink-soft">{t("heatClick")}</p>
               {canExpand ? (
-                <Link href={href({ rows: !allRows })} className="pr text-sm font-bold text-accent hover:underline">
+                <Link href={href({ rows: !allRows })} className="pr text-sm font-semibold text-accent hover:underline">
                   {t(allRows ? "heatWorseOnly" : "heatShowAll", { n: view.heat.length })}
                 </Link>
               ) : null}

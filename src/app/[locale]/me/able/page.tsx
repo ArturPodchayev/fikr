@@ -44,8 +44,11 @@ async function AbleFlow({ params }: Props) {
         ) : (
           <AbleForm locale={locale} />
         )}
-        <Link href="/me" className="text-sm text-ink-faint hover:text-foreground">
-          ← {t("back")}
+        <Link href="/me" className="inline-flex items-center gap-1.5 text-sm text-ink-faint hover:text-foreground">
+          <svg viewBox="0 0 24 24" aria-hidden className="size-4 flex-none" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M14 6 8 12l6 6" />
+          </svg>
+          {t("back")}
         </Link>
       </section>
     </SiteShell>

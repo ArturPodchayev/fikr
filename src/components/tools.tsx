@@ -127,15 +127,12 @@ export function Block({
 export function Tile({
   label,
   value,
-  count,
   hint,
   index = 0,
   tone = "plain",
 }: {
   label: string;
   value: string;
-  /** Осталось от счётчика: значение уже пришло строкой в `value`. */
-  count?: number | null;
   hint?: ReactNode;
   index?: number;
   tone?: "plain" | "brand" | "danger";

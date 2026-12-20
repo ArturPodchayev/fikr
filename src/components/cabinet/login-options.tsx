@@ -22,7 +22,7 @@ export function MagicLinkForm({ minutes, next = "" }: { minutes: number; next?: 
     <form action={action} className="flex flex-col gap-2.5">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="next" value={next} />
-      <p className="text-sm text-stone-600">{t("emailLead")}</p>
+      <p className="text-sm text-ink-soft">{t("emailLead")}</p>
       <input
         name="email"
         type="email"
@@ -30,7 +30,7 @@ export function MagicLinkForm({ minutes, next = "" }: { minutes: number; next?: 
         autoComplete="email"
         defaultValue={state.email}
         placeholder={t("email")}
-        className="rounded-lg border border-stone-300 px-3 py-2 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+        className="rounded-[10px] border border-line-strong px-3 py-2 outline-none focus:border-foreground"
       />
       {state.status === "failed" || state.status === "unavailable" ? (
         <p role="alert" className="text-sm text-red-600">
@@ -45,7 +45,7 @@ export function MagicLinkForm({ minutes, next = "" }: { minutes: number; next?: 
       <button
         type="submit"
         disabled={pending}
-        className="pr rounded-full border border-stone-300 px-5 py-2 font-bold disabled:opacity-60"
+        className="pr h-11 rounded-[10px] border border-line-strong bg-surface px-5 font-semibold disabled:opacity-60"
       >
         {t("emailSubmit")}
       </button>

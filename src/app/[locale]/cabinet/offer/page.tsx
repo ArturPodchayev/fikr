@@ -40,17 +40,17 @@ async function CabinetOffer({ params, searchParams }: PageProps<"/[locale]/cabin
   const again = Boolean(member.offerVersion);
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-5 rounded-[10px] border border-line bg-surface p-6 shadow-sm">
+    <div className="flex w-full max-w-md flex-col gap-5 rounded-[10px] border border-line bg-surface p-6">
       <div className="flex flex-col gap-2">
         <Link href="/" className="text-lg">
           <BrandLogo />
         </Link>
-        <h1 className="text-xl font-bold">{t("title")}</h1>
-        <p className="text-sm text-stone-600">{t(again ? "leadAgain" : "lead", { company: member.companyName })}</p>
+        <h1 className="text-xl font-semibold">{t("title")}</h1>
+        <p className="text-sm text-ink-soft">{t(again ? "leadAgain" : "lead", { company: member.companyName })}</p>
       </div>
 
       <div className="flex flex-col gap-1 rounded-[10px] bg-surface-soft p-4 text-sm">
-        <Link href="/offer?for=companies" target="_blank" className="pr font-bold text-accent hover:underline">
+        <Link href="/offer?for=companies" target="_blank" className="pr font-semibold text-accent hover:underline">
           {t("read")}
         </Link>
         <a
@@ -82,13 +82,13 @@ async function CabinetOffer({ params, searchParams }: PageProps<"/[locale]/cabin
         ) : null}
         <button
           type="submit"
-          className="pr inline-flex h-12 items-center justify-center rounded-full bg-primary px-6 text-base font-bold text-primary-ink"
+          className="pr inline-flex h-11 items-center justify-center rounded-[10px] bg-primary px-6 text-base font-semibold text-primary-ink"
         >
           {t("submit")}
         </button>
       </form>
 
-      {member.email ? <p className="text-xs text-stone-500">{t("who", { email: member.email })}</p> : null}
+      {member.email ? <p className="text-xs text-ink-faint">{t("who", { email: member.email })}</p> : null}
     </div>
   );
 }

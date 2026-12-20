@@ -37,7 +37,7 @@ export default function SettingsPage(props: Props) {
 
 const card = "rv flex flex-col gap-4 rounded-[12px] border border-line bg-surface p-5";
 const input =
-  "w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";
+  "w-full rounded-[10px] border border-line-strong px-3 py-2 text-sm outline-none focus:border-foreground";
 const primary = "h-11 rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-ink hover:opacity-90";
 
 async function Settings({ params, searchParams }: Props) {
@@ -58,7 +58,7 @@ async function Settings({ params, searchParams }: Props) {
 
   const templateFields = (tpl?: { title: string; body: string }) => (
     <>
-      <label className="flex flex-col gap-1 text-xs font-bold text-ink-soft">
+      <label className="flex flex-col gap-1 text-xs font-semibold text-ink-soft">
         {t("templateTitle")}
         <input
           name="title"
@@ -68,7 +68,7 @@ async function Settings({ params, searchParams }: Props) {
           className={input}
         />
       </label>
-      <label className="flex flex-col gap-1 text-xs font-bold text-ink-soft">
+      <label className="flex flex-col gap-1 text-xs font-semibold text-ink-soft">
         {t("templateBody")}
         <textarea
           name="body"
@@ -140,7 +140,7 @@ async function Settings({ params, searchParams }: Props) {
           {templates.length ? (
             <ul className="flex flex-col gap-4">
               {templates.map((tpl) => (
-                <li key={tpl.id} className="flex flex-col gap-2 border-b border-stone-100 pb-4">
+                <li key={tpl.id} className="flex flex-col gap-2 border-b border-line pb-4">
                   <form action={updateTemplateAction} className="flex flex-col gap-2">
                     <input type="hidden" name="id" value={tpl.id} />
                     {templateFields(tpl)}
@@ -193,14 +193,14 @@ async function Settings({ params, searchParams }: Props) {
               : to("version", { version: OFFER_VERSION.split("-").reverse().join(".") })}
           </p>
           <div className="flex flex-wrap items-center gap-4 text-sm">
-            <Link href="/offer?for=companies" target="_blank" className="pr font-bold text-accent hover:underline">
+            <Link href="/offer?for=companies" target="_blank" className="pr font-semibold text-accent hover:underline">
               {to("read")}
             </Link>
             <a
               href={offerPdfPath("companies", locale as OfferLang)}
               target="_blank"
               rel="noopener noreferrer"
-              className="pr font-semibold text-ink-soft hover:text-stone-900"
+              className="pr font-semibold text-ink-soft hover:text-foreground"
             >
               {to("pdf")}
             </a>

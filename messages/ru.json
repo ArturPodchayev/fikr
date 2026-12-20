@@ -1341,6 +1341,7 @@
       "social": "Что говорят в соцсетях",
       "socialHint": "негатив {value} · вопросов {questions}",
       "marketMedian": "рынок {value}",
+      "marketColumn": "Рынок",
       "betterThan": "лучше {bank} ({value})",
       "worseThan": "хуже {bank} ({value})",
       "noCompare": "считать не из чего",

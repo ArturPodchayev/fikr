@@ -69,7 +69,7 @@ async function Queue({ params, searchParams }: Props) {
   const row = (c: QueueItem, i = 0) => (
     <li
       key={c.id}
-      className={`${i < EAGER_ITEMS ? "rz" : "rv rv-d"} st`}
+      className={i < EAGER_ITEMS ? "rz" : "rv rv-d"}
       style={{ "--i": stepIndex(i) } as CSSProperties}
     >
       <Link
@@ -79,7 +79,7 @@ async function Queue({ params, searchParams }: Props) {
         <span className="w-14 shrink-0 pt-0.5 text-sm tabular-nums text-ink-faint">#{c.number}</span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-bold">
+            <span className="font-semibold">
               {(ru ? c.topicRu : c.topicUz) ?? t("queue.noTopic")}
             </span>
             <StatusPill status={c.status} />
@@ -101,7 +101,7 @@ async function Queue({ params, searchParams }: Props) {
   // Спокойно, пока пусто: заголовок нейтральный, цвет несёт только счётчик при n > 0.
   const block = (title: string, items: QueueItem[], empty: string, accent: string) => (
     <section className="rz flex flex-col overflow-hidden rounded-[12px] border border-line bg-surface">
-      <h2 className="flex items-center justify-between border-b border-line px-5 py-3 text-sm font-bold">
+      <h2 className="flex items-center justify-between border-b border-line px-5 py-3 text-sm font-semibold">
         {title}
         <span
           className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
@@ -120,12 +120,12 @@ async function Queue({ params, searchParams }: Props) {
   );
 
   const select = (name: string, label: string, value: string | undefined, options: { value: string; label: string }[]) => (
-    <label className="flex min-w-0 flex-col gap-1 text-xs font-bold text-ink-soft">
+    <label className="flex min-w-0 flex-col gap-1 text-xs font-semibold text-ink-soft">
       {label}
       <select
         name={name}
         defaultValue={value ?? ""}
-        className="h-10 min-w-0 rounded-[10px] border border-line bg-surface px-3 text-sm font-semibold text-foreground transition-colors hover:border-brand"
+        className="h-11 min-w-0 rounded-[10px] border border-line-strong bg-surface px-3 text-sm font-semibold text-foreground transition-colors hover:border-foreground"
       >
         <option value="">{t("queue.any")}</option>
         {options.map((o) => (
@@ -150,7 +150,7 @@ async function Queue({ params, searchParams }: Props) {
         <div className="flex flex-col gap-3 border-b border-line px-5 py-4">
           <h2 className="flex items-center justify-between text-lg font-semibold tracking-[-0.02em]">
             {t("queue.allTitle")}
-            <span className="text-xs font-bold text-ink-soft">{t("queue.count", { count: queue.total })}</span>
+            <span className="text-xs font-semibold text-ink-soft">{t("queue.count", { count: queue.total })}</span>
           </h2>
           {/* GET-форма: фильтры живут в URL, ссылкой можно поделиться */}
           <form className="flex flex-wrap items-end gap-3">

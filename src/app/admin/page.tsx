@@ -136,20 +136,18 @@ async function Admin() {
     >
       <Block n={1} title="Пользователи" hint="Без демо-данных" first>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Tile index={0} label="Всего" value={num(users.total)} count={users.total} hint={`+${users.newWeek} за 7 дней`} />
+          <Tile index={0} label="Всего" value={num(users.total)} hint={`+${users.newWeek} за 7 дней`} />
           <Tile
             index={1}
             label="Номер +998"
             value={num(users.phoneUz)}
-            count={users.phoneUz}
             hint={`${share(users.phoneUz, users.total)} от всех`}
           />
-          <Tile index={2} label="Able ID" value={num(users.able)} count={users.able} hint="биометрия пройдена" />
+          <Tile index={2} label="Able ID" value={num(users.able)} hint="биометрия пройдена" />
           <Tile
             index={3}
             label="Написали отзыв"
             value={num(users.withComplaint)}
-            count={users.withComplaint}
             tone="brand"
             hint={`${share(users.withComplaint, users.total)} от всех`}
           />
@@ -198,26 +196,23 @@ async function Admin() {
 
       <Block n={3} title="Отзывы" hint="Живые — автор пришёл к нам сам">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Tile index={0} label="Живые" value={num(reviews.live)} count={reviews.live} tone="brand" />
+          <Tile index={0} label="Живые" value={num(reviews.live)} tone="brand" />
           <Tile
             index={1}
             label="Из открытых источников"
             value={num(reviews.imported)}
-            count={reviews.imported}
             hint="в рейтинг не идут"
           />
           <Tile
             index={2}
             label="С ответом компании"
             value={num(reviews.answered)}
-            count={reviews.answered}
             hint={`${share(reviews.answered, reviews.live + reviews.imported)} от всех`}
           />
           <Tile
             index={3}
             label="Решено автором"
             value={num(reviews.resolved)}
-            count={reviews.resolved}
             hint={`голос: ${reviews.voice}, фото: ${reviews.photo}`}
           />
         </div>

@@ -56,7 +56,7 @@ async function Team({ params, searchParams }: Props) {
           {team.map((row) => (
             <li key={row.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0">
               <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                <span className="text-sm font-bold">
+                <span className="text-sm font-semibold">
                   {row.displayName}
                   {row.isSelf ? <span className="ml-2 text-xs font-semibold text-ink-faint">({t("you")})</span> : null}
                 </span>
@@ -70,7 +70,7 @@ async function Team({ params, searchParams }: Props) {
               {member.role === "owner" || row.isSelf ? (
                 <form action={setMemberAudienceAction} className="flex items-center gap-1">
                   <input type="hidden" name="id" value={row.id} />
-                  <span className="mr-1 text-xs font-bold text-ink-faint">{t("audience")}</span>
+                  <span className="mr-1 text-xs font-semibold text-ink-faint">{t("audience")}</span>
                   {(["retail", "business", "all"] as const).map((value) => {
                     const on = (row.defaultAudience ?? "all") === value;
                     return (
@@ -80,7 +80,7 @@ async function Team({ params, searchParams }: Props) {
                         name="audience"
                         value={value}
                         aria-pressed={on}
-                        className={`pr rounded-xl px-2.5 py-1 text-xs font-bold transition-colors ${
+                        className={`pr rounded-[10px] px-2.5 py-1 text-xs font-semibold transition-colors ${
                           on ? "bg-surface-soft font-semibold text-foreground" : "text-ink-soft hover:bg-surface-soft"
                         }`}
                       >
@@ -93,7 +93,7 @@ async function Team({ params, searchParams }: Props) {
               {member.role === "owner" && !row.isSelf ? (
                 <form action={revokeMemberAction}>
                   <input type="hidden" name="id" value={row.id} />
-                  <button type="submit" className="pr text-sm font-bold text-ink-faint hover:text-danger">
+                  <button type="submit" className="pr text-sm font-semibold text-ink-faint hover:text-danger">
                     {t("revoke")}
                   </button>
                 </form>
@@ -111,12 +111,12 @@ async function Team({ params, searchParams }: Props) {
               {invites.map((invite) => (
                 <li key={invite.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0">
                   <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                    <span className="text-sm font-bold">{t("pendingOne", { role: tr(invite.role) })}</span>
+                    <span className="text-sm font-semibold">{t("pendingOne", { role: tr(invite.role) })}</span>
                     <span className="text-xs text-ink-faint">{t("until", { date: when(invite.expiresAt) })}</span>
                   </span>
                   <form action={revokeInviteAction}>
                     <input type="hidden" name="id" value={invite.id} />
-                    <button type="submit" className="pr text-sm font-bold text-ink-faint hover:text-danger">
+                    <button type="submit" className="pr text-sm font-semibold text-ink-faint hover:text-danger">
                       {t("revokeInvite")}
                     </button>
                   </form>

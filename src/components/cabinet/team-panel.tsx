@@ -23,7 +23,7 @@ export function InvitePanel({ hours }: { hours: number }) {
           <select
             name="role"
             defaultValue="agent"
-            className="rounded-[10px] border border-line bg-surface px-3 py-2 font-normal outline-none focus:border-brand"
+            className="rounded-[10px] border border-line-strong bg-surface px-3 py-2 font-normal outline-none focus:border-foreground"
           >
             <option value="agent">{tr("agent")}</option>
             <option value="owner">{tr("owner")}</option>
@@ -54,7 +54,7 @@ function CopyRow({ link }: { link: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <code className="min-w-0 flex-1 break-all rounded-xl bg-surface px-3 py-2 text-xs">{link}</code>
+      <code className="min-w-0 flex-1 break-all rounded-[10px] bg-surface px-3 py-2 text-xs">{link}</code>
       <button
         type="button"
         onClick={() => {
@@ -65,7 +65,25 @@ function CopyRow({ link }: { link: string }) {
         }}
         className="pr h-11 rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-ink"
       >
-        {copied ? "✓" : "⧉"}
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden
+          className="size-[18px]"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.7}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {copied ? (
+            <path d="m5 12.5 4.2 4.2L19 7" />
+          ) : (
+            <>
+              <rect x="9" y="9" width="11" height="11" rx="2.5" />
+              <path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A1.5 1.5 0 0 0 5.5 15" />
+            </>
+          )}
+        </svg>
       </button>
     </div>
   );

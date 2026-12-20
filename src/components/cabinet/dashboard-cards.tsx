@@ -86,7 +86,7 @@ export function TopicBars({ topics, empty }: { topics: TopicBarView[]; empty: st
   const trend = (t: TopicBarView) =>
     t.trend && t.trendText && t.trend.direction !== "flat" ? (
       <span
-        className={`text-xs font-bold tabular-nums ${
+        className={`text-xs font-semibold tabular-nums ${
           t.trend.direction === "up" ? "text-danger" : "text-ok"
         }`}
       >

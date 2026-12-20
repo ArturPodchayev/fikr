@@ -197,12 +197,12 @@ function Cursor({ step, selector }: { step: number; selector: string }) {
         animate={{ scale: [0, 1.15, 1.6], opacity: [0, 0.85, 0] }}
         transition={{ duration: 0.7, delay: 0.55, ease: "easeOut" }}
       />
-      <svg viewBox="0 0 24 24" className="size-7 drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]">
+      <svg viewBox="0 0 24 24" className="size-7">
         <path
           d="M5 2.5 18.5 11.2l-5.6 1.1 3 6-2.6 1.2-3-6L6 17.6 5 2.5Z"
-          fill="#ffffff"
-          stroke="var(--brand)"
-          strokeWidth="1.4"
+          fill="var(--surface)"
+          stroke="var(--foreground)"
+          strokeWidth="1.7"
           strokeLinejoin="round"
         />
       </svg>
@@ -265,7 +265,7 @@ function TourCard({
       {!reduced && ready && step.selector ? (
         <Cursor step={currentStep} selector={step.selector} />
       ) : null}
-      <p className="text-xs font-bold text-ink-soft tabular-nums">
+      <p className="text-xs font-semibold text-ink-soft tabular-nums">
         {t("of", { n: currentStep + 1, total: totalSteps })}
       </p>
       <h2 id={titleId} className="mt-1 text-base font-semibold leading-snug tracking-[-0.02em]">
@@ -281,7 +281,7 @@ function TourCard({
           <button
             type="button"
             onClick={prevStep}
-            className="pr h-11 rounded-[10px] px-3 text-sm font-bold text-ink-soft hover:text-foreground"
+            className="pr h-11 rounded-[10px] px-3 text-sm font-semibold text-ink-soft hover:text-foreground"
           >
             {t("back")}
           </button>
@@ -389,8 +389,8 @@ export function CabinetTour({
         steps={[tour]}
         cardComponent={TourCard}
         navigationAdapter={useNextAdapter}
-        shadowRgb="42, 16, 51"
-        shadowOpacity="0.55"
+        shadowRgb="22, 20, 26"
+        shadowOpacity="0.45"
         onComplete={() => finish("completed", steps.length)}
         onSkip={(step) => finish(step + 1 >= steps.length ? "completed" : "skipped", step + 1)}
       >

@@ -1,4 +1,4 @@
-import { Suspense, type CSSProperties } from "react";
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { AchievementBadge, LevelShield, ProgressBar } from "@/components/cabinet/dashboard-cards";
@@ -43,13 +43,13 @@ async function Achievements({ params, searchParams }: Props) {
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <p className="text-[22px] font-semibold leading-tight tracking-[-0.02em]">
             {t(`levels.${data.level.key}`)}
-            <span className="ml-2 text-sm font-bold text-ink-faint">
+            <span className="ml-2 text-sm font-semibold text-ink-faint">
               {t("levelStep", { n: data.level.step })}
             </span>
           </p>
           <div className="flex items-center gap-3">
             <ProgressBar value={data.level.progress} />
-            <span className="text-sm font-bold tabular-nums">
+            <span className="text-sm font-semibold tabular-nums">
               {format.number(data.level.progress, { style: "percent", maximumFractionDigits: 0 })}
             </span>
           </div>
@@ -65,14 +65,8 @@ async function Achievements({ params, searchParams }: Props) {
       </section>
 
       <ul className="grid gap-4 sm:grid-cols-2">
-        {data.achievements.map((a, i) => (
-          <li
-            key={a.key}
-            style={{ "--i": i } as CSSProperties}
-            className={`rv flex flex-col gap-3 rounded-[12px] p-5 ${
-              a.earned ? "border border-line bg-surface" : "lift border border-line bg-surface"
-            }`}
-          >
+        {data.achievements.map((a) => (
+          <li key={a.key} className="rv flex flex-col gap-3 rounded-[12px] border border-line bg-surface p-5">
             <div className="flex items-center gap-3">
               <span
                 className={`grid size-11 shrink-0 place-items-center rounded-[10px] ${
@@ -100,12 +94,12 @@ async function Achievements({ params, searchParams }: Props) {
         ))}
       </ul>
 
-      <section className="rv rounded-[12px] bg-surface-soft p-5">
+      <section className="rv rounded-[12px] border border-line bg-surface p-5">
         <h2 className="text-sm font-semibold">{t("levelsTitle")}</h2>
         <ul className="mt-2 flex flex-col gap-1 text-sm text-ink-soft">
           {LEVELS.map((l) => (
             <li key={l.key}>
-              <span className="font-bold text-foreground">{t(`levels.${l.key}`)}</span> — {t("levelFrom", { n: l.from })}
+              <span className="font-semibold text-foreground">{t(`levels.${l.key}`)}</span> — {t("levelFrom", { n: l.from })}
             </li>
           ))}
         </ul>

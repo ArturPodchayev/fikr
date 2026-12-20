@@ -21,7 +21,7 @@ export function LoginForm({ next = "" }: { next?: string }) {
           required
           autoComplete="username"
           defaultValue={state.email}
-          className="rounded-lg border border-stone-300 px-3 py-2 font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+          className="rounded-[10px] border border-line-strong px-3 py-2 font-normal outline-none focus:border-foreground"
         />
       </label>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
@@ -31,7 +31,7 @@ export function LoginForm({ next = "" }: { next?: string }) {
           type="password"
           required
           autoComplete="current-password"
-          className="rounded-lg border border-stone-300 px-3 py-2 font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+          className="rounded-[10px] border border-line-strong px-3 py-2 font-normal outline-none focus:border-foreground"
         />
       </label>
       {state.error ? (

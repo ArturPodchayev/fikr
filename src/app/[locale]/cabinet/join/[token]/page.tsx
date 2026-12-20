@@ -52,23 +52,23 @@ async function Join({ params, searchParams }: Props) {
   const bot = clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6 rounded-[10px] border border-line bg-surface p-6 shadow-sm">
+    <div className="flex w-full max-w-sm flex-col gap-6 rounded-[10px] border border-line bg-surface p-6">
       <Link href="/" className="text-lg">
         <BrandLogo />
       </Link>
 
       {!invite ? (
         <>
-          <h1 className="text-xl font-bold">{t("error.invite", { hours: INVITE_TTL_HOURS })}</h1>
-          <Link href="/cabinet/login" className="text-sm font-bold text-accent hover:underline">
+          <h1 className="text-xl font-semibold">{t("error.invite", { hours: INVITE_TTL_HOURS })}</h1>
+          <Link href="/cabinet/login" className="text-sm font-semibold text-accent hover:underline">
             {t("toLogin")}
           </Link>
         </>
       ) : (
         <>
           <div className="flex flex-col gap-2">
-            <h1 className="text-xl font-bold">{t("title", { company: invite.companyName })}</h1>
-            <p className="text-sm text-stone-600">{t("lead", { hours: INVITE_TTL_HOURS })}</p>
+            <h1 className="text-xl font-semibold">{t("title", { company: invite.companyName })}</h1>
+            <p className="text-sm text-ink-soft">{t("lead", { hours: INVITE_TTL_HOURS })}</p>
           </div>
 
           {error ? (
@@ -91,13 +91,13 @@ async function Join({ params, searchParams }: Props) {
           ) : null}
 
           {mail ? (
-            <div className="flex flex-col gap-3 border-t border-stone-200 pt-5">
-              <h2 className="text-sm font-bold text-stone-500">{t("emailTitle")}</h2>
+            <div className="flex flex-col gap-3 border-t border-line pt-5">
+              <h2 className="text-sm font-semibold text-ink-faint">{t("emailTitle")}</h2>
               <JoinByEmailForm token={token} minutes={LINK_TTL_MINUTES} hours={INVITE_TTL_HOURS} />
             </div>
           ) : null}
 
-          {!telegram && !bot && !mail ? <p className="text-sm text-stone-600">{t("noWays")}</p> : null}
+          {!telegram && !bot && !mail ? <p className="text-sm text-ink-soft">{t("noWays")}</p> : null}
         </>
       )}
     </div>

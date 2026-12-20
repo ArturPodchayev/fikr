@@ -83,7 +83,7 @@ export function HeroStrip({
         <p className="text-[40px] font-semibold leading-[0.95] tracking-[-0.03em] tabular-nums">
           #{place}
         </p>
-        <p className="max-w-[9rem] text-[13px] font-bold leading-snug text-ink-soft">
+        <p className="max-w-[9rem] text-[13px] font-semibold leading-snug text-ink-soft">
           {placeLabel}
           <span className="block font-semibold text-ink-faint tabular-nums">{total}</span>
         </p>
@@ -91,7 +91,7 @@ export function HeroStrip({
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 className="text-[13px] font-bold text-ink-soft">{negativeLabel}</h2>
+          <h2 className="text-[13px] font-semibold text-ink-soft">{negativeLabel}</h2>
           <p className="text-[22px] font-semibold leading-none tracking-[-0.03em] tabular-nums">
             {negative}
           </p>
@@ -253,7 +253,7 @@ export function TopicGapRows({
               href={hrefOf(gap.category)}
               className="pr flex items-center gap-3 rounded-[10px] px-2 py-2 transition-colors hover:bg-surface-soft"
             >
-              <span className="min-w-0 flex-1 truncate text-sm font-bold">{nameOf(gap.category)}</span>
+              <span className="min-w-0 flex-1 truncate text-sm font-semibold">{nameOf(gap.category)}</span>
               <span className="hidden shrink-0 text-xs text-ink-faint tabular-nums sm:block">{countLabel(gap.count)}</span>
               <span
                 className={`w-12 shrink-0 rounded-[9px] py-1.5 text-center text-[13px] font-semibold tabular-nums sm:w-14 ${
@@ -274,7 +274,7 @@ export function TopicGapRows({
                     <span>
                       {marketLabel} {percent(gap.market)}
                     </span>
-                    <span className={`font-bold ${gap.gap && gap.gap > 0 ? "text-danger" : "text-ok"}`}>
+                    <span className={`font-semibold ${gap.gap && gap.gap > 0 ? "text-danger" : "text-ok"}`}>
                       {points(gap.gap ?? 0)}
                     </span>
                   </>
@@ -347,9 +347,9 @@ export function SpikeRow({
       />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-bold">{topic}</span>
+          <span className="text-sm font-semibold">{topic}</span>
           {live ? (
-            <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-bold text-danger">
+            <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-semibold text-danger">
               {liveLabel}
             </span>
           ) : null}

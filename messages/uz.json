@@ -1341,6 +1341,7 @@
       "social": "Ijtimoiy tarmoqlarda nima deyishyapti",
       "socialHint": "salbiy {value} · savol {questions}",
       "marketMedian": "bozorda {value}",
+      "marketColumn": "Bozor",
       "betterThan": "{bank} dan yaxshiroq ({value})",
       "worseThan": "{bank} dan yomonroq ({value})",
       "noCompare": "hisoblashga ma'lumot yo'q",

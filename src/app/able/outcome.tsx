@@ -22,7 +22,7 @@ export interface AbleOutcomeLabels {
 }
 
 /**
- * Экран возврата: статус (проверено ✓ / ждём результат / ошибка), опрос вебхука
+ * Экран возврата: статус (проверено / ждём результат / ошибка), опрос вебхука
  * раз в 2 с не дольше 30 с и возврат в Telegram или на сайт.
  */
 export function AbleOutcomeView(props: {
@@ -76,7 +76,12 @@ export function AbleOutcomeView(props: {
     <>
       {outcome === "passed" ? (
         <>
-          <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-ok">✓ {labels.done}</h1>
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-[-0.02em] text-ok">
+            <svg viewBox="0 0 24 24" aria-hidden className="size-6 flex-none" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+              <path d="m4.5 12.5 5 5 10-11" />
+            </svg>
+            {labels.done}
+          </h1>
           <p className="text-pretty text-ink-soft">{labels.doneText}</p>
         </>
       ) : outcome === "waiting" ? (

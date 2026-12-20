@@ -19,10 +19,15 @@ export default function AnalyticsPage(props: Props) {
 }
 
 const card = "rv flex flex-col gap-4 rounded-[12px] border border-line bg-surface p-5";
-/** Одна краска бренда лестницей тонов (dashboard-design: цвет следует сущности); «прочее» — серое. */
+/**
+ * Недели — серой линейкой (`--line-strong`), и только последняя неделя акцентом:
+ * спокойная полоса не красит график в орхидею целиком. Внутри столбика темы
+ * различаются ступенями одного тона, «прочее» — самой светлой.
+ */
 const TOPIC_TONES = [100, 78, 58, 40, 26];
 const OTHER_TONE = 12;
-const tone = (percent: number) => `color-mix(in oklab, var(--brand) ${percent}%, var(--surface-soft))`;
+const tone = (percent: number, last = false) =>
+  `color-mix(in oklab, var(${last ? "--accent" : "--line-strong"}) ${percent}%, var(--surface-soft))`;
 const KARMA_REASONS = ["resolved", "resolution_revoked", "rating", "fast_first_response"] as const;
 
 async function Analytics({ params, searchParams }: Props) {
@@ -69,17 +74,22 @@ async function Analytics({ params, searchParams }: Props) {
       <section className={card}>
         <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("analytics.weeklyTitle")}</h2>
         {weekly.max === 0 ? (
-          <p className="text-sm text-stone-500">{t("analytics.noData")}</p>
+          <p className="text-sm text-ink-faint">{t("analytics.noData")}</p>
         ) : (
           <>
             <div className="flex h-48 items-end gap-2" role="img" aria-label={t("analytics.weeklyTitle")}>
               {weekly.weeks.map((w, wi) => {
                 const total = weekly.counts[wi].reduce((s, n) => s + n, 0);
+                const last = wi === weekly.weeks.length - 1;
                 return (
                   <div key={w} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                    <span className="text-xs font-medium tabular-nums text-stone-600">{total || ""}</span>
+                    <span
+                      className={`text-xs tabular-nums ${last ? "font-semibold text-foreground" : "font-medium text-ink-soft"}`}
+                    >
+                      {total || ""}
+                    </span>
                     <div
-                      className="flex w-full max-w-12 flex-col-reverse overflow-hidden rounded-t"
+                      className="flex w-full max-w-12 flex-col-reverse overflow-hidden rounded-t-[4px]"
                       style={{ height: `${(total / weekly.max) * 100}%` }}
                       title={weekly.topics
                         .map((tp, ti) => (weekly.counts[wi][ti] ? `${topicName(tp.key)}: ${weekly.counts[wi][ti]}` : ""))
@@ -94,6 +104,7 @@ async function Analytics({ params, searchParams }: Props) {
                               flexGrow: weekly.counts[wi][ti],
                               backgroundColor: tone(
                                 tp.key === null ? OTHER_TONE : TOPIC_TONES[ti % TOPIC_TONES.length],
+                                last,
                               ),
                             }}
                           />
@@ -104,20 +115,20 @@ async function Analytics({ params, searchParams }: Props) {
                 );
               })}
             </div>
-            <div className="flex gap-2 border-t border-stone-200 pt-1">
+            <div className="flex gap-2 border-t border-line pt-1">
               {weekly.weeks.map((w) => (
                 <div key={w} className="flex flex-1 flex-col items-center gap-1 text-center">
-                  <span className="text-[11px] text-stone-500">{shortDate(w)}</span>
+                  <span className="text-[11px] text-ink-faint">{shortDate(w)}</span>
                   {eventsByWeek.has(w) ? (
                     <span
-                      className="size-2.5 rounded-full bg-danger ring-2 ring-red-100"
+                      className="size-2.5 rounded-full bg-danger ring-2 ring-danger-soft"
                       title={eventsByWeek.get(w)!.join("\n")}
                     />
                   ) : null}
                 </div>
               ))}
             </div>
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-600">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft">
               {weekly.topics.map((tp, ti) => (
                 <li key={tp.key ?? "other"} className="flex items-center gap-1.5">
                   <span
@@ -133,8 +144,8 @@ async function Analytics({ params, searchParams }: Props) {
           </>
         )}
         {data.events.length ? (
-          <div className="flex flex-col gap-1 text-xs text-stone-600">
-            <span className="font-semibold text-stone-800">{t("analytics.events")}</span>
+          <div className="flex flex-col gap-1 text-xs text-ink-soft">
+            <span className="font-semibold text-foreground">{t("analytics.events")}</span>
             {data.events.map((e) => (
               <span key={`${e.date}-${e.label}`} className="flex items-center gap-1.5">
                 <span className="size-2 rounded-full bg-danger" />
@@ -150,23 +161,23 @@ async function Analytics({ params, searchParams }: Props) {
           <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("analytics.marketTitle")}</h2>
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-stone-500">
+              <tr className="text-left text-xs text-ink-faint">
                 <th className="py-1 font-medium">{t("analytics.metric")}</th>
                 <th className="py-1 text-right font-medium">{t("analytics.you")}</th>
                 <th className="py-1 text-right font-medium">{t("analytics.market")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-line">
               {kpiRows.map((k) => (
                 <tr key={k.label}>
                   <td className="py-2">{k.label}</td>
                   <td className="py-2 text-right font-semibold tabular-nums">{k.pick(data.own)}</td>
-                  <td className="py-2 text-right tabular-nums text-stone-600">{data.market ? k.pick(data.market) : "—"}</td>
+                  <td className="py-2 text-right tabular-nums text-ink-soft">{data.market ? k.pick(data.market) : "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="text-xs text-stone-500">{t("analytics.marketHint")}</p>
+          <p className="text-xs text-ink-faint">{t("analytics.marketHint")}</p>
         </section>
 
         <section className={card}>
@@ -186,12 +197,12 @@ async function Analytics({ params, searchParams }: Props) {
                   ) : (
                     <span className="flex-1" />
                   )}
-                  <span className="w-8 text-right font-bold tabular-nums">{r.n}</span>
+                  <span className="w-8 text-right font-semibold tabular-nums">{r.n}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-stone-500">{t("analytics.noData")}</p>
+            <p className="text-sm text-ink-faint">{t("analytics.noData")}</p>
           )}
         </section>
       </div>
@@ -202,7 +213,7 @@ async function Analytics({ params, searchParams }: Props) {
           <span className="text-2xl font-semibold tabular-nums">{t("analytics.karmaNow", { n: member.companyKarma })}</span>
         </h2>
         {data.karma.length ? (
-          <ul className="divide-y divide-stone-100 text-sm">
+          <ul className="divide-y divide-line text-sm">
             {data.karma.map((k, i) => (
               <li key={i} className="flex items-center gap-3 py-1.5">
                 <span className={`w-10 text-right font-semibold tabular-nums ${k.delta >= 0 ? "text-ok" : "text-danger"}`}>
@@ -212,16 +223,16 @@ async function Analytics({ params, searchParams }: Props) {
                   {(KARMA_REASONS as readonly string[]).includes(k.reason)
                     ? t(`analytics.karmaReason.${k.reason as (typeof KARMA_REASONS)[number]}`)
                     : t("analytics.karmaReason.other")}
-                  {k.number ? <span className="text-stone-500"> · #{k.number}</span> : null}
+                  {k.number ? <span className="text-ink-faint"> · #{k.number}</span> : null}
                 </span>
-                <span className="text-xs text-stone-500">
+                <span className="text-xs text-ink-faint">
                   {format.dateTime(k.createdAt, { day: "numeric", month: "short" })}
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-stone-500">{t("analytics.noData")}</p>
+          <p className="text-sm text-ink-faint">{t("analytics.noData")}</p>
         )}
       </section>
     </CabinetShell>

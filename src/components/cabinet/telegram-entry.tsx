@@ -36,7 +36,7 @@ export function TelegramEntry({
       >
         {viaBot ? labels.bot : labels.web}
       </a>
-      <p className="text-pretty text-xs text-stone-500">{viaBot ? labels.botHint : labels.hint}</p>
+      <p className="text-pretty text-xs text-ink-faint">{viaBot ? labels.botHint : labels.hint}</p>
     </div>
   );
 }

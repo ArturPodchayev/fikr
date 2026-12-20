@@ -5,10 +5,10 @@ import { useTranslations } from "next-intl";
 import { timerLevel, type TimerLevel } from "@/server/cabinet/priority";
 
 const LEVEL_CLASS: Record<TimerLevel, string> = {
-  ok: "bg-stone-100 text-stone-700",
-  warn: "bg-amber-100 text-amber-800",
-  hot: "bg-orange-100 text-orange-800",
-  critical: "bg-red-100 text-danger",
+  ok: "bg-surface-soft text-ink-soft",
+  warn: "bg-warn-soft text-warn",
+  hot: "bg-warn-soft text-warn",
+  critical: "bg-danger-soft text-danger",
 };
 
 /**
@@ -48,7 +48,7 @@ export function LiveTimer({
 
   if (answered) {
     return (
-      <span className="inline-flex items-center rounded-md bg-ok-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ok">
+      <span className="inline-flex items-center rounded-full bg-ok-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ok">
         {t("timer.answeredIn", { time: format(new Date(firstResponseAt).getTime() - start) })}
       </span>
     );
@@ -56,7 +56,7 @@ export function LiveTimer({
   const waiting = current - start;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums ${LEVEL_CLASS[timerLevel(waiting)]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums ${LEVEL_CLASS[timerLevel(waiting)]}`}
     >
       <span aria-hidden className="size-1.5 rounded-full bg-current" />
       {t("timer.waiting", { time: format(waiting) })}

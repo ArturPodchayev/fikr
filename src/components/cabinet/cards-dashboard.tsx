@@ -40,7 +40,7 @@ export async function CardsDashboard({
       {view.ownReviews ? (
         <>
           <p className="text-sm leading-relaxed text-ink-soft">{t("ownFound", { n: view.ownReviews })}</p>
-          <Link href="/cabinet/market" className="text-sm font-bold text-accent hover:underline">
+          <Link href="/cabinet/market" className="text-sm font-semibold text-accent hover:underline">
             {t("toMarket")}
           </Link>
         </>
@@ -100,7 +100,7 @@ export async function CardsDashboard({
               {view.apps.map((app, i) => (
                 <li key={app.appName} style={{ "--i": Math.min(i, 8) } as CSSProperties} className="rv flex flex-col gap-1">
                   <span className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="min-w-0 truncate font-bold">{app.appName}</span>
+                    <span className="min-w-0 truncate font-semibold">{app.appName}</span>
                     <span className="shrink-0 tabular-nums text-ink-soft">
                       {app.mentions} · <span className="text-danger">{app.negatives}</span>
                     </span>
@@ -132,7 +132,7 @@ export async function CardsDashboard({
             {view.themes.map((row, i) => (
               <li key={row.theme} style={{ "--i": Math.min(i, 8) } as CSSProperties} className="rv flex flex-col gap-1">
                 <span className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="min-w-0 truncate font-bold">{tth(row.theme)}</span>
+                  <span className="min-w-0 truncate font-semibold">{tth(row.theme)}</span>
                   <span className="shrink-0 tabular-nums text-ink-soft">{row.negatives}</span>
                 </span>
                 <span

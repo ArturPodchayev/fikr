@@ -128,7 +128,7 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="flex min-w-0 flex-col gap-1 text-xs font-bold text-ink-soft">
+    <label className="flex min-w-0 flex-col gap-1 text-xs font-semibold text-ink-soft">
       {label}
       {children}
     </label>

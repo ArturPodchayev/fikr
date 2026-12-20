@@ -56,13 +56,13 @@ async function Login({ params, searchParams }: Props) {
   const bot = clientEnv.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6 rounded-[10px] border border-line bg-surface p-6 shadow-sm">
+    <div className="flex w-full max-w-sm flex-col gap-6 rounded-[10px] border border-line bg-surface p-6">
       <div className="flex flex-col gap-2">
         <Link href="/" className="text-lg">
           <BrandLogo />
         </Link>
-        <h1 className="text-xl font-bold">{t("title")}</h1>
-        <p className="text-sm text-stone-600">{t("lead")}</p>
+        <h1 className="text-xl font-semibold">{t("title")}</h1>
+        <p className="text-sm text-ink-soft">{t("lead")}</p>
       </div>
 
       {notice ? (
@@ -73,7 +73,7 @@ async function Login({ params, searchParams }: Props) {
 
       {telegram || bot || mail ? (
         <div className="flex flex-col gap-4">
-          <h2 className="text-sm font-bold text-stone-500">{t("personal")}</h2>
+          <h2 className="text-sm font-semibold text-ink-faint">{t("personal")}</h2>
           {telegram || bot ? (
             <TelegramEntry
               web={`/api/auth/telegram/start?cabinet=1&locale=${locale}${next ? `&next=${encodeURIComponent(next)}` : ""}`}
@@ -91,13 +91,13 @@ async function Login({ params, searchParams }: Props) {
       ) : null}
 
       <details className="flex flex-col gap-4" open={!telegram && !mail}>
-        <summary className="pr cursor-pointer text-sm font-bold text-stone-500">{t("fallback")}</summary>
+        <summary className="pr cursor-pointer text-sm font-semibold text-ink-faint">{t("fallback")}</summary>
         <div className="mt-4">
           <LoginForm next={next} />
         </div>
       </details>
 
-      <p className="text-xs text-stone-500">{t("hint")}</p>
+      <p className="text-xs text-ink-faint">{t("hint")}</p>
     </div>
   );
 }
