@@ -20,6 +20,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const t = await getTranslations("web.home");
+  const tp = await getTranslations("web.pulse");
   const bot = botStartUrl();
 
   return (
@@ -75,6 +76,14 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             <div className="max-w-md pt-1">
               <CompanySearchForm />
             </div>
+            {/* Экран для сцены: все банки живой сеткой. */}
+            <Link
+              href="/pulse"
+              className="-my-1 inline-flex w-fit items-center gap-2 py-1 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+            >
+              <span aria-hidden className="size-2 rounded-full bg-danger" />
+              {tp("homeLink")} →
+            </Link>
           </section>
 
           <section className="order-7 flex min-w-0 flex-col">
