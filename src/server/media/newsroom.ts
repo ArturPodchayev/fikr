@@ -191,3 +191,14 @@ interface QuoteRow {
   url: string | null;
   source: string;
 }
+
+/**
+ * Люди на платформе: авторы (пользователи бота и сайта, без демо) плюс
+ * сотрудники компаний с действующим входом в кабинет.
+ */
+export async function getPeopleCount(): Promise<number> {
+  const [row] = await rows<{ n: string }>(sql`
+    select ((select count(*) from users where not is_demo)
+          + (select count(*) from business_members where revoked_at is null and not is_demo))::text as n`);
+  return Number(row?.n ?? 0);
+}

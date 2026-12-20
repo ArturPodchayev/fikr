@@ -24,7 +24,7 @@ import {
   type Segment,
 } from "@/server/cabinet/market-metrics";
 import { getMediaView, WEEK_DAYS } from "@/server/media/market";
-import { getNewsroomQuotes, getSegmentSummaries, getSegmentTrend } from "@/server/media/newsroom";
+import { getNewsroomQuotes, getPeopleCount, getSegmentSummaries, getSegmentTrend } from "@/server/media/newsroom";
 import { silentNow } from "@/server/media/newsroom-metrics";
 import { getPulse } from "@/server/public/pulse";
 import { requestNow } from "@/server/public/time";
@@ -72,12 +72,13 @@ export async function NewsroomDashboard({
   const periods = SEGMENT_PERIODS[segment];
   const period: Period = pick(query.period, periods) ?? DEFAULT_PERIOD[segment];
 
-  const [view, summaries, trend, pulse, nowMs] = await Promise.all([
+  const [view, summaries, trend, pulse, nowMs, people] = await Promise.all([
     getMediaView(segment, period),
     getSegmentSummaries(),
     getSegmentTrend(segment),
     getPulse(),
     requestNow(),
+    member ? Promise.resolve(0) : getPeopleCount(),
   ]);
 
   // Ячейка теплокарты: «банк|тема». Чужой банк или выдуманная тема — без выбора.
@@ -155,9 +156,21 @@ export async function NewsroomDashboard({
               <h1 className="h-page">{t("title")}</h1>
               <p className="mt-0.5 text-sm text-ink-soft">{subtitle}</p>
             </div>
-            <Link href="/pulse" className="pr text-sm font-semibold text-accent hover:underline">
-              {t("live.pulse")}
-            </Link>
+            <span className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="rounded-full border border-line bg-surface px-3 py-1.5 font-semibold tabular-nums">
+                {t("public.people", { n: num(people) })}
+              </span>
+              <span className="rounded-full border border-line bg-surface px-3 py-1.5 font-semibold tabular-nums">
+                {t("public.reviews", { n: num(pulse.analyzed) })}
+              </span>
+              <Link
+                href="/pulse"
+                className="pr inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 font-semibold text-background"
+              >
+                <span aria-hidden className="size-2 rounded-full bg-danger" />
+                {t("public.pulse")}
+              </Link>
+            </span>
           </header>
           <main className="page flex flex-1 flex-col gap-4 lg:gap-5">{children}</main>
         </div>
