@@ -55,6 +55,7 @@ export const SPOKEN_ALIASES: Record<string, SpokenAliases> = {
   click: { strong: ["Клик", "Klik", "Click"], weak: [] },
   payme: { strong: ["Пейми", "Пэйми", "Payme", "Пейме"], weak: [] },
   imanpay: { strong: ["Иманпэй", "Иманпей", "Иман пэй", "Иман пей", "Imanpay", "Iman pay", "Imon pay", "Имонпей"], weak: [] },
+  "iman-invest": { strong: ["Иман инвест", "Иманинвест", "Imaninvest", "Iman invest", "Imon invest", "Имон инвест"], weak: [] },
   humo: { strong: ["Хумо", "Humo"], weak: [] },
   uzcard: { strong: ["Узкард", "Uzcard", "Uz card", "Узкарта"], weak: [] },
 };
