@@ -91,10 +91,10 @@ let refreshedAt = 0;
 let refreshedPath = "";
 
 /**
- * Раз в 20 с, пока вкладка на экране, перезапрашивает серверную часть страницы.
+ * Раз в 20 с (или `every` мс), пока вкладка на экране, перезапрашивает серверную часть страницы.
  * Новые отзывы приходят сверху, решённые меняют статус на месте.
  */
-export function LiveRefresh() {
+export function LiveRefresh({ every = REFRESH_MS }: { every?: number } = {}) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -108,9 +108,9 @@ export function LiveRefresh() {
     };
     const id = setInterval(() => {
       if (!document.hidden) refresh();
-    }, REFRESH_MS);
+    }, every);
     const onShow = () => {
-      if (!document.hidden && Date.now() - last >= REFRESH_MS) refresh();
+      if (!document.hidden && Date.now() - last >= every) refresh();
     };
     document.addEventListener("visibilitychange", onShow);
     return () => {
@@ -118,7 +118,7 @@ export function LiveRefresh() {
       document.removeEventListener("visibilitychange", onShow);
       refreshedAt = 0;
     };
-  }, [router, pathname]);
+  }, [router, pathname, every]);
 
   return null;
 }
