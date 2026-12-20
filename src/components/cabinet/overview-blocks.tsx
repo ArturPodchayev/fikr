@@ -313,7 +313,10 @@ export function ShareBar({
           <span
             key={p.key}
             className="h-full"
-            style={{ width: `${(p.value / total) * 100}%`, backgroundColor: p.color }}
+            style={{
+              width: `${(p.value / total) * 100}%`,
+              backgroundColor: p.color,
+            }}
           />
         ))}
     </div>
@@ -358,5 +361,64 @@ export function SpikeRow({
       </span>
       <span className="shrink-0 text-xs text-ink-faint tabular-nums">{when}</span>
     </Link>
+  );
+}
+
+/**
+ * Простой ряд «подпись — полоса — число»: лидеры рынка и темы негатива, когда
+ * компании сравнивать себя не с чем. Полоса серая: это справка о рынке, а не
+ * сигнал к действию.
+ */
+export function BarRows({
+  rows,
+}: {
+  rows: {
+    key: string;
+    label: string;
+    value: string;
+    share: number;
+    note?: string;
+    href?: string;
+  }[];
+}) {
+  const top = Math.max(...rows.map((r) => r.share), 0.0001);
+  return (
+    <ul className="flex flex-col gap-1">
+      {rows.map((row, i) => {
+        const body = (
+          <>
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="truncate text-sm font-semibold">{row.label}</span>
+                <span className="shrink-0 text-sm font-semibold tabular-nums">{row.value}</span>
+              </span>
+              <span className="relative h-1.5 w-full overflow-hidden rounded-full bg-surface-soft">
+                <span
+                  className="grow absolute inset-y-0 left-0 rounded-full bg-line-strong"
+                  style={{
+                    width: `${Math.max(4, Math.round((row.share / top) * 100))}%`,
+                  }}
+                />
+              </span>
+              {row.note ? <span className="text-xs text-ink-faint tabular-nums">{row.note}</span> : null}
+            </span>
+          </>
+        );
+        return (
+          <li key={row.key} style={{ "--i": Math.min(i, 8) } as CSSProperties} className="rv">
+            {row.href ? (
+              <Link
+                href={row.href}
+                className="pr flex rounded-[10px] px-2 py-2 transition-colors hover:bg-surface-soft"
+              >
+                {body}
+              </Link>
+            ) : (
+              <div className="flex px-2 py-2">{body}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

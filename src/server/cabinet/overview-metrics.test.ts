@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { HeatRow, WeekRow } from "./market-metrics";
-import { chooseBucket, negativeTrend, topicGaps, MIN_POINT_REVIEWS } from "./overview-metrics";
+import {
+  chooseBucket,
+  marketTopics,
+  marketTrend,
+  negativeTrend,
+  topicGaps,
+  MIN_POINT_REVIEWS,
+} from "./overview-metrics";
 
 const week = (bankName: string, week: string, reviews: number, negatives: number): WeekRow => ({
   bankName,
@@ -100,5 +107,38 @@ describe("topicGaps", () => {
     const gaps = topicGaps([{ category: "fees", total: 3, cells: [{ bankName: "Мы", share: 0.1, count: 3 }] }], "Мы");
     expect(gaps[0].market).toBeNull();
     expect(gaps[0].gap).toBeNull();
+  });
+});
+
+describe("marketTrend", () => {
+  it("складывает все компании в одну линию рынка", () => {
+    const weeks = ["2026-11-02", "2026-11-09", "2026-11-16"].flatMap((week) => [
+      { bankName: "A", week, reviews: 10, negatives: 2, fiveStars: 0, shortFives: 0, topCategory: null, version: null },
+      { bankName: "B", week, reviews: 10, negatives: 4, fiveStars: 0, shortFives: 0, topCategory: null, version: null },
+    ]);
+    const trend = marketTrend(weeks, 3);
+    expect(trend.weeksPerBucket).toBe(1);
+    expect(trend.filled).toBe(3);
+    expect(trend.points.map((p) => p.own)).toEqual([0.3, 0.3, 0.3]);
+    expect(trend.points.every((p) => p.market === null)).toBe(true);
+  });
+});
+
+describe("marketTopics", () => {
+  it("суммирует темы рынка и пропускает темы без содержания", () => {
+    const topics = marketTopics(
+      [
+        { category: "login", count: 5 },
+        { category: "login", count: 3 },
+        { category: "fees", count: 4 },
+        { category: "other", count: 50 },
+        { category: "unknown", count: 9 },
+      ],
+      100,
+    );
+    expect(topics).toEqual([
+      { category: "login", count: 8, share: 0.08 },
+      { category: "fees", count: 4, share: 0.04 },
+    ]);
   });
 });

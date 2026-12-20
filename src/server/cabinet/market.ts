@@ -41,7 +41,14 @@ import {
   type SourceKey,
   type WeekRow,
 } from "./market-metrics";
-import { negativeTrend, topicGaps, type NegativeTrend, type TopicGap } from "./overview-metrics";
+import {
+  marketTopics,
+  marketTrend,
+  negativeTrend,
+  topicGaps,
+  type NegativeTrend,
+  type TopicGap,
+} from "./overview-metrics";
 
 /**
  * Сравнение с рынком: отзывы о компаниях из открытых источников (market_reviews).
@@ -185,12 +192,20 @@ async function bankStats(f: MarketFilters): Promise<BankStats[]> {
 }
 
 async function negativeCounts(f: MarketFilters) {
-  const result = await rows<{ bank_name: string; category: string; n: string }>(sql`
+  const result = await rows<{
+    bank_name: string;
+    category: string;
+    n: string;
+  }>(sql`
     select m.bank_name as bank_name, m.category as category, count(*)::text as n
     from market_reviews m
     where ${within(f)} and m.sentiment = 'negative'
     group by m.bank_name, m.category`);
-  return result.map((r) => ({ bankName: r.bank_name, category: r.category, count: Number(r.n) }));
+  return result.map((r) => ({
+    bankName: r.bank_name,
+    category: r.category,
+    count: Number(r.n),
+  }));
 }
 
 /**
@@ -299,7 +314,12 @@ async function socialStats(
     count(*) filter (where m.post_kind = 'question')::text as questions`;
   const period = sql`m.source = ${SOCIAL_SOURCE}
     and m.reviewed_on between ${range.from}::date and ${range.to}::date`;
-  type Row = { posts: string; negatives: string; complaints: string; questions: string };
+  type Row = {
+    posts: string;
+    negatives: string;
+    complaints: string;
+    questions: string;
+  };
   const [reviews, mentions] = await Promise.all([
     rows<Row>(sql`
       select ${counters}
@@ -401,7 +421,11 @@ export async function getMarketView(companySlug: string, f: MarketFilters): Prom
     enough: true,
     rivals: field
       .filter((b) => b.bankName !== name)
-      .map((b) => ({ bankName: b.bankName, slug: b.slug, hidden: hidden.has(b.bankName) })),
+      .map((b) => ({
+        bankName: b.bankName,
+        slug: b.slug,
+        hidden: hidden.has(b.bankName),
+      })),
     banks: banks.map((b) => b.bankName),
     rating: tile(self, others, (b) => b.avgRating),
     negative: tile(self, others, negativeShare),
@@ -480,6 +504,63 @@ export interface MarketOverview {
   prevNegative: number | null;
   trend: NegativeTrend;
   gaps: TopicGap[];
+  /**
+   * Показатели из сторов вместо своих, пока отзывов на fikrhaq мало: отзывы,
+   * оценка и ответы на негатив против рынка.
+   */
+  store: StoreSnapshot;
+  /** Недели, где наш негатив выбился из обычного уровня: всплески из сторов. */
+  alerts: MarketAlert[];
+  /** Свежий негатив о нас в сторах — с маской ПДн, только для кабинета. */
+  quotes: MarketQuote[];
+}
+
+export interface StoreSnapshot {
+  reviews: number;
+  /** Наша доля в отзывах сегмента. */
+  voice: number;
+  rating: number | null;
+  /** Медиана оценки конкурентов. */
+  marketRating: number | null;
+  /** Доля негатива в Google Play, на который мы ответили; null — негатива там нет. */
+  answered: number | null;
+  /** То же по рынку целиком (сумма, а не медиана — см. answeredMarket). */
+  marketAnswered: number | null;
+  dateFrom: string | null;
+  dateTo: string | null;
+}
+
+/** Сколько свежих отзывов из сторов показываем на обзоре. */
+export const OVERVIEW_QUOTES = 3;
+
+/** Свежие негативные отзывы о компании с текстом, по всем темам. */
+async function latestNegatives(f: MarketFilters, companySlug: string): Promise<MarketQuote[]> {
+  const result = await rows<{
+    text: string;
+    rating: number | null;
+    bank_name: string;
+    reviewed_on: string;
+    url: string | null;
+    source: string;
+  }>(sql`
+    select m.text as text, m.rating as rating, m.bank_name as bank_name,
+           to_char(m.reviewed_on, 'YYYY-MM-DD') as reviewed_on, m.url as url, m.source as source
+    from market_reviews m
+    join companies c on c.id = m.company_id
+    where ${within(f)}
+      and c.slug = ${companySlug}
+      and m.sentiment = 'negative'
+      and length(coalesce(m.text, '')) >= ${SHORT_TEXT}
+    order by m.reviewed_on desc, m.id
+    limit ${OVERVIEW_QUOTES}`);
+  return result.map((r) => ({
+    text: shorten(maskPii(r.text).text),
+    rating: r.rating,
+    bankName: r.bank_name,
+    reviewedOn: r.reviewed_on,
+    url: r.url,
+    source: r.source,
+  }));
 }
 
 export async function getMarketOverview(
@@ -491,10 +572,12 @@ export async function getMarketOverview(
   const { plaque, all } = found;
   const { period, bankName } = plaque;
   const filters: MarketFilters = { segment, period, source: "all", hidden: [] };
-  const [previous, counts, weekRows] = await Promise.all([
+  const [previous, counts, weekRows, dates, latest] = await Promise.all([
     bankStats({ ...filters, range: previousRange(period) }),
     negativeCounts(filters),
     weeks(segment, "all"),
+    span(filters),
+    latestNegatives(filters, companySlug),
   ]);
 
   const before = previous.find((b) => b.slug === companySlug);
@@ -507,12 +590,113 @@ export async function getMarketOverview(
       .slice(0, HEAT_BANKS - 1),
   ];
 
+  const self = field.find((b) => b.bankName === bankName)!;
+  const rivals = field.filter((b) => b.bankName !== bankName);
   return {
     plaque,
     prevNegative: before && before.reviews >= MIN_REVIEWS[period] ? negativeShare(before) : null,
     trend: negativeTrend(weekRows, bankName),
     gaps: topicGaps(heatmap(counts, banks), bankName),
+    store: {
+      reviews: self.reviews,
+      voice: shareOfVoice(self, field),
+      rating: self.avgRating,
+      marketRating: median(rivals.flatMap((b) => (b.avgRating === null ? [] : [b.avgRating]))),
+      answered: answeredNegativeShare(self),
+      marketAnswered: answeredMarket(rivals).share,
+      dateFrom: dates.from,
+      dateTo: dates.to,
+    },
+    alerts: weeklyAlerts(weekRows.filter((w) => w.bankName === bankName)),
+    quotes: latest,
   };
+}
+
+// --- Рынок целиком: у компании своих отзывов в сторах нет ------------------
+
+/** Сколько лидеров рынка показываем. */
+export const LEADERS = 5;
+/** Сколько тем рынка показываем. */
+export const MARKET_TOPICS = 5;
+
+export interface MarketWide {
+  segment: Segment;
+  period: Period;
+  /** Компаний с достаточным числом отзывов. */
+  companies: number;
+  reviews: number;
+  negative: number;
+  dateFrom: string | null;
+  dateTo: string | null;
+  leaders: {
+    bankName: string;
+    slug: string | null;
+    rating: number;
+    negative: number;
+    reviews: number;
+  }[];
+  /** Темы негатива: доля от всех отзывов рынка. */
+  topics: { category: MarketCategory; share: number; count: number }[];
+  trend: NegativeTrend;
+  /** Отзывов о нас в сторах мало для сравнения, но они есть: показываем их. */
+  quotes: MarketQuote[];
+}
+
+/**
+ * Обзор рынка для компании, о которой в сторах ничего нет: вместо пустых
+ * карточек — кто лидирует, о чём жалуются и куда идёт негатив.
+ */
+export async function getMarketWide(companySlug: string, segment: Segment): Promise<MarketWide | null> {
+  const first = DEFAULT_PERIOD[segment];
+  const periods = [first, ...SEGMENT_PERIODS[segment].filter((p) => p !== first)];
+  for (const period of periods) {
+    const filters: MarketFilters = {
+      segment,
+      period,
+      source: "all",
+      hidden: [],
+    };
+    const all = await bankStats(filters);
+    const field = comparable(all, MIN_REVIEWS[period]);
+    if (field.length < 2) continue;
+    const [counts, weekRows, dates, own] = await Promise.all([
+      negativeCounts(filters),
+      weeks(segment, "all"),
+      span(filters),
+      // Своих отзывов могло не хватить для сравнения, но читать их всё равно полезно.
+      latestNegatives({ segment, period: "year", source: "all", hidden: [] }, companySlug),
+    ]);
+    const reviews = field.reduce((sum, b) => sum + b.reviews, 0);
+    const negatives = field.reduce((sum, b) => sum + b.negatives, 0);
+    const names = new Set(field.map((b) => b.bankName));
+    return {
+      segment,
+      period,
+      companies: field.length,
+      reviews,
+      negative: reviews ? negatives / reviews : 0,
+      dateFrom: dates.from,
+      dateTo: dates.to,
+      leaders: field
+        .filter((b) => b.avgRating !== null)
+        .sort((a, b) => (b.avgRating ?? 0) - (a.avgRating ?? 0) || a.bankName.localeCompare(b.bankName))
+        .slice(0, LEADERS)
+        .map((b) => ({
+          bankName: b.bankName,
+          slug: b.slug,
+          rating: b.avgRating ?? 0,
+          negative: negativeShare(b),
+          reviews: b.reviews,
+        })),
+      topics: marketTopics(
+        counts.filter((c) => names.has(c.bankName)),
+        reviews,
+      ),
+      trend: marketTrend(weekRows.filter((w) => names.has(w.bankName))),
+      quotes: own,
+    };
+  }
+  return null;
 }
 
 function plaqueFrom(
@@ -581,7 +765,12 @@ export interface CardMentionsView {
  */
 export async function getCardMentions(companySlug: string): Promise<CardMentionsView> {
   const [own, market, span] = await Promise.all([
-    rows<{ system: string; mentions: string; negatives: string; top_theme: string | null }>(sql`
+    rows<{
+      system: string;
+      mentions: string;
+      negatives: string;
+      top_theme: string | null;
+    }>(sql`
       select m.system as system,
              count(*)::text as mentions,
              count(*) filter (where m.sentiment = 'negative')::text as negatives,
@@ -605,7 +794,14 @@ export async function getCardMentions(companySlug: string): Promise<CardMentions
   ]);
 
   const mentions = own.reduce((sum, r) => sum + Number(r.mentions), 0);
-  if (!mentions) return { mentions: 0, dateFrom: null, dateTo: null, systems: [], quotes: [] };
+  if (!mentions)
+    return {
+      mentions: 0,
+      dateFrom: null,
+      dateTo: null,
+      systems: [],
+      quotes: [],
+    };
 
   const systems = CARD_SYSTEMS.flatMap<CardSystemStats>((system) => {
     const row = own.find((r) => r.system === system);

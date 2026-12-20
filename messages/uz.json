@@ -1348,7 +1348,50 @@
       },
       "trendEmpty": "Haftasiga fikrlar juda kam — tendensiya chizilmaydi.",
       "footRank": "Sohadagi o'rin: {total} tadan #{place}",
-      "footLevel": "Daraja: {name}, {progress}"
+      "footLevel": "Daraja: {name}, {progress}",
+      "store": {
+        "reviews": "Storlardagi sharhlar",
+        "reviewsNote": "segmentdagi barcha sharhlarning {voice} qismi",
+        "rating": "Storlardagi baho",
+        "ratingValue": "5 dan {value}",
+        "ratingNote": "bozor medianasi {market}",
+        "answered": "Salbiy sharhlarga javob",
+        "answeredNote": "bozor {market}, Google Play",
+        "pain": "Asosiy og'riq",
+        "painNote": "sizda {own}, bozorda {market}",
+        "note": "Ko'rsatkichlar storlar va 2GIS sharhlari bo'yicha: {period} davrida {n} ta. fikrhaq'dagi o'z ko'rsatkichlaringiz saytda beshta sharh yig'ilganda yoqiladi.",
+        "quotes": "Storlarda siz haqingizda yangi salbiy sharhlar",
+        "alertsNote": "Storlardagi sharhlar bo'yicha: salbiy odatiy darajadan oshgan haftalar.",
+        "hints": {
+          "reviews": "Davr ichida Google Play, App Store va 2GIS'da ilovangiz haqida nechta sharh borligi va bu segmentdagi barcha sharhlarning qancha qismi ekani.",
+          "rating": "Storlardagi o'rtacha bahoingiz raqobatchilar medianasiga nisbatan.",
+          "answered": "Google Play'dagi salbiy sharhlarning siz javob bergan ulushi. Bozor — barcha raqobatchilar sharhlari bo'yicha birgalikda.",
+          "pain": "Raqobatchilar medianasiga nisbatan sizda salbiy sharhlar ulushi eng yuqori bo'lgan mavzu.",
+          "quotes": "Storlarda siz haqingizda so'nggi salbiy sharhlar. Shaxsiy ma'lumotlar yashirilgan."
+        }
+      },
+      "wide": {
+        "note": "Storlarda siz haqingizda taqqoslash uchun sharhlar hali kam, shuning uchun sharh «{segment}» bozorini ko'rsatadi: {period} davrida {companies} ta kompaniya haqida {n} ta sharh.",
+        "reviews": "Bozor haqida sharhlar",
+        "reviewsNote": "storlar va 2GIS'da {companies} ta kompaniya haqida",
+        "negative": "Bozordagi salbiy",
+        "negativeNote": "ko'pincha shikoyat qilishadi: {topic}",
+        "leader": "Baho bo'yicha yetakchi",
+        "leaderNote": "{rating} · salbiy {negative}",
+        "leaders": "Baho bo'yicha bozor yetakchilari",
+        "leaderRow": "salbiy {negative} · {n} ta sharh",
+        "topics": "Bozorda nimadan shikoyat qilishadi",
+        "trend": "Bozordagi salbiy",
+        "trendLine": "butun bozor",
+        "hints": {
+          "reviews": "Davr ichida Google Play, App Store va 2GIS'da segmentingizdagi kompaniyalar haqida sharhlar.",
+          "negative": "Segmentdagi barcha sharhlar orasida salbiylarining ulushi.",
+          "leader": "Sharhlari yetarli bo'lganlar orasida o'rtacha bahosi eng yuqori kompaniya.",
+          "leaders": "Storlarda o'rtacha bahosi eng yuqori segment kompaniyalari. Taqqoslashga faqat sharhlari yetarli bo'lganlar kiradi.",
+          "topics": "Mavzu bo'yicha salbiy sharhlarning bozordagi barcha sharhlarga nisbatan ulushi.",
+          "trend": "Haftalar bo'yicha butun segment bozoridagi salbiy ulushi."
+        }
+      }
     },
     "market": {
       "title": "Raqobatchilar",

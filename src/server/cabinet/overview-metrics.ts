@@ -3,7 +3,14 @@
  * больнее рынка. Чистые функции — запросы живут в market.ts и overview.ts.
  */
 
-import { median, type HeatRow, type MarketCategory, type WeekRow } from "./market-metrics";
+import {
+  isCategory,
+  median,
+  VAGUE_CATEGORIES,
+  type HeatRow,
+  type MarketCategory,
+  type WeekRow,
+} from "./market-metrics";
 
 /** Сколько точек рисуем в спарклайне. */
 export const TREND_POINTS = 12;
@@ -138,4 +145,44 @@ export function topicGaps(rows: HeatRow[], ownBank: string): TopicGap[] {
       };
     })
     .sort((a, b) => (b.gap ?? -1) - (a.gap ?? -1) || b.own - a.own);
+}
+
+/** Условное имя «рынка целиком» внутри расчёта тренда. */
+const MARKET = "\u0000market";
+
+/**
+ * Тренд негатива рынка целиком: все компании одной суммой. Нужен компании, о
+ * которой в сторах ничего нет, — ей сравнивать себя не с чем, но видно, куда
+ * идёт рынок.
+ */
+export function marketTrend(weeks: WeekRow[], points = TREND_POINTS): NegativeTrend {
+  return negativeTrend(
+    weeks.map((w) => ({ ...w, bankName: MARKET })),
+    MARKET,
+    points,
+  );
+}
+
+/**
+ * Темы негатива рынка: доля от всех отзывов рынка, самые частые сверху.
+ * Темы без содержания («просто негатив», «прочее») пропускаем.
+ */
+export function marketTopics(
+  counts: { category: string; count: number }[],
+  reviews: number,
+  limit = 5,
+): { category: MarketCategory; share: number; count: number }[] {
+  const sums = new Map<MarketCategory, number>();
+  for (const row of counts) {
+    if (!isCategory(row.category) || VAGUE_CATEGORIES.includes(row.category)) continue;
+    sums.set(row.category, (sums.get(row.category) ?? 0) + row.count);
+  }
+  return [...sums.entries()]
+    .map(([category, count]) => ({
+      category,
+      count,
+      share: reviews ? count / reviews : 0,
+    }))
+    .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category))
+    .slice(0, limit);
 }
