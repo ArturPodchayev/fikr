@@ -81,7 +81,13 @@ export async function Dashboard({ params, searchParams, publicMember }: Props & 
   const now = new Date();
   // Сегмент рынка — по срезу кабинета, а в режиме «Все» по тому, где у банка
   // больше данных: его и откроет «Подробнее».
-  const segment = segmentForAudience(audience) ?? (await defaultSegment(member.companySlug));
+  // Платёжки и связь (Click, Payme, Beeline) лежат в своих сегментах: срез
+  // «Физлица / Бизнес» их отзывов не видит, поэтому сегмент — их собственный.
+  const ownSegment = await defaultSegment(member.companySlug);
+  const segment =
+    ownSegment === "payments" || ownSegment === "telecom"
+      ? ownSegment
+      : (segmentForAudience(audience) ?? ownSegment);
   const [data, market, extra, queue, nowIso, since] = await Promise.all([
     getCompanyDashboard(member.companyId, member.categoryId, now, audience),
     getMarketOverview(member.companySlug, segment),

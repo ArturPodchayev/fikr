@@ -81,9 +81,11 @@ async function Market({ params, searchParams }: Props) {
   const audience = audienceFromQuery(query.aud, member.defaultAudience);
   // Срез кабинета главнее выпадашки: «Физлица» — это розница рынка, «Бизнес» —
   // корпоративный сегмент. В режиме «Все» сегмент выбирает сам человек.
-  const audienceSegment = segmentForAudience(audience);
-  const segment: Segment =
-    audienceSegment ?? pick(query.seg, SEGMENTS) ?? (await defaultSegment(member.companySlug));
+  const ownSegment = await defaultSegment(member.companySlug);
+  // Платёжки и связь живут в своём сегменте: срез «Физлица / Бизнес» их не видит.
+  const audienceSegment =
+    ownSegment === "payments" || ownSegment === "telecom" ? ownSegment : segmentForAudience(audience);
+  const segment: Segment = audienceSegment ?? pick(query.seg, SEGMENTS) ?? ownSegment;
   const periods = SEGMENT_PERIODS[segment];
   const period: Period = pick(query.period, periods) ?? DEFAULT_PERIOD[segment];
   const source: SourceKey = pick(query.src, SOURCES) ?? "all";
