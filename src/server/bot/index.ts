@@ -19,6 +19,7 @@ import {
   onCancel,
   onChangeCompany,
   onPickCompany,
+  onPickIssuer,
   onOfferAccept,
   onPublish,
   onRetry,
@@ -170,6 +171,8 @@ function createBot(): Bot<BotContext> {
         return onChangeCompany(ctx);
       case "pickCompany":
         return onPickCompany(ctx, cb.slug);
+      case "pickIssuer":
+        return onPickIssuer(ctx, cb.slug);
       case "cancel":
         return onCancel(ctx);
       case "resolve":

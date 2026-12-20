@@ -5,7 +5,7 @@ import { CabinetShell } from "@/components/cabinet/shell";
 import { KpiCard } from "@/components/cabinet/dashboard-cards";
 import { QuoteList } from "@/components/cabinet/market-blocks";
 import type { CabinetMember } from "@/server/cabinet/auth";
-import { getCardsView } from "@/server/cabinet/cards";
+import { getCardsView, getFikrCardReviews } from "@/server/cabinet/cards";
 import type { CardSystem } from "@/server/cabinet/market-metrics";
 
 /**
@@ -20,12 +20,13 @@ export async function CardsDashboard({
   member: CabinetMember;
   system: CardSystem;
 }) {
-  const view = await getCardsView(system, member.companySlug);
+  const [view, fikr] = await Promise.all([getCardsView(system, member.companySlug), getFikrCardReviews(system)]);
 
   const t = await getTranslations("cabinet.cards");
   const tm = await getTranslations("cabinet.market");
   const tsys = await getTranslations("cabinet.market.cardSystem");
   const tth = await getTranslations("cabinet.market.cardTheme");
+  const tst = await getTranslations("cabinet.status");
   const format = await getFormatter();
   const name = tsys(system);
   const percent = (v: number) => format.number(v, { style: "percent", maximumFractionDigits: 0 });
@@ -50,6 +51,62 @@ export async function CardsDashboard({
     </section>
   );
 
+  const maxIssuer = Math.max(...fikr.issuers.map((r) => r.reviews), 1);
+  const fikrBlock = (
+    <section className="rz flex flex-col gap-4 rounded-[12px] border border-line bg-surface p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("fikrTitle", { system: name })}</h2>
+        <p className="text-xs text-ink-faint">{t("fikrHint")}</p>
+      </div>
+      {fikr.total ? (
+        <>
+          <p className="text-sm text-ink-soft">
+            {t("fikrTotals", { n: fikr.total, open: fikr.open, banks: fikr.issuers.length })}
+          </p>
+          <div className="grid gap-5 lg:grid-cols-2">
+            <ul className="flex flex-col gap-2.5">
+              {fikr.issuers.map((row, i) => (
+                <li key={row.slug} style={{ "--i": Math.min(i, 8) } as CSSProperties} className="rv flex flex-col gap-1">
+                  <span className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="min-w-0 truncate font-semibold">{row.name}</span>
+                    <span className="shrink-0 tabular-nums text-ink-soft">
+                      {row.reviews}
+                      {row.open ? <span className="text-danger"> · {t("fikrOpen", { n: row.open })}</span> : null}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden
+                    className="h-2 rounded-full bg-accent"
+                    style={{ width: `${Math.max(6, Math.round((row.reviews / maxIssuer) * 100))}%` }}
+                  />
+                </li>
+              ))}
+            </ul>
+            <ul className="flex flex-col divide-y divide-line">
+              {fikr.latest.map((r) => (
+                <li key={r.number} className="py-2.5 first:pt-0">
+                  <Link href={`/c/${r.number}`} className="flex flex-col gap-1 hover:opacity-80">
+                    <span className="flex flex-wrap items-baseline gap-x-2 text-xs text-ink-faint">
+                      <span className="font-semibold text-ink">{t("fikrCard", { system: name, bank: r.issuerName })}</span>
+                      <span>№{r.number}</span>
+                      <span>{day(r.createdAt.slice(0, 10))}</span>
+                      <span className={r.answered ? "text-ok" : "text-danger"}>
+                        {tst(r.status as Parameters<typeof tst>[0])}
+                      </span>
+                    </span>
+                    <span className="line-clamp-2 text-sm leading-relaxed">{r.title ?? r.excerpt}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
+      ) : (
+        <p className="text-sm leading-relaxed text-ink-soft">{t("fikrEmpty", { system: name })}</p>
+      )}
+    </section>
+  );
+
   if (!view.mentions) {
     return (
       <CabinetShell member={member} active="dashboard" title={t("title")} subtitle={t("subtitle", { system: name })}>
@@ -57,6 +114,7 @@ export async function CardsDashboard({
           <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("few")}</h2>
           <p className="text-sm leading-relaxed text-ink-soft">{t("fewHint", { system: name })}</p>
         </section>
+        {fikrBlock}
         {ownBlock}
       </CabinetShell>
     );
@@ -88,6 +146,8 @@ export async function CardsDashboard({
           hint={t("answeredHint")}
         />
       </div>
+
+      {fikrBlock}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rz flex flex-col gap-3 rounded-[12px] border border-line bg-surface p-5">

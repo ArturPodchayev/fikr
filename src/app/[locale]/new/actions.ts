@@ -5,6 +5,7 @@ import { redirect } from "@/i18n/navigation";
 import { track } from "@/server/analytics";
 import type { MissingPart } from "@/server/ai/complaint-kind";
 import { getCatalog } from "@/server/companies/catalog";
+import { resolveCard } from "@/server/cards/issuer";
 import { analyzeComplaint, submitComplaint } from "@/server/complaints/intake";
 import type { StoredFile } from "@/server/complaints/create";
 import { prepareWebPhoto } from "@/server/complaints/web-photo";
@@ -35,12 +36,13 @@ export async function submitReviewAction(
   const text = field(form, "text", MAX_TEXT_LENGTH + 1);
   const companySlug = field(form, "companySlug", 80);
   const companyQuery = field(form, "companyQuery");
+  const issuerSlug = field(form, "issuerSlug", 80);
   const when = field(form, "when");
   const ask = field(form, "ask", 500);
   const askedMissing = String(form.get("askedMissing") ?? "")
     .split(",")
     .filter(Boolean) as MissingPart[];
-  const kept: NewComplaintState = { text, companySlug, companyQuery, when, ask, askedMissing };
+  const kept: NewComplaintState = { text, companySlug, companyQuery, issuerSlug, when, ask, askedMissing };
 
   const user = await currentWebUser(field(form, "initData", 4000));
   if (!user?.verifiedAt) return { ...kept, error: "unauthorized" };
@@ -104,6 +106,13 @@ export async function submitReviewAction(
     };
   }
 
+  // Отзыв про карту ложится на банк-эмитент: выбрана система без банка — спросим банк.
+  const card = resolveCard(company.slug, issuerSlug, fullText, catalog.companies);
+  if (card.status === "need_issuer") {
+    return { ...kept, companySlug: company.slug, companyQuery: company.name, error: "issuer" };
+  }
+  const target = catalog.companies.find((c) => c.slug === card.companySlug) ?? company;
+
   // Картинку читаем и закрашиваем только когда отзыв точно публикуется:
   // на уточняющем вопросе файл остаётся в поле формы и придёт со следующей отправкой.
   const photos: StoredFile[] = [];
@@ -123,7 +132,8 @@ export async function submitReviewAction(
   const topic = catalog.topics.find((t) => t.slug === analyzed.classification.topicSlug);
   const result = await submitComplaint({
     authorId: user.id,
-    companyId: company.id,
+    companyId: target.id,
+    cardSystem: card.status === "card" ? card.system : null,
     topicId: topic?.id ?? null,
     lang: locale,
     source: "web",

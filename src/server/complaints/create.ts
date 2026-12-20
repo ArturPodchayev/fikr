@@ -5,6 +5,7 @@ import type { ComplaintKind } from "@/server/ai/complaint-kind";
 import type { Classification } from "@/server/ai/types";
 import { addMeToo } from "@/server/incidents";
 import { track, type EventSource } from "@/server/analytics";
+import type { CardSystem } from "@/server/cabinet/market-metrics";
 import { getDb, schema } from "@/server/db";
 import { hasPii, maskPii } from "@/server/moderation/pii";
 import { onComplaintCreated } from "./after-create";
@@ -44,6 +45,11 @@ export interface NewComplaintInput {
   isDemo?: boolean;
   /** Перенос из открытого источника: автора у нас нет, компанию не дёргаем, в аналитику не пишем. */
   publicSource?: { name: string; url: string } | null;
+  /**
+   * Отзыв про карту: companyId — банк-эмитент, здесь — платёжная система.
+   * Ложится продуктом банка (products.name = система), см. src/server/cards/issuer.ts.
+   */
+  cardSystem?: CardSystem | null;
 }
 
 export interface CreatedComplaint {
@@ -69,11 +75,13 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
   let thanksCounted = false;
 
   const created = await getDb().transaction(async (tx) => {
+    const productId = input.cardSystem ? await cardProduct(tx, input.companyId, input.cardSystem) : null;
     const [row] = await tx
       .insert(schema.complaints)
       .values({
         authorId: input.authorId,
         companyId: input.companyId,
+        productId,
         topicId: input.topicId,
         title: c.title ? maskPii(c.title).text : null,
         body: masked.text,
@@ -169,6 +177,7 @@ export async function createComplaint(input: NewComplaintInput): Promise<Created
       complaint_id: created.id,
       company_id: input.companyId,
       topic_id: input.topicId,
+      card_system: input.cardSystem ?? null,
       urgency: c.urgency,
       ...c.riskFlags,
       amount_uzs: c.amountUzs,
@@ -207,4 +216,21 @@ export async function getComplaintById(id: string) {
     .where(eq(schema.complaints.id, id))
     .limit(1);
   return row;
+}
+
+type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+/** Продукт «карта системы X» у банка: находим или заводим. Уникального индекса нет — ищем сначала. */
+async function cardProduct(tx: Tx, companyId: string, system: CardSystem): Promise<string> {
+  const [found] = await tx
+    .select({ id: schema.products.id })
+    .from(schema.products)
+    .where(and(eq(schema.products.companyId, companyId), eq(schema.products.name, system)))
+    .limit(1);
+  if (found) return found.id;
+  const [made] = await tx
+    .insert(schema.products)
+    .values({ companyId, name: system })
+    .returning({ id: schema.products.id });
+  return made.id;
 }

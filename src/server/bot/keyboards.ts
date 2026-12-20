@@ -88,6 +88,17 @@ export function companyPicker(
   return kb.text(t("btn.otherCompany"), encodeCallback({ kind: "otherCompany" }));
 }
 
+/** Банк-эмитент карты: по два в ряд, «Другой банк» — написать название. */
+export function issuerPicker(banks: { slug: string; name: string }[], t: BotT): InlineKeyboard {
+  const kb = new InlineKeyboard();
+  banks.forEach((bank, i) => {
+    kb.text(bank.name, encodeCallback({ kind: "pickIssuer", slug: bank.slug }));
+    if (i % 2 === 1) kb.row();
+  });
+  if (banks.length % 2 === 1) kb.row();
+  return kb.text(t("btn.cancel"), encodeCallback({ kind: "cancel" }));
+}
+
 /** Темы по две в ряд. */
 export function topicPicker(topics: { slug: string; name: string }[]): InlineKeyboard {
   const kb = new InlineKeyboard();

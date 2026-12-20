@@ -4,6 +4,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { clientEnv } from "@/env";
 import { LoginButtons } from "@/components/site/login-buttons";
 import { BlockSkeleton, botStartUrl, SiteShell } from "@/components/site/site-shell";
+import { CARD_SYSTEMS } from "@/server/cabinet/market-metrics";
+import { issuerOptions } from "@/server/cards/issuer";
 import { getCatalog } from "@/server/companies/catalog";
 import { getCurrentUser } from "@/server/users/auth";
 import { telegramLoginClient } from "@/server/users/telegram-login";
@@ -138,6 +140,8 @@ async function New({ params, searchParams }: Props) {
                   }
             }
             companies={catalog.companies.map((c) => ({ slug: c.slug, name: c.name, aliases: c.aliases }))}
+            issuers={issuerOptions(catalog.companies).map((c) => ({ slug: c.slug, name: c.name }))}
+            cardSystems={[...CARD_SYSTEMS]}
             preset={preset ? { slug: preset.slug, name: preset.name } : null}
             botUrl={bot ?? "https://t.me/"}
             labels={{
@@ -145,6 +149,9 @@ async function New({ params, searchParams }: Props) {
               companyPlaceholder: t("companyPlaceholder"),
               companyHint: t("companyHint"),
               companyNotFound: t("companyNotFound"),
+              issuer: t("issuer"),
+              issuerPlaceholder: t("issuerPlaceholder"),
+              issuerHint: t("issuerHint"),
               text: t("text"),
               textPlaceholder: t("textPlaceholder"),
               when: t("when"),
@@ -163,6 +170,7 @@ async function New({ params, searchParams }: Props) {
                 short: t("errors.short"),
                 long: t("errors.long"),
                 company: t("errors.company"),
+                issuer: t("errors.issuer"),
                 limit_hour: t("errors.limitHour"),
                 limit_day: t("errors.limitDay"),
                 failed: t("errors.failed"),

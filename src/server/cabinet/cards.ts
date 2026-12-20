@@ -146,3 +146,91 @@ async function cardQuotes(system: CardSystem): Promise<MarketQuote[]> {
     source: r.source,
   }));
 }
+
+/** Сколько свежих отзывов fikrhaq о картах системы показываем. */
+export const FIKR_CARD_LATEST = 8;
+
+export interface IssuerCount {
+  slug: string;
+  name: string;
+  reviews: number;
+  /** Ещё без ответа банка. */
+  open: number;
+}
+
+export interface FikrCardReview {
+  number: number;
+  title: string | null;
+  excerpt: string;
+  issuerName: string;
+  status: string;
+  createdAt: string;
+  answered: boolean;
+}
+
+export interface FikrCardReviews {
+  total: number;
+  open: number;
+  issuers: IssuerCount[];
+  latest: FikrCardReview[];
+}
+
+/**
+ * Живые отзывы fikrhaq про карты системы: «Humo от TBC». Отзыв лежит на банке-
+ * эмитенте, система — в products (name = slug системы). Только дела, без демо,
+ * скрытых и импортированных из открытых источников.
+ */
+export async function getFikrCardReviews(system: CardSystem): Promise<FikrCardReviews> {
+  const live = sql`p.name = ${system} and c.kind = 'case' and c.hidden_at is null
+    and c.is_demo = false and c.source_name is null`;
+  const [issuers, latest] = await Promise.all([
+    rows<{ slug: string; name: string; reviews: string; open: string }>(sql`
+      select co.slug as slug, co.name as name,
+             count(*)::text as reviews,
+             count(*) filter (where c.first_response_at is null)::text as open
+      from complaints c
+      join products p on p.id = c.product_id
+      join companies co on co.id = c.company_id
+      where ${live}
+      group by co.slug, co.name
+      order by count(*) desc, co.name`),
+    rows<{
+      number: number;
+      title: string | null;
+      body: string;
+      issuer: string;
+      status: string;
+      created_at: string;
+      answered: boolean;
+    }>(sql`
+      select c.number as number, c.title as title, c.body as body, co.name as issuer,
+             c.status::text as status, c.created_at::text as created_at,
+             (c.first_response_at is not null) as answered
+      from complaints c
+      join products p on p.id = c.product_id
+      join companies co on co.id = c.company_id
+      where ${live}
+      order by c.created_at desc
+      limit ${FIKR_CARD_LATEST}`),
+  ]);
+  const counts = issuers.map((r) => ({
+    slug: r.slug,
+    name: r.name,
+    reviews: Number(r.reviews),
+    open: Number(r.open),
+  }));
+  return {
+    total: counts.reduce((s, r) => s + r.reviews, 0),
+    open: counts.reduce((s, r) => s + r.open, 0),
+    issuers: counts,
+    latest: latest.map((r) => ({
+      number: Number(r.number),
+      title: r.title,
+      excerpt: shorten(r.body),
+      issuerName: r.issuer,
+      status: r.status,
+      createdAt: r.created_at,
+      answered: Boolean(r.answered),
+    })),
+  };
+}

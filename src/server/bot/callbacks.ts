@@ -10,6 +10,8 @@ export type Callback =
   | { kind: "changeCompany" }
   | { kind: "cancel" }
   | { kind: "pickCompany"; slug: string }
+  // Банк-эмитент карты: «Humo — TBC».
+  | { kind: "pickIssuer"; slug: string }
   | { kind: "resolve"; complaintId: string; resolved: boolean }
   | { kind: "rate"; complaintId: string; rating: number }
   | { kind: "appeal"; complaintId: string }
@@ -55,6 +57,8 @@ export function encodeCallback(cb: Callback): string {
       return "cnl";
     case "pickCompany":
       return `co:${cb.slug}`;
+    case "pickIssuer":
+      return `iss:${cb.slug}`;
     case "resolve":
       return `res:${cb.complaintId}:${cb.resolved ? "y" : "n"}`;
     case "rate":
@@ -149,6 +153,8 @@ export function decodeCallback(data: string): Callback | null {
       return { kind: "restartDraft" };
     case "co":
       return a && /^[a-z0-9-]{1,50}$/.test(a) ? { kind: "pickCompany", slug: a } : null;
+    case "iss":
+      return a && /^[a-z0-9-]{1,50}$/.test(a) ? { kind: "pickIssuer", slug: a } : null;
     case "res":
       return a && UUID.test(a) && (b === "y" || b === "n")
         ? { kind: "resolve", complaintId: a, resolved: b === "y" }

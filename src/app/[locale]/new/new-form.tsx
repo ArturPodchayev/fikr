@@ -20,6 +20,9 @@ export interface NewFormLabels {
   companyPlaceholder: string;
   companyHint: string;
   companyNotFound: string;
+  issuer: string;
+  issuerPlaceholder: string;
+  issuerHint: string;
   text: string;
   textPlaceholder: string;
   when: string;
@@ -46,6 +49,8 @@ export interface NewFormLabels {
 export function NewForm({
   locale,
   companies,
+  issuers,
+  cardSystems,
   preset,
   labels,
   botUrl,
@@ -53,6 +58,10 @@ export function NewForm({
 }: {
   locale: "uz" | "ru";
   companies: CompanyOption[];
+  /** Банки для вопроса «какой банк выпустил карту». */
+  issuers: CompanyOption[];
+  /** Слаги платёжных систем: при их выборе спрашиваем банк-эмитент. */
+  cardSystems: string[];
   /** Компания со страницы которой пришли (?company=): поле заполнено сразу. */
   preset?: CompanyOption | null;
   labels: NewFormLabels;
@@ -146,6 +155,28 @@ export function NewForm({
             </li>
           ))}
         </ul>
+      ) : null}
+
+      {cardSystems.includes(slug) ? (
+        <label className="flex flex-col gap-2">
+          <span className="text-sm font-semibold">{labels.issuer}</span>
+          <select
+            name="issuerSlug"
+            required
+            defaultValue={state.issuerSlug ?? ""}
+            className={`${FIELD} ${state.error === "issuer" ? "border-danger" : ""}`}
+          >
+            <option value="" disabled>
+              {labels.issuerPlaceholder}
+            </option>
+            {issuers.map((bank) => (
+              <option key={bank.slug} value={bank.slug}>
+                {bank.name}
+              </option>
+            ))}
+          </select>
+          <span className="text-[13px] text-ink-faint">{labels.issuerHint}</span>
+        </label>
       ) : null}
 
       <label className="flex flex-col gap-2">

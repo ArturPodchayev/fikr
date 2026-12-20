@@ -4,6 +4,7 @@ import { track } from "@/server/analytics";
 
 import { extractWhenAsk } from "@/server/ai/clarify-answer";
 import { type Refusal } from "@/server/ai/complaint-kind";
+import { isCardSystem, issuerOptions, resolveCard } from "@/server/cards/issuer";
 import { getCatalog, searchCompanies, type Catalog } from "@/server/companies/catalog";
 import { companyPopularity } from "@/server/companies/popularity";
 import { analyzeComplaint, submitComplaint, type IntakeDecision } from "@/server/complaints/intake";
@@ -28,6 +29,7 @@ import { runInBackground } from "../background";
 import { downloadTelegramFile, storeComplaintFile } from "../files";
 import {
   companyPicker,
+  issuerPicker,
   confirmKeyboard,
   mainMenu,
   publishedKeyboard,
@@ -120,9 +122,25 @@ function offerState(ctx: BotContext): { needed: boolean; accepted: boolean } {
   return { needed: !ok, accepted: ok };
 }
 
+/** Сколько банков показываем кнопками в вопросе об эмитенте карты. */
+const ISSUERS_SHOWN = 8;
+
+/** Отзыв про карту без банка: «Какой банк выпустил карту Humo?» */
+async function showIssuerPicker(ctx: BotContext, catalog: Catalog, status?: Status | null): Promise<void> {
+  const draft = ctx.session.draft!;
+  ctx.session.step = "card_issuer";
+  const system = catalog.companies.find((c) => c.slug === draft.companySlug)?.name ?? "";
+  const text = ctx.t("card.issuerAsk", { system });
+  const extra = { reply_markup: issuerPicker(issuerOptions(catalog.companies).slice(0, ISSUERS_SHOWN), ctx.t) };
+  if (status) await status.update(text, extra);
+  else await ctx.reply(text, extra);
+}
+
 /** Карточка подтверждения — на месте статуса, если он есть. */
 async function showCard(ctx: BotContext, catalog: Catalog, status?: Status | null): Promise<void> {
   const draft = ctx.session.draft!;
+  // Отзыв про карту: без банка-эмитента карточку не показываем, сначала спросим банк.
+  if (isCardSystem(draft.companySlug) && !draft.cardIssuerSlug) return showIssuerPicker(ctx, catalog, status);
   draft.touchedAt = Date.now();
   ctx.session.step = "confirm";
   const offer = offerState(ctx);
@@ -336,6 +354,19 @@ export async function handleText(
     ctx.session.draft.text = "";
     ctx.session.draft.transcript = null;
     await processComplaintText(ctx, text);
+    return;
+  }
+
+  // Ждём банк карты: короткий текст — название банка, ищем только среди банков.
+  if (ctx.session.step === "card_issuer" && ctx.session.draft && !opts.forwarded && !looksLikeComplaint(text)) {
+    const catalog = await getCatalog();
+    const banks = new Set(issuerOptions(catalog.companies).map((c) => c.slug));
+    const found = searchCompanies(text, catalog).filter((c) => banks.has(c.slug));
+    if (!found.length) {
+      await ctx.reply(ctx.t("company.notFound", { query: text.slice(0, 50) }));
+      return;
+    }
+    await ctx.reply(ctx.t("company.results"), { reply_markup: issuerPicker(found.slice(0, ISSUERS_SHOWN), ctx.t) });
     return;
   }
 
@@ -729,6 +760,7 @@ export async function onPickCompany(ctx: BotContext, slug: string): Promise<void
   const aiSlug = draft.classification?.companySlug ?? null;
   draft.companySlug = slug;
   draft.companyPickedByUser = true;
+  draft.cardIssuerSlug = null;
   await track({
     name: "complaint_company_corrected",
     userId: ctx.user?.id,
@@ -736,6 +768,18 @@ export async function onPickCompany(ctx: BotContext, slug: string): Promise<void
     // Метрика качества классификации: как часто AI ошибается или не уверен.
     props: { ai_company: aiSlug, chosen_company: slug, ai_was_right: aiSlug === slug },
   });
+  await showCard(ctx, catalog, Status.fromCallback(ctx));
+}
+
+export async function onPickIssuer(ctx: BotContext, slug: string): Promise<void> {
+  await ctx.answerCallbackQuery();
+  const draft = ctx.session.draft;
+  const catalog = await getCatalog();
+  if (!draft?.text || !issuerOptions(catalog.companies).some((c) => c.slug === slug)) {
+    await ctx.reply(ctx.t("intake.draftExpired"));
+    return;
+  }
+  draft.cardIssuerSlug = slug;
   await showCard(ctx, catalog, Status.fromCallback(ctx));
 }
 
@@ -788,12 +832,20 @@ export async function onPublish(ctx: BotContext): Promise<void> {
     return;
   }
   const catalog = await getCatalog();
-  const company = catalog.companies.find((c) => c.slug === draft.companySlug);
-  if (!company) {
+  const chosen = catalog.companies.find((c) => c.slug === draft.companySlug);
+  if (!chosen) {
     await ctx.answerCallbackQuery();
     await showCompanyChooser(ctx, catalog);
     return;
   }
+  // Отзыв про карту ложится на банк-эмитент; без банка — сначала спросим его.
+  const card = resolveCard(chosen.slug, draft.cardIssuerSlug, draft.text, catalog.companies);
+  if (card.status === "need_issuer") {
+    await ctx.answerCallbackQuery();
+    await showIssuerPicker(ctx, catalog, Status.fromCallback(ctx));
+    return;
+  }
+  const company = catalog.companies.find((c) => c.slug === card.companySlug) ?? chosen;
 
   // Снимаем кнопки сразу, чтобы двойное нажатие не создало две жалобы.
   ctx.session.draft = undefined;
@@ -806,6 +858,7 @@ export async function onPublish(ctx: BotContext): Promise<void> {
   const result = await submitComplaint({
     authorId: ctx.user!.id,
     companyId: company.id,
+    cardSystem: card.status === "card" ? card.system : null,
     topicId: topic?.id ?? null,
     lang: ctx.lang,
     source: "bot",

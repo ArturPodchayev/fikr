@@ -58,6 +58,11 @@ export function renderDraftCard(t: BotT, lang: BotLang, draft: Draft, catalog: C
     `${emoji} <b>${escapeHtml(company?.name ?? t("card.companyUnknown"))}</b>`,
   ];
   const decision = c?.features ? publishDecision(c.features, true) : null;
+  // Отзыв про карту: «Карта Humo · банк TBC Bank».
+  const issuer = draft.cardIssuerSlug ? catalog.companies.find((x) => x.slug === draft.cardIssuerSlug) : null;
+  if (company && issuer) {
+    lines.push(t("card.issuer", { system: escapeHtml(company.name), bank: escapeHtml(issuer.name) }));
+  }
   if (decision && "kind" in decision) lines.push(t(`card.kind.${decision.kind}`));
   if (topic) lines.push(t("card.topic", { name: escapeHtml(lang === "ru" ? topic.nameRu : topic.nameUz) }));
   if (c?.incidentDate) lines.push(t("card.date", { date: formatIncidentDate(c.incidentDate, lang) }));

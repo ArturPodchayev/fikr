@@ -11,6 +11,8 @@ export interface NewComplaintState {
   text?: string;
   companySlug?: string;
   companyQuery?: string;
+  /** Банк-эмитент, когда отзыв про карту (Humo, Uzcard, Visa). */
+  issuerSlug?: string;
   when?: string;
   ask?: string;
   /** О чём арбитр уже спрашивал: второй раз про то же не спрашиваем. */
@@ -24,6 +26,7 @@ export interface NewComplaintState {
     | "short"
     | "long"
     | "company"
+    | "issuer"
     | "limit_hour"
     | "limit_day"
     | "failed"

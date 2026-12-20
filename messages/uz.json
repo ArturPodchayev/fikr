@@ -126,7 +126,9 @@
         "signal": "📡 Nosozlik signali: «Hozir nima buzildi» bo'limiga tushadi, boshqalar «Menda ham» bosishi mumkin",
         "thanks": "🙏 Rahmat: kompaniyaga minnatdorchilik sifatida chop etamiz"
       },
-      "ask": "🎯 Nima istaydi: {text}"
+      "ask": "🎯 Nima istaydi: {text}",
+      "issuerAsk": "💳 {system} kartasini qaysi bank chiqargan? Tanlang yoki bank nomini yozing.",
+      "issuer": "💳 {system} kartasi · {bank}"
     },
     "company": {
       "choose": "Fikr qaysi kompaniya ustidan?",
@@ -724,7 +726,8 @@
         "photoType": "Faqat rasm: JPG, PNG yoki WebP.",
         "photoBig": "Rasm 3 MB dan katta. Kichikrogini yuboring.",
         "photoRejected": "Bu hisobdan yechish yoki yozishma skrinshotiga o'xshamaydi. Boshqa rasm tanlang yoki rasmsiz yuboring.",
-        "photoFailed": "Rasmni saqlay olmadik. Rasmsiz yuboring."
+        "photoFailed": "Rasmni saqlay olmadik. Rasmsiz yuboring.",
+        "issuer": "Kartani chiqargan bankni ko'rsating."
       },
       "needs": {
         "event": "Nima bo'lganini yozing: kompaniya nima qildi va siz nimaga duch keldingiz.",
@@ -747,7 +750,10 @@
         "consentLink": "fikrhaq ommaviy ofertasini",
         "consentAfter": "qabul qilaman.",
         "required": "Ofertaga rozilik bo'lmasa, fikr yuborilmaydi."
-      }
+      },
+      "issuer": "Kartani qaysi bank chiqargan",
+      "issuerPlaceholder": "Bankni tanlang",
+      "issuerHint": "Kartaga bank xizmat ko'rsatadi: sharh unga boradi, to'lov tizimi ham uni ko'radi."
     },
     "voice": {
       "start": "Ovoz bilan yozish",
@@ -1021,7 +1027,13 @@
       "toMarket": "«Raqobatchilar»ni ochish",
       "few": "Ma'lumot kam",
       "fewHint": "Tanlanmada {system} eslatishlari hozircha yo'q.",
-      "source": "Manba: bank ilovalari haqidagi ochiq fikrlar va Threads'dagi postlar, {n} ta eslatish, {period}. Bu fikrhaq fikrlari emas: lentaga, reytingga va statistikaga kirmaydi."
+      "source": "Manba: bank ilovalari haqidagi ochiq fikrlar va Threads'dagi postlar, {n} ta eslatish, {period}. Bu fikrhaq fikrlari emas: lentaga, reytingga va statistikaga kirmaydi.",
+      "fikrTitle": "fikrhaq'da {system} kartalari haqida sharhlar",
+      "fikrHint": "Mijoz kartani va uni chiqargan bankni tanlaydi. Bank javob beradi.",
+      "fikrTotals": "{banks} ta bank bo'yicha {n} ta sharh, bank javob bermagan: {open}",
+      "fikrOpen": "javobsiz {n}",
+      "fikrCard": "{system} · {bank}",
+      "fikrEmpty": "fikrhaq'da hozircha {system} kartalari haqida sharh yo'q. Mijoz bot yoki saytda kartani va bankni tanlasa, sharh shu yerda chiqadi."
     },
     "status": {
       "new": "Yangi",
