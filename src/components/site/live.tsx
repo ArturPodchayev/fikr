@@ -28,7 +28,6 @@ let timer: ReturnType<typeof setInterval> | null = null;
 
 function startTimer() {
   if (timer || document.hidden) return;
-  tick = Date.now();
   timer = setInterval(() => {
     tick = Date.now();
     listeners.forEach((fn) => fn());
@@ -45,6 +44,7 @@ function onVisibility() {
     stopTimer();
     return;
   }
+  tick = Date.now();
   startTimer();
   listeners.forEach((fn) => fn());
 }
@@ -73,7 +73,12 @@ const noop = () => () => {};
 export function useSecondTick(enabled: boolean): number | null {
   return useSyncExternalStore(
     enabled ? subscribe : noop,
-    () => (enabled ? tick || Date.now() : null),
+    () => {
+      if (!enabled) return null;
+      // Снимок должен быть стабильным между вызовами: время фиксируем один раз до первого тика.
+      if (!tick) tick = Date.now();
+      return tick;
+    },
     () => null,
   );
 }
