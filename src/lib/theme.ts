@@ -20,7 +20,7 @@ export function isTheme(value: unknown): value is Theme {
 export const THEME_SCRIPT = `(function(){try{
 var k=${JSON.stringify(THEME_KEY)};
 var c=document.cookie.match(new RegExp('(?:^|; )'+k+'=(light|dark|system)'));
-var v=localStorage.getItem(k)||(c&&c[1])||'system';
+var v=localStorage.getItem(k)||(c&&c[1])||'light';
 var d=v==='dark'||(v==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
 document.documentElement.classList.toggle('dark',d);
 document.documentElement.classList.toggle('theme-light',v==='light');
@@ -37,7 +37,7 @@ export function rememberTheme(theme: Theme): void {
   document.cookie = `${THEME_KEY}=${theme}; path=/; max-age=31536000; samesite=lax`;
 }
 
-/** Выбранная тема этого браузера; по умолчанию — как в системе. */
+/** Выбранная тема этого браузера; по умолчанию — светлая. */
 export function storedTheme(): Theme {
   try {
     const value = window.localStorage.getItem(THEME_KEY);
@@ -46,7 +46,7 @@ export function storedTheme(): Theme {
     // localStorage недоступен — остаётся cookie.
   }
   const cookie = document.cookie.match(new RegExp(`(?:^|; )${THEME_KEY}=(light|dark|system)`));
-  return isTheme(cookie?.[1]) ? (cookie[1] as Theme) : "system";
+  return isTheme(cookie?.[1]) ? (cookie[1] as Theme) : "light";
 }
 
 /** Вешает на <html> класс `dark` по выбору и системной настройке. */
@@ -55,6 +55,5 @@ export function applyTheme(theme: Theme): void {
     theme === "dark" ||
     (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
-  // Кабинет тёмный, пока светлую не выбрали явно (см. globals.css).
   document.documentElement.classList.toggle("theme-light", theme === "light");
 }

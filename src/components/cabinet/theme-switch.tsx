@@ -48,7 +48,7 @@ const ICONS: Record<Theme, ReactNode> = {
 export function ThemeSwitch({ labels, hint }: { labels: Record<Theme, string>; hint: string }) {
   // На сервере выбора не видно: до гидрации подсвечен «как в системе»,
   // саму тему к этому моменту уже поставил скрипт из <head>.
-  const theme = useSyncExternalStore(subscribe, storedTheme, () => "system" as Theme);
+  const theme = useSyncExternalStore(subscribe, storedTheme, () => "light" as Theme);
 
   // «Как в системе» слушает систему, пока выбран именно он.
   useEffect(() => {
