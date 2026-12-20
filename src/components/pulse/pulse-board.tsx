@@ -6,6 +6,7 @@ import { CompanyLogo } from "@/components/site/company-logo";
 import { ComplaintTimer } from "@/components/site/complaint-timer";
 import { LiveRow, useSecondTick } from "@/components/site/live";
 import { Link } from "@/i18n/navigation";
+import { groupDigits } from "@/lib/group-digits";
 import type { PulseBank, PulseEvent } from "@/server/public/pulse";
 import { pulseState } from "@/server/public/pulse-state";
 
@@ -18,14 +19,6 @@ import { pulseState } from "@/server/public/pulse-state";
 /* --- Счётчик-одометр: цифры прокручиваются лентой, без JS тоже (чистый CSS) --- */
 
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
-
-/**
- * Разряды через тонкий пробел вручную: Intl для uz на сервере (Node) и в браузере
- * группирует по-разному (запятая против пробела) — гидрация бы не совпала.
- */
-export function groupDigits(value: number): string {
-  return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u2009");
-}
 
 export function Odometer({ value, className }: { value: number; className?: string }) {
   const text = groupDigits(value);
