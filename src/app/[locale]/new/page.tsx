@@ -54,6 +54,7 @@ async function New({ params, searchParams }: Props) {
   const t = await getTranslations("web.new");
   const tm = await getTranslations("web.me");
   const tv = await getTranslations("web.voice");
+  const ts = await getTranslations("web.new.steps");
   const user = await getCurrentUser();
   const bot = botStartUrl();
   const to = await getTranslations("web.new.offer");
@@ -113,12 +114,13 @@ async function New({ params, searchParams }: Props) {
     <SiteShell hideComplain>
       <div className="grid w-full gap-8 lg:grid-cols-[minmax(0,640px)_minmax(0,1fr)] lg:gap-12">
         <section className="flex w-full max-w-[640px] flex-col gap-5">
-          <div className="flex flex-col gap-2">
+          {/* В Mini App заголовок даёт шапка Telegram, а шаги формы — свои заголовки. */}
+          <div className="tma-fallback flex flex-col gap-2">
             <h1 className="h-page">{t("title")}</h1>
             <p className="lead-page">{t("lead")}</p>
           </div>
           {/* На широком экране то же самое стоит во врезке справа. */}
-          <ul className="flex flex-col divide-y divide-line border-y border-line text-sm text-ink-soft lg:hidden">
+          <ul className="tma-fallback flex flex-col divide-y divide-line border-y border-line text-sm text-ink-soft lg:hidden">
             {[t("promise1"), t("promise2"), t("promise3")].map((line) => (
               <li key={line} className="flex items-start gap-2.5 py-3">
                 <PromiseIcon />
@@ -190,6 +192,33 @@ async function New({ params, searchParams }: Props) {
                 insult: t("blocked.insult"),
                 private_person: t("blocked.privatePerson"),
                 ad: t("blocked.ad"),
+              },
+              steps: {
+                of: ts.raw("of") as string,
+                companyTitle: ts("companyTitle"),
+                companyLead: ts("companyLead"),
+                textTitle: ts("textTitle"),
+                textLead: ts("textLead"),
+                detailsTitle: ts("detailsTitle"),
+                detailsLead: ts("detailsLead"),
+                next: ts("next"),
+                back: ts("back"),
+                popular: ts("popular"),
+                change: ts("change"),
+                needCompany: ts("needCompany"),
+                notInList: ts("notInList"),
+                photoAdd: ts("photoAdd"),
+                photoAddHint: ts("photoAddHint"),
+                photoPreparing: ts("photoPreparing"),
+                photoUnreadable: ts("photoUnreadable"),
+                photoReady: ts.raw("photoReady") as string,
+                sendingTitle: ts("sendingTitle"),
+                sendingHint: ts("sendingHint"),
+                stageText: ts("stageText"),
+                stageCompany: ts("stageCompany"),
+                stagePhoto: ts("stagePhoto"),
+                stagePrivacy: ts("stagePrivacy"),
+                stagePublish: ts("stagePublish"),
               },
               voice: {
                 start: tv("start"),

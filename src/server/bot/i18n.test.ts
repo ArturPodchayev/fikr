@@ -100,6 +100,8 @@ const VALUES = {
   voice: "9 %",
   issuer: "TBC Bank",
   open: 2,
+  // Мини-апп: размер сжатого скриншота.
+  size: "340 KB",
 };
 
 describe("bot dictionaries", () => {
