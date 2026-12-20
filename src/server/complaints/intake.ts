@@ -1,5 +1,6 @@
 import "server-only";
 import { classifyComplaint } from "@/server/ai/classify";
+import { mentionsProblem } from "@/server/ai/heuristics";
 import {
   blockReason,
   decideKind,
@@ -75,6 +76,15 @@ export interface Analyzed {
   decision: IntakeDecision;
 }
 
+/**
+ * «Спасибо» — благодарность, только если её написал сам человек и в отзыве нет проблемы.
+ * Текст со скриншота («Спасибо, вы прошли идентификацию») и ответ на «чего вы хотите»
+ * (вернуть деньги, объяснить) говорят о проблеме, а не о помощи.
+ */
+function isRealGratitude(input: Pick<AnalyzeInput, "text" | "fromImage" | "ask">): boolean {
+  return !input.fromImage && !input.ask && !mentionsProblem(input.text);
+}
+
 /** Разбор текста отзыва: к LLM уходит только замаскированный текст. */
 export async function analyzeComplaint(input: AnalyzeInput): Promise<Analyzed> {
   const classification = await classifyComplaint(maskPii(input.text).text, input.catalog, {
@@ -85,6 +95,11 @@ export async function analyzeComplaint(input: AnalyzeInput): Promise<Analyzed> {
     classification.features.hasWhen ||= Boolean(classification.incidentDate);
     classification.features.hasAsk ||= Boolean(input.ask);
     if (input.fromImage && classification.features.blocked === "ad") classification.features.blocked = null;
+    if (classification.features.gratitude && !isRealGratitude(input)) {
+      // Эвристика ставит признаки только ради благодарности: без неё — как раньше, «нет признаков».
+      if (classification.source === "heuristic") classification.features = null;
+      else classification.features.gratitude = false;
+    }
   }
 
   const companySlug = input.companyPickedByUser

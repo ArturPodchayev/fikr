@@ -53,7 +53,12 @@ export function detectRiskFlags(text: string): Required<Omit<RiskFlags, "amountU
 /** Благодарность: «спасибо», «rahmat». Жалоба со словом «спасибо» в конце сюда не попадает — есть PROBLEM. */
 const GRATITUDE = /(спасибо|благодар|молодц|выручил|rahmat|tashakkur|minnatdor|qoyil)/u;
 const PROBLEM =
-  /(не работает|не пришл|не вернул|не могу|ошибк|списал|обман|жалоб|проблем|ishlamayapti|kelmadi|qaytarmadi|muammo|xato|shikoyat)/u;
+  /(не работает|не пришл|не вернул|не могу|не может|не смог|не помог|не дают|не отвеча|отказ|ошибк|списал|обман|жалоб|проблем|ishlamayapti|kelmadi|qaytarmadi|yordam berma|javob berma|rad et|muammo|xato|shikoyat)/u;
+
+/** В тексте есть признаки проблемы: «спасибо» в таком тексте — не благодарность. */
+export function mentionsProblem(text: string): boolean {
+  return PROBLEM.test(normalize(text));
+}
 
 /** Назван кто помог: имя сотрудника, отделение, служба поддержки, конкретный человек. */
 const WHO_HELPED =
@@ -61,7 +66,7 @@ const WHO_HELPED =
 
 export function looksLikeGratitude(text: string): boolean {
   const t = normalize(text);
-  return GRATITUDE.test(t) && !PROBLEM.test(t);
+  return GRATITUDE.test(t) && !mentionsProblem(t);
 }
 
 export function mentionsWhoHelped(text: string): boolean {
