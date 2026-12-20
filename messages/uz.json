@@ -29,7 +29,7 @@
   },
   "bot": {
     "about": {
-      "description": "fikrhaq — O'zbekiston kompaniyalari haqida mustaqil fikrlar platformasi.\n\nNima bo'lganini matn yoki ovozli xabar bilan ayting — qaysi kompaniya va qanday muammo ekanini o'zim aniqlayman. Fikringiz darhol ochiq bo'ladi, tagida taymer ishlaydi: kompaniya qancha jim turgani hammaga ko'rinadi. Javobni faqat siz baholaysiz.\n\nBoshlash uchun: /start",
+      "description": "fikrhaq rasmiy boti. Nima bo'lganini aytib bering. Kompaniya javob beradi, muammoingiz hal bo'ldimi yoki yo'qmi — buni siz belgilaysiz.",
       "short": "Bank va xizmatlar haqida ochiq fikrlar. Kompaniya qancha jim turgani — taymerda ko'rinadi."
     },
     "chooseLanguage": "Tilni tanlang / Выберите язык",
@@ -122,7 +122,7 @@
       "confirm": "Tekshirib, e'lon qiling ⏱ Javob taymeri darhol ishga tushadi.",
       "date": "📅 Qachon: {date}",
       "kind": {
-        "case": "📌 Aniq fikr",
+        "case": "👤 Aniq fikr",
         "signal": "📡 Nosozlik signali: «Hozir nima buzildi» bo'limiga tushadi, boshqalar «Menda ham» bosishi mumkin",
         "thanks": "🙏 Rahmat: kompaniyaga minnatdorchilik sifatida chop etamiz"
       },
@@ -1226,7 +1226,7 @@
       "firstResponseHint": "mediana, e'londan kompaniyaning birinchi javobigacha",
       "answeredShare": "Javob berilgan fikrlar ulushi",
       "resolvedShare": "Mijoz hal bo'ldi degan",
-      "repeatShare": "Takroriy shikoyatlar",
+      "repeatShare": "Takroriy fikrlar",
       "topTopics": "Hafta mavzulari, eng ko'p uchtasi",
       "topicsEmpty": "Hafta davomida yangi fikr bo'lmadi.",
       "rank": "Kompaniyalar orasida o'rin",
@@ -1480,7 +1480,7 @@
       "block2": "Qayerda boshqalardan ko'proq og'riyapti",
       "block2Hint": "mavzu bo'yicha salbiy fikrlar % · biz va eng yirik raqobatchilar",
       "heatTopic": "Mavzu",
-      "heatCell": "{bank}, {topic}: {n, plural, other {# ta shikoyat}}",
+      "heatCell": "{bank}, {topic}: {n, plural, other {# ta fikr}}",
       "heatClick": "Katakni bosing — pastda shu mavzudagi fikrlarni ko'rsatamiz.",
       "heatWorst": "Eng ko'p «{topic}» og'riyapti: sizda {own}, eng yaqin raqobatchida {rival}.",
       "heatNoWorst": "Hech bir mavzuda eng yomoni biz emasmiz.",
