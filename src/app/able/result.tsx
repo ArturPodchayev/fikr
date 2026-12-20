@@ -57,14 +57,14 @@ export async function AbleResult({ kind }: { kind: "done" | "error" }) {
             {links.telegram ? (
               <a
                 href={links.telegram}
-                className="pr flex h-14 items-center justify-center rounded-2xl bg-primary px-5 text-base font-bold text-primary-ink"
+                className="pr flex h-14 items-center justify-center rounded-[10px] bg-primary px-5 text-base font-semibold text-primary-ink"
               >
                 {t("result.backToBot")}
               </a>
             ) : null}
             <a
               href={links.site}
-              className="pr flex h-12 items-center justify-center rounded-2xl bg-surface-soft px-5 text-sm font-bold"
+              className="pr flex h-12 items-center justify-center rounded-[10px] border border-line-strong bg-surface px-5 text-sm font-semibold"
             >
               {t("result.openSite")}
             </a>

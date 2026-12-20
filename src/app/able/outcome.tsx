@@ -83,7 +83,7 @@ export function AbleOutcomeView(props: {
         <>
           <h1 className="text-2xl font-extrabold tracking-[-0.02em]">{labels.waiting}</h1>
           <p className="flex items-center gap-2 text-pretty text-ink-soft">
-            <span className="inline-block size-2 animate-pulse rounded-full bg-brand" aria-hidden />
+            <span className="inline-block size-2 animate-pulse rounded-full bg-accent" aria-hidden />
             {slow ? labels.waitingLong : labels.waiting}
           </p>
         </>
@@ -98,14 +98,14 @@ export function AbleOutcomeView(props: {
         {props.telegramHref ? (
           <a
             href={props.telegramHref}
-            className="pr flex h-14 items-center justify-center rounded-2xl bg-primary px-5 text-base font-bold text-primary-ink"
+            className="pr flex h-14 items-center justify-center rounded-[10px] bg-primary px-5 text-base font-semibold text-primary-ink"
           >
             {labels.backToBot}
           </a>
         ) : null}
         <a
           href={outcome === "failed" ? props.retryHref : props.siteHref}
-          className="pr flex h-12 items-center justify-center rounded-2xl bg-surface-soft px-5 text-sm font-bold"
+          className="pr flex h-12 items-center justify-center rounded-[10px] border border-line-strong bg-surface px-5 text-sm font-semibold"
         >
           {outcome === "failed" ? labels.retry : labels.openSite}
         </a>

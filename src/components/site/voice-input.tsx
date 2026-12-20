@@ -214,7 +214,7 @@ export function VoiceInput({
         href={botUrl}
         target="_blank"
         rel="noreferrer"
-        className="pr inline-flex items-center gap-2 self-start rounded-full bg-surface-soft px-4 py-2 text-sm font-semibold"
+        className="pr inline-flex h-11 items-center gap-2 self-start rounded-[10px] border border-line-strong bg-surface px-4 text-sm font-semibold"
       >
         <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4">
           <rect x="5.6" y="1.8" width="4.8" height="8" rx="2.4" stroke="currentColor" strokeWidth="1.6" />
@@ -231,16 +231,16 @@ export function VoiceInput({
         <button
           type="button"
           onClick={() => void stop()}
-          className="pr inline-flex items-center gap-2 rounded-full bg-danger-soft px-4 py-2 text-sm font-bold text-danger"
+          className="pr inline-flex h-11 items-center gap-2 rounded-[10px] bg-danger-soft px-4 text-sm font-semibold text-danger"
         >
           <span aria-hidden className="size-2.5 animate-pulse rounded-full bg-danger" />
           {labels.stop} · <span className="tabular-nums">{formatElapsed(elapsed)}</span>
         </button>
       ) : phase === "sending" ? (
-        <span className="inline-flex items-center gap-2 rounded-full bg-surface-soft px-4 py-2 text-sm text-ink-soft">
+        <span className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-surface-soft px-4 text-sm text-ink-soft">
           <span
             aria-hidden
-            className="size-3.5 animate-spin rounded-full border-2 border-line border-t-accent"
+            className="size-3.5 animate-spin rounded-full border-2 border-line border-t-foreground"
           />
           {labels.recognizing}
         </span>
@@ -248,7 +248,7 @@ export function VoiceInput({
         <button
           type="button"
           onClick={() => void start()}
-          className="pr inline-flex items-center gap-2 rounded-full bg-surface-soft px-4 py-2 text-sm font-semibold"
+          className="pr inline-flex h-11 items-center gap-2 rounded-[10px] border border-line-strong bg-surface px-4 text-sm font-semibold"
         >
           <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4">
           <rect x="5.6" y="1.8" width="4.8" height="8" rx="2.4" stroke="currentColor" strokeWidth="1.6" />
