@@ -16,7 +16,7 @@ import { requestNow } from "@/server/public/time";
 
 /*
  * «Пульс рынка» — экран для проектора: все банки одной живой сеткой.
- * Тёмный всегда (класс dark на обёртке), обновляется раз в 5 с.
+ * Тема как у сайта (по умолчанию светлая), обновляется раз в 5 с.
  * Только боевые данные, демо не показывается нигде (см. server/public/pulse.ts).
  */
 
@@ -35,7 +35,7 @@ export default async function PulsePage({ params }: PageProps<"/[locale]/pulse">
   const t = await getTranslations("web.pulse");
 
   return (
-    <div className="dark pulse relative isolate flex min-h-dvh flex-1 flex-col overflow-hidden bg-background text-foreground">
+    <div className="pulse relative isolate flex min-h-dvh flex-1 flex-col overflow-hidden bg-background text-foreground">
       {/* Фон: два медленно плывущих пятна света — только transform. */}
       <span aria-hidden className="pulse-orb pulse-orb-a" />
       <span aria-hidden className="pulse-orb pulse-orb-b" />

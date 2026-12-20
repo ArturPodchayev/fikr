@@ -448,15 +448,15 @@ td[data-num] {
 }
 
 /*
- * Материал Mini App — из темы Telegram (themeParams → --tg-theme-*), чтобы приложение
- * выглядело родным в любой теме клиента. Акцент и статусы остаются нашими:
+ * Материал Mini App — светлая газетная палитра сайта в любой теме клиента Telegram
+ * (тёмные themeParams не берём). Акцент и статусы остаются нашими:
  * орхидея и ok/warn/danger из :root и .dark. Запасные цвета — палитра v5.
  */
 .tma {
-  --background: var(--tg-theme-secondary-bg-color, #f2f1ec);
-  --surface: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #ffffff));
-  --foreground: var(--tg-theme-text-color, #16141a);
-  --ink-faint: var(--tg-theme-hint-color, #6a6670);
+  --background: #f2f1ec;
+  --surface: #ffffff;
+  --foreground: #16141a;
+  --ink-faint: #6a6670;
 }
 .tma.dark {
   --background: var(--tg-theme-secondary-bg-color, #111113);
