@@ -65,8 +65,8 @@ async function Offer({ params, searchParams }: Props) {
                 aria-current={value === audience ? "page" : undefined}
                 className={
                   value === audience
-                    ? "pr rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-ink"
-                    : "pr rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink-soft hover:text-foreground"
+                    ? "pr inline-flex h-11 items-center rounded-full bg-foreground px-4 text-sm font-semibold text-background"
+                    : "pr inline-flex h-11 items-center rounded-full border border-line-strong bg-surface px-4 text-sm font-semibold text-ink-soft hover:text-foreground"
                 }
               >
                 {t(`tab.${value}`)}
@@ -84,7 +84,7 @@ async function Offer({ params, searchParams }: Props) {
               href={offerPdfPath(audience, lang)}
               target="_blank"
               rel="noopener noreferrer"
-              className="pr font-bold text-accent hover:underline"
+              className="pr font-semibold text-accent hover:underline"
             >
               {t("pdf")}
             </a>
@@ -100,8 +100,8 @@ async function Offer({ params, searchParams }: Props) {
           </div>
         </header>
 
-        <nav aria-label={t("contents")} className="rv rounded-2xl bg-surface-soft p-5">
-          <h2 className="text-sm font-extrabold tracking-[-0.02em]">{t("contents")}</h2>
+        <nav aria-label={t("contents")} className="rv rounded-[10px] border border-line bg-surface p-5">
+          <h2 className="text-sm font-semibold tracking-[-0.02em]">{t("contents")}</h2>
           <ol className="mt-1 flex flex-col text-sm">
             {doc.sections.map((section) => (
               <li key={section.id}>
@@ -118,7 +118,7 @@ async function Offer({ params, searchParams }: Props) {
 
         {doc.sections.map((section) => (
           <section key={section.id} id={section.id} className="rv flex scroll-mt-24 flex-col gap-3">
-            <h2 className="text-lg font-extrabold tracking-[-0.02em]">{section.title}</h2>
+            <h2 className="border-t-2 border-foreground pt-2.5 text-[17px] font-semibold">{section.title}</h2>
             {section.blocks.map((block, i) =>
               block.kind === "list" ? (
                 <ul key={i} className="flex max-w-[72ch] list-disc flex-col gap-1.5 pl-5 text-ink-soft">

@@ -11,7 +11,7 @@ import { startAble, type AbleFormState } from "./actions";
 type PollResult = { status: "passed" | "failed"; error: AbleErrorCode | null };
 
 const FIELD =
-  "h-12 rounded-2xl border border-line bg-surface-soft px-4 text-base tabular-nums outline-none focus:border-accent";
+  "h-12 rounded-[10px] border border-line-strong bg-surface px-4 text-base tabular-nums outline-none focus:border-accent";
 
 /**
  * Форма Able ID. Сайт: переход на страницу проверки.
@@ -70,7 +70,7 @@ export function AbleForm({ locale }: { locale: string }) {
   }, [waiting]);
 
   if (result?.status === "passed") {
-    return <p className="font-semibold text-accent">{t("result.doneText")}</p>;
+    return <p className="font-semibold text-ok">{t("result.doneText")}</p>;
   }
   if (result?.status === "failed") {
     return (
@@ -78,7 +78,7 @@ export function AbleForm({ locale }: { locale: string }) {
         <p className="text-danger">{t(`errors.${result.error ?? "unavailable"}`)}</p>
         <button
           onClick={() => window.location.reload()}
-          className="pr self-start rounded-full bg-surface-soft px-4 py-2 text-sm font-semibold"
+          className="pr inline-flex h-11 items-center self-start rounded-[10px] border border-line-strong bg-surface px-4 text-sm font-semibold"
         >
           {t("result.retry")}
         </button>
@@ -88,7 +88,7 @@ export function AbleForm({ locale }: { locale: string }) {
   if (waiting) {
     return (
       <p className="flex items-center gap-2 text-ink-soft">
-        <span className="inline-block size-2 animate-pulse rounded-full bg-accent" aria-hidden />
+        <span className="inline-block size-2 animate-pulse rounded-full bg-ink-faint" aria-hidden />
         {t("tmaWaiting")}
       </p>
     );
@@ -135,7 +135,7 @@ export function AbleForm({ locale }: { locale: string }) {
             required
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="mt-0.5 size-5 accent-[#8a1c7c]"
+            className="mt-0.5 size-5 accent-[var(--brand)]"
           />
           <span>
             {t("consent")}{" "}
@@ -148,7 +148,7 @@ export function AbleForm({ locale }: { locale: string }) {
         {tma ? null : (
           <button
             disabled={pending}
-            className="pr h-[52px] rounded-full bg-primary px-6 text-base font-bold text-primary-ink disabled:opacity-60"
+            className="pr h-11 rounded-[10px] bg-primary px-6 text-base font-semibold text-primary-ink disabled:opacity-60"
           >
             {pending ? t("opening") : t("submit")}
           </button>
@@ -166,7 +166,7 @@ export function AbleForm({ locale }: { locale: string }) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="in flex w-full max-w-md flex-col gap-3 rounded-2xl bg-surface p-5"
+            className="in flex w-full max-w-md flex-col gap-3 rounded-[10px] border border-line bg-surface p-5"
           >
             <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("policyTitle")}</h2>
             <ul className="flex flex-col gap-1.5 text-sm text-ink-soft">
@@ -177,7 +177,7 @@ export function AbleForm({ locale }: { locale: string }) {
             <button
               type="button"
               onClick={() => setPolicy(false)}
-              className="pr mt-1 h-11 self-stretch rounded-full bg-surface-soft text-sm font-bold"
+              className="pr mt-1 h-11 self-stretch rounded-[10px] border border-line-strong bg-surface text-sm font-semibold"
             >
               {t("policyClose")}
             </button>

@@ -15,6 +15,17 @@ export interface TopicBar {
   prev: number;
 }
 
+/**
+ * Цвета берём токенами с запасным значением: в браузере график следует теме,
+ * а при выгрузке в PNG (SVG сериализуется и рисуется как картинка, без CSS
+ * страницы) var() падает на запасной светлый цвет — ровно на белом фоне PNG.
+ */
+const INK = "var(--foreground, #16141a)";
+const META = "var(--ink-faint, #6a6670)";
+const GRID = "var(--line, #e4e0d8)";
+const BAR = "var(--line-strong, #cdc8be)";
+const BAR_LEAD = "var(--accent, #8a1c7c)";
+
 const W = 760;
 const H = 372;
 const PAD = { top: 56, right: 16, bottom: 100, left: 40 };
@@ -119,16 +130,16 @@ export function TopicsChart({
           style={{ fontFamily: "Onest, system-ui, sans-serif" }}
         >
           <title id={titleId}>{title}</title>
-          <rect width={W} height={H} fill="#ffffff" />
-          <text x={PAD.left} y={28} fontSize={15} fontWeight={800} fill="#2a1033">
+          <rect width={W} height={H} fill="var(--surface, #ffffff)" />
+          <text x={PAD.left} y={28} fontSize={15} fontWeight={700} fill={INK}>
             {title}
           </text>
           {[0, 0.5, 1].map((t) => {
             const y = PAD.top + PLOT_H - PLOT_H * t;
             return (
               <g key={t}>
-                <line x1={PAD.left} x2={W - PAD.right} y1={y} y2={y} stroke="#ebdde6" strokeWidth={1} />
-                <text x={PAD.left - 8} y={y + 4} textAnchor="end" fontSize={11} fill="#7d6c87">
+                <line x1={PAD.left} x2={W - PAD.right} y1={y} y2={y} stroke={GRID} strokeWidth={1} />
+                <text x={PAD.left - 8} y={y + 4} textAnchor="end" fontSize={11} fill={META}>
                   {Math.round(max * t)}
                 </text>
               </g>
@@ -147,8 +158,8 @@ export function TopicsChart({
                   y={PAD.top + PLOT_H - h}
                   width={barW}
                   height={Math.max(h, 1)}
-                  rx={5}
-                  fill="#8a1c7c"
+                  rx={2}
+                  fill={BAR_LEAD}
                 />
                 <rect
                   className="gy"
@@ -157,16 +168,16 @@ export function TopicsChart({
                   y={PAD.top + PLOT_H - hPrev}
                   width={barW}
                   height={Math.max(hPrev, 1)}
-                  rx={5}
-                  fill="#f3d9ea"
+                  rx={2}
+                  fill={BAR}
                 />
                 <text
                   x={x - barW / 2 - 2}
                   y={PAD.top + PLOT_H - h - 7}
                   textAnchor="middle"
                   fontSize={13}
-                  fontWeight={800}
-                  fill="#2a1033"
+                  fontWeight={700}
+                  fill={INK}
                 >
                   {bar.count}
                 </text>
@@ -175,7 +186,7 @@ export function TopicsChart({
                   y={PAD.top + PLOT_H - hPrev - 7}
                   textAnchor="middle"
                   fontSize={12}
-                  fill="#7d6c87"
+                  fill={META}
                 >
                   {bar.prev}
                 </text>
@@ -186,7 +197,7 @@ export function TopicsChart({
                     y={PAD.top + PLOT_H + 20 + j * 14}
                     textAnchor="middle"
                     fontSize={12}
-                    fill="#2a1033"
+                    fill={INK}
                   >
                     {line}
                   </text>
@@ -195,16 +206,16 @@ export function TopicsChart({
             );
           })}
           <g>
-            <rect x={PAD.left} y={H - 22} width={10} height={10} rx={3} fill="#8a1c7c" />
-            <text x={PAD.left + 16} y={H - 13} fontSize={11} fill="#7d6c87">
+            <rect x={PAD.left} y={H - 22} width={10} height={10} rx={2} fill={BAR_LEAD} />
+            <text x={PAD.left + 16} y={H - 13} fontSize={11} fill={META}>
               {caption}
             </text>
-            <rect x={legendX} y={H - 22} width={10} height={10} rx={3} fill="#f3d9ea" />
-            <text x={legendX + 16} y={H - 13} fontSize={11} fill="#7d6c87">
+            <rect x={legendX} y={H - 22} width={10} height={10} rx={2} fill={BAR} />
+            <text x={legendX + 16} y={H - 13} fontSize={11} fill={META}>
               {prevLabel}
             </text>
           </g>
-          <text x={PAD.left} y={H - 40} fontSize={10} fill="#a292ac">
+          <text x={PAD.left} y={H - 40} fontSize={10} fill={META}>
             {source}
           </text>
         </svg>
@@ -213,7 +224,7 @@ export function TopicsChart({
         type="button"
         onClick={download}
         disabled={busy}
-        className="pr self-start rounded-2xl bg-surface-soft px-3.5 py-2 text-sm font-bold text-brand disabled:opacity-60"
+        className="pr inline-flex h-11 items-center self-start rounded-[10px] border border-line-strong bg-surface px-4 text-sm font-semibold disabled:opacity-60"
       >
         {busy ? "…" : downloadLabel}
       </button>

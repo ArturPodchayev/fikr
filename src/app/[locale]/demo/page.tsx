@@ -44,7 +44,7 @@ function Step({
     <li className="relative pl-10">
       <span
         aria-hidden
-        className="absolute left-0 top-0 flex size-7 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white"
+        className="absolute left-0 top-0 flex size-7 items-center justify-center rounded-full bg-surface-soft text-sm font-semibold text-foreground"
       >
         {n}
       </span>
@@ -79,14 +79,14 @@ async function Demo({ params }: { params: PageProps<"/[locale]/demo">["params"] 
   const dateTime = (d: Date) =>
     format.dateTime(d, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
-  const card = "mt-2 rounded-xl border border-line bg-surface p-4 text-sm shadow-card";
+  const card = "mt-2 rounded-[10px] border border-line bg-surface p-4 text-sm";
   let n = 0;
 
   return (
     <section className="mx-auto flex w-full max-w-2xl flex-col gap-7">
       <header className="flex flex-col gap-2">
-        <h1 className="text-balance text-3xl font-bold tracking-tight">{t("title")}</h1>
-        <p className="text-pretty text-ink-soft">{t("lead", { number: complaint.number })}</p>
+        <h1 className="h-page">{t("title")}</h1>
+        <p className="lead-page">{t("lead", { number: complaint.number })}</p>
       </header>
 
       <ol className="flex flex-col gap-7">
@@ -100,7 +100,7 @@ async function Demo({ params }: { params: PageProps<"/[locale]/demo">["params"] 
 
         <Step n={++n} caption={t("s2")}>
           <div className="mt-2 flex flex-wrap gap-2 text-sm">
-            <span className="rounded-full bg-surface-soft px-3 py-1 font-medium">
+            <span className="rounded-full bg-surface-soft px-3 py-1 font-medium text-ink-soft">
               {complaint.companyName}
             </span>
             {(ru ? complaint.topicRu : complaint.topicUz) ? (
@@ -116,8 +116,8 @@ async function Demo({ params }: { params: PageProps<"/[locale]/demo">["params"] 
 
         {reply && answeredIn ? (
           <Step n={++n} caption={t("s3", { time: answeredIn })}>
-            <div className={`${card} border-emerald-100 bg-brand-soft/60`}>
-              <p className="line-clamp-3 text-ink-soft">{reply.body}</p>
+            <div className={card}>
+              <p className="line-clamp-3 border-l-2 border-line-strong pl-3 text-ink-soft">{reply.body}</p>
               <p className="mt-2 text-xs tabular-nums text-ink-faint">{dateTime(reply.createdAt)}</p>
             </div>
           </Step>
@@ -125,7 +125,7 @@ async function Demo({ params }: { params: PageProps<"/[locale]/demo">["params"] 
 
         {reply?.check ? (
           <Step n={++n} caption={t("s4")}>
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-accent">
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-ok-soft px-3 py-1 text-sm font-medium text-ok">
               <Check className="size-4" />
               {tc(reply.check.verdict)}
             </p>
@@ -141,7 +141,7 @@ async function Demo({ params }: { params: PageProps<"/[locale]/demo">["params"] 
                     <Star
                       key={i}
                       filled={i < (complaint.resolution?.rating ?? 0)}
-                      className="size-4 text-accent"
+                      className="size-4 text-ink-soft"
                     />
                   ))}
                 </span>
@@ -155,12 +155,12 @@ async function Demo({ params }: { params: PageProps<"/[locale]/demo">["params"] 
       <footer className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
         <Link
           href={`/c/${complaint.number}`}
-          className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
+          className="pr inline-flex h-11 items-center rounded-[10px] bg-primary px-5 text-sm font-semibold text-primary-ink"
         >
-          {t("open")} →
+          {t("open")}
         </Link>
         {bot && botName ? (
-          <a href={bot} className="text-sm font-medium text-accent hover:underline">
+          <a href={bot} className="text-sm font-semibold text-accent hover:underline">
             {t("bot")}
           </a>
         ) : null}

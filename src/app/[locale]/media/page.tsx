@@ -1,4 +1,4 @@
-import { Suspense, type CSSProperties } from "react";
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
@@ -41,9 +41,9 @@ export default function MediaPage(props: PageProps<"/[locale]/media">) {
 function Skeleton() {
   return (
     <div className="light flex min-h-full flex-1 flex-col gap-5 bg-background p-6" aria-hidden>
-      <div className="sk h-10 w-64 rounded-2xl" />
-      <div className="sk h-24 rounded-3xl" />
-      <div className="sk h-80 rounded-3xl" />
+      <div className="sk h-10 w-64 rounded-[10px]" />
+      <div className="sk h-24 rounded-[10px]" />
+      <div className="sk h-80 rounded-[10px]" />
     </div>
   );
 }
@@ -121,7 +121,6 @@ async function Media({ params, searchParams }: PageProps<"/[locale]/media">) {
   const chips = (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <Chips
-        index={0}
         chips={SEGMENTS.map((value) => ({
           key: value,
           label: tm(`segments.${value}`),
@@ -130,7 +129,6 @@ async function Media({ params, searchParams }: PageProps<"/[locale]/media">) {
         }))}
       />
       <Chips
-        index={1}
         chips={periods.map((value) => ({
           key: value,
           label: tm(`periods.${value}`),
@@ -138,17 +136,17 @@ async function Media({ params, searchParams }: PageProps<"/[locale]/media">) {
           active: value === period,
         }))}
       />
-      <Chips index={2} chips={[{ key: "lang", label: tm("languages") }]} />
+      <Chips chips={[{ key: "lang", label: tm("languages") }]} />
     </div>
   );
 
   const method = (
-    <section className="rv flex flex-col gap-2 rounded-3xl bg-surface-soft p-5">
+    <section className="rv flex flex-col gap-2 rounded-[10px] border border-line bg-surface p-5">
       <p className="text-xs leading-relaxed text-ink-soft">
         {tm(`source.${segment}`, { n: view.totalReviews, period: span })}
       </p>
       <details className="text-xs text-ink-soft">
-        <summary className="pr cursor-pointer font-bold text-brand">{tm("methodTitle")}</summary>
+        <summary className="pr cursor-pointer font-semibold text-accent">{tm("methodTitle")}</summary>
         <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-4 leading-relaxed">
           {(["m1", "m2", "m3", "m4", "m5", "m6"] as const).map((key) => (
             <li key={key}>{tm(`method.${segment}.${key}`)}</li>
@@ -258,7 +256,7 @@ async function Media({ params, searchParams }: PageProps<"/[locale]/media">) {
             return (
               <Row key={bank.bankName} index={i}>
                 <Name>{i + 1}</Name>
-                <td className="px-2 py-2.5 font-bold">{bank.bankName}</td>
+                <td className="px-2 py-2.5 font-semibold">{bank.bankName}</td>
                 <Num>{num(bank.reviews)}</Num>
                 <Num>{bank.avgRating === null ? DASH : rating(bank.avgRating)}</Num>
                 <Num>{percent(negativeShare(bank))}</Num>
@@ -354,21 +352,20 @@ async function Media({ params, searchParams }: PageProps<"/[locale]/media">) {
               downloadLabel={t("downloadPng")}
             />
             <ul className="flex flex-col divide-y divide-line">
-              {view.topics.map((topic, i) => {
+              {view.topics.map((topic) => {
                 const delta = topic.count - topic.prev;
                 return (
                   <li
                     key={topic.category}
-                    style={{ "--i": Math.min(i, 8) } as CSSProperties}
-                    className="rv st flex flex-wrap items-baseline gap-x-2 py-2 text-sm first:pt-0 last:pb-0"
+                    className="rv flex flex-wrap items-baseline gap-x-2 py-2 text-sm first:pt-0 last:pb-0"
                   >
-                    <span className="font-bold">{tc(topic.category)}</span>
+                    <span className="font-semibold">{tc(topic.category)}</span>
                     <span className="tabular-nums text-ink-soft">{topic.count}</span>
                     <span className="text-xs text-ink-faint">
                       {t("topicShare", { value: percent(topic.share) })}
                     </span>
                     <span
-                      className={`ml-auto text-xs font-bold tabular-nums ${
+                      className={`ml-auto text-xs font-semibold tabular-nums ${
                         delta > 0 ? "text-danger" : delta < 0 ? "text-ok" : "text-ink-faint"
                       }`}
                     >
@@ -387,14 +384,14 @@ async function Media({ params, searchParams }: PageProps<"/[locale]/media">) {
         </p>
       </Block>
 
-      <section className="rv flex flex-wrap items-center gap-3 rounded-3xl bg-surface p-5 shadow-card">
+      <section className="rv flex flex-wrap items-center gap-3 rounded-[10px] border border-line bg-surface p-5">
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-extrabold tracking-[-0.02em]">{t("exportTitle")}</h2>
+          <h2 className="text-[17px] font-semibold">{t("exportTitle")}</h2>
           <p className="text-xs leading-relaxed text-ink-faint">{t("exportHint")}</p>
         </div>
         <a
           href={`/${locale}/media/export?seg=${segment}&period=${period}`}
-          className="pr rounded-2xl bg-brand px-4 py-2.5 text-sm font-bold text-white"
+          className="pr inline-flex h-11 items-center rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-ink"
         >
           {t("downloadCsv")}
         </a>
@@ -436,20 +433,16 @@ function AnswerColumn({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-[13px] font-bold uppercase tracking-wide text-ink-faint">{title}</h3>
+      <h3 className="text-[13px] font-semibold uppercase tracking-wide text-ink-faint">{title}</h3>
       {rows.length ? (
         <ul className="flex flex-col gap-1.5">
-          {rows.map((row, i) => (
-            <li
-              key={row.bankName}
-              style={{ "--i": Math.min(i, 8) } as CSSProperties}
-              className="rv st flex items-center gap-3"
-            >
-              <span className="w-[38%] min-w-0 truncate text-sm font-bold">{row.bankName}</span>
+          {rows.map((row) => (
+            <li key={row.bankName} className="rv flex items-center gap-3">
+              <span className="w-[38%] min-w-0 truncate text-sm font-semibold">{row.bankName}</span>
               <span className="block min-w-0 flex-1">
                 <Bar share={row.share ?? 0} tone={tone} title={titleOf(row)} track />
               </span>
-              <span className="w-14 shrink-0 text-right text-sm font-bold tabular-nums">
+              <span className="w-14 shrink-0 text-right text-sm font-semibold tabular-nums">
                 {row.share === null ? DASH : percent(row.share)}
               </span>
               <span className="w-20 shrink-0 text-right text-[11px] text-ink-faint tabular-nums">

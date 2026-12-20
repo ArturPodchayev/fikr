@@ -32,9 +32,9 @@ export default function AdminPage() {
 function Skeleton() {
   return (
     <div className="light flex min-h-full flex-1 flex-col gap-5 bg-background p-6" aria-hidden>
-      <div className="sk h-10 w-64 rounded-2xl" />
-      <div className="sk h-32 rounded-3xl" />
-      <div className="sk h-72 rounded-3xl" />
+      <div className="sk h-10 w-64 rounded-[10px]" />
+      <div className="sk h-32 rounded-[10px]" />
+      <div className="sk h-72 rounded-[10px]" />
     </div>
   );
 }
@@ -258,7 +258,7 @@ async function Admin() {
             <Row key={row.slug} index={i}>
               <Name>
                 {row.name ? (
-                  <Link href={`/company/${row.slug}`} className="pr hover:text-brand">
+                  <Link href={`/company/${row.slug}`} className="pr hover:text-accent">
                     {row.name}
                   </Link>
                 ) : (
@@ -285,11 +285,10 @@ async function Admin() {
               {moderation.reports.map((r, i) => (
                 <li
                   key={`${r.complaintNumber}-${i}`}
-                  style={{ "--i": Math.min(i, 8) } as React.CSSProperties}
-                  className="rv st flex flex-col gap-1 py-3 first:pt-0 last:pb-0"
+                  className="rv flex flex-col gap-1 py-3 first:pt-0 last:pb-0"
                 >
                   <p className="flex flex-wrap items-center gap-x-2 text-sm font-bold">
-                    <Link href={`/c/${r.complaintNumber}`} className="pr text-brand hover:underline">
+                    <Link href={`/c/${r.complaintNumber}`} className="pr text-accent hover:underline">
                       №{r.complaintNumber}
                     </Link>
                     <span>{r.companyName}</span>
@@ -313,14 +312,13 @@ async function Admin() {
         <Block n={6} title="Скрытые отзывы" hint="Последнее действие журнала модерации">
           {moderation.hidden.length ? (
             <ul className="flex flex-col divide-y divide-line">
-              {moderation.hidden.map((r, i) => (
+              {moderation.hidden.map((r) => (
                 <li
                   key={r.complaintNumber}
-                  style={{ "--i": Math.min(i, 8) } as React.CSSProperties}
-                  className="rv st flex flex-col gap-1 py-3 first:pt-0 last:pb-0"
+                  className="rv flex flex-col gap-1 py-3 first:pt-0 last:pb-0"
                 >
                   <p className="flex flex-wrap items-center gap-x-2 text-sm font-bold">
-                    <Link href={`/c/${r.complaintNumber}`} className="pr text-brand hover:underline">
+                    <Link href={`/c/${r.complaintNumber}`} className="pr text-accent hover:underline">
                       №{r.complaintNumber}
                     </Link>
                     <span>{r.companyName}</span>
@@ -356,7 +354,7 @@ async function Admin() {
         </Block>
       ) : null}
 
-      <section className="rv rounded-3xl bg-surface-soft p-5 text-xs leading-relaxed text-ink-soft">
+      <section className="rv rounded-[10px] border border-line bg-surface p-5 text-xs leading-relaxed text-ink-soft">
         Доступ — по переменной SUPERADMIN_TG_IDS ({superadminIds().length} id), срез рынка открыт
         ещё и компаниям из MEDIA_COMPANY_SLUGS ({mediaCompanySlugs().join(", ") || "пусто"}). Разделы
         только читают базу: ничего нельзя изменить отсюда. Телефоны, тексты черновиков и личные

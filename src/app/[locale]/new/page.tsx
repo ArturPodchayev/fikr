@@ -56,7 +56,6 @@ async function New({ params, searchParams }: Props) {
   const bot = botStartUrl();
   const to = await getTranslations("web.new.offer");
   // Заголовок врезки берём из общего словаря: второй копии «как это работает» не заводим.
-  const td = await getTranslations("web.demo");
   const offerHref = locale === "ru" ? "/ru/offer" : "/offer";
 
   if (!user || !user.verifiedAt) {
@@ -111,109 +110,111 @@ async function New({ params, searchParams }: Props) {
   return (
     <SiteShell hideComplain>
       <div className="grid w-full gap-8 lg:grid-cols-[minmax(0,640px)_minmax(0,1fr)] lg:gap-12">
-      <section className="flex w-full max-w-[640px] flex-col gap-5">
-        <div className="flex flex-col gap-2">
-          <h1 className="h-page">{t("title")}</h1>
-          <p className="lead-page">{t("lead")}</p>
-        </div>
-        {/* На широком экране то же самое стоит во врезке справа. */}
-        <ul className="flex flex-col divide-y divide-line border-y border-line text-sm text-ink-soft lg:hidden">
-          {[t("promise1"), t("promise2"), t("promise3")].map((line) => (
-            <li key={line} className="flex items-start gap-2.5 py-3">
-              <PromiseIcon />
-              <span className="text-pretty">{line}</span>
-            </li>
-          ))}
-        </ul>
-        <NewForm
-          locale={locale}
-          offer={
-            accepted(user.offerVersion)
-              ? null
-              : {
-                  href: offerHref,
-                  label: to("consent"),
-                  link: to("consentLink"),
-                  after: to("consentAfter"),
-                  required: to("required"),
-                }
-          }
-          companies={catalog.companies.map((c) => ({ slug: c.slug, name: c.name, aliases: c.aliases }))}
-          preset={preset ? { slug: preset.slug, name: preset.name } : null}
-          botUrl={bot ?? "https://t.me/"}
-          labels={{
-            company: t("company"),
-            companyPlaceholder: t("companyPlaceholder"),
-            companyHint: t("companyHint"),
-            companyNotFound: t("companyNotFound"),
-            text: t("text"),
-            textPlaceholder: t("textPlaceholder"),
-            when: t("when"),
-            whenPlaceholder: t("whenPlaceholder"),
-            ask: t("ask"),
-            askPlaceholder: t("askPlaceholder"),
-            photo: t("photo"),
-            photoHint: t("photoHint"),
-            photoPick: t("photoPick"),
-            photoClear: t("photoClear"),
-            submit: t("submit"),
-            sending: t("sending"),
-            beforeSubmit: t("beforeSubmit"),
-            errors: {
-              unauthorized: t("errors.unauthorized"),
-              short: t("errors.short"),
-              long: t("errors.long"),
-              company: t("errors.company"),
-              limit_hour: t("errors.limitHour"),
-              limit_day: t("errors.limitDay"),
-              failed: t("errors.failed"),
-              photo_type: t("errors.photoType"),
-              photo_big: t("errors.photoBig"),
-              photo_rejected: t("errors.photoRejected"),
-              photo_failed: t("errors.photoFailed"),
-            },
-            needs: {
-              event: t("needs.event"),
-              when_or_ask: t("needs.whenOrAsk"),
-              company: t("needs.company"),
-              thanks_who: t("needs.thanksWho"),
-              thanks_what: t("needs.thanksWhat"),
-            },
-            blocked: {
-              insult: t("blocked.insult"),
-              private_person: t("blocked.privatePerson"),
-              ad: t("blocked.ad"),
-            },
-            voice: {
-              start: tv("start"),
-              stop: tv("stop"),
-              recognizing: tv("recognizing"),
-              recognized: tv("recognized"),
-              denied: tv("denied"),
-              failed: tv("failed"),
-              inBot: tv("inBot"),
-            },
-          }}
-        />
-      </section>
+        <section className="flex w-full max-w-[640px] flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <h1 className="h-page">{t("title")}</h1>
+            <p className="lead-page">{t("lead")}</p>
+          </div>
+          {/* На широком экране то же самое стоит во врезке справа. */}
+          <ul className="flex flex-col divide-y divide-line border-y border-line text-sm text-ink-soft lg:hidden">
+            {[t("promise1"), t("promise2"), t("promise3")].map((line) => (
+              <li key={line} className="flex items-start gap-2.5 py-3">
+                <PromiseIcon />
+                <span className="text-pretty">{line}</span>
+              </li>
+            ))}
+          </ul>
+          <NewForm
+            locale={locale}
+            offer={
+              accepted(user.offerVersion)
+                ? null
+                : {
+                    href: offerHref,
+                    label: to("consent"),
+                    link: to("consentLink"),
+                    after: to("consentAfter"),
+                    required: to("required"),
+                  }
+            }
+            companies={catalog.companies.map((c) => ({ slug: c.slug, name: c.name, aliases: c.aliases }))}
+            preset={preset ? { slug: preset.slug, name: preset.name } : null}
+            botUrl={bot ?? "https://t.me/"}
+            labels={{
+              company: t("company"),
+              companyPlaceholder: t("companyPlaceholder"),
+              companyHint: t("companyHint"),
+              companyNotFound: t("companyNotFound"),
+              text: t("text"),
+              textPlaceholder: t("textPlaceholder"),
+              when: t("when"),
+              whenPlaceholder: t("whenPlaceholder"),
+              ask: t("ask"),
+              askPlaceholder: t("askPlaceholder"),
+              photo: t("photo"),
+              photoHint: t("photoHint"),
+              photoPick: t("photoPick"),
+              photoClear: t("photoClear"),
+              submit: t("submit"),
+              sending: t("sending"),
+              beforeSubmit: t("beforeSubmit"),
+              errors: {
+                unauthorized: t("errors.unauthorized"),
+                short: t("errors.short"),
+                long: t("errors.long"),
+                company: t("errors.company"),
+                limit_hour: t("errors.limitHour"),
+                limit_day: t("errors.limitDay"),
+                failed: t("errors.failed"),
+                photo_type: t("errors.photoType"),
+                photo_big: t("errors.photoBig"),
+                photo_rejected: t("errors.photoRejected"),
+                photo_failed: t("errors.photoFailed"),
+              },
+              needs: {
+                event: t("needs.event"),
+                when_or_ask: t("needs.whenOrAsk"),
+                company: t("needs.company"),
+                thanks_who: t("needs.thanksWho"),
+                thanks_what: t("needs.thanksWhat"),
+              },
+              blocked: {
+                insult: t("blocked.insult"),
+                private_person: t("blocked.privatePerson"),
+                ad: t("blocked.ad"),
+              },
+              voice: {
+                start: tv("start"),
+                stop: tv("stop"),
+                recognizing: tv("recognizing"),
+                recognized: tv("recognized"),
+                denied: tv("denied"),
+                failed: tv("failed"),
+                inBot: tv("inBot"),
+              },
+            }}
+          />
+        </section>
 
-      {/* Врезка «что будет дальше»: те же обещания, но нумерованными строками. */}
-      <aside className="hidden lg:block">
-        <h2 className="border-t-2 border-foreground pt-2.5 text-[17px] font-semibold">{td("title")}</h2>
-        <ol className="mt-1 flex flex-col divide-y divide-line text-sm text-ink-soft">
-          {[t("promise1"), t("promise2"), t("promise3")].map((line, i) => (
-            <li key={line} className="flex items-start gap-3 py-3">
-              <span
-                aria-hidden
-                className="grid size-6 flex-none place-items-center rounded-full bg-surface-soft text-[12px] font-semibold tabular-nums text-foreground"
-              >
-                {i + 1}
-              </span>
-              <span className="text-pretty">{line}</span>
-            </li>
-          ))}
-        </ol>
-      </aside>
+        {/* Врезка «что будет дальше»: путь отзыва после отправки, четыре шага. */}
+        <aside className="hidden lg:block">
+          <h2 className="border-t-2 border-foreground pt-2.5 text-[17px] font-semibold">
+            {t("nextTitle")}
+          </h2>
+          <ol className="mt-1 flex flex-col divide-y divide-line text-sm text-ink-soft">
+            {[t("next1"), t("next2"), t("next3"), t("next4")].map((line, i) => (
+              <li key={line} className="flex items-start gap-3 py-3">
+                <span
+                  aria-hidden
+                  className="grid size-6 flex-none place-items-center rounded-full bg-surface-soft text-[12px] font-semibold tabular-nums text-foreground"
+                >
+                  {i + 1}
+                </span>
+                <span className="text-pretty">{line}</span>
+              </li>
+            ))}
+          </ol>
+        </aside>
       </div>
     </SiteShell>
   );
