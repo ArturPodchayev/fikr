@@ -14,6 +14,7 @@ Answer with JSON only:
 kind DOCUMENT: a bank SMS, payment receipt or cheque, app or website screen, error message, chat with support, bank statement, card or contract.
 kind OTHER: anything else — a meme (even with captions), an animal, a selfie or person, a landscape, food, a random photo.
 text (only for DOCUMENT): the text that matters for the complaint — sender or company name, what happened, amounts with currency, dates and times, error messages, transaction status. Keep the original language, each message on its own line, no comments, no translation.
+Skip phone status bars, buttons, menu and navigation labels ("Вернуться на главную", "Далее", "Отправить", "Bosh sahifaga qaytish"), input placeholders, timestamps of chat bubbles and ads. For a chat with support keep only the messages themselves.
 facts: the single most important charge in the document — amount as a plain number without separators, currency code (UZS, USD, EUR), the date of the operation, the company or bank name as printed. Unknown fields are null.
 pii: every region that shows a card number (even partly), a person's full name, a phone number, a PINFL or an account number. box_2d is [ymin,xmin,ymax,xmax] normalized to 0-1000 of the image. Empty array if there is none.
 Do not judge whether the text is advertising — only transcribe.`;
