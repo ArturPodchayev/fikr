@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BrandLogo } from "@/components/brand-logo";
 import { getWebApp, TMA_FLAG } from "@/components/site/tma-bridge";
+import { applyTmaTheme } from "@/components/site/tma-theme";
 
 /** initData: из window.Telegram.WebApp или из #tgWebAppData (Telegram кладёт его в hash). */
 function readInitData(): string {
@@ -25,9 +26,7 @@ export function TmaLogin() {
       const tg = getWebApp();
       tg?.ready();
       tg?.expand();
-      // Те же значения, что у --background светлой темы в globals.css.
-      tg?.setHeaderColor?.("#f6f4ef");
-      tg?.setBackgroundColor?.("#f6f4ef");
+      if (tg) applyTmaTheme(tg);
       const initData = readInitData();
       if (!initData) return setFailed(true);
       const res = await fetch("/api/auth/tma", {
@@ -39,7 +38,7 @@ export function TmaLogin() {
       if (!res?.ok) return setFailed(true);
       sessionStorage.setItem(TMA_FLAG, "1");
       const { lang } = (await res.json()) as { lang?: string };
-      window.location.replace(lang === "ru" ? "/ru/me" : "/me");
+      window.location.replace(lang === "ru" ? "/ru/tma/home" : "/tma/home");
     };
     script.onload = () => void login();
     script.onerror = () => void login();

@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { TMA_THEME_SCRIPT } from "@/components/site/tma-theme";
 import "../globals.css";
 
 const onest = localFont({
@@ -47,8 +48,13 @@ export default async function LocaleLayout({
         {/*
          * Тема кабинета до гидрации: иначе при загрузке мигает чужая.
          * Класс js включает скрытие .rv до появления в экране; без JS всё видно сразу.
+         * В Mini App поверх неё — схема и цвета Telegram.
          */}
-        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add("js");${THEME_SCRIPT}` }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `document.documentElement.classList.add("js");${THEME_SCRIPT}${TMA_THEME_SCRIPT}`,
+          }}
+        />
       </head>
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>

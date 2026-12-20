@@ -330,9 +330,6 @@ body {
     padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
 }
-.tma .site-footer {
-  padding-bottom: 0;
-}
 
 /* Числа в данных не прыгают. */
 .tabular-nums,
@@ -434,21 +431,120 @@ td[data-num] {
   animation: ringd 1.3s cubic-bezier(0.6, 0, 0.2, 1) both;
 }
 
-/* Внутри Telegram Mini App (класс ставит TmaBridge): компактный хром приложения. */
-.tma .site-footer {
+/*
+ * Внутри Telegram Mini App (класс `tma` ставят TmaBridge и скрипт в <head>):
+ * никакого хрома сайта — сверху шапка Telegram с BackButton, снизу нативный MainButton.
+ */
+.tma .site-footer,
+.tma .site-header,
+.tma .site-tabs {
   display: none;
-}
-.tma .site-header {
-  padding-top: env(safe-area-inset-top);
-}
-.tma .site-header a[href*="t.me"] {
-  display: none; /* CTA дублирует нативный MainButton Telegram */
 }
 .tma main {
   padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
 }
-.tma .site-tabs {
-  display: none; /* в Mini App снизу нативный MainButton Telegram */
+/* Своя кнопка «Оставить отзыв» нужна, только если MainButton Telegram нет. */
+.tma .tma-fallback {
+  display: none;
+}
+
+/*
+ * Материал Mini App — из темы Telegram (themeParams → --tg-theme-*), чтобы приложение
+ * выглядело родным в любой теме клиента. Акцент и статусы остаются нашими:
+ * орхидея и ok/warn/danger из :root и .dark. Запасные цвета — палитра v5.
+ */
+.tma {
+  --background: var(--tg-theme-secondary-bg-color, #f2f1ec);
+  --surface: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #ffffff));
+  --foreground: var(--tg-theme-text-color, #16141a);
+  --ink-faint: var(--tg-theme-hint-color, #6a6670);
+}
+.tma.dark {
+  --background: var(--tg-theme-secondary-bg-color, #111113);
+  --surface: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #19191c));
+  --foreground: var(--tg-theme-text-color, #edebe6);
+  --ink-faint: var(--tg-theme-hint-color, #908d96);
+}
+.tma,
+.tma.dark {
+  --ink-soft: color-mix(in srgb, var(--foreground) 76%, var(--surface));
+  --surface-soft: color-mix(in srgb, var(--foreground) 6%, var(--surface));
+  --line: color-mix(in srgb, var(--foreground) 10%, var(--surface));
+  --line-strong: color-mix(in srgb, var(--foreground) 20%, var(--surface));
+  --avatar: color-mix(in srgb, var(--foreground) 9%, var(--surface));
+  --petal: var(--avatar);
+}
+.tma body {
+  background: var(--background);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Переключатель вкладок Mini App: подложка едет под выбранную вкладку. */
+.tma-seg-thumb {
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+/* Смена вкладки и экранов онбординга: мягкое появление на 6px. */
+@keyframes tma-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tma-fade {
+  animation: tma-fade 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes tma-sheet-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.tma-sheet {
+  animation: tma-sheet-in 0.24s ease both;
+}
+.tma-sheet[data-closing] {
+  animation: tma-sheet-in 0.2s ease reverse both;
+}
+/* Онбординг: экраны листаются пальцем, полоса прокрутки не видна. */
+.tma-slides {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.tma-slides::-webkit-scrollbar {
+  display: none;
+}
+/* Картинки экранов: элементы всплывают по очереди и чуть покачиваются. */
+@keyframes tma-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.tma-float {
+  animation: tma-float 4s ease-in-out infinite;
+}
+.tma-pop {
+  animation: tma-fade 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tma-seg-thumb {
+    transition: none;
+  }
+  .tma-fade,
+  .tma-sheet,
+  .tma-float,
+  .tma-pop {
+    animation: none;
+  }
 }
 
 /* --- Движение v4.1: появление по месту на экране, каскад 40мс --- */
