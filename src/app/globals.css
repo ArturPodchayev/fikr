@@ -1,139 +1,144 @@
 @import "tailwindcss";
 
 /*
- * Токены дизайна fikrhaq v4 (design/team/fikrhaq-v4/tokens.json).
- * Сайт и Mini App — тёмная тема (:root), кабинет компании (.cab) — светлая,
- * а с переключателем в шапке — тёмная (html.theme-dark). Палитра stone-*
- * переопределена под темы: старые классы читаемы без правки каждого.
+ * Токены дизайна fikrhaq v5 — спокойная газетная палитра.
+ * Светлая тема основная: :root и .light. Тёмная графитовая — .dark
+ * (её вешает на <html> переключатель в шапке кабинета, src/lib/theme.ts).
+ * Палитра stone-* переопределена под темы: старые классы читаемы без правки
+ * каждого места, но новый код пишется семантическими токенами.
  */
 :root,
-html.theme-dark .cab {
-  --background: #140818;
-  --surface: #22102a;
-  --surface-soft: #311a3a;
-  --foreground: #ffffff;
-  --ink-soft: #bfafc6;
-  --ink-faint: #9d8ba7;
-  --line: rgba(255, 255, 255, 0.09);
-  /* Заливки с белым текстом — орхидея; текстовый акцент — #E9A9DE (орхидея на тёмном не читается). */
-  --brand: #8a1c7c;
-  --brand-strong: #a62694;
-  --brand-soft: rgba(233, 169, 222, 0.14);
-  --accent: #e9a9de;
-  --petal: #f3d9ea;
-  --orchid: #8a1c7c;
-  --glass: rgba(255, 255, 255, 0.07);
-  --primary: #ffffff;
-  --primary-ink: #140818;
-  --ok: #7ce3a6;
-  --warn: #ffc56b;
-  --warn-soft: rgba(255, 197, 107, 0.16);
-  --danger: #ff8a8a;
-  --danger-soft: rgba(255, 138, 138, 0.14);
-
-  --stone-50: #22102a;
-  --stone-100: #311a3a;
-  --stone-200: #3e2749;
-  --stone-300: #553b61;
-  --stone-400: #8e7a99;
-  --stone-500: #bfafc6;
-  --stone-600: #d4c6da;
-  --stone-700: #e5dae9;
-  --stone-800: #f1eaf4;
-  --stone-900: #ffffff;
-  --stone-950: #ffffff;
-
-  --emerald-100: rgba(124, 227, 166, 0.22);
-  --emerald-200: rgba(124, 227, 166, 0.3);
-  --emerald-500: #35b57a;
-  --emerald-600: #0f8a52;
-  --emerald-700: #7ce3a6;
-  --emerald-900: #d9f7e6;
-  --amber-100: rgba(255, 197, 107, 0.18);
-  --amber-200: rgba(255, 197, 107, 0.28);
-  --amber-300: rgba(255, 197, 107, 0.45);
-  --amber-400: #ffc56b;
-  --amber-700: #ffc56b;
-  --amber-800: #ffd694;
-  --amber-900: #ffe3b3;
-  --red-50: rgba(255, 138, 138, 0.12);
-  --red-100: rgba(255, 138, 138, 0.22);
-  --red-200: rgba(255, 138, 138, 0.3);
-  --red-600: #e5484d;
-  --red-700: #ff8a8a;
-  --rose-700: #ff8a8a;
-
-  /* Бренд Telegram. Белый текст на нём даёт 2.6:1 — подписываем тёмным (8.0:1). */
-  --telegram: #2aabee;
-  --telegram-ink: #140818;
-
-  --shadow-card-v: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 36px -14px rgb(0 0 0 / 0.55);
-  --shadow-raised-v: 0 2px 4px rgb(0 0 0 / 0.35), 0 18px 44px -14px rgb(0 0 0 / 0.6);
-}
-
-/* Светлая тема кабинета компании (tokens.json → color.light) — она же по умолчанию. */
-.light,
-.cab {
-  --background: #fbf5f8;
+.light {
+  --background: #f6f4ef;
   --surface: #ffffff;
-  --surface-soft: #f5ecf1;
-  --foreground: #2a1033;
-  --ink-soft: #6e5f75;
-  --ink-faint: #74637f;
-  --line: #ebdde6;
+  --surface-soft: #efece5;
+  --line: #e4e0d8;
+  --line-strong: #cdc8be;
+  --foreground: #16141a;
+  --ink-soft: #47434d;
+  --ink-faint: #6a6670;
   --brand: #8a1c7c;
-  --brand-strong: #6b1460;
-  --brand-soft: #f3d9ea;
+  --brand-strong: #8a1c7c;
+  --brand-soft: rgb(138 28 124 / 0.07);
   --accent: #8a1c7c;
-  --petal: #f3d9ea;
-  --glass: rgba(42, 16, 51, 0.05);
+  --orchid: #8a1c7c;
+  --petal: #eae6de;
+  --avatar: #eae6de;
+  --glass: transparent;
   --primary: #8a1c7c;
   --primary-ink: #ffffff;
-  --ok: #0f6b3f;
-  --warn: #7a4b00;
-  --warn-soft: #fff6e0;
-  --danger: #a3122a;
-  --danger-soft: #fff1f1;
+  --ok: #16794a;
+  --ok-soft: rgb(22 121 74 / 0.09);
+  --warn: #995a00;
+  --warn-soft: rgb(153 90 0 / 0.1);
+  --danger: #b3261e;
+  --danger-soft: rgb(179 38 30 / 0.08);
 
-  --stone-50: #fbf5f8;
-  --stone-100: #f5ecf1;
-  --stone-200: #ebdde6;
-  --stone-300: #d9c9d4;
-  --stone-400: #a292ac;
-  --stone-500: #7d6c87;
-  --stone-600: #5c4d66;
-  --stone-700: #443353;
-  --stone-800: #33203f;
-  --stone-900: #2a1033;
-  --stone-950: #1d0a26;
+  --stone-50: #f6f4ef;
+  --stone-100: #efece5;
+  --stone-200: #e4e0d8;
+  --stone-300: #cdc8be;
+  --stone-400: #9a958c;
+  --stone-500: #6a6670;
+  --stone-600: #47434d;
+  --stone-700: #332f38;
+  --stone-800: #232028;
+  --stone-900: #16141a;
+  --stone-950: #0d0c10;
 
-  --emerald-100: #e2f4ea;
-  --emerald-200: #c3e8d4;
-  --emerald-500: #2f9e6e;
-  --emerald-600: #0f6b3f;
-  --emerald-700: #0f6b3f;
-  --emerald-900: #0a4a2c;
-  --amber-100: #fff6e0;
-  --amber-200: #ffecc2;
-  --amber-300: #ffd98f;
-  --amber-400: #d98f1f;
-  --amber-700: #7a4b00;
-  --amber-800: #6b4100;
-  --amber-900: #573500;
-  --red-50: #fff1f1;
-  --red-100: #ffe1e1;
-  --red-200: #ffc9c9;
-  --red-600: #c21337;
-  --red-700: #a3122a;
-  --rose-700: #a3122a;
+  --emerald-100: #e6f1eb;
+  --emerald-200: #c9e2d5;
+  --emerald-500: #1e8f58;
+  --emerald-600: #16794a;
+  --emerald-700: #16794a;
+  --emerald-900: #0e5433;
+  --amber-100: #fbf1e0;
+  --amber-200: #f4e2c2;
+  --amber-300: #e8c893;
+  --amber-400: #c07c12;
+  --amber-700: #995a00;
+  --amber-800: #874f00;
+  --amber-900: #6e4100;
+  --red-50: #fcedec;
+  --red-100: #f8dcda;
+  --red-200: #f2c4c1;
+  --red-600: #c9342b;
+  --red-700: #b3261e;
+  --rose-700: #b3261e;
 
+  /* Бренд Telegram. Белый текст на нём даёт 2.6:1 — подписываем тёмным. */
   --telegram: #2aabee;
-  --telegram-ink: #140818;
+  --telegram-ink: #16141a;
 
-  --shadow-card-v: 0 1px 2px rgb(42 16 51 / 0.05), 0 8px 24px -12px rgb(42 16 51 / 0.12);
-  --shadow-raised-v: 0 2px 4px rgb(42 16 51 / 0.06), 0 12px 32px -12px rgb(42 16 51 / 0.16);
+  --shadow-card-v: none;
+  --shadow-raised-v: 0 4px 16px rgb(0 0 0 / 0.08);
 }
 
+/* Тёмная графитовая тема: тот же каркас, другой материал. */
+.dark {
+  --background: #111113;
+  --surface: #19191c;
+  --surface-soft: #212125;
+  --line: #2a2a2f;
+  --line-strong: #3a3a41;
+  --foreground: #edebe6;
+  --ink-soft: #bdbac2;
+  --ink-faint: #908d96;
+  --brand: #8a1c7c;
+  --brand-strong: #8a1c7c;
+  --brand-soft: rgb(221 163 212 / 0.1);
+  --accent: #dda3d4;
+  --orchid: #8a1c7c;
+  --petal: #26262b;
+  --avatar: #26262b;
+  --glass: transparent;
+  --primary: #e4aedb;
+  --primary-ink: #17101a;
+  --ok: #5bc793;
+  --ok-soft: rgb(91 199 147 / 0.12);
+  --warn: #e5a84a;
+  --warn-soft: rgb(229 168 74 / 0.13);
+  --danger: #f07b73;
+  --danger-soft: rgb(240 123 115 / 0.12);
+
+  --stone-50: #19191c;
+  --stone-100: #212125;
+  --stone-200: #2a2a2f;
+  --stone-300: #3a3a41;
+  --stone-400: #6e6b75;
+  --stone-500: #908d96;
+  --stone-600: #bdbac2;
+  --stone-700: #d4d2d8;
+  --stone-800: #e3e1dd;
+  --stone-900: #edebe6;
+  --stone-950: #edebe6;
+
+  --emerald-100: rgb(91 199 147 / 0.14);
+  --emerald-200: rgb(91 199 147 / 0.22);
+  --emerald-500: #3fa877;
+  --emerald-600: #2e8f62;
+  --emerald-700: #5bc793;
+  --emerald-900: #cdeedd;
+  --amber-100: rgb(229 168 74 / 0.14);
+  --amber-200: rgb(229 168 74 / 0.22);
+  --amber-300: rgb(229 168 74 / 0.38);
+  --amber-400: #e5a84a;
+  --amber-700: #e5a84a;
+  --amber-800: #eec184;
+  --amber-900: #f6dcb4;
+  --red-50: rgb(240 123 115 / 0.1);
+  --red-100: rgb(240 123 115 / 0.2);
+  --red-200: rgb(240 123 115 / 0.3);
+  --red-600: #d9544b;
+  --red-700: #f07b73;
+  --rose-700: #f07b73;
+
+  --telegram: #2aabee;
+  --telegram-ink: #111113;
+
+  --shadow-card-v: none;
+  --shadow-raised-v: 0 4px 16px rgb(0 0 0 / 0.4);
+}
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -142,11 +147,13 @@ html.theme-dark .cab {
   --color-ink-soft: var(--ink-soft);
   --color-ink-faint: var(--ink-faint);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
   --color-accent: var(--accent);
   --color-petal: var(--petal);
+  --color-avatar: var(--avatar);
   --color-orchid: var(--orchid);
   --color-glass: var(--glass);
   --color-primary: var(--primary);
@@ -154,6 +161,7 @@ html.theme-dark .cab {
   --color-telegram: var(--telegram);
   --color-telegram-ink: var(--telegram-ink);
   --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
   --color-danger: var(--danger);
@@ -206,14 +214,7 @@ body {
 
 /* Выделение и фокус — от акцента темы. */
 ::selection {
-  background: rgba(233, 169, 222, 0.35);
-}
-.light ::selection,
-.cab ::selection {
-  background: #f3d9ea;
-}
-html.theme-dark .cab ::selection {
-  background: rgba(233, 169, 222, 0.35);
+  background: var(--surface-soft);
 }
 
 :focus-visible {
@@ -287,11 +288,11 @@ td[data-num] {
 .in {
   animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
-.in-d1 { animation-delay: 0.06s; }
-.in-d2 { animation-delay: 0.12s; }
-.in-d3 { animation-delay: 0.18s; }
-.in-d4 { animation-delay: 0.24s; }
-.in-d5 { animation-delay: 0.3s; }
+.in-d1,
+.in-d2,
+.in-d3,
+.in-d4,
+.in-d5 { animation-delay: 0s; }
 
 /* Радар: две волны. */
 @keyframes ripple {
@@ -329,8 +330,7 @@ td[data-num] {
   animation: grow 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
-/* Дышащее свечение фона героя. */
-/* Пьедестал рейтинга (RRank): колонка вырастает снизу. */
+/* Столбик вырастает снизу: бары недель и тем. */
 @keyframes podup {
   from {
     transform: scaleY(0);
@@ -339,17 +339,6 @@ td[data-num] {
     transform: none;
   }
 }
-.pu {
-  transform-origin: bottom;
-  animation: podup 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
-}
-.pu-2 {
-  animation-delay: 0.1s;
-}
-.pu-3 {
-  animation-delay: 0.2s;
-}
-
 /* Кольцо индекса Haq (RCompany): дуга дорисовывается до --off. */
 @keyframes ringd {
   from {
@@ -363,30 +352,6 @@ td[data-num] {
   stroke-dasharray: var(--len);
   stroke-dashoffset: var(--off);
   animation: ringd 1.3s cubic-bezier(0.6, 0, 0.2, 1) both;
-}
-
-@keyframes glow {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 0.9;
-  }
-}
-.glowb {
-  animation: glow 5s ease-in-out infinite;
-}
-
-/* Стеклянная поверхность макета. */
-.glass {
-  background: var(--glass);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-.light .glass {
-  border-color: var(--line);
 }
 
 /* Внутри Telegram Mini App (класс ставит TmaBridge): компактный хром приложения. */
@@ -443,24 +408,21 @@ td[data-num] {
 .rv-d[data-in="1"] {
   animation-name: drop8;
 }
-/* Каскад: элемент задаёт --i (порядковый номер, до 8). */
+/*
+ * Каскада появления у строк нет: список проявляется целиком.
+ * Класс оставлен, чтобы вызывающим не нужно было его вычищать.
+ */
 .st {
-  animation-delay: calc(var(--i, 0) * 40ms);
-}
-.rv.st[data-in="1"] {
-  animation-delay: calc(var(--i, 0) * 40ms);
+  animation-delay: 0s;
 }
 
-/* Подъём карточки под курсором. На тач-экранах не применяется. */
+/* Под курсором карточка не взлетает — только темнеет рамка. */
 .lift {
-  transition:
-    transform 0.18s ease-out,
-    box-shadow 0.18s ease-out;
+  transition: border-color 0.18s ease-out;
 }
 @media (hover: hover) {
   .lift:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-raised);
+    border-color: var(--line-strong);
   }
 }
 
@@ -480,26 +442,9 @@ td[data-num] {
   animation: drawline 0.45s ease-out 0.15s both;
 }
 
-/*
- * Короткая вспышка орхидеей: решено, ачивка получена. Расходится
- * отдельным слоем — анимируются только transform и opacity.
- */
-@keyframes flash {
-  0% { opacity: 0.85; transform: scale(0.97); }
-  100% { opacity: 0; transform: scale(1.05); }
-}
+/* Вспышки «решено» больше нет: о статусе говорит цвет, а не салют. */
 .fl {
   position: relative;
-}
-.fl::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--brand-soft);
-  opacity: 0;
-  pointer-events: none;
-  animation: flash 0.85s ease-out 0.2s backwards;
 }
 
 /* Свои подсказки и раскрывашки: системный треугольник не рисуем. */
@@ -507,16 +452,13 @@ summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
 
 /* Скелетоны: бегущий блик вместо пульсации всей карточки. */
-@keyframes shimmer {
-  from { background-position: -150% 0; }
-  to { background-position: 250% 0; }
+@keyframes skpulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 .sk {
   background-color: var(--surface-soft);
-  background-image: linear-gradient(90deg, transparent 0%, var(--glass) 45%, transparent 90%);
-  background-size: 220% 100%;
-  background-repeat: no-repeat;
-  animation: shimmer 1.4s linear infinite;
+  animation: skpulse 1.4s ease-in-out infinite;
 }
 
 /* Переход между страницами: короткое проявление. */
@@ -559,8 +501,8 @@ summary::-webkit-details-marker { display: none; }
  * ThemeSwitch; при prefers-reduced-motion переход не включается вовсе.
  */
 @media (prefers-reduced-motion: no-preference) {
-  html.theme-anim .cab,
-  html.theme-anim .cab * {
+  html.theme-anim,
+  html.theme-anim * {
     transition:
       background-color 0.2s ease,
       border-color 0.2s ease,

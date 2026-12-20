@@ -1,8 +1,8 @@
 /**
- * Тема кабинета: светлая, тёмная или как в системе. Выбор лежит в localStorage
+ * Тема: светлая, тёмная или как в системе. Выбор лежит в localStorage
  * и в cookie, применяется скриптом в <head> до гидрации — поэтому при загрузке
- * нет вспышки чужой темы. Класс темы висит на <html>, а токены переопределены
- * у .cab, так что публичный сайт остаётся тёмным независимо от выбора.
+ * нет вспышки чужой темы. Тёмную тему включает класс `dark` на <html>
+ * (токены — в globals.css); светлая стоит в :root и отдельного класса не требует.
  */
 
 export const THEME_KEY = "fikr_theme";
@@ -15,14 +15,14 @@ export function isTheme(value: unknown): value is Theme {
 
 /**
  * Встраивается в <head> как есть: читает выбор и до первой отрисовки вешает на
- * <html> класс theme-dark. Ошибки глушим — в приватном режиме localStorage кидает.
+ * <html> класс dark. Ошибки глушим — в приватном режиме localStorage кидает.
  */
 export const THEME_SCRIPT = `(function(){try{
 var k=${JSON.stringify(THEME_KEY)};
 var c=document.cookie.match(new RegExp('(?:^|; )'+k+'=(light|dark|system)'));
 var v=localStorage.getItem(k)||(c&&c[1])||'system';
 var d=v==='dark'||(v==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
-document.documentElement.classList.toggle('theme-dark',d);
+document.documentElement.classList.toggle('dark',d);
 }catch(e){}})();`;
 
 /** Запоминает выбор: localStorage для этого браузера, cookie — чтобы его увидел скрипт в <head>. */
@@ -48,10 +48,10 @@ export function storedTheme(): Theme {
   return isTheme(cookie?.[1]) ? (cookie[1] as Theme) : "system";
 }
 
-/** Вешает на <html> класс тёмной темы по выбору и системной настройке. */
+/** Вешает на <html> класс `dark` по выбору и системной настройке. */
 export function applyTheme(theme: Theme): void {
   const dark =
     theme === "dark" ||
     (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.classList.toggle("theme-dark", dark);
+  document.documentElement.classList.toggle("dark", dark);
 }
