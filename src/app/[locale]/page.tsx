@@ -5,6 +5,8 @@ import type { Locale } from "next-intl";
 import { getFormatter, getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { ComplaintCard } from "@/components/site/complaint-card";
 import { CompanySearchForm } from "@/components/site/company-search-form";
+import { LiveCount, LiveRefresh } from "@/components/site/live";
+import { MaskWords } from "@/components/site/mask-words";
 import { BlockSkeleton, botStartUrl, SiteShell } from "@/components/site/site-shell";
 import { Link } from "@/i18n/navigation";
 import { formatDurationWith, HOUR_MS } from "@/lib/duration";
@@ -22,6 +24,8 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
   return (
     <SiteShell>
+      {/* Раз в 20 с подтягивает новые отзывы, ответы и цифры «Сейчас». */}
+      <LiveRefresh />
       {/*
        * Две колонки, как газетная полоса: слева заявление и лента, справа врезки с цифрами.
        * На телефоне обёртки колонок растворяются (contents), и порядок задаёт order:
@@ -31,7 +35,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         <div className="contents md:flex md:min-w-0 md:flex-col md:gap-11">
           <section className="order-1 flex min-w-0 flex-col gap-4">
             <h1 className="max-w-[17ch] text-balance text-[2rem] font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-[2.5rem] md:text-[2.75rem]">
-              {t("title")}
+              <MaskWords text={t("title")} />
             </h1>
             <p className="max-w-[54ch] text-pretty text-base leading-relaxed text-ink-soft sm:text-[17px]">
               {t("lead")}
@@ -156,19 +160,20 @@ function Empty({ children }: { children: ReactNode }) {
  */
 async function LiveNumbers() {
   await connection();
-  const [stats, today, t] = await Promise.all([
+  const [stats, today, t, locale] = await Promise.all([
     getPlatformStats(),
     countResolvedToday(),
     getTranslations("web.home"),
+    getLocale(),
   ]);
   const waiting = Math.max(0, stats.complaints - stats.answered);
   return (
     <section className="order-2 flex flex-col">
       {/* Три числа в ряд: сколько отзывов, сколько ждут ответа, сколько решено. */}
       <dl className="grid grid-cols-3 gap-x-4 border-t-2 border-foreground pt-2.5">
-        <Stat label={t("statTotal")} value={stats.complaints} />
-        <Stat label={t("statWaiting")} value={waiting} tone="warn" />
-        <Stat label={t("statResolved")} value={stats.resolved} tone="ok" />
+        <Stat label={t("statTotal")} value={stats.complaints} locale={locale} />
+        <Stat label={t("statWaiting")} value={waiting} tone="warn" locale={locale} />
+        <Stat label={t("statResolved")} value={stats.resolved} tone="ok" locale={locale} />
       </dl>
       {today > 0 ? (
         <p className="mt-2.5 border-t border-line pt-2.5 text-sm text-ink-soft">
@@ -180,7 +185,7 @@ async function LiveNumbers() {
 }
 
 /** Число в карточке: 600 и без tabular-nums — у Onest табличная единица рвёт строку. */
-function Stat({ label, value, tone }: { label: string; value: number; tone?: "warn" | "ok" }) {
+function Stat({ label, value, tone, locale }: { label: string; value: number; tone?: "warn" | "ok"; locale: string }) {
   return (
     <div className="flex min-w-0 flex-col-reverse gap-1">
       <dt className="text-[13px] leading-tight text-ink-soft">{label}</dt>
@@ -189,7 +194,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone?: "wa
           tone === "warn" ? "text-warn" : tone === "ok" ? "text-ok" : "text-foreground"
         }`}
       >
-        {value}
+        <LiveCount value={value} text={String(value)} locale={locale} />
       </dd>
     </div>
   );

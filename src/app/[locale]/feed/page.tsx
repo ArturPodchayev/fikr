@@ -4,6 +4,7 @@ import type { Locale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Chip } from "@/components/site/chip";
 import { ComplaintCard } from "@/components/site/complaint-card";
+import { LiveRefresh } from "@/components/site/live";
 import { BlockSkeleton, SiteShell } from "@/components/site/site-shell";
 import { Link } from "@/i18n/navigation";
 import {
@@ -22,6 +23,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
 
   return (
     <SiteShell>
+      <LiveRefresh />
       <header className="flex flex-col gap-1">
         <h1 className="h-page">{t("title")}</h1>
         <p className="lead-page">{t("lead")}</p>

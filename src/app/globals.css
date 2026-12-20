@@ -398,14 +398,15 @@ td[data-num] {
  * Скрыт только до этого момента и не дольше 1.2с, чтобы сломанный JS
  * не оставил страницу пустой.
  */
-.rv {
+/* Скрываем только под классом js, который ставит скрипт в <head>: без JS всё видно сразу. */
+html.js .rv {
   opacity: 0;
   animation: rvfail 0s linear 1.2s forwards;
 }
-.rv[data-in="1"] {
+html.js .rv[data-in="1"] {
   animation: rise8 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
-.rv-d[data-in="1"] {
+html.js .rv-d[data-in="1"] {
   animation-name: drop8;
 }
 /*
@@ -473,6 +474,89 @@ summary::-webkit-details-marker { display: none; }
 /* Подложка активного пункта сайдбара скользит к новому разделу. */
 .slider {
   transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* --- Живая лента (приёмы с лендинга exority): только transform и opacity --- */
+
+/* Новый отзыв приехал сверху: въезд и подсветка акцентом, которая гаснет. */
+.live-new,
+.live-ok {
+  isolation: isolate;
+}
+.live-new {
+  animation: drop8 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.live-new::before,
+.live-ok::before {
+  content: "";
+  position: absolute;
+  inset: 0 -10px;
+  z-index: -1;
+  border-radius: 12px;
+  pointer-events: none;
+  opacity: 0;
+}
+.live-new::before {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  animation: liveflash 1.4s ease-out;
+}
+/* Ответ или «решено» пришли, пока страница открыта: строка зеленеет и гаснет. */
+.live-ok::before {
+  background: var(--ok-soft);
+  animation: liveok 1.6s ease-out;
+}
+@keyframes liveflash {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes liveok {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* Точка таймера: один пульс в момент ответа. */
+.live-dot {
+  animation: livedot 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes livedot {
+  50% {
+    transform: scale(1.8);
+  }
+}
+
+/*
+ * Заголовок героя: слова выезжают из-под маски. Только transform, текст в DOM
+ * сразу и стартует без JS. Поля сверху и снизу — чтобы маска не резала
+ * диакритику и апостроф.
+ */
+.mw {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+}
+.mw > span {
+  display: inline-block;
+  animation: wordup 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--w, 0) * 45ms + 40ms);
+}
+@keyframes wordup {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

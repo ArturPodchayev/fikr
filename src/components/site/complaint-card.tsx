@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { ComplaintStatus, PublicComplaintCard } from "@/server/public/complaints";
 import { ComplaintTimer } from "./complaint-timer";
+import { LiveRow } from "./live";
 import { DemoBadge, SourceBadge } from "./status-badge";
 
 /*
@@ -42,8 +43,10 @@ export function ComplaintCard({
   const excerpt =
     complaint.title && complaint.body.length <= complaint.title.length * 1.25 ? null : complaint.body;
 
+  const stage = complaint.status === "resolved" ? 2 : complaint.firstResponseAt ? 1 : 0;
+
   return (
-    <article className="group relative border-t border-line py-4 first:border-t-0 first:pt-1">
+    <LiveRow stage={stage} className="group relative border-t border-line py-4 first:border-t-0 first:pt-1">
       <div className="flex items-center gap-2.5">
         {showCompany ? (
           <>
@@ -119,6 +122,6 @@ export function ComplaintCard({
           <SourceBadge name={complaint.source.name} />
         </p>
       ) : null}
-    </article>
+    </LiveRow>
   );
 }

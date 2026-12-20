@@ -44,8 +44,11 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={`${onest.variable} h-full antialiased`}>
       <head>
-        {/* Тема кабинета до гидрации: иначе при загрузке мигает чужая. */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/*
+         * Тема кабинета до гидрации: иначе при загрузке мигает чужая.
+         * Класс js включает скрытие .rv до появления в экране; без JS всё видно сразу.
+         */}
+        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add("js");${THEME_SCRIPT}` }} />
       </head>
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
